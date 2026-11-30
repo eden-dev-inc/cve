@@ -31,7 +31,7 @@ qualified manifest sets `visibility` to `public` and `tenant_id` to null.
 The CLI's `--public` flag confirms that audience at publication.
 
 Use Eden CLI 2.10.0 or later on Ubuntu 24.04 x86-64 to provision and replay
-Contract-bound bundles. The host must support unprivileged user and network
+Contract-bound Proof V1 packages. The host must support unprivileged user and network
 namespaces for the signed proof worker. Obtain the immutable release directory
 (`EDEN_RELEASE_URL`) and expected signed Patch Contract digest
 (`EDEN_PATCH_CONTRACT_SHA256`) through the release instructions. The release
