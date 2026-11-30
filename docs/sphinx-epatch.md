@@ -6,7 +6,7 @@ binds the exact bytes. The patch-only profile uses a separately distributed
 compiled ABI SDK. Replay needs only the patch bundle and the trusted kit.
 Eden implementation source and protected application source stay private.
 
-## 1. Select a patch and verify its inputs
+## 1. Select a patch and pin the release contract
 
 Choose an advisory from the [migration inventory](epatch-migration.csv). Each
 row identifies the original source directory by Git commit and tree SHA. Record
@@ -14,8 +14,9 @@ the new release source commit separately after reviewing the migrated package.
 Identify the exact software and advisory records for `targets.json`.
 
 Use a Runtime TAR already qualified for the exact V1 ABI and ELF, its signed
-`proof.json`, and the corresponding Lean solution export. The signed member
-inventory covers the raw `proof/solution-leanexport-v3.1.0.ndjson` or the
+`proof.json`, and the corresponding Lean solution export. For a Sphinx 0.10.0
+package, select Patch API 1.0.0 and HTTP/1.1. The signed member inventory
+covers the raw `proof/solution-leanexport-v3.1.0.ndjson` or the
 compressed pair `proof/solution-leanexport-v3.1.0.ndjson.gz` and
 `proof/solution-leanexport-v3.1.0.gzip.json`. It also covers
 `proof/abi-sdk-v1.sha256` in `build-inputs`. The SDK pin contains exactly 64
@@ -29,18 +30,21 @@ version and `org/<organization UUID>` namespace. For this public catalogue the
 qualified manifest sets `visibility` to `public` and `tenant_id` to null.
 The CLI's `--public` flag confirms that audience at publication.
 
-Install Eden CLI 2.7.0 or later on Linux x86-64 GNU for patch-only replay
-with compressed proof exports. Replay needs Python 3.12 or later and a root-owned
-`/usr/bin/bwrap` with unprivileged user and network namespaces and
-`--disable-userns` support. Obtain the approved verifier kit and the P-256
-proof public key in SPKI DER from your release authority. Verify the kit
-against its independently distributed SHA-256. The trusted kit supplies
-`replay-kit/trust.json`, the pinned compiler and ABI SDK, and the approved
-theorem reference. [CLI release notes](https://eden.dev/changelog/cli)
+Use Eden CLI 2.10.0 or later on Ubuntu 24.04 x86-64 to provision and replay
+Contract-bound bundles. The host must support unprivileged user and network
+namespaces for the signed proof worker. Obtain the immutable release directory
+(`EDEN_RELEASE_URL`) and expected signed Patch Contract digest
+(`EDEN_PATCH_CONTRACT_SHA256`) through the release instructions. The release
+authority also supplies the P-256 proof public key in SPKI DER format and the
+independent `replay-kit/trust.json` configuration and approved theorem
+reference. Configure its tool paths to resolve to the authenticated files
+installed under `replay-tools`. [CLI release notes](https://eden.dev/changelog/cli)
 
 ```sh
 curl -fsSL https://eden.dev/eden/install.sh | sh
 eden --version
+eden patch bundle provision --release "$EDEN_RELEASE_URL" \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" --output replay-tools
 ```
 
 ## 2. Assemble and replay the release
@@ -53,10 +57,11 @@ the trusted public key.
 
 ```sh
 eden patch bundle prepare runtime.tar \
-  --proof proof.json --build-inputs build-inputs --output epatch-inputs
+  --proof proof.json --build-inputs build-inputs \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" --output epatch-inputs
 eden patch bundle seal --statement epatch-inputs/bundle-statement.json \
   --signature bundle-signature.der --proof-public-key proof-public-key.der \
-  --output bundle.json
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" --output bundle.json
 ```
 
 Use the supplied or prepared TAR at `epatch-inputs/build-inputs.tar`.
@@ -67,17 +72,28 @@ directories.
 ```sh
 eden patch bundle pack runtime.tar --proof proof.json \
   --build-inputs epatch-inputs/build-inputs.tar --bundle-signature bundle.json \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
   --proof-public-key proof-public-key.der --output release.epatch
 eden patch bundle replay release.epatch \
   --proof-public-key proof-public-key.der \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
   --trust replay-kit/trust.json --output verified-local
 ```
 
 Replay checks the authorized theorem and rebuilds the exact ELF. The proof
 covers the patch's stated behavior within the declared ABI and model. Sphinx
-applies its own Runtime admission checks to the original Runtime TAR.
+applies its own Runtime admission checks to the original Runtime TAR. On the
+installed image, verify the package, import it, record operator approval and
+activate it on a compatible route. Record the effective revision and the
+unchanged image and process identities with that activation receipt.
 
 ## 3. Publish as Eden Development Inc.
+
+Use a released CLI that exposes `--contract-sha256` on both `eden patch publish`
+and `eden patch pull`, and verify that the Registry accepts the same signed
+Patch Contract. Check both commands with `--help` before enrolling a terminal
+or publishing. The public Linux CLI 2.10.0 exposes the Contract pin for the
+local commands above.
 
 Approve the terminal in your browser and select **Eden Development Inc.**
 Confirm the expected organization UUID and namespace. You can reuse this
@@ -102,13 +118,16 @@ eden patch sign runtime.tar --source publisher-source.tar \
   --source-commit "$SOURCE_COMMIT_URL" --output publisher-statement.json
 eden patch publish runtime.tar --package "$PACKAGE_NAME" --public \
   --targets targets.json --source-commit "$SOURCE_COMMIT_URL" \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
   --proof proof.json --build-inputs epatch-inputs/build-inputs.tar \
   --bundle-signature bundle.json --publisher-statement publisher-statement.json \
   --publisher-source publisher-source.tar
 ```
 
-For an interrupted upload, retry with the same inputs and arguments. A change
-to a published package or its source needs a new version and matching
+For an interrupted upload, look up the exact publisher, package and version.
+An existing release with the matching digest can proceed to readback. If the
+release is absent, retry with the same inputs and arguments. Stop on a digest
+conflict. Changed package bytes or source require a new version and matching
 qualification.
 
 ## 4. Verify the Registry copy and record the release
@@ -120,6 +139,7 @@ ELF in one operation.
 ```sh
 eden patch pull "$REGISTRY_VERSION_UUID" --bundle \
   --proof-public-key proof-public-key.der \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
   --verify replay-kit/trust.json --output verified-registry
 cmp release.epatch verified-registry/release.epatch
 ```
@@ -129,11 +149,19 @@ separately from the CLI replay receipt. Resolve the countersignature's
 `key_id` against the independently trusted P-256 organization key. Verify
 the DER ECDSA signature over the SHA-256 of its canonical JSON statement.
 Compare its release identity and digests against the original Runtime TAR
-and the detached publisher statement and source archive. Record the exact
-version, publisher namespace and digests of the Runtime TAR, compiled ELF,
-proof, build inputs, compiled ABI SDK, whole bundle and
-`verified-registry/receipt.json` in the inventory. Set the row to `published`
-after verifying the organization receipt and completing the exact Registry
-readback and replay.
+and the detached publisher statement and source archive. Record the package
+coordinates, API version, Patch Contract digest, installed Sphinx image and
+transport in the inventory. Record digests of the Runtime TAR, compiled ELF,
+proof, build inputs, compiled ABI SDK, `.epatch`, activation receipt, Registry
+publication receipt and `verified-registry/receipt.json`. Set the row to
+`published` after verifying the organization receipt and completing the exact
+Registry readback and replay.
+
 Use `blocked` for a known missing input and record it in the qualification
-note. `pending` indicates that release qualification is still open.
+note. If the supported proof profile cannot express the existing guard's
+input observations or effects, record that compatibility gap. Use `pending`
+while release qualification is open. Run
+`python3 scripts/check-epatch-inventory.py` from the repository root. It
+compares all advisory source identities with the pinned Git tree and checks the
+required receipt fields for published rows. Keep the signed receipts for the
+independent release check.

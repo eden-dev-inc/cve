@@ -75,4 +75,5 @@ package bytes. After publication, verify the source diff and the registry's
 source commit, version and archive digest.
 Follow the [signed .epatch release workflow](docs/sphinx-epatch.md) for proof
 and source verification, and record the immutable Registry result in the
-[migration inventory](docs/epatch-migration.csv).
+[migration inventory](docs/epatch-migration.csv). Check the inventory against the
+pinned Git tree with `python3 scripts/check-epatch-inventory.py`.
