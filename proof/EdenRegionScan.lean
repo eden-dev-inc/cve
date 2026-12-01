@@ -1,12 +1,13 @@
 prelude
 import EdenHeaderScan
+import EdenEarlyScan
 
 /-! Original-region contracts for complete-message signature policies. -/
 
 namespace EdenRegionScan
 
 open EdenTargetScan (Decision)
-open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact)
+open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact lowerAscii)
 open EdenCompleteScan (Available completeBody completeBodyExact path target)
 open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 
@@ -17,6 +18,8 @@ inductive TargetScope where
   | prefixedMarkers (route : List Nat) (qualifiers : List (List Nat))
   | methodAndMarker (verb marker : List Nat)
   | prefixAndQueryMarker (route marker : List Nat)
+  | prefixOrMarker (route marker : List Nat)
+  | pathPrefixOrMarker (route marker : List Nat)
 
 /-- The scope checks only the request-target and method bytes. -/
 def selects (scope : TargetScope) (verb bytes : List Nat) : Bool :=
@@ -29,6 +32,10 @@ def selects (scope : TargetScope) (verb bytes : List Nat) : Bool :=
     equalFolded verb expected && containsSignature .ignoreAsciiCase bytes marker
   | .prefixAndQueryMarker route marker =>
     route.isPrefixOf bytes && containsSignature .ignoreAsciiCase (bytes.dropWhile (· != 63)) marker
+  | .prefixOrMarker route marker =>
+    route.isPrefixOf bytes || containsSignature .ignoreAsciiCase bytes marker
+  | .pathPrefixOrMarker route marker =>
+    route.isPrefixOf (bytes.takeWhile (· != 63)) || containsSignature .ignoreAsciiCase bytes marker
 
 /-- Every selector marker occupies a complete window in the target bytes. -/
 def Selected (scope : TargetScope) (verb bytes : List Nat) : Prop :=
@@ -43,11 +50,75 @@ def Selected (scope : TargetScope) (verb bytes : List Nat) : Prop :=
     equalFolded verb expected = true ∧ BoundedSignature .ignoreAsciiCase bytes marker
   | .prefixAndQueryMarker route marker =>
     route <+: bytes ∧ BoundedSignature .ignoreAsciiCase (bytes.dropWhile (· != 63)) marker
+  | .prefixOrMarker route marker => route <+: bytes ∨ BoundedSignature .ignoreAsciiCase bytes marker
+  | .pathPrefixOrMarker route marker =>
+    route <+: bytes.takeWhile (· != 63) ∨ BoundedSignature .ignoreAsciiCase bytes marker
 
 /-- The selector is equivalent to its declared method, route and bounded-match conditions. -/
 theorem selectsExact (scope : TargetScope) (verb bytes : List Nat) :
     selects scope verb bytes = true ↔ Selected scope verb bytes := by
   cases scope <;> simp [selects, Selected, containsSignatureExact]
+
+/-- The declared routes, methods, and field labels used by the consistency rule. -/
+structure FieldPolicy where
+  /-- Selects requests whose identifiers can be compared. -/
+  primaryTarget : List Nat
+  /-- Selects requests that share the header and signature checks. -/
+  alternateTarget : List Nat
+  /-- Methods that reach the policy after target selection. -/
+  allowedMethods : List (List Nat)
+  /-- Methods that can compare identifiers on the primary target. -/
+  compareMethods : List (List Nat)
+  /-- Label preceding the identifier in the original target. -/
+  targetLabel : List Nat
+  /-- Label preceding the identifier in the original body. -/
+  bodyLabel : List Nat
+  /-- Header whose absence independently refuses a scoped request. -/
+  requiredHeader : List Nat
+  /-- Complete case-folded signatures checked in the original body. -/
+  signatures : List (List Nat)
+
+/-- Extract a nonempty identifier from the original target following its first label. -/
+def targetField (label bytes : List Nat) : Option (List Nat) := do
+  let offset ← EdenEarlyScan.firstMatch .ignoreAsciiCase bytes label
+  let field := (bytes.drop (offset + 6)).takeWhile (fun b => b != 47 && b != 63 && b != 32)
+  if field.isEmpty then none else some field
+
+/-- Extract a nonempty identifier from the original body with the source's separators. -/
+def bodyField (label bytes : List Nat) : Option (List Nat) := do
+  let offset ← EdenEarlyScan.firstMatch .ignoreAsciiCase bytes label
+  let field := ((bytes.drop (offset + 6)).dropWhile (fun b => b == 32 || b == 58 || b == 34)).takeWhile (· != 34)
+  if field.isEmpty then none else some field
+
+/-- A disagreement requires two original identifiers on the selected target and method. -/
+def identifiersDisagree (policy : FieldPolicy) (verb bytes body : List Nat) : Bool :=
+  containsSignature .ignoreAsciiCase bytes policy.primaryTarget &&
+    policy.compareMethods.any (equalFolded verb) &&
+    match targetField policy.targetLabel bytes, bodyField policy.bodyLabel body with
+    | some left, some right => !equalFolded left right
+    | _, _ => false
+
+/-- Search an entire candidate window using the source's eight-bit accumulator. -/
+def zeroAccumulator (needle window : List Nat) : Bool :=
+  ((window.zip needle).foldl (fun acc (byte, expected) =>
+    (acc + Nat.xor (lowerAscii byte) expected) % 256) 0) == 0
+
+/-- Only offsets at which the complete window fits are inspected. -/
+def accumulatorScan (needle body : List Nat) : Bool :=
+  (List.range (body.length + 1 - needle.length)).any fun offset =>
+    zeroAccumulator needle ((body.drop offset).take needle.length)
+
+/-- A successful accumulator check witnesses a bounded original window. -/
+theorem accumulatorExact (needle body : List Nat) :
+    accumulatorScan needle body = true ↔
+      ∃ offset, offset + needle.length ≤ body.length ∧
+        zeroAccumulator needle ((body.drop offset).take needle.length) = true := by
+  simp only [accumulatorScan, List.any_eq_true, List.mem_range]
+  constructor
+  · rintro ⟨offset, bound, found⟩
+    exact ⟨offset, by omega, found⟩
+  · rintro ⟨offset, bound, found⟩
+    exact ⟨offset, by omega, found⟩
 
 /-- Each rule carries only the policy bytes used by its source evaluator. -/
 inductive Policy where
@@ -73,6 +144,30 @@ inductive Policy where
   | headerPresence (route absent present : List Nat)
   | routeOnly (route : List Nat)
   | trimmedHeader (name expected : List Nat)
+  | routeRegionMarkers (route : List Nat) (qualifiers signatures : List (List Nat))
+  | headerLimit (name : List Nat) (limit : Nat)
+  | bodyWithMissingHeader (route name : List Nat) (signatures : List (List Nat))
+  | byteOrBody (route : List Nat) (byte : Nat) (signatures : List (List Nat))
+  | scopedHeader (scope : TargetScope) (name : List Nat) (signatures : List (List Nat))
+  | suffixMethodBodyMissing (route verb marker name : List Nat)
+  | suffixRegionMissing (route marker name : List Nat)
+  | bodyAccumulator (route needle : List Nat)
+  | fieldConsistency (rules : FieldPolicy)
+
+/-- Search the target and the original body independently under the same comparison. -/
+def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
+  signatures.any fun signature =>
+    containsSignature .ignoreAsciiCase bytes signature || containsSignature .ignoreAsciiCase body signature
+
+/-- A region result has a witness in one original view. -/
+def RegionMatch (signatures : List (List Nat)) (bytes body : List Nat) : Prop :=
+  ∃ signature, signature ∈ signatures ∧
+    (BoundedSignature .ignoreAsciiCase bytes signature ∨ BoundedSignature .ignoreAsciiCase body signature)
+
+/-- The executable region scan is equivalent to its bounded witness. -/
+theorem anyRegionExact (signatures : List (List Nat)) (bytes body : List Nat) :
+    anyRegion signatures bytes body = true ↔ RegionMatch signatures bytes body := by
+  simp [anyRegion, RegionMatch, containsSignatureExact]
 
 /-- Trim both ends using Rust's ASCII whitespace byte set. -/
 def trimAscii (bytes : List Nat) : List Nat :=
@@ -174,6 +269,31 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
   | .routeOnly route => route.isPrefixOf bytes
   | .trimmedHeader name expected =>
     ((lookup name (headers arrived)).map fun value => equalFolded (trimAscii value) expected).getD false
+  | .routeRegionMarkers route qualifiers signatures =>
+    route.isPrefixOf bytes && anyRegion qualifiers bytes body && anyRegion signatures bytes body
+  | .headerLimit name limit =>
+    ((lookup name (headers arrived)).map fun value => decide (limit < value.length)).getD false
+  | .bodyWithMissingHeader route name signatures =>
+    route.isPrefixOf bytes && (lookup name (headers arrived)).isNone &&
+      signatures.any (containsSignature .ignoreAsciiCase body)
+  | .byteOrBody route byte signatures =>
+    route.isPrefixOf bytes && (body.contains byte || signatures.any (containsSignature .ignoreAsciiCase body))
+  | .scopedHeader scope name signatures =>
+    let value := (lookup name (headers arrived)).getD []
+    selects scope (method arrived) bytes && signatures.any (containsSignature .ignoreAsciiCase value)
+  | .suffixMethodBodyMissing route verb marker name =>
+    route.isSuffixOf (path bytes) && equalFolded (method arrived) verb &&
+      containsSignature .ignoreAsciiCase body marker && (lookup name (headers arrived)).isNone
+  | .suffixRegionMissing route marker name =>
+    route.isSuffixOf (path bytes) && anyRegion [marker] bytes body && (lookup name (headers arrived)).isNone
+  | .bodyAccumulator route needle => route.isPrefixOf bytes && accumulatorScan needle body
+  | .fieldConsistency rules =>
+    let verb := method arrived
+    anyRegion [rules.primaryTarget, rules.alternateTarget] bytes [] &&
+      rules.allowedMethods.any (equalFolded verb) &&
+      (identifiersDisagree rules verb bytes body ||
+        (lookup rules.requiredHeader (headers arrived)).isNone ||
+        rules.signatures.any (containsSignature .ignoreAsciiCase body))
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -251,11 +371,40 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
   | .routeOnly route => route <+: bytes
   | .trimmedHeader name expected =>
     ∃ value, lookup name (headers arrived) = some value ∧ equalFolded (trimAscii value) expected = true
+  | .routeRegionMarkers route qualifiers signatures =>
+    route <+: bytes ∧ RegionMatch qualifiers bytes body ∧ RegionMatch signatures bytes body
+  | .headerLimit name limit =>
+    ∃ value, lookup name (headers arrived) = some value ∧ limit < value.length
+  | .bodyWithMissingHeader route name signatures =>
+    route <+: bytes ∧ lookup name (headers arrived) = none ∧
+      ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature
+  | .byteOrBody route byte signatures =>
+    route <+: bytes ∧
+      (byte ∈ body ∨ ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature)
+  | .scopedHeader scope name signatures =>
+    let value := (lookup name (headers arrived)).getD []
+    Selected scope (method arrived) bytes ∧
+      ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase value signature
+  | .suffixMethodBodyMissing route verb marker name =>
+    route <:+ path bytes ∧ equalFolded (method arrived) verb = true ∧
+      BoundedSignature .ignoreAsciiCase body marker ∧ lookup name (headers arrived) = none
+  | .suffixRegionMissing route marker name =>
+    route <:+ path bytes ∧ RegionMatch [marker] bytes body ∧ lookup name (headers arrived) = none
+  | .bodyAccumulator route needle =>
+    route <+: bytes ∧ ∃ offset, offset + needle.length ≤ body.length ∧
+      zeroAccumulator needle ((body.drop offset).take needle.length) = true
+  | .fieldConsistency rules =>
+    let verb := method arrived
+    RegionMatch [rules.primaryTarget, rules.alternateTarget] bytes [] ∧
+      (∃ candidate, candidate ∈ rules.allowedMethods ∧ equalFolded verb candidate = true) ∧
+      ((identifiersDisagree rules verb bytes body = true ∨ lookup rules.requiredHeader (headers arrived) = none) ∨
+        ∃ signature, signature ∈ rules.signatures ∧ BoundedSignature .ignoreAsciiCase body signature)
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
-  cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact, and_assoc]
+  cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact,
+    anyRegionExact, accumulatorExact, and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
   case missingHeaders route verb names =>
@@ -266,6 +415,8 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases lookup name (headers arrived) <;> simp
   case headerPresence route absent present =>
     cases lookup present (headers arrived) <;> simp
+  case headerLimit name limit =>
+    cases lookup name (headers arrived) <;> simp
 
 /-- Apply the policy only after the complete original body becomes available. -/
 def evaluate (policy : Policy) (input : Input) : Decision :=

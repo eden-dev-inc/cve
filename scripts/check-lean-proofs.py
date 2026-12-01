@@ -60,6 +60,7 @@ TARGET_SCAN_THEOREMS = {
 
 BODY_SCAN = "EdenBodyScan"
 BODY_SCAN_SOURCES = {
+    "CVE-2026-100109": ("ignoreAsciiCase", "873b353df6784867055c25ef0bfae58e2cd7fedd432baa36e20441188f6468cc"),
     "CVE-2023-34468": ("ignoreAsciiCase", "0baa7f916f119e86201f0891e36505f731f532835fc6141f1136aeef271d5fbf"),
     "CVE-2024-5186": ("exact", "dc40146e0af72983363d6c0a1ab201632fc55c6c04a1868cb3236ea84c1a8d13"),
     "CVE-2024-5218": ("exact", "8a8dc1fa33ac94bb9b05a47218fa4b804b173427d2bbcdd06be84ebee62fce5e"),
@@ -115,6 +116,9 @@ BODY_SCAN_THEOREMS = {
 
 COMPLETE_SCAN = "EdenCompleteScan"
 COMPLETE_SCAN_SOURCES = {
+    "CVE-2026-121653": ("prefix", "1f264f13dbd5a177ac931f715df516838db5b5164b77f257dfbd995a3c41c91e"),
+    "CVE-2026-59774": ("pathSuffix", "ad023a5ff8df811b8e879b8b4add7381a2dbd9017eb323b86a5139b09c4b7ba4"),
+    "CVE-2026-93674": ("prefix", "9f10e323c257ec9cf0eb1067eddc5f906fe0b1750c7a72f2c808d13062f35c1c"),
     "CVE-2026-106931": ("prefix", "06880c2bc6368c69bd70c8777e107b3afd051d405d26870a10259455544691cf"),
     "CVE-2026-64849": ("prefix", "59e6ec3e600e55cd9fd08d0cc4eff8f4400cfd4562c94e270e90c02458eb0d35"),
     "CVE-2025-11201": ("prefix", "ed7d81e88b047e67a9936ae77d26e4283d56b820a33c973d0809fc39861e0c75"),
@@ -196,6 +200,32 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2016-10972": ("singleBodySignature", "0ddbb70e9d26ac8e3f87ac48e587328e6406b83b22caa09b49d6294c74afd5c8"),
+    "CVE-2020-11981": ("fieldConsistency", "f8417eb88d8555f2d2dfc8e7f0350c4f8be197e1b919bd10e88c15b639ccc8d9"),
+    "CVE-2020-36847": ("bodyAccumulator", "7919c1b64219f5fbef01dffb8ecae15b8b1687c2c772652b3f3e2a357a72b744"),
+    "CVE-2023-22884": ("methodMarkerBody", "9a0c0fc5cfb3c70bf56c84e802089fefa426a21e8e14c3de9f8410593012d29f"),
+    "CVE-2023-49606": ("headerLimit", "56855dc6d64cab8efbae93be291d36884b355d22abfc0a6619630f6156ae42ab"),
+    "CVE-2023-54335": ("pathPrefixOrMarkerBody", "e64accf05196b57e8eaba3b39453e10bab30a1a92e1aa1685a09351a2c893992"),
+    "CVE-2025-28137": ("bodyOnly", "0a481617a1502b0380623aedafeb2639f4c22578e80f13a117341f7a8c09aa53"),
+    "CVE-2025-60021": ("prefixAndBodyMarker", "839279dae3d3018b4b94a1fb9456f728bfa07f3a6b64f055f6e6a03347b4a91b"),
+    "CVE-2025-69985": ("bodyWithMissingHeader", "5441554e949734d40a9456de2750973d00f8f58afd8c5d9c4fd350e5104de55a"),
+    "CVE-2026-106042": ("routeRegionMarkers", "172b5b13989a22f2f9c1f21a10104b4b1a5a00646165e0fc7b2e55ce3282e3fe"),
+    "CVE-2026-107412": ("queryAndFormLimits", "264f9538225591200bd2294e06ce211ec1d65b6b1dc1b36666dbf05ddd2d807a"),
+    "CVE-2026-116241": ("singleBodySignature", "1f72f396c5e785e1c18b13433f146ad86ce00c3fbdaca778e771f7a571fd7047"),
+    "CVE-2026-126164": ("bodyOnly", "fedde3a6241c3c6cbf5fb5f6fd8ed0aec20078207cc49eeb0ff97541026a2345"),
+    "CVE-2026-126170": ("byteOrBody", "03efe6013b7e4ab4596e336d97a0fcbd9811550222b2c0984f8d8178ee5bd23f"),
+    "CVE-2026-126263": ("bodyOnly", "2f58cadd689f0f66380da5d1229e4a052e04c66aa0e203e096e37e0c3fa97f9d"),
+    "CVE-2026-19907": ("prefixOrMarkerHeader", "f4045e1603e0e6634e20379ecd49726b67c7dd24f18cebe45ae82ba2ea239522"),
+    "CVE-2026-3199": ("bodyOnly", "419e661a8c5266cfae606a6862ee958001a4e4bc3a148a7af16a35529b5a5c57"),
+    "CVE-2026-3844": ("bodyOnly", "235e77dfcf010b99d68609e53859dcf6a97b4e5775175d5fb3c81a7dfe1236fd"),
+    "CVE-2026-40933": ("targetMarkerBody", "4f245a134be032f46611f0d107faed56cd9c576ac5866598cee8c796ae003d38"),
+    "CVE-2026-41268": ("prefixAndBodyMarker", "c0207b1f5657454cae03a446ef50a9bd850ee80162fb6f0554df7c54413e89db"),
+    "CVE-2026-45434": ("suffixMethodBodyMissing", "c3dbe984b00f02d301998a0dbcc013fbdb43e3a1150cacb9bd2945d0a8da1a84"),
+    "CVE-2026-46442": ("bodyOnly", "97e02ee75c84c0df1fb8d43fb8873a1c68635a51edb0d65ef412232371d0b1bd"),
+    "CVE-2026-61447": ("bodyOnly", "24526532e473f76c60779f283f8d4d4995fb60434bdfdb81778df4e88feb2ff4"),
+    "CVE-2026-68982": ("fieldConsistency", "e2d699766e8bec0d7fb926e57c51884b64b6b56d422fe7af28ff80e140ebb90d"),
+    "CVE-2026-8732": ("suffixRegionMissing", "69445fcb10e19b5666701a510897f15976e0d7411209b8b8a03e3b02074b6912"),
+    "CVE-2026-90970": ("bodyMethod", "06bbdc222e84bb393a7142cbcc6f8a69552e21975606df7328f385fc99924e72"),
     "CVE-2020-11978": ("methodMarkerBody", "b59839c4c41fa4ab79a65da54027891a574da000a642340926e4a187f528a29c"),
     "CVE-2021-22204": ("bodyOnly", "7442a55bc93d903c67aa7cb17939454a06cb4ff6036bd238f81b51d195328e65"),
     "CVE-2021-43798": ("prefixTarget", "31001f13bf73ba3778a2c82e243369ea91af69dc3f3e691b6715376b984e9150"),
@@ -244,6 +274,7 @@ REGION_SCAN_SOURCES = {
     "CVE-2026-105134": ("bodySuffix", "502f4c420f956cb7a40fb216a0d5b824853fd98f07316351788e96bdefafcb4a"),
 }
 WINDOW_SCAN_PORTS = {
+    "CVE-2025-28137": "bodyOnlyEmpty",
     "CVE-2023-39780": "bodyOnlyEmpty",
     "CVE-2026-110447": "scopedTargetEmpty",
     "CVE-2014-8361": "bodyOnlyEmpty",
@@ -251,6 +282,50 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "routeRegionMarkers": (
+        "(route : List Nat) (qualifiers signatures : List (List Nat))", "route qualifiers signatures",
+        ".routeRegionMarkers route qualifiers signatures",
+    ),
+    "targetMarkerBody": (
+        "(qualifier : List Nat) (signatures : List (List Nat))", "qualifier signatures",
+        ".scopedBody (.markers [qualifier]) signatures",
+    ),
+    "singleBodySignature": ("(route signature : List Nat)", "route signature", ".bodyOnly route [signature]"),
+    "headerLimit": ("(name : List Nat) (limit : Nat)", "name limit", ".headerLimit name limit"),
+    "bodyWithMissingHeader": (
+        "(route name : List Nat) (signatures : List (List Nat))", "route name signatures",
+        ".bodyWithMissingHeader route name signatures",
+    ),
+    "byteOrBody": (
+        "(route : List Nat) (byte : Nat) (signatures : List (List Nat))", "route byte signatures",
+        ".byteOrBody route byte signatures",
+    ),
+    "prefixOrMarkerHeader": (
+        "(route qualifier name signature : List Nat)", "route qualifier name signature",
+        ".scopedHeader (.prefixOrMarker route qualifier) name [signature]",
+    ),
+    "suffixMethodBodyMissing": (
+        "(route verb marker name : List Nat)", "route verb marker name",
+        ".suffixMethodBodyMissing route verb marker name",
+    ),
+    "suffixRegionMissing": (
+        "(route marker name : List Nat)", "route marker name", ".suffixRegionMissing route marker name",
+    ),
+    "bodyAccumulator": (
+        "(route : List Nat) (first second third fourth : Nat)", "route first second third fourth",
+        ".bodyAccumulator route [first, second, third, fourth]",
+    ),
+    "fieldConsistency": (
+        "(primary alternate firstVerb secondVerb thirdVerb targetLabel bodyLabel header : List Nat) "
+        "(signatures : List (List Nat))",
+        "primary alternate firstVerb secondVerb thirdVerb targetLabel bodyLabel header signatures",
+        ".fieldConsistency ⟨primary, alternate, [firstVerb, secondVerb, thirdVerb], "
+        "[secondVerb, thirdVerb], targetLabel, bodyLabel, header, signatures⟩",
+    ),
+    "pathPrefixOrMarkerBody": (
+        "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
+        ".scopedBody (.pathPrefixOrMarker route marker) signatures",
+    ),
     "exactPathTargetAndBody": (
         "(route : List Nat) (signatures : List (List Nat))", "route signatures",
         ".exactPathTargetAndBody route signatures",
@@ -356,6 +431,9 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-121683": ("absentFrameMarkers", "5cae977075ef6e8a902768bddfd304de8005f8b89711d69f1b29d7d6b8aad787"),
+    "CVE-2026-123807": ("routedQuery", "fc6771fb09c2eef1cd3184af47a133b2c57b668f2706565a6d0b430423ac81bc"),
+    "CVE-2026-126187": ("frameMarkerBody", "49e315270ec378c7032ad399b610ba3d5c83df27fe5f23cae43ca85e3c3c9fec"),
     "CVE-2025-8110": ("lineScopeValue", "f6ee88d7e21c141526efd152c21e110ef79c1ff041572f63862b02eff92933a3"),
     "CVE-2026-116606": ("exactAbsentFrameMarkers", "00900dd6ba6f14b18c2c43025756469b017af252bab9af025a8d16dbad8a0df7"),
     "CVE-2026-21589": ("querySignatures", "fc10be64b571b19f173d36511eb6d662b49ff91cd4c0f492591ed18e5e9201d5"),
@@ -368,6 +446,11 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "routedQuery": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".routedQuery route signatures",
+    ),
+    "frameMarkerBody": ("(route marker signature : List Nat)", "route marker signature", ".frameMarkerBody route marker signature"),
     "querySignatures": ("(exact folded : List (List Nat))", "exact folded", ".querySignatures exact folded"),
     "exactAbsentFrameMarkers": (
         "(route : List Nat) (signatures : List (List Nat))", "route signatures",
@@ -649,8 +732,8 @@ DECISION_MODELS = {
     BODY_SCAN: (BODY_SCAN_SOURCES, body_scan_proof, BODY_SCAN_THEOREMS, "scoped body scan"),
     COMPLETE_SCAN: (COMPLETE_SCAN_SOURCES, complete_scan_proof, COMPLETE_SCAN_THEOREMS, "complete body"),
     HEADER_SCAN: (HEADER_SCAN_SOURCES, header_scan_proof, HEADER_SCAN_THEOREMS, "header"),
-    REGION_SCAN: (REGION_SCAN_SOURCES, region_scan_proof, REGION_SCAN_THEOREMS, "region"),
     EARLY_SCAN: (EARLY_SCAN_SOURCES, early_scan_proof, EARLY_SCAN_THEOREMS, "ordered gate"),
+    REGION_SCAN: (REGION_SCAN_SOURCES, region_scan_proof, REGION_SCAN_THEOREMS, "region"),
 }
 
 
@@ -772,6 +855,8 @@ def audit_reports(proofs, decisions):
         f"{HEADER_SCAN}.lookupFuelSufficient": quotient,
         f"{HEADER_SCAN}.ruleExact": classical,
         f"{REGION_SCAN}.checkExact": classical,
+        f"{REGION_SCAN}.anyRegionExact": quotient,
+        f"{REGION_SCAN}.accumulatorExact": quotient,
         f"{REGION_SCAN}.selectsExact": classical,
         f"{REGION_SCAN}.bodyOnlyEmpty": classical,
         f"{REGION_SCAN}.bodySuffixEmpty": classical,

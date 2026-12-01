@@ -54,24 +54,34 @@ if not pin["edit"]:
         sys.exit("The source does not have the reviewed Edit capability import.")
 
 port = pin.get("port", "standard")
+helper_name = ""
 if port == "boundedWindows":
     legacy = rb"\b(body|target)\.windows\(n\.len\(\)\.min\(\1\.len\(\)\)\)\.any\(\|w\| eq_ignore_case\(w, n\)\)"
     source, replaced = re.subn(legacy, rb"contains_signature(\1, n)", source)
     if replaced != 1:
         sys.exit("The source does not have one reviewed window scan.")
-    helper = (proof_dir / "bounded-window.rs").read_bytes()
-    Path("bounded-window.rs").write_bytes(helper)
-    source += b"\n" + helper
-    if sha256(source).hexdigest() != pin["port_source_sha256"]:
-        sys.exit("The generated Rust differs from the reviewed bounded-window port.")
+    helper_name = "bounded-window.rs"
+elif port == "prefixBytes":
+    legacy = b"target.starts_with(ROUTE)"
+    if source.count(legacy) != 1:
+        sys.exit("The source does not have one reviewed route-prefix comparison.")
+    source = source.replace(legacy, b"prefix_matches(target, ROUTE)")
+    helper_name = "byte-prefix.rs"
 elif port != "standard":
     sys.exit("Unknown Proof V1 source port.")
 
+if helper_name:
+    helper = (proof_dir / helper_name).read_bytes()
+    Path(helper_name).write_bytes(helper)
+    source += b"\n" + helper
+    if sha256(source).hexdigest() != pin["port_source_sha256"]:
+        sys.exit("The generated Rust differs from the reviewed Proof V1 port.")
+
 Path("guard.rs").write_bytes(source)
-print(pin["crate"], pin["elf_sha256"], "edit" if pin["edit"] else "no-edit", port)
+print(pin["crate"], pin["elf_sha256"], "edit" if pin["edit"] else "no-edit", helper_name)
 PYTHON
 )
-read -r crate elf capability port <<< "$candidate"
+read -r crate elf capability helper_name <<< "$candidate"
 cp -- "$proof_dir/abi-smoke.rs" .
 isolated=(
     bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL
@@ -105,9 +115,8 @@ fi
     abi-smoke.rs -o abi-smoke
 "${isolated[@]}" --ro-bind "$work/patch.bin" /work/patch.bin \
   --ro-bind "$work/abi-smoke" /work/abi-smoke --chdir /work /work/abi-smoke "$capability"
-if [[ $port == boundedWindows ]]; then
-    "${build[@]}" --edition=2024 --test bounded-window.rs -o bounded-window-test
-    "${isolated[@]}" --ro-bind "$work/bounded-window-test" /work/bounded-window-test \
-        /work/bounded-window-test
+if [[ -n $helper_name ]]; then
+    "${build[@]}" --edition=2024 --test "$helper_name" -o helper-test
+    "${isolated[@]}" --ro-bind "$work/helper-test" /work/helper-test /work/helper-test
 fi
 sha256sum guard.rs abi-smoke.rs

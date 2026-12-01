@@ -29,7 +29,7 @@ The model also proves continuation outside that condition and the absence
 of an edit decision. Each proof is bound to its reviewed Rust source.
 
 
-The [scoped body model](EdenBodyScan.lean) covers 44 filters that select
+The [scoped body model](EdenBodyScan.lean) covers 45 filters that select
 the request route before obtaining the original body. Each
 `proof/BodyScan.lean` binds the reviewed Rust source and its comparison mode.
 The proof covers immediate continuation outside the route, waiting on
@@ -38,7 +38,7 @@ available body. It proves that a positive match uses a complete window
 inside the observed bytes and that the guard issues no edit decision.
 The model takes the SDK observations and the policy literals as inputs.
 
-The [complete-body model](EdenCompleteScan.lean) covers 34 filters that
+The [complete-body model](EdenCompleteScan.lean) covers 37 filters that
 check completeness and obtain the original body before applying scope.
 The individual `proof/CompleteScan.lean` files identify the selected
 route or auxiliary marker test. Once the body is available, refusal
@@ -75,15 +75,17 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 46 complete-message
+The [original-region model](EdenRegionScan.lean) covers 72 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
 length checks, continuation on a policy miss and the absence of edit
 decisions. Each `proof/RegionScan.lean` identifies the reviewed Rust
-evaluator and its rule. Policy bytes are parameters of the model.
+evaluator and its rule. The model includes cross-region identifier
+comparison and preserves the accumulator rule's complete window bounds.
+Policy bytes are parameters of the model.
 
-The [ordered gate model](EdenEarlyScan.lean) covers ten guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 13 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
@@ -93,9 +95,13 @@ The immediate query scan produces the same decision for either completion bit.
 
 The bounded-window Proof V1 ports use a complete, nonempty signature width.
 The proofs cover continuation on an available empty body for CVE-2026-105134,
-CVE-2014-8361, CVE-2019-7256 and CVE-2023-39780, and on an empty target for
+CVE-2014-8361, CVE-2019-7256, CVE-2023-39780 and CVE-2025-28137, and on an empty target for
 CVE-2026-110447. The build check exercises the same Rust scanner on empty,
 short and mixed-case neutral inputs.
+
+The Proof V1 recipe for CVE-2020-36847 uses a local byte comparison for
+the route prefix. The build checks that the resulting ELF has no imports
+and tests prefix comparison against Rust's slice operation on neutral inputs.
 
 ## Replay
 

@@ -19,6 +19,8 @@ inductive Policy where
   | lineScopeValue (prefixes : List (List Nat)) (route qualifier label : List Nat)
       (signatures : List (List Nat))
   | querySignatures (exact folded : List (List Nat))
+  | routedQuery (route : List Nat) (signatures : List (List Nat))
+  | frameMarkerBody (route marker signature : List Nat)
 
 /-- Refuse when no declared case-folded signature appears in the frame. -/
 def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
@@ -29,7 +31,7 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   match policy with
   | .frameMarkers route _ _ _ | .frameField route _ _ _ =>
     (target head).map route.isPrefixOf
-  | .framePrefixBody route _ _ => some (route.isPrefixOf head)
+  | .framePrefixBody route _ _ | .frameMarkerBody route _ _ => some (route.isPrefixOf head)
   | .lineScopeBody route qualifier _ =>
     let line := head.takeWhile (· != 13)
     some (route.isPrefixOf line && containsSignature .exact line qualifier)
@@ -38,6 +40,8 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
     some (prefixes.any (fun candidate => candidate.isPrefixOf line) &&
       containsSignature .exact line route && containsSignature .exact line qualifier)
   | .querySignatures .. => (target head).map (fun _ => true)
+  | .routedQuery route _ =>
+    (target head).map fun bytes => route.isPrefixOf bytes && bytes.contains 63
 
 /-- The frame-field evaluator waits for completeness before selecting a route. -/
 def completesBeforeRoute : Policy → Bool
@@ -78,7 +82,9 @@ def select (policy : Policy) (input : Input) : Option Selection :=
       else match policy with
       | .frameMarkers .. | .frameField .. => .available input.head
       | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
-      | .querySignatures .. =>
+      | .frameMarkerBody _ marker _ =>
+        if containsSignature .exact input.head marker then observedBody input else .outsideScope
+      | .querySignatures .. | .routedQuery .. =>
         let bytes := (target input.head).getD []
         .available ((bytes.dropWhile (· != 63)).drop 1)
 
@@ -146,6 +152,8 @@ def check (policy : Policy) (bytes : List Nat) : Bool :=
       signatures.any (containsSignature .exact (bytes.drop (offset + label.length)))).getD false
   | .querySignatures exact folded =>
     exact.any (containsSignature .exact bytes) || folded.any (containsSignature .ignoreAsciiCase bytes)
+  | .routedQuery _ signatures => signatures.any (containsSignature .ignoreAsciiCase bytes)
+  | .frameMarkerBody _ _ signature => containsSignature .exact bytes signature
 
 /-- Each matching signature occupies a complete window in its selected region. -/
 def Refuses (policy : Policy) (bytes : List Nat) : Prop :=
@@ -166,6 +174,9 @@ def Refuses (policy : Policy) (bytes : List Nat) : Prop :=
   | .querySignatures exact folded =>
     (∃ signature, signature ∈ exact ∧ BoundedSignature .exact bytes signature) ∨
       ∃ signature, signature ∈ folded ∧ BoundedSignature .ignoreAsciiCase bytes signature
+  | .routedQuery _ signatures =>
+    ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase bytes signature
+  | .frameMarkerBody _ _ signature => BoundedSignature .exact bytes signature
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
 theorem checkExact (policy : Policy) (bytes : List Nat) :
@@ -192,6 +203,8 @@ theorem checkExact (policy : Policy) (bytes : List Nat) :
   | lineScopeValue prefixes route qualifier label signatures =>
     cases found : firstMatch .exact bytes label <;> simp [check, Refuses, found, containsSignatureExact]
   | querySignatures exact folded => simp [check, Refuses, containsSignatureExact]
+  | routedQuery route signatures => simp [check, Refuses, containsSignatureExact]
+  | frameMarkerBody route marker signature => simp [check, Refuses, containsSignatureExact]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=
