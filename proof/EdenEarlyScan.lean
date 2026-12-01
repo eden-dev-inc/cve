@@ -18,6 +18,7 @@ open EdenFormScan (EncodedPolicy encodedCheck encodedCheckExact EncodedMatch)
 open EdenHeaderFields (originCheck originCheckExact OriginMismatch)
 open EdenHeaderScan (equalFolded)
 open EdenScanLimits (RunPolicy RunMatch scanRunsFrom scanRunsExact peakFrom ReachesAbove peakFromExact)
+open EdenScanLimits (unpairedCheck unpairedCheckExact UnpairedMatch)
 
 /-- The source evaluator selects the original frame, first line or original body. -/
 inductive Policy where
@@ -46,6 +47,8 @@ inductive Policy where
   | routedBodyLimit (route : List Nat) (limit : Nat)
   | routedNestingLimit (route : List Nat) (limit : Nat)
   | allRoutedBody (route : List Nat) (signatures : List (List Nat))
+  | frameValueLimit (label decoration : List Nat) (limit : Nat)
+  | unpairedByteLimit (lead : Nat) (continues : Nat → Bool) (limit : Nat)
 
 /-- Refuse when no declared case-folded signature appears in the frame. -/
 def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
@@ -77,12 +80,13 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   | .decodedZones route _ | .domainStrings route _ => (target head).map (foldedPrefix route)
   | .encodedField rules => (target head).map rules.route.isPrefixOf
   | .originAgreement requestPrefix _ _ => some (requestPrefix.isPrefixOf (head.takeWhile (· != 13)))
+  | .frameValueLimit .. | .unpairedByteLimit .. => some true
 
 /-- Policies with completeness-first readiness wait before selecting a route. -/
 def completesBeforeRoute : Policy → Bool
   | .frameField .. | .qualifiedFrameAbsence .. | .decodedZones .. | .domainStrings .. |
       .encodedField .. | .originAgreement .. | .routedFoldedBody .. | .routedRuns .. |
-      .foldedFrameField .. => true
+      .foldedFrameField .. | .frameValueLimit .. | .unpairedByteLimit .. => true
   | _ => false
 
 /-- Only the target-query evaluator can finish without the completion signal. -/
@@ -118,8 +122,10 @@ def select (policy : Policy) (input : Input) : Option Selection :=
       else if requiresCompletion policy && !input.complete then .needMore
       else match policy with
       | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. | .originAgreement .. |
-          .foldedFrameField .. =>
+          .foldedFrameField .. | .frameValueLimit .. =>
         .available input.head
+      | .unpairedByteLimit lead continues limit =>
+        if unpairedCheck lead continues limit input.head then .available input.head else observedBody input
       | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
       | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. | .encodedField .. |
           .routedFoldedBody .. | .routedRuns .. | .routedBodyLimit .. | .routedNestingLimit .. |
@@ -232,6 +238,9 @@ def check (policy : Policy) (head bytes : List Nat) : Bool :=
   | .routedBodyLimit _ limit => decide (limit < bytes.length)
   | .routedNestingLimit _ limit => decide (limit < peakFrom 0 bytes)
   | .allRoutedBody _ signatures => signatures.all (containsSignature .ignoreAsciiCase bytes)
+  | .frameValueLimit label decoration limit =>
+    (fieldValue bytes label decoration).any fun value => decide (limit < value.length)
+  | .unpairedByteLimit lead continues limit => unpairedCheck lead continues limit bytes
 
 /-- The selected original region and, where declared, the target determine refusal. -/
 def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
@@ -279,6 +288,9 @@ def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
   | .routedNestingLimit _ limit => ReachesAbove limit 0 bytes
   | .allRoutedBody _ signatures =>
     ∀ signature ∈ signatures, BoundedSignature .ignoreAsciiCase bytes signature
+  | .frameValueLimit label decoration limit =>
+    ∃ value, fieldValue bytes label decoration = some value ∧ limit < value.length
+  | .unpairedByteLimit lead continues limit => UnpairedMatch lead continues limit bytes
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
 theorem checkExact (policy : Policy) (head bytes : List Nat) :
@@ -328,6 +340,9 @@ theorem checkExact (policy : Policy) (head bytes : List Nat) :
   | routedBodyLimit route limit => simp [check, Refuses]
   | routedNestingLimit route limit => simp [check, Refuses, peakFromExact]
   | allRoutedBody route signatures => simp [check, Refuses, containsSignatureExact]
+  | frameValueLimit label decoration limit =>
+    cases selected : fieldValue bytes label decoration <;> simp [check, Refuses, selected]
+  | unpairedByteLimit lead continues limit => simp [check, Refuses, unpairedCheckExact]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=
@@ -336,6 +351,14 @@ def evaluate (policy : Policy) (input : Input) : Option Decision :=
     | .needMore => .needMore
     | .outsideScope => .continue
     | .available bytes => if check policy input.head bytes then .refuse else .continue
+
+/-- A complete frame whose count reaches the limit refuses before any body observation. -/
+theorem frameLimitRefuses (lead : Nat) (continues : Nat → Bool) (limit count : Nat) (input : Input)
+    (ready : input.headers = .ready count) (complete : input.complete = true)
+    (matched : UnpairedMatch lead continues limit input.head) :
+    evaluate (.unpairedByteLimit lead continues limit) input = some .refuse := by
+  have detected := (unpairedCheckExact _ _ _ _).mpr matched
+  simp [evaluate, select, ready, complete, completesBeforeRoute, selectRoute, requiresCompletion, check, detected]
 
 /-- Refusal requires both a selected region and its exact scan predicate. -/
 def RefusalContract (policy : Policy) : Prop :=

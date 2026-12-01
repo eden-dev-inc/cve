@@ -76,6 +76,22 @@ elif port == "boundedDecodedWindows":
     stop = source.index(following, start)
     source = source[:start] + source[stop:]
     helper_name = "bounded-decoded-window.rs"
+elif port == "preferredField":
+    legacy = (
+        rb'    match find_value\(body, (?P<key>b"[^"\r\n]+"), 0\)\n'
+        rb'        \.or_else\(\|\| find_value\(head, (?P=key), 0\)\) \{\n'
+        rb'        Some\(\(s, e\)\) => value_is_attack\(&body\[s\.\.e\]\),\n'
+        rb'        None => false,\n'
+        rb'    \}'
+    )
+    replacement = (
+        rb'    preferred_field(body, head, |view| find_value(view, \g<key>, 0))'
+        rb'.is_some_and(value_is_attack)'
+    )
+    source, replaced = re.subn(legacy, replacement, source)
+    if replaced != 1:
+        sys.exit("The source does not have one reviewed fallback-field scan.")
+    helper_name = "preferred-field.rs"
 elif port == "qualifiedHeaderDeletion":
     opening = b"        let Some(at) = find_ignore_case(head, BYPASS) else {"
     closing = b"        Ok(Decision::Edit)\n"

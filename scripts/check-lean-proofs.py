@@ -51,6 +51,15 @@ NEXT_JS_SOURCE = "537f6229e2c9b7239e2a199a8c8421620f831b2b0177299736c8b5eee55f87
 HEADER_DELETION = "EdenHeaderDeletion"
 DECODED_MULTIPART = "CVE-2026-129015"
 DECODED_MULTIPART_PORT = "a1eba150ef40d630b783ff936f67b84a0f0bcbba3c28183a7b2a3dea62c32a50"
+PREFERRED_FIELD = "CVE-2026-130159"
+PREFERRED_FIELD_PORT = "b68c82078b71476a6b01679ffbaaa01feed54c03286f91606fb09db7c034762f"
+DEDICATED_DECISION_PROOFS = {
+    TOMCAT: "TomcatGuard",
+    LOG4J: "Redaction",
+    JENKINS: "JenkinsCliGuard",
+    CHECK_POINT: "QueryGuard",
+    NEXT_JS: "HeaderDeletion",
+}
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
     "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
@@ -207,6 +216,17 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-92738": ("shortTargetMethodMissing", "77982b380e6ad5b9250b27d1f2053acf0e0039bda854b3c315b8b29827e7b3ad"),
+    "CVE-2026-130159": ("preferredValue", "aa1b370d1c6521ed39fdd21832cd407529c1d76c66452f338b0e4490134c29af"),
+    "CVE-2026-82102": ("bodyQualifiedRegions", "7f77a1f9d34dcb0722e4fd2c8fa450db2ef07ce5a8b16a2961480d7d2405ad86"),
+    "CVE-2026-127214": ("quotedBodyMarker", "257c7b991a00129c9459e1e40bde1ba18647ff23fc18caebc9bb02c6bbe09e80"),
+    "CVE-2026-128125": ("cookieLimits", "3180850542b4e6a1ac8736a86a21bcfcf397c39fcbd70abe6b5f852290adca99"),
+    "CVE-2026-128119": ("twoRequiredBodyMarkers", "f252782922e23cc93f6ccd54176817eaba00e4a5ae408a7f88d8b56aa431a976"),
+    "CVE-2026-129180": ("suffixQualifiedRegions", "b65568a2c9e7726983a66a93e28f7e7de1bb4cdec1b76e797e632ed90e17ca84"),
+    "CVE-2026-110194": ("bodyQualifiedRegions", "51e44189fcd68d638c9c3dfbbe5eb9b1b3f74619546c7e7f0d5bbfc5861a2cda"),
+    "CVE-2026-127217": ("qualifiedBodyValue", "80cc3cd23f272e504f7f57ec07f9bbe28ccdc89186fb0b08c17b1efec597b3e7"),
+    "CVE-2026-110178": ("methodBodyMissing", "244bcb43f395d3a78c52ef55f338382599f59098402cf43958bbed6fec540746"),
+    "CVE-2026-129259": ("bodyOnly", "9efe1e4ccc1b2d998929347c91533815a44140f58c84c03133046e85cb0ee583"),
     "CVE-2026-129015": ("decodedMultipart", "297a9154133031a39bb27e93d2e72547a9d7c9b477b94871a400b36964a50163"),
     "CVE-2026-40383": ("targetMarkerTarget", "d107622de1bba9bd5cca6f3a678dc30da0664d3088bf2e088a4ce46ab377e8a7"),
     "CVE-2026-41084": ("fieldConsistency", "f0fd1c19ac75f024f24e3eadc4668b1f83b969bd3cc9eeb53f2b357883604b6d"),
@@ -346,6 +366,38 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "shortTargetMethodMissing": (
+        "(route marker verb name : List Nat)", "route marker verb name",
+        ".shortTargetMethodMissing route marker verb name",
+    ),
+    "preferredValue": ("(rules : EdenFormScan.PreferredPolicy)", "rules", ".preferredValue rules"),
+    "bodyQualifiedRegions": (
+        "(route : List Nat) (qualifiers signatures : List (List Nat))", "route qualifiers signatures",
+        ".bodyQualifiedRegions route qualifiers signatures",
+    ),
+    "quotedBodyMarker": (
+        "(route : List Nat) (labels : List (List Nat)) (marker : Nat)", "route labels marker",
+        ".quotedBodyMarker route labels marker",
+    ),
+    "cookieLimits": (
+        "(name : List Nat) (maxAssignments maxBytes : Nat)", "name maxAssignments maxBytes",
+        ".cookieLimits name maxAssignments maxBytes",
+    ),
+    "twoRequiredBodyMarkers": (
+        "(route first second : List Nat)", "route first second", ".prefixAndBodyMarker route first [second]",
+    ),
+    "suffixQualifiedRegions": (
+        "(route qualifier : List Nat) (signatures : List (List Nat))", "route qualifier signatures",
+        ".suffixQualifiedRegions route qualifier signatures",
+    ),
+    "qualifiedBodyValue": (
+        "(route qualifier label allowed : List Nat) (signatures : List (List Nat))",
+        "route qualifier label allowed signatures", ".qualifiedBodyValue route qualifier label allowed signatures",
+    ),
+    "methodBodyMissing": (
+        "(route name : List Nat) (methods signatures : List (List Nat))", "route name methods signatures",
+        ".methodBodyMissing route name methods signatures",
+    ),
     "decodedMultipart": ("(rules : EdenMultipartDecoded.Policy)", "rules", ".decodedMultipart rules"),
     "bodyOriginPrefixMismatch": (
         "(route marker name prefixBytes : List Nat)", "route marker name prefixBytes",
@@ -605,6 +657,11 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-119302": ("routedQuery", "98b074e0df2089dffa45a584e3d8aa521cbd4dfc43cd816ed86e80505cc75565"),
+    "CVE-2026-9767": ("routedQuery", "b97f05375d20012b0b83175c6ceea7ed2c661f186de0b0014f0e7e45cc97d72a"),
+    "CVE-2026-109163": ("frameValueLimit", "46099c56dc1ca42c5ebe33541b3d83732c2c6666866e7e392027715229826607"),
+    "CVE-2026-123659": ("routedQuery", "7eb11d7da43b4d70795c20b207bd5d1d2e54db45e4315cde24a15943bd6866bf"),
+    "GHSA-34m4-m9fh-gqp5": ("unpairedByteLimit", "d74ff3358cd70a35df8a12b2dbd59cda693428c083203d032082534913c9ec0f"),
     "CVE-2026-63655": ("routedBodyLimit", "4cb04345bb9fb0451dfb19db4fbf97dc47b43fa06f45b1071272ce1cf5b3c0a5"),
     "CVE-2026-77604": ("allRoutedBody", "12259b11f7fa75af023b0e1ed8781f9d02d0084c44e4de14ee181e933a68f081"),
     "CVE-2026-96651": ("routedQuery", "e945eb654e507d93bb46c668547ac37e1a7e1a5399c26a44410e0ac843fb5f9b"),
@@ -642,6 +699,13 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "frameValueLimit": (
+        "(label decoration : List Nat) (limit : Nat)", "label decoration limit", ".frameValueLimit label decoration limit",
+    ),
+    "unpairedByteLimit": (
+        "(lead : Nat) (continues : Nat → Bool) (limit : Nat)", "lead continues limit",
+        ".unpairedByteLimit lead continues limit",
+    ),
     "allRoutedBody": (
         "(route : List Nat) (signatures : List (List Nat))", "route signatures",
         ".allRoutedBody route signatures",
@@ -738,7 +802,7 @@ EARLY_SCAN_THEOREMS = {
 }
 COMPLETENESS_FIRST_EARLY_RULES = {
     "decodedZones", "domainStrings", "qualifiedFrameAbsence", "encodedField", "originAgreement", "routedFoldedBody",
-    "routedRuns", "foldedFrameField",
+    "routedRuns", "foldedFrameField", "frameValueLimit", "unpairedByteLimit",
 }
 
 
@@ -906,6 +970,11 @@ def region_scan_proof(advisory, adapter, digest, write):
             "\n\n/-- SHA-256 of the generated Proof V1 source with the bounded decoded matcher. -/\n"
             f'def portSourceSha256 : String := "{DECODED_MULTIPART_PORT}"'
         )
+    elif advisory == PREFERRED_FIELD:
+        extra = (
+            "\n\n/-- SHA-256 of the generated Proof V1 source using original field coordinates. -/\n"
+            f'def portSourceSha256 : String := "{PREFERRED_FIELD_PORT}"'
+        )
     empty_rule = WINDOW_SCAN_PORTS.get(advisory)
     if empty_rule == "scopedTargetEmpty":
         parameters, arguments, _ = specification
@@ -953,6 +1022,16 @@ def early_scan_proof(advisory, adapter, digest, write):
             f"    (ready : input.headers = .ready count) (incomplete : input.complete = false) :\n"
             f"    {EARLY_SCAN}.evaluate (policy {arguments}) input = some .needMore :=\n"
             f"  {EARLY_SCAN}.completenessFirstWaits (policy {arguments}) input count ready incomplete rfl"
+        )
+    if rule == "unpairedByteLimit":
+        extra += (
+            "\n\n/-- A matching complete frame refuses even when the body is unavailable. -/\n"
+            "theorem frameRefusesBeforeBody (lead : Nat) (continues : Nat → Bool) (limit count : Nat)\n"
+            f"    (input : {BODY_SCAN}.Input) (ready : input.headers = .ready count)\n"
+            "    (complete : input.complete = true)\n"
+            "    (matched : EdenScanLimits.UnpairedMatch lead continues limit input.head) :\n"
+            f"    {EARLY_SCAN}.evaluate (policy lead continues limit) input = some .refuse :=\n"
+            f"  {EARLY_SCAN}.frameLimitRefuses lead continues limit count input ready complete matched"
         )
     return policy_scan_proof(advisory, adapter, digest, write, EARLY_SCAN, "EarlyScan",
                              specification, EARLY_SCAN_THEOREMS, extra)
@@ -1051,6 +1130,15 @@ def source_proofs(write):
                     or candidate.get("edit") is not False
                 ):
                     raise ValueError("multipart proof requires the pinned bounded decoded-window port")
+            if advisory == PREFERRED_FIELD:
+                candidate = candidates.get(advisory, {})
+                if (
+                    candidate.get("source_sha256") != digest
+                    or candidate.get("port") != "preferredField"
+                    or candidate.get("port_source_sha256") != PREFERRED_FIELD_PORT
+                    or candidate.get("edit") is not False
+                ):
+                    raise ValueError("preferred field proof requires the pinned original-view port")
             if advisory in WINDOW_SCAN_PORTS:
                 candidate = candidates.get(advisory, {})
                 if (
@@ -1059,9 +1147,18 @@ def source_proofs(write):
                     or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
                 ):
                     raise ValueError("empty-region theorem requires the source-bound bounded-window Proof V1 port")
+            decision_count = 0
+            dedicated = DEDICATED_DECISION_PROOFS.get(advisory)
+            if dedicated is not None:
+                if not (source.parent.parent / "proof" / f"{dedicated}.lean").is_file():
+                    raise ValueError("dedicated Lean decision or effect proof is missing")
+                decision_count += 1
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
                 if advisory in sources:
                     decisions[model].append(bind(advisory, source.parent.parent, digest, write))
+                    decision_count += 1
+            if decision_count != 1:
+                raise ValueError(f"expected one primary decision or effect proof, found {decision_count}")
             namespace = advisory.replace("-", "_")
             body = (
                 f"namespace {namespace}\n\n"
@@ -1202,6 +1299,14 @@ def audit_reports(proofs, decisions):
         "EdenScanLimits.peakFromBound": quotient,
         "EdenRegionScan.decodedValuesExact": extensionality,
         "EdenRegionScan.headerSuffixBound": quotient,
+        "EdenFormScan.preferredFieldExact": extensionality,
+        "EdenFormScan.preferredFieldBound": classical,
+        "EdenFormScan.preferredCheckExact": classical,
+        "EdenScanLimits.countUnpairedBound": classical,
+        "EdenScanLimits.unpairedCheckExact": extensionality,
+        "EdenRegionScan.cookieAssignmentsBound": classical,
+        "EdenEarlyScan.frameLimitRefuses": quotient,
+        "GHSA_34m4_m9fh_gqp5.frameRefusesBeforeBody": quotient,
         "CVE_2026_21589.completionIndependent": quotient,
     })
     for advisory, (rule, _) in EARLY_SCAN_SOURCES.items():
@@ -1331,6 +1436,7 @@ def main():
         for model, group in decisions.items():
             label = DECISION_MODELS[model][3]
             print(f"Checked {len(group)} {label} decision proof bindings.")
+        print(f"Checked decision or effect proof coverage for all {len(proofs)} inventoried advisories.")
         if args.lean_bin is not None:
             replay(args.lean_bin.resolve(), proofs, decisions)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:

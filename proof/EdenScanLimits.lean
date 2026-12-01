@@ -1,5 +1,5 @@
 prelude
-import EdenBodyScan
+import EdenDecodedScan
 
 /-! Bounds for byte runs and nesting in a single original region. -/
 
@@ -142,5 +142,45 @@ theorem peakFromBound (depth : Nat) (bytes : List Nat) : peakFrom depth bytes �
     have one := nestingStepBound depth first
     simp [peakFrom]
     omega
+
+/-- Count unmatched lead bytes while respecting a paired continuation byte. -/
+def countUnpaired (lead : Nat) (continues : Nat → Bool) : Bool → List Nat → Nat
+  | pending, [] => if pending then 1 else 0
+  | pending, byte :: rest =>
+    if pending && continues byte then countUnpaired lead continues false rest
+    else
+      (if pending then 1 else 0) + countUnpaired lead continues (byte == lead) rest
+
+/-- Every count comes from a supplied original byte or the one pending lead. -/
+theorem countUnpairedBound (lead : Nat) (continues : Nat → Bool) (pending : Bool) (bytes : List Nat) :
+    countUnpaired lead continues pending bytes ≤ bytes.length + (if pending then 1 else 0) := by
+  induction bytes generalizing pending with
+  | nil => simp [countUnpaired]
+  | cons byte rest earlier =>
+    have clear := earlier false
+    have set := earlier true
+    by_cases same : byte = lead
+    · subst byte
+      cases pending <;> cases continuation : continues lead <;>
+        simp [countUnpaired, continuation] at * <;> omega
+    · have marked : (byte == lead) = false := by
+        cases choice : (byte == lead) <;> simp_all
+      cases pending <;> cases continuation : continues byte <;>
+        simp [countUnpaired, continuation, marked] at * <;> omega
+
+/-- Inspect the raw and once-decoded original views independently. -/
+def unpairedCheck (lead : Nat) (continues : Nat → Bool) (limit : Nat) (bytes : List Nat) : Bool :=
+  decide (limit ≤ countUnpaired lead continues false bytes) ||
+    decide (limit ≤ countUnpaired lead continues false (EdenDecodedScan.decode bytes))
+
+/-- Refusal requires the threshold in either the raw or decoded byte view. -/
+def UnpairedMatch (lead : Nat) (continues : Nat → Bool) (limit : Nat) (bytes : List Nat) : Prop :=
+  limit ≤ countUnpaired lead continues false bytes ∨
+    limit ≤ countUnpaired lead continues false (EdenDecodedScan.decode bytes)
+
+/-- The raw and decoded checks implement the independent threshold conditions. -/
+theorem unpairedCheckExact (lead : Nat) (continues : Nat → Bool) (limit : Nat) (bytes : List Nat) :
+    unpairedCheck lead continues limit bytes = true ↔ UnpairedMatch lead continues limit bytes := by
+  simp [unpairedCheck, UnpairedMatch]
 
 end EdenScanLimits

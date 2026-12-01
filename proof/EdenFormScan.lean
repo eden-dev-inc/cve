@@ -426,4 +426,80 @@ theorem encodedCheckExact (rules : EncodedPolicy) (region : List Nat) :
     encodedCheck rules region = true ↔ EncodedMatch rules region := by
   simp [encodedCheck, EncodedMatch]
 
+/-- The body has precedence. Each selected value remains in the region that supplied it. -/
+def preferredField (name head body : List Nat) : Option Field :=
+  (firstField ⟨name, .foldedEdge⟩ body 0).orElse
+    (fun _ => firstField ⟨name, .foldedEdge⟩ head 0)
+
+/-- A successful fallback requires that the primary region supplied no field. -/
+def PreferredOriginal (name head body : List Nat) (field : Field) : Prop :=
+  firstField ⟨name, .foldedEdge⟩ body 0 = some field ∨
+    (firstField ⟨name, .foldedEdge⟩ body 0 = none ∧
+      firstField ⟨name, .foldedEdge⟩ head 0 = some field)
+
+/-- The selected original field obeys its declared source precedence. -/
+theorem preferredFieldExact (name head body : List Nat) (field : Field) :
+    preferredField name head body = some field ↔ PreferredOriginal name head body field := by
+  cases found : firstField ⟨name, .foldedEdge⟩ body 0 <;>
+    simp [preferredField, PreferredOriginal, found]
+
+/-- Either the body or the original frame supplies a bounded value in its own coordinates. -/
+theorem preferredFieldBound (name head body : List Nat) (field : Field)
+    (found : PreferredOriginal name head body field) :
+    field.start + field.value.length ≤ body.length ∨ field.start + field.value.length ≤ head.length := by
+  rcases found with primary | ⟨_, fallback⟩
+  · exact .inl (firstFieldBound ⟨name, .foldedEdge⟩ body 0 field primary)
+  · exact .inr (firstFieldBound ⟨name, .foldedEdge⟩ head 0 field fallback)
+
+/-- The qualified single-field policy supplies the bytes and predicates from the reviewed source. -/
+structure PreferredPolicy where
+  /-- Folded target route prefix. -/
+  route : List Nat
+  /-- First route discriminator name and expected value. -/
+  first : List Nat × List Nat
+  /-- Second route discriminator name and expected value. -/
+  second : List Nat × List Nat
+  /-- Field resolved against the body or original frame. -/
+  name : List Nat
+  /-- Classify the first decoded byte. -/
+  leading : Nat → Bool
+  /-- Classify a complete three-byte decoded window. -/
+  triple : Nat → Nat → Nat → Bool
+  /-- Classify the final two bytes and the preceding byte, if present. -/
+  ending : Option Nat → Nat → Nat → Bool
+
+/-- Inspect only complete three-byte windows and advance one decoded byte at a time. -/
+def scansTriples (classify : Nat → Nat → Nat → Bool) : List Nat → Bool
+  | first :: next@(second :: third :: _) => classify first second third || scansTriples classify next
+  | _ => false
+
+/-- Apply the value predicate to the bounded decoding used by the source evaluator. -/
+def preferredValueRejected (rules : PreferredPolicy) (value : List Nat) : Bool :=
+  let bytes := (decode value).take 256
+  bytes.head?.any rules.leading || scansTriples rules.triple bytes ||
+    match bytes.reverse with
+    | last :: prior :: earlier => rules.ending earlier.head? prior last
+    | _ => false
+
+/-- Both discriminators are independent of the body-first value selection. -/
+def preferredCheck (rules : PreferredPolicy) (head body : List Nat) : Bool :=
+  foldedPrefix rules.route (formTarget head) &&
+    discriminatorIn rules.first.1 rules.first.2 head body &&
+    discriminatorIn rules.second.1 rules.second.2 head body &&
+    (preferredField rules.name head body).any (fun field => preferredValueRejected rules field.value)
+
+/-- Refusal requires the qualified route, two discriminators and the selected original field. -/
+def PreferredMatch (rules : PreferredPolicy) (head body : List Nat) : Prop :=
+  normalized .ignoreAsciiCase rules.route <+: normalized .ignoreAsciiCase (formTarget head) ∧
+    (discriminator rules.first.1 rules.first.2 head = true ∨ discriminator rules.first.1 rules.first.2 body = true) ∧
+    (discriminator rules.second.1 rules.second.2 head = true ∨ discriminator rules.second.1 rules.second.2 body = true) ∧
+    ∃ field, PreferredOriginal rules.name head body field ∧ preferredValueRejected rules field.value = true
+
+/-- The executable check implements the source-preserving decision condition. -/
+theorem preferredCheckExact (rules : PreferredPolicy) (head body : List Nat) :
+    preferredCheck rules head body = true ↔ PreferredMatch rules head body := by
+  simp only [preferredCheck, PreferredMatch, Bool.and_eq_true, foldedPrefixExact,
+    discriminatorIn, Bool.or_eq_true, and_assoc, ← preferredFieldExact]
+  cases found : preferredField rules.name head body <;> simp
+
 end EdenFormScan

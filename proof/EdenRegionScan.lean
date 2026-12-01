@@ -193,6 +193,14 @@ inductive Policy where
   | decodedMultipart (rules : EdenMultipartDecoded.Policy)
   | bodyOriginPrefixMismatch (route marker name prefixBytes : List Nat)
   | prefixedHeaderValue (route name : List Nat) (choices : List (List Nat))
+  | shortTargetMethodMissing (route marker verb name : List Nat)
+  | preferredValue (rules : EdenFormScan.PreferredPolicy)
+  | bodyQualifiedRegions (route : List Nat) (qualifiers signatures : List (List Nat))
+  | quotedBodyMarker (route : List Nat) (labels : List (List Nat)) (marker : Nat)
+  | cookieLimits (name : List Nat) (maxAssignments maxBytes : Nat)
+  | suffixQualifiedRegions (route qualifier : List Nat) (signatures : List (List Nat))
+  | qualifiedBodyValue (route qualifier label allowed : List Nat) (signatures : List (List Nat))
+  | methodBodyMissing (route name : List Nat) (methods signatures : List (List Nat))
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -298,6 +306,30 @@ theorem headerSuffixBound (name label arrived suffix : List Nat)
       subst suffix
       simp only [List.length_drop]
       exact ⟨value, offset, rfl, labelAt, by omega⟩
+
+/-- Select bytes after the first complete label, provided its closing quote exists. -/
+def quotedBodyValue (label body : List Nat) : Option (List Nat) := do
+  let remainder ← EdenMultipart.labelTail body label
+  if remainder.contains 39 then some (remainder.takeWhile (· != 39)) else none
+
+/-- Count one assignment per cookie segment in the selected original value. -/
+def cookieAssignments : Bool → List Nat → Nat
+  | _, [] => 0
+  | assigned, byte :: rest =>
+    if byte == 61 then (if assigned then 0 else 1) + cookieAssignments true rest
+    else cookieAssignments (assigned && byte != 59) rest
+
+/-- The assignment count cannot exceed the original header byte count. -/
+theorem cookieAssignmentsBound (assigned : Bool) (bytes : List Nat) :
+    cookieAssignments assigned bytes ≤ bytes.length := by
+  induction bytes generalizing assigned with
+  | nil => simp [cookieAssignments]
+  | cons byte rest earlier =>
+    have pending := earlier true
+    have continued := earlier (assigned && byte != 59)
+    by_cases equalSign : byte = 61
+    · cases assigned <;> simp [cookieAssignments, equalSign] <;> omega
+    · simpa [cookieAssignments, equalSign] using Nat.le_trans continued (Nat.le_succ rest.length)
 
 /-- Use independent original slices for every configured signature check. -/
 def check (policy : Policy) (arrived body : List Nat) : Bool :=
@@ -461,6 +493,30 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
   | .prefixedHeaderValue route name choices =>
     route.isPrefixOf bytes &&
       (lookup name (headers arrived)).any (fun value => choices.any (fun candidate => foldedPrefix candidate value))
+  | .shortTargetMethodMissing route marker verb name =>
+    let short := bytes.takeWhile (· != 32)
+    route.isPrefixOf short && containsSignature .ignoreAsciiCase short marker &&
+      equalFolded (method arrived) verb && (lookup name (headers arrived)).isNone
+  | .preferredValue rules => EdenFormScan.preferredCheck rules arrived body
+  | .bodyQualifiedRegions route qualifiers signatures =>
+    route.isPrefixOf bytes && qualifiers.any (containsSignature .ignoreAsciiCase body) &&
+      anyRegion signatures bytes body
+  | .quotedBodyMarker route labels marker =>
+    route.isPrefixOf bytes && labels.any (fun label =>
+      (quotedBodyValue label body).any (fun value => value.contains marker))
+  | .cookieLimits name maxAssignments maxBytes =>
+    (lookup name (headers arrived)).any (fun value =>
+      decide (maxAssignments < cookieAssignments false value) || decide (maxBytes < value.length))
+  | .suffixQualifiedRegions route qualifier signatures =>
+    route.isSuffixOf (path bytes) && anyRegion [qualifier] bytes body && anyRegion signatures bytes body
+  | .qualifiedBodyValue route qualifier label allowed signatures =>
+    route.isPrefixOf bytes && containsSignature .ignoreAsciiCase body qualifier &&
+      (locatedValue body label false).any (fun value =>
+        signatures.any (containsSignature .ignoreAsciiCase value) &&
+          !containsSignature .ignoreAsciiCase value allowed)
+  | .methodBodyMissing route name methods signatures =>
+    route.isPrefixOf bytes && methods.any (equalFolded (method arrived)) &&
+      (lookup name (headers arrived)).isNone && signatures.any (containsSignature .ignoreAsciiCase body)
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -636,13 +692,38 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
     route <+: bytes ∧ ∃ value, lookup name (headers arrived) = some value ∧
       ∃ candidate, candidate ∈ choices ∧ normalized .ignoreAsciiCase candidate <+:
         normalized .ignoreAsciiCase value
+  | .shortTargetMethodMissing route marker verb name =>
+    let short := bytes.takeWhile (· != 32)
+    route <+: short ∧ BoundedSignature .ignoreAsciiCase short marker ∧
+      equalFolded (method arrived) verb = true ∧ lookup name (headers arrived) = none
+  | .preferredValue rules => EdenFormScan.PreferredMatch rules arrived body
+  | .bodyQualifiedRegions route qualifiers signatures =>
+    route <+: bytes ∧ (∃ qualifier, qualifier ∈ qualifiers ∧ BoundedSignature .ignoreAsciiCase body qualifier) ∧
+      RegionMatch signatures bytes body
+  | .quotedBodyMarker route labels marker =>
+    route <+: bytes ∧ ∃ label, label ∈ labels ∧ ∃ value, quotedBodyValue label body = some value ∧ marker ∈ value
+  | .cookieLimits name maxAssignments maxBytes =>
+    ∃ value, lookup name (headers arrived) = some value ∧
+      (maxAssignments < cookieAssignments false value ∨ maxBytes < value.length)
+  | .suffixQualifiedRegions route qualifier signatures =>
+    route <:+ path bytes ∧ RegionMatch [qualifier] bytes body ∧ RegionMatch signatures bytes body
+  | .qualifiedBodyValue route qualifier label allowed signatures =>
+    route <+: bytes ∧ BoundedSignature .ignoreAsciiCase body qualifier ∧
+      ∃ value, locatedValue body label false = some value ∧
+        (∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase value signature) ∧
+        ¬ BoundedSignature .ignoreAsciiCase value allowed
+  | .methodBodyMissing route name methods signatures =>
+    route <+: bytes ∧ (∃ verb, verb ∈ methods ∧ equalFolded (method arrived) verb = true) ∧
+      lookup name (headers arrived) = none ∧
+      ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact,
     anyRegionExact, accumulatorExact, priorityCheckExact, operandCheckExact, anyOverlong,
-    anyOverlongExact, decodedValuesExact, EdenMultipartDecoded.checkExact, and_assoc]
+    anyOverlongExact, decodedValuesExact, EdenMultipartDecoded.checkExact, EdenFormScan.preferredCheckExact,
+    and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
   case missingHeaders route verb names =>
@@ -676,6 +757,15 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases prefixBytes.isPrefixOf value <;> simp
   case prefixedHeaderValue route name choices =>
     cases lookup name (headers arrived) <;> simp [foldedPrefixExact]
+  case quotedBodyMarker route labels marker =>
+    intro _
+    apply exists_congr
+    intro label
+    cases quotedBodyValue label body <;> simp
+  case cookieLimits name maxAssignments maxBytes =>
+    cases lookup name (headers arrived) <;> simp
+  case qualifiedBodyValue route qualifier label allowed signatures =>
+    cases locatedValue body label false <;> simp
   case pathHostPrefix route qualifier name allowed =>
     intro _ _
     let value := (lookup name (headers arrived)).getD []

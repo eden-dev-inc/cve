@@ -1,7 +1,9 @@
 # Catalogue Lean proofs
 
-Each inventoried HTTP filter has a `proof/RequestReadiness.lean` theorem for
-the evaluator in its pinned Rust source. Before reaching request policy,
+Each of the 300 inventoried HTTP filters has a decision or effect proof and a
+`proof/RequestReadiness.lean` theorem for the evaluator in its pinned Rust source.
+The checker requires one primary decision or effect proof per advisory.
+Before reaching request policy,
 unavailable header counts produce a failure and pending header counts
 produce `NeedMore`. Where the evaluator waits for message completeness
 immediately after the header count, the theorem also covers that wait.
@@ -83,7 +85,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 129 complete-message
+The [original-region model](EdenRegionScan.lean) covers 140 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -110,7 +112,7 @@ same part. Its Proof V1 matcher reads one decoded byte at a time from a
 bounded original slice. The build validates the generated source digest and
 tests short and complete decoded windows with neutral data.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 35 guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 40 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
@@ -144,6 +146,11 @@ operand and tie rejection to a selected value. The encoded-field guard checks
 the route before reading the body and examines each field with fresh decoder
 and recognizer state. The models take the source policy bytes and byte
 predicates as parameters.
+
+The Proof V1 port for CVE-2026-130159 borrows a selected field from the same
+original view that supplied its range. The Lean model proves the body-first
+selection and bounds the selected value in that view. The native helper tests
+cover primary selection, fallback and invalid coordinates.
 
 The bounded-window Proof V1 ports use a complete, nonempty signature width.
 The proofs cover continuation on an available empty body for CVE-2026-105134,
