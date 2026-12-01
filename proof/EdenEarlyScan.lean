@@ -1,5 +1,6 @@
 prelude
 import EdenBodyScan
+import EdenDecodedScan
 
 /-! Request decisions whose route and readiness checks precede the final scan. -/
 
@@ -8,6 +9,8 @@ namespace EdenEarlyScan
 open EdenTargetScan (Decision target)
 open EdenBodyScan (Input Comparison containsSignature containsSignatureExact BoundedSignature
   normalized normalizedLength readBody)
+open EdenDecodedScan (DecodedPolicy foldedPrefix decode scanDecoded scanDecodedExact Rejected
+  domainText domainTextExact AcceptedText)
 
 /-- The source evaluator selects the original frame, first line or original body. -/
 inductive Policy where
@@ -24,6 +27,9 @@ inductive Policy where
   | frameAndBody (route : List Nat) (frameSignatures bodySignatures : List (List Nat))
   | absentFrameAndBody (route frameMarker : List Nat) (signatures : List (List Nat))
   | targetValuePrefix (route label signature : List Nat)
+  | qualifiedFrameAbsence (route qualifier marker : List Nat)
+  | decodedZones (route : List Nat) (rules : DecodedPolicy)
+  | domainStrings (route : List Nat) (accepts : Nat → Bool)
 
 /-- Refuse when no declared case-folded signature appears in the frame. -/
 def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
@@ -46,10 +52,14 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   | .querySignatures .. => (target head).map (fun _ => true)
   | .routedQuery route _ =>
     (target head).map fun bytes => route.isPrefixOf bytes && bytes.contains 63
+  | .qualifiedFrameAbsence route qualifier _ =>
+    (target head).map fun bytes =>
+      route.isPrefixOf bytes && containsSignature .ignoreAsciiCase bytes qualifier
+  | .decodedZones route _ | .domainStrings route _ => (target head).map (foldedPrefix route)
 
-/-- The frame-field evaluator waits for completeness before selecting a route. -/
+/-- Policies with completeness-first readiness wait before selecting a route. -/
 def completesBeforeRoute : Policy → Bool
-  | .frameField .. => true
+  | .frameField .. | .qualifiedFrameAbsence .. | .decodedZones .. | .domainStrings .. => true
   | _ => false
 
 /-- Only the target-query evaluator can finish without the completion signal. -/
@@ -84,9 +94,9 @@ def select (policy : Policy) (input : Input) : Option Selection :=
       if !inScope then .outsideScope
       else if requiresCompletion policy && !input.complete then .needMore
       else match policy with
-      | .frameMarkers .. | .frameField .. => .available input.head
+      | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. => .available input.head
       | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
-      | .targetValuePrefix .. => observedBody input
+      | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. => observedBody input
       | .frameAndBody _ frameSignatures _ =>
         match observedBody input with
         | .available body =>
@@ -153,8 +163,8 @@ def fieldValue (frame label decoration : List Nat) : Option (List Nat) :=
     let bytes := fieldLine ((frame.drop (offset + label.length)).dropWhile isSpace)
     if decoration.isPrefixOf bytes then bytes.drop decoration.length else bytes
 
-/-- The scan checks exactly the policy predicate in the selected original bytes. -/
-def check (policy : Policy) (bytes : List Nat) : Bool :=
+/-- Inspect the selected region, using the original target separately when declared. -/
+def check (policy : Policy) (head bytes : List Nat) : Bool :=
   match policy with
   | .frameMarkers _ comparison refuseOnMatch signatures =>
     if refuseOnMatch then signatures.any (containsSignature comparison bytes)
@@ -176,9 +186,14 @@ def check (policy : Policy) (bytes : List Nat) : Bool :=
   | .targetValuePrefix _ label signature =>
     ((firstMatch .exact bytes label).map fun offset =>
       signature.isPrefixOf (bytes.drop (offset + label.length))).getD false
+  | .qualifiedFrameAbsence _ _ marker => !containsSignature .ignoreAsciiCase bytes marker
+  | .decodedZones _ rules =>
+    scanDecoded rules false (decode ((target head).getD [])) ||
+      scanDecoded rules false (decode bytes)
+  | .domainStrings _ accepts => !domainText accepts false bytes
 
-/-- Each matching signature occupies a complete window in its selected region. -/
-def Refuses (policy : Policy) (bytes : List Nat) : Prop :=
+/-- The selected original region and, where declared, the target determine refusal. -/
+def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
   match policy with
   | .frameMarkers _ comparison refuseOnMatch signatures =>
     if refuseOnMatch then ∃ signature, signature ∈ signatures ∧ BoundedSignature comparison bytes signature
@@ -204,10 +219,15 @@ def Refuses (policy : Policy) (bytes : List Nat) : Prop :=
   | .targetValuePrefix _ label signature =>
     ∃ offset, firstMatch .exact bytes label = some offset ∧
       signature <+: bytes.drop (offset + label.length)
+  | .qualifiedFrameAbsence _ _ marker => ¬ BoundedSignature .ignoreAsciiCase bytes marker
+  | .decodedZones _ rules =>
+    Rejected rules false (decode ((target head).getD [])) ∨
+      Rejected rules false (decode bytes)
+  | .domainStrings _ accepts => ¬ AcceptedText accepts false bytes
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
-theorem checkExact (policy : Policy) (bytes : List Nat) :
-    check policy bytes = true ↔ Refuses policy bytes := by
+theorem checkExact (policy : Policy) (head bytes : List Nat) :
+    check policy head bytes = true ↔ Refuses policy head bytes := by
   cases policy with
   | frameMarkers route comparison refuseOnMatch signatures =>
     cases refuseOnMatch with
@@ -236,6 +256,13 @@ theorem checkExact (policy : Policy) (bytes : List Nat) :
   | absentFrameAndBody route marker signatures => simp [check, Refuses, containsSignatureExact]
   | targetValuePrefix route label signature =>
     cases found : firstMatch .exact bytes label <;> simp [check, Refuses, found]
+  | qualifiedFrameAbsence route qualifier marker =>
+    cases found : containsSignature .ignoreAsciiCase bytes marker <;>
+      simp [check, Refuses, ← containsSignatureExact, found]
+  | decodedZones route rules => simp [check, Refuses, scanDecodedExact]
+  | domainStrings route accepts =>
+    cases wellShaped : domainText accepts false bytes <;>
+      simp [check, Refuses, ← domainTextExact, wellShaped]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=
@@ -243,12 +270,12 @@ def evaluate (policy : Policy) (input : Input) : Option Decision :=
     | .failure => .failure
     | .needMore => .needMore
     | .outsideScope => .continue
-    | .available bytes => if check policy bytes then .refuse else .continue
+    | .available bytes => if check policy input.head bytes then .refuse else .continue
 
 /-- Refusal requires both a selected region and its exact scan predicate. -/
 def RefusalContract (policy : Policy) : Prop :=
   ∀ input, evaluate policy input = some .refuse ↔
-    ∃ bytes, select policy input = some (.available bytes) ∧ Refuses policy bytes
+    ∃ bytes, select policy input = some (.available bytes) ∧ Refuses policy input.head bytes
 
 /-- Exhaust the gate and scanner outcomes to establish refusal. -/
 theorem refusalExact (policy : Policy) : RefusalContract policy := by
@@ -261,7 +288,7 @@ theorem refusalExact (policy : Policy) : RefusalContract policy := by
 /-- A selected region continues exactly when the predicate misses. -/
 def ContinuationContract (policy : Policy) : Prop :=
   ∀ input bytes, select policy input = some (.available bytes) →
-    (evaluate policy input = some .continue ↔ ¬ Refuses policy bytes)
+    (evaluate policy input = some .continue ↔ ¬ Refuses policy input.head bytes)
 
 /-- The decision is exhaustive for a selected, readable region. -/
 theorem continuationExact (policy : Policy) : ContinuationContract policy := by

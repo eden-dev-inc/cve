@@ -83,7 +83,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 95 complete-message
+The [original-region model](EdenRegionScan.lean) covers 98 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -98,13 +98,23 @@ search and part-header selection for two of those guards. Its theorems
 bound each selected header slice and show that a matched boundary advances
 within the original body.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 16 guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 24 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
 exact refusal and continuation conditions for the selected bytes. The field
 scanner's label extent and value prefix are bounded in the original view.
 The immediate query scan produces the same decision for either completion bit.
+The qualified frame checks wait for completeness before testing the target.
+They inspect the original arrived frame once the target is in scope.
+
+Two ordered guards check a case-folded target prefix after completeness
+and before reading the original body. The [decoding model](EdenDecodedScan.lean)
+proves that each step consumes original bytes, that the original length
+provides enough steps, and that rejection requires a policy transition in
+one decoded view. The quoted-text guard checks only the original body
+and uses a lexical condition on complete quoted spans. Both models take
+the guard's byte predicates as parameters.
 
 The bounded-window Proof V1 ports use a complete, nonempty signature width.
 The proofs cover continuation on an available empty body for CVE-2026-105134,

@@ -205,6 +205,9 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-126257": ("headerEquals", "dc596eca701bbf336f3e0dc385e93fcb6cd3e66421c1e1311e81feac5dd94421"),
+    "CVE-2022-24288": ("methodMarkerBody", "b9a8f2693e90b0ccf434fdf5a1589bfa65d2002030c0996871551c7300d8799e"),
+    "CVE-2022-40127": ("methodMarkerBody", "07de8c1bbf9538294fa74dda0462c3d11386d0accc826cf5bb8a6213a42f157d"),
     "CVE-2026-126150": ("singleBodyMissingHeader", "68d26c42e3d4734fdfe7a20d3be6704475c07162e4d28063a27bdd5af7db6fed"),
     "CVE-2026-126155": ("targetMarkerMissingHeader", "836f90d2ecb772e5a24ddbabb36f2761e190e84a88f69d5359c45b219c5d3a34"),
     "CVE-2026-128023": ("twoHeaderNames", "3ca6ba233d5f3632dd57840106e8c0c5a09fd64652dbbbd95525fd96eca5a60e"),
@@ -310,6 +313,7 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "headerEquals": ("(name expected : List Nat)", "name expected", ".headerEquals name expected"),
     "singleBodyMissingHeader": (
         "(route name marker : List Nat)", "route name marker", ".bodyWithMissingHeader route name [marker]",
     ),
@@ -508,6 +512,14 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-95643": ("decodedZones", "f9bc2212a1dfe562d93ffa1af5225dd2748d227caaf8e03f35c6af4afddebc9c"),
+    "CVE-2026-95645": ("domainStrings", "f10ae0544e0a784e5a49a7e449176f8b92242f69556ed771bc5a9b03841daa2d"),
+    "CVE-2026-125838": ("qualifiedFrameAbsence", "e5e0ec8b350de1fd4379ded60d7bcf38a1ef34483b8f129465dcdec2cdd22414"),
+    "CVE-2026-125839": ("qualifiedFrameAbsence", "3ada94afb07d879249ba65c919bb3ec4b476cd2a0e8137839a2949642098f0c0"),
+    "CVE-2026-125840": ("qualifiedFrameAbsence", "81b030e3db40f0fc756c69d8ef23753d335cb67a5c146534c7fc060a229649a8"),
+    "CVE-2026-125841": ("qualifiedFrameAbsence", "f027f8b30809f94b4e6e973c55a783fb9e5ac43866a43436d8d0c4a197432492"),
+    "CVE-2026-125842": ("qualifiedFrameAbsence", "66bcb67f7ab57ff26e15b5f1ce7befd49a9f70218d84a39b1dd0be55c8d79716"),
+    "CVE-2026-125843": ("qualifiedFrameAbsence", "ffe4a3f86357274755489fdf6735578d68ee5e01b8f041e06b6357c78b0fed6d"),
     "CVE-2026-85632": ("absentFrameAndBody", "f7b25a6a514f8f4e9f6c82e4d54fa35e97dc89f9eab6c983d411a1c168a5959b"),
     "CVE-2026-120209": ("frameAndBody", "9942af5bd944256796d56f04362f1e6a941b600212f5037dc140b2fbefa648e9"),
     "CVE-2026-33439": ("targetValuePrefix", "9f54746a590c9600f3010fd71e4c59f0739ed9501157e29ab9fac77cb0053392"),
@@ -526,6 +538,15 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "decodedZones": (
+        "(route : List Nat) (rules : EdenDecodedScan.DecodedPolicy)", "route rules", ".decodedZones route rules",
+    ),
+    "domainStrings": (
+        "(route : List Nat) (accepts : Nat → Bool)", "route accepts", ".domainStrings route accepts",
+    ),
+    "qualifiedFrameAbsence": (
+        "(route qualifier marker : List Nat)", "route qualifier marker", ".qualifiedFrameAbsence route qualifier marker",
+    ),
     "absentFrameAndBody": (
         "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
         ".absentFrameAndBody route marker signatures",
@@ -776,6 +797,7 @@ def early_scan_proof(advisory, adapter, digest, write):
     rule, expected_digest = EARLY_SCAN_SOURCES[advisory]
     if digest != expected_digest:
         raise ValueError("ordered policy proof needs review for changed source")
+    specification = EARLY_SCAN_PARAMETERS[rule]
     extra = ""
     if rule == "querySignatures":
         extra = (
@@ -785,8 +807,17 @@ def early_scan_proof(advisory, adapter, digest, write):
             f"      {EARLY_SCAN}.evaluate (policy exact folded) {{ input with complete := true }} :=\n"
             f"  {EARLY_SCAN}.queryIgnoresCompletion exact folded input"
         )
+    elif rule in {"decodedZones", "domainStrings", "qualifiedFrameAbsence"}:
+        parameters, arguments, _ = specification
+        extra = (
+            f"\n\n/-- Ready headers on an incomplete request cause NeedMore before route selection. -/\n"
+            f"theorem waitsBeforeRoute {parameters} (input : {BODY_SCAN}.Input) (count : Nat)\n"
+            f"    (ready : input.headers = .ready count) (incomplete : input.complete = false) :\n"
+            f"    {EARLY_SCAN}.evaluate (policy {arguments}) input = some .needMore :=\n"
+            f"  {EARLY_SCAN}.completenessFirstWaits (policy {arguments}) input count ready incomplete rfl"
+        )
     return policy_scan_proof(advisory, adapter, digest, write, EARLY_SCAN, "EarlyScan",
-                             EARLY_SCAN_PARAMETERS[rule], EARLY_SCAN_THEOREMS, extra)
+                             specification, EARLY_SCAN_THEOREMS, extra)
 
 
 def policy_scan_proof(advisory, adapter, digest, write, model, stem, specification, theorems, extra=""):
@@ -982,8 +1013,17 @@ def audit_reports(proofs, decisions):
         "EdenMultipart.partHeadersBound": quotient,
         "EdenMultipart.nextBoundaryBound": quotient,
         "EdenMultipart.nextBoundaryAdvances": quotient,
+        "EdenDecodedScan.foldedPrefixExact": classical,
+        "EdenDecodedScan.stepConsumes": classical,
+        "EdenDecodedScan.decodeFromBound": classical,
+        "EdenDecodedScan.decodeFromSufficient": classical,
+        "EdenDecodedScan.scanDecodedExact": extensionality,
+        "EdenDecodedScan.domainTextExact": classical,
         "CVE_2026_21589.completionIndependent": quotient,
     })
+    for advisory, (rule, _) in EARLY_SCAN_SOURCES.items():
+        if rule in {"decodedZones", "domainStrings", "qualifiedFrameAbsence"}:
+            dependencies[f"{advisory.replace('-', '_')}.waitsBeforeRoute"] = quotient
     for advisory, rule in WINDOW_SCAN_PORTS.items():
         theorem = "emptyTargetContinues" if rule == "scopedTargetEmpty" else "emptyBodyContinues"
         dependencies[f"{advisory.replace('-', '_')}.{theorem}"] = classical
@@ -1055,7 +1095,8 @@ def replay(lean_bin, proofs, decisions):
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
-    models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, EARLY_SCAN, "EdenMultipart", REGION_SCAN)
+    models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, "EdenDecodedScan", EARLY_SCAN,
+              "EdenMultipart", REGION_SCAN)
     sources = proofs + [proof for group in decisions.values() for proof in group]
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)

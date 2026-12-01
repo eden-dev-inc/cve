@@ -168,6 +168,7 @@ inductive Policy where
   | suffixMethodMissing (route verb name : List Nat)
   | scopedMissingHeader (scope : TargetScope) (name : List Nat)
   | bodyMethodMissingHeader (route verb name marker : List Nat)
+  | headerEquals (name expected : List Nat)
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -332,6 +333,7 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
   | .bodyMethodMissingHeader route verb name marker =>
     route.isPrefixOf bytes && equalFolded (method arrived) verb &&
       containsSignature .ignoreAsciiCase body marker && (lookup name (headers arrived)).isNone
+  | .headerEquals name expected => equalFolded ((lookup name (headers arrived)).getD []) expected
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -462,6 +464,7 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
   | .bodyMethodMissingHeader route verb name marker =>
     route <+: bytes ∧ equalFolded (method arrived) verb = true ∧
       BoundedSignature .ignoreAsciiCase body marker ∧ lookup name (headers arrived) = none
+  | .headerEquals name expected => equalFolded ((lookup name (headers arrived)).getD []) expected = true
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
