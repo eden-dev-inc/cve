@@ -98,7 +98,11 @@ as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
 length checks, continuation on a policy miss and the absence of edit
 decisions. Each `proof/RegionScan.lean` identifies the reviewed Rust
-evaluator and its rule. The model includes cross-region identifier
+evaluator and its rule. Each proof binds refusal to a valid, fully arrived
+body range reported by the SDK and the policy applied to those exact
+original bytes. The shared byte model covers pending reads and malformed
+ranges and proves the length and original coordinates of a ready slice.
+The region model includes cross-region identifier
 comparison and preserves the accumulator rule's complete window bounds.
 Located parameter values follow the first matching label and remain inside
 their original target or body slice.

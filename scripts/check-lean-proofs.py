@@ -651,6 +651,9 @@ REGION_SCAN_PARAMETERS = {
 }
 REGION_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires the complete original body and the declared region match."),
+    "originalFrameRefusalExact": (
+        "OriginalFrameRefusal", "Refusal uses the SDK's bounded, fully arrived original body slice.",
+    ),
     "continuationExact": ("ContinuationContract", "An available body continues exactly on a policy miss."),
     "incompleteWaits": ("IncompleteContract", "The guard waits until the complete original message arrives."),
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
@@ -1243,8 +1246,14 @@ def audit_reports(proofs, decisions):
         f"{BODY_SCAN}.containsSignatureExact": quotient,
         f"{BODY_SCAN}.matchesExact": quotient,
         f"{BODY_SCAN}.scanInputExact": quotient,
+        f"{BODY_SCAN}.originalSliceLength": extensionality,
+        f"{BODY_SCAN}.originalSliceByte": extensionality,
+        f"{BODY_SCAN}.originalBytesReady": extensionality,
+        f"{BODY_SCAN}.originalBytesPending": extensionality,
+        f"{BODY_SCAN}.originalBytesFailure": extensionality,
         f"{COMPLETE_SCAN}.scopeExact": classical,
         f"{COMPLETE_SCAN}.completeBodyExact": quotient,
+        f"{COMPLETE_SCAN}.originalAvailableExact": quotient,
         f"{COMPLETE_SCAN}.matchExact": quotient,
         f"{HEADER_SCAN}.nextLineShorter": quotient,
         f"{HEADER_SCAN}.headerValueBound": quotient,
@@ -1252,6 +1261,7 @@ def audit_reports(proofs, decisions):
         f"{HEADER_SCAN}.lookupFuelSufficient": quotient,
         f"{HEADER_SCAN}.ruleExact": classical,
         f"{REGION_SCAN}.checkExact": classical,
+        f"{REGION_SCAN}.originalFrameRefusalExact": classical,
         f"{REGION_SCAN}.anyRegionExact": quotient,
         f"{REGION_SCAN}.accumulatorExact": quotient,
         f"{REGION_SCAN}.selectsExact": classical,
@@ -1341,7 +1351,7 @@ def audit_reports(proofs, decisions):
         },
         REGION_SCAN: {
             "refusalExact": classical, "continuationExact": classical, "incompleteWaits": quotient,
-            "neverEdits": quotient,
+            "neverEdits": quotient, "originalFrameRefusalExact": classical,
         },
         EARLY_SCAN: {
             "refusalExact": classical, "continuationExact": classical, "outsideScope": quotient,

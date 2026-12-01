@@ -12,7 +12,7 @@ namespace EdenRegionScan
 
 open EdenTargetScan (Decision)
 open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact lowerAscii normalized)
-open EdenCompleteScan (Available completeBody completeBodyExact path target)
+open EdenCompleteScan (Available completeBody completeBodyExact originalAvailableExact path target)
 open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 open EdenDecodedScan (foldedPrefix foldedPrefixExact)
 open EdenFormScan (PriorityPolicy OperandPolicy formTarget priorityCheck priorityCheckExact PriorityMatch
@@ -792,6 +792,28 @@ theorem refusalExact (policy : Policy) : RefusalContract policy := by
   intro input
   cases observed : completeBody input <;>
     simp [evaluate, observed, ← completeBodyExact, ← checkExact]
+
+/-- The guard can refuse only a complete original message with a valid,
+    fully arrived body range and the declared match on those exact bytes. -/
+def OriginalFrameRefusal (policy : Policy) : Prop :=
+  ∀ (headers : EdenRequestReadiness.Headers) (arrived : List Nat) (complete : Bool)
+      (extent : UInt32) (range : EdenBodyScan.OriginalRange),
+    evaluate policy (EdenBodyScan.originalInput headers arrived complete extent range) = .refuse ↔
+      (∃ count, headers = .ready count) ∧ complete = true ∧ range.Valid extent ∧
+        range.stop.toNat ≤ arrived.length ∧ Refuses policy arrived (range.slice arrived)
+
+/-- Compose the region rule with the public SDK's original range contract. -/
+theorem originalFrameRefusalExact (policy : Policy) : OriginalFrameRefusal policy := by
+  intro headers arrived complete extent range
+  rw [refusalExact]
+  constructor
+  · rintro ⟨body, available, refused⟩
+    obtain ⟨ready, finished, valid, present, rfl⟩ :=
+      (originalAvailableExact headers arrived complete extent range body).mp available
+    exact ⟨ready, finished, valid, present, refused⟩
+  · rintro ⟨ready, finished, valid, present, refused⟩
+    exact ⟨range.slice arrived, (originalAvailableExact headers arrived complete extent range _).mpr
+      ⟨ready, finished, valid, present, rfl⟩, refused⟩
 
 /-- For an available body, continuation is equivalent to a policy miss. -/
 def ContinuationContract (policy : Policy) : Prop :=

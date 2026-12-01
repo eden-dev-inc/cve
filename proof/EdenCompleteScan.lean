@@ -8,7 +8,8 @@ namespace EdenCompleteScan
 
 open EdenRequestReadiness (Headers)
 open EdenTargetScan (Decision)
-open EdenBodyScan (Input ScanInput BoundedSignature containsSignature containsSignatureExact readBody)
+open EdenBodyScan (Input ScanInput BoundedSignature containsSignature containsSignatureExact
+  readBody OriginalRange originalInput originalBytesReady)
 
 /-- The selector shapes used before the case-insensitive signature checks. -/
 inductive Scope where
@@ -81,6 +82,15 @@ theorem completeBodyExact (input : Input) (body : List Nat) :
     cases headers <;> cases complete <;> cases range <;> cases observation <;>
       simp [completeBody, readBody, Available]
     next result => cases result <;> simp
+
+/-- A complete input reaches its policy only with the SDK's exact original
+    byte slice and the matching ready head observation. -/
+theorem originalAvailableExact (headers : Headers) (arrived : List Nat) (complete : Bool)
+    (extent : UInt32) (range : OriginalRange) (body : List Nat) :
+    Available (originalInput headers arrived complete extent range) body ↔
+      (∃ count, headers = .ready count) ∧ complete = true ∧ range.Valid extent ∧
+        range.stop.toNat ≤ arrived.length ∧ range.slice arrived = body := by
+  cases headers <;> simp [Available, originalInput, originalBytesReady]
 
 /-- A configured signature has a whole window in either the target or the body. -/
 def Match (policy : Policy) (bytes body : List Nat) : Prop :=

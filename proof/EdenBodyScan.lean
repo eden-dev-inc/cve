@@ -29,6 +29,82 @@ structure Input where
   range : Availability Unit
   bytes : Except Unit (Availability (List Nat))
 
+/-- Half-open original-message coordinates using the SDK's 32-bit layout. -/
+structure OriginalRange where
+  /-- Inclusive byte offset in the original request. -/
+  start : UInt32
+  /-- Exclusive byte offset in the original request. -/
+  stop : UInt32
+
+/-- A declared SDK range is ordered and within the declared message extent. -/
+def OriginalRange.Valid (range : OriginalRange) (extent : UInt32) : Prop :=
+  range.start.toNat ≤ range.stop.toNat ∧ range.stop.toNat ≤ extent.toNat
+
+/-- Project the original bytes in the range. The reader checks bounds first. -/
+def OriginalRange.slice (range : OriginalRange) (arrived : List Nat) : List Nat :=
+  (arrived.drop range.start.toNat).take (range.stop.toNat - range.start.toNat)
+
+/-- A fully arrived slice has exactly the original range's width. -/
+theorem originalSliceLength (range : OriginalRange) (arrived : List Nat)
+    (present : range.stop.toNat ≤ arrived.length) :
+    (range.slice arrived).length = range.stop.toNat - range.start.toNat := by
+  unfold OriginalRange.slice
+  apply List.length_take_of_le
+  rw [List.length_drop]
+  exact Nat.sub_le_sub_right present _
+
+/-- Each selected byte keeps its original coordinate in the input prefix. -/
+theorem originalSliceByte (range : OriginalRange) (arrived : List Nat) (offset : Nat)
+    (inRange : offset < range.stop.toNat - range.start.toNat) :
+    (range.slice arrived)[offset]? = arrived[range.start.toNat + offset]? := by
+  rw [OriginalRange.slice, List.getElem?_take_of_lt inRange, List.getElem?_drop]
+
+/-- Model the public SDK's original-range byte borrow. An unarrived range is
+    pending for an incomplete message and a failure for a complete message. -/
+def readOriginalBytes (arrived : List Nat) (complete : Bool) (extent : UInt32)
+    (range : OriginalRange) : Except Unit (Availability (List Nat)) :=
+  if range.start.toNat ≤ range.stop.toNat ∧ range.stop.toNat ≤ extent.toNat then
+    if range.stop.toNat ≤ arrived.length then .ok (.ready (range.slice arrived))
+    else if complete then .error () else .ok .pending
+  else .error ()
+
+/-- A successful borrow returns exactly the ordered, arrived original slice. -/
+theorem originalBytesReady (arrived : List Nat) (complete : Bool) (extent : UInt32)
+    (range : OriginalRange) (body : List Nat) :
+    readOriginalBytes arrived complete extent range = .ok (.ready body) ↔
+      range.Valid extent ∧ range.stop.toNat ≤ arrived.length ∧ range.slice arrived = body := by
+  by_cases valid : range.start.toNat ≤ range.stop.toNat ∧ range.stop.toNat ≤ extent.toNat <;>
+    by_cases present : range.stop.toNat ≤ arrived.length <;>
+    cases complete <;> simp [readOriginalBytes, OriginalRange.Valid, valid, present]
+
+/-- Waiting for bytes requires a valid range extending beyond an incomplete prefix. -/
+theorem originalBytesPending (arrived : List Nat) (complete : Bool) (extent : UInt32)
+    (range : OriginalRange) :
+    readOriginalBytes arrived complete extent range = .ok .pending ↔
+      range.Valid extent ∧ arrived.length < range.stop.toNat ∧ complete = false := by
+  by_cases valid : range.start.toNat ≤ range.stop.toNat ∧ range.stop.toNat ≤ extent.toNat <;>
+    by_cases present : range.stop.toNat ≤ arrived.length <;>
+    cases complete <;> simp [readOriginalBytes, OriginalRange.Valid, valid, present, ← Nat.not_le]
+
+/-- A malformed range or missing bytes in a complete message cause failure. -/
+theorem originalBytesFailure (arrived : List Nat) (complete : Bool) (extent : UInt32)
+    (range : OriginalRange) :
+    readOriginalBytes arrived complete extent range = .error () ↔
+      ¬range.Valid extent ∨ (arrived.length < range.stop.toNat ∧ complete = true) := by
+  by_cases valid : range.start.toNat ≤ range.stop.toNat ∧ range.stop.toNat ≤ extent.toNat <;>
+    by_cases present : range.stop.toNat ≤ arrived.length <;>
+    cases complete <;> simp [readOriginalBytes, OriginalRange.Valid, valid, present, ← Nat.not_le]
+
+/-- Supply the guard's observations from the SDK's original message prefix
+    and range. Range availability follows head completion. -/
+def originalInput (headers : Headers) (arrived : List Nat) (complete : Bool)
+    (extent : UInt32) (range : OriginalRange) : Input :=
+  let rangeObservation : Availability Unit := match headers with
+    | .unavailable => .unavailable
+    | .pending => .pending
+    | .ready _ => .ready ()
+  ⟨headers, arrived, complete, rangeObservation, readOriginalBytes arrived complete extent range⟩
+
 /-- ASCII lowercase folding preserves all byte values outside the capital range. -/
 def lowerAscii (byte : Nat) : Nat :=
   if 65 ≤ byte && byte ≤ 90 then byte + 32 else byte
