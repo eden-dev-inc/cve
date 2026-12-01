@@ -94,23 +94,29 @@ def canonical_uuid(value):
     return parsed.int != 0 and str(parsed) == value
 
 
+def nonzero_hex(value, length):
+    """Require a lowercase immutable identifier and reject its all-zero placeholder."""
+    return len(value) == length and re.fullmatch(r"[0-9a-f]+", value) is not None and value != "0" * length
+
+
 def check_published(row):
-    """Validate the identities required after release admission and Registry readback."""
+    """Require the exact nonzero identities from admission and Registry readback."""
     missing = [field for field in RELEASE_FIELDS if not row[field]]
     if missing:
         return [f"published release is missing {', '.join(missing)}"]
 
     checks = {
-        "release_source_commit": re.fullmatch(r"[0-9a-f]{40}", row["release_source_commit"]),
+        "release_source_commit": nonzero_hex(row["release_source_commit"], 40),
         "package_version": SEMVER.fullmatch(row["package_version"]),
         "patch_api_version": SEMVER.fullmatch(row["patch_api_version"]),
         "sphinx_version": SEMVER.fullmatch(row["sphinx_version"]),
         "publisher_namespace": row["publisher_namespace"].startswith("org/")
         and canonical_uuid(row["publisher_namespace"][4:]),
         "registry_version_uuid": canonical_uuid(row["registry_version_uuid"]),
-        "sphinx_image_digest": re.fullmatch(r"sha256:[0-9a-f]{64}", row["sphinx_image_digest"]),
+        "sphinx_image_digest": row["sphinx_image_digest"].startswith("sha256:")
+        and nonzero_hex(row["sphinx_image_digest"].removeprefix("sha256:"), 64),
         "transport": row["transport"] in {"http1", "http2", "http3"},
-        **{field: re.fullmatch(r"[0-9a-f]{64}", row[field]) for field in HASH_FIELDS},
+        **{field: nonzero_hex(row[field], 64) for field in HASH_FIELDS},
     }
     errors = [f"invalid {field}" for field, valid in checks.items() if not valid]
     if row["sphinx_version"].partition("+")[0] == "0.10.0" and (
