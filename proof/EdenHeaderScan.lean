@@ -154,13 +154,14 @@ inductive ValueCheck where
   | trimAndEqual
   | prefix
 
+/-- Remove trailing spaces, horizontal tabs and carriage returns. -/
+def trimTrailing (value : List Nat) : List Nat :=
+  (value.reverse.dropWhile (fun byte => byte == 32 || byte == 9 || byte == 13)).reverse
+
 /-- Check the whole trimmed value or its configured prefix. -/
 def valueMatches (check : ValueCheck) (expected value : List Nat) : Bool :=
   match check with
-  | .trimAndEqual =>
-    let trimmed := (value.reverse.dropWhile (fun byte =>
-      byte == 32 || byte == 9 || byte == 13)).reverse
-    equalFolded trimmed expected
+  | .trimAndEqual => equalFolded (trimTrailing value) expected
   | .prefix =>
     (normalized .ignoreAsciiCase expected).isPrefixOf (normalized .ignoreAsciiCase value)
 

@@ -53,11 +53,25 @@ if not pin["edit"]:
     if removed != 1:
         sys.exit("The source does not have the reviewed Edit capability import.")
 
+port = pin.get("port", "standard")
+if port == "boundedWindows":
+    legacy = b"body.windows(n.len().min(body.len())).any(|w| eq_ignore_case(w, n))"
+    if source.count(legacy) != 1:
+        sys.exit("The source does not have the reviewed body window scan.")
+    source = source.replace(legacy, b"contains_signature(body, n)")
+    helper = (proof_dir / "bounded-window.rs").read_bytes()
+    Path("bounded-window.rs").write_bytes(helper)
+    source += b"\n" + helper
+    if sha256(source).hexdigest() != pin["port_source_sha256"]:
+        sys.exit("The generated Rust differs from the reviewed bounded-window port.")
+elif port != "standard":
+    sys.exit("Unknown Proof V1 source port.")
+
 Path("guard.rs").write_bytes(source)
-print(pin["crate"], pin["elf_sha256"], "edit" if pin["edit"] else "no-edit")
+print(pin["crate"], pin["elf_sha256"], "edit" if pin["edit"] else "no-edit", port)
 PYTHON
 )
-read -r crate elf capability <<< "$candidate"
+read -r crate elf capability port <<< "$candidate"
 cp -- "$proof_dir/abi-smoke.rs" .
 isolated=(
     bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL
@@ -91,4 +105,9 @@ fi
     abi-smoke.rs -o abi-smoke
 "${isolated[@]}" --ro-bind "$work/patch.bin" /work/patch.bin \
   --ro-bind "$work/abi-smoke" /work/abi-smoke --chdir /work /work/abi-smoke "$capability"
+if [[ $port == boundedWindows ]]; then
+    "${build[@]}" --edition=2024 --test bounded-window.rs -o bounded-window-test
+    "${isolated[@]}" --ro-bind "$work/bounded-window-test" /work/bounded-window-test \
+        /work/bounded-window-test
+fi
 sha256sum guard.rs abi-smoke.rs

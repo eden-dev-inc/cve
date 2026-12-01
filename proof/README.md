@@ -75,13 +75,18 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers ten complete-message
+The [original-region model](EdenRegionScan.lean) covers 17 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, continuation on a
 policy miss and the absence of edit decisions. Each `proof/RegionScan.lean`
 identifies the reviewed Rust evaluator and its rule. Policy bytes are
 parameters of the model.
+
+The bounded-window Proof V1 ports for CVE-2026-105134, CVE-2014-8361 and
+CVE-2019-7256 use a complete, nonempty signature width. Their proofs cover
+continuation on an available empty body. The build check also exercises
+the same Rust scanner on empty, short and mixed-case neutral inputs.
 
 ## Replay
 

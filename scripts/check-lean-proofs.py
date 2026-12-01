@@ -194,6 +194,11 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2014-8361": ("bodyOnly", "54a4c182ddcd5dcd888eae6f184965fd2a008568971f83933c3b05fbb0b9f569"),
+    "CVE-2017-5689": ("headerMissingOrValue", "78e3df4aae44ca42fdc4f46a197d76d5d29500270584e0c70eaa93e40badd9c0"),
+    "CVE-2019-7256": ("bodyOnly", "b44654aa37311df65fe98b7a7f2f45facf2f73da2f3fc8015fb82480b3bdaf49"),
+    "CVE-2023-27524": ("headerValuePath", "fb87253534417af7b713c182d50676458fb7dafe68eb769a0dfbc8c1aa84ecf2"),
+    "CVE-2025-24016": ("bodyMethod", "a39ca78a9700b4906d32062ed6b09de37d8083226086936315cc95cff48ea1e5"),
     "CVE-2025-31161": ("cookieRegions", "6a9bb8e2e7175ab1124fd4473375d678b40bc01d58b3af2b12538185ac50bc41"),
     "CVE-2025-32432": ("pathAndBodyMarker", "cf8055c665452544deb427300f754d1632b452fa92e5d0a2d2eaa15ebd979b61"),
     "CVE-2026-41940": ("methodAndFields", "424b93bea0103e7d2bed77058293260cf0e3bea6fe7eab62d71b68beeaa9b970"),
@@ -204,6 +209,13 @@ REGION_SCAN_SOURCES = {
     "CVE-2026-5430": ("headerValuePrefix", "ec8421419ed35aa6c78ca30e790dfaab078ee704901d5b47059d08cf2dccbe96"),
     "CVE-2026-56290": ("targetMarkers", "7862e8d2714db7bcdd59f51d331992bf79a42e122a11223936b330ad6515acfd"),
     "CVE-2026-56291": ("targetMarkers", "174b43844249eff40e019ca3bef8d5817af5b9720c2de1be2d71ab7b682d1fa0"),
+    "CVE-2026-97229": ("bodyOnly", "76fe30f7cfe1709376754abbc71d9fd728ed9d2f1fff8d665fb0ea26ee61f68e"),
+    "CVE-2026-105134": ("bodySuffix", "502f4c420f956cb7a40fb216a0d5b824853fd98f07316351788e96bdefafcb4a"),
+}
+WINDOW_SCAN_PORTS = {
+    "CVE-2014-8361": "bodyOnlyEmpty",
+    "CVE-2019-7256": "bodyOnlyEmpty",
+    "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
     "cookieRegions": (
@@ -216,6 +228,13 @@ REGION_SCAN_PARAMETERS = {
     ),
     "bodyOnly": (
         "(route : List Nat) (signatures : List (List Nat))", "route signatures", ".bodyOnly route signatures",
+    ),
+    "bodySuffix": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures", ".bodySuffix route signatures",
+    ),
+    "bodyMethod": (
+        "(route verb : List Nat) (signatures : List (List Nat))", "route verb signatures",
+        ".bodyMethod route verb signatures",
     ),
     "pathAndBodyMarker": (
         "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
@@ -236,6 +255,13 @@ REGION_SCAN_PARAMETERS = {
     "headerValuePrefix": (
         "(route name : List Nat) (signatures : List (List Nat))", "route name signatures",
         ".headerValuePrefix route name signatures",
+    ),
+    "headerValuePath": (
+        "(route name : List Nat) (signatures : List (List Nat))", "route name signatures",
+        ".headerValuePath route name signatures",
+    ),
+    "headerMissingOrValue": (
+        "(route name expected : List Nat)", "route name expected", ".headerMissingOrValue route name expected",
     ),
 }
 REGION_SCAN_THEOREMS = {
@@ -411,6 +437,14 @@ def region_scan_proof(advisory, adapter, digest, write):
         f"  {REGION_SCAN}.{name} (policy {arguments})"
         for name, (proposition, contract) in REGION_SCAN_THEOREMS.items()
     )
+    if advisory in WINDOW_SCAN_PORTS:
+        declarations += (
+            f"\n\n/-- The Proof V1 port continues on an available empty original body. -/\n"
+            f"theorem emptyBodyContinues {parameters} (input : {BODY_SCAN}.Input)\n"
+            f"    (ready : {COMPLETE_SCAN}.Available input []) :\n"
+            f"    {REGION_SCAN}.evaluate (policy {arguments}) input = .continue :=\n"
+            f"  {REGION_SCAN}.{WINDOW_SCAN_PORTS[advisory]} {arguments} input ready"
+        )
     body = (
         f"namespace {namespace}\n\n"
         f'/-- Pinned Rust evaluator and region selection for {advisory}. -/\n'
@@ -444,6 +478,7 @@ def source_proofs(write):
         [sys.executable, str(ROOT / "scripts/check-epatch-inventory.py"), "--source-manifest"],
         cwd=ROOT,
     ))
+    candidates = json.loads((ROOT / "proof/abi-candidates.json").read_bytes())
     proofs = []
     decisions = {model: [] for model in DECISION_MODELS}
     counts = Counter()
@@ -472,6 +507,14 @@ def source_proofs(write):
                 raise ValueError("Jenkins token model needs review for the changed source")
             if advisory == CHECK_POINT and digest != CHECK_POINT_SOURCE:
                 raise ValueError("Check Point query model needs review for the changed source")
+            if advisory in WINDOW_SCAN_PORTS:
+                candidate = candidates.get(advisory, {})
+                if (
+                    candidate.get("port") != "boundedWindows"
+                    or candidate.get("source_sha256") != digest
+                    or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
+                ):
+                    raise ValueError("empty-body theorem requires the source-bound bounded-window Proof V1 port")
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
                 if advisory in sources:
                     decisions[model].append(bind(advisory, source.parent.parent, digest, write))
@@ -548,6 +591,12 @@ def audit_reports(proofs, decisions):
         f"{HEADER_SCAN}.ruleExact": classical,
         f"{REGION_SCAN}.checkExact": classical,
         f"{REGION_SCAN}.selectsExact": classical,
+        f"{REGION_SCAN}.bodyOnlyEmpty": classical,
+        f"{REGION_SCAN}.bodySuffixEmpty": classical,
+    })
+    dependencies.update({
+        f"{advisory.replace('-', '_')}.emptyBodyContinues": classical
+        for advisory in WINDOW_SCAN_PORTS
     })
     per_model = {
         TARGET_SCAN: {"refusalExact": quotient},

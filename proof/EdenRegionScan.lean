@@ -8,7 +8,7 @@ namespace EdenRegionScan
 open EdenTargetScan (Decision)
 open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact)
 open EdenCompleteScan (Available completeBody completeBodyExact path target)
-open EdenHeaderScan (equalFolded method lookup headers)
+open EdenHeaderScan (equalFolded method lookup headers trimTrailing)
 
 /-- The route, method and target predicates that gate a separate signature scan. -/
 inductive TargetScope where
@@ -46,9 +46,13 @@ inductive Policy where
   | cookieRegions (routes signatures : List (List Nat)) (name : List Nat)
   | methodAndFields (route verb required excluded : List Nat)
   | bodyOnly (route : List Nat) (signatures : List (List Nat))
+  | bodySuffix (route : List Nat) (signatures : List (List Nat))
+  | bodyMethod (route verb : List Nat) (signatures : List (List Nat))
   | pathAndBodyMarker (route marker : List Nat) (signatures : List (List Nat))
   | scopedTargetAndBody (scope : TargetScope) (signatures : List (List Nat))
   | headerValuePrefix (route name : List Nat) (signatures : List (List Nat))
+  | headerValuePath (route name : List Nat) (signatures : List (List Nat))
+  | headerMissingOrValue (route name expected : List Nat)
 
 /-- Use independent original slices for every configured signature check. -/
 def check (policy : Policy) (arrived body : List Nat) : Bool :=
@@ -67,6 +71,11 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
       !containsSignature .ignoreAsciiCase body excluded
   | .bodyOnly route signatures =>
     route.isPrefixOf bytes && signatures.any (containsSignature .ignoreAsciiCase body)
+  | .bodySuffix route signatures =>
+    route.isSuffixOf (bytes.takeWhile (· != 32)) && signatures.any (containsSignature .ignoreAsciiCase body)
+  | .bodyMethod route verb signatures =>
+    route.isPrefixOf bytes && equalFolded (method arrived) verb &&
+      signatures.any (containsSignature .ignoreAsciiCase body)
   | .pathAndBodyMarker route marker signatures =>
     (path bytes == route) && containsSignature .ignoreAsciiCase body marker &&
       signatures.any (containsSignature .ignoreAsciiCase body)
@@ -78,6 +87,16 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
     let value := (lookup name (headers arrived)).getD []
     route.isPrefixOf (bytes.takeWhile (· != 32)) &&
       signatures.any (containsSignature .ignoreAsciiCase value)
+  | .headerValuePath route name signatures =>
+    let value := (lookup name (headers arrived)).getD []
+    (path bytes == route) && signatures.any (containsSignature .ignoreAsciiCase value)
+  | .headerMissingOrValue route name expected =>
+    route.isPrefixOf (bytes.takeWhile (· != 63)) &&
+      match lookup name (headers arrived) with
+      | none => true
+      | some value =>
+        let trimmed := trimTrailing value
+        trimmed.isEmpty || equalFolded trimmed expected
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -97,6 +116,12 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
   | .bodyOnly route signatures =>
     route <+: bytes ∧ ∃ signature, signature ∈ signatures ∧
       BoundedSignature .ignoreAsciiCase body signature
+  | .bodySuffix route signatures =>
+    route <:+ bytes.takeWhile (· != 32) ∧ ∃ signature, signature ∈ signatures ∧
+      BoundedSignature .ignoreAsciiCase body signature
+  | .bodyMethod route verb signatures =>
+    route <+: bytes ∧ equalFolded (method arrived) verb = true ∧
+      ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature
   | .pathAndBodyMarker route marker signatures =>
     path bytes = route ∧ BoundedSignature .ignoreAsciiCase body marker ∧
       ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature
@@ -108,11 +133,21 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
     let value := (lookup name (headers arrived)).getD []
     route <+: bytes.takeWhile (· != 32) ∧ ∃ signature, signature ∈ signatures ∧
       BoundedSignature .ignoreAsciiCase value signature
+  | .headerValuePath route name signatures =>
+    let value := (lookup name (headers arrived)).getD []
+    path bytes = route ∧ ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase value signature
+  | .headerMissingOrValue route name expected =>
+    route <+: bytes.takeWhile (· != 63) ∧
+      match lookup name (headers arrived) with
+      | none => True
+      | some value => trimTrailing value = [] ∨ equalFolded (trimTrailing value) expected = true
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, and_assoc]
+  case headerMissingOrValue route name expected =>
+    cases lookup name (headers arrived) <;> simp
 
 /-- Apply the policy only after the complete original body becomes available. -/
 def evaluate (policy : Policy) (input : Input) : Decision :=
@@ -142,6 +177,28 @@ def ContinuationContract (policy : Policy) : Prop :=
 theorem continuationExact (policy : Policy) : ContinuationContract policy := by
   intro input body ready
   simp [evaluate, (completeBodyExact input body).mpr ready, ← checkExact]
+
+/-- An empty original body cannot contain an entire nonempty signature. -/
+private theorem noEmptyMatch (signature : List Nat) :
+    ¬ BoundedSignature .ignoreAsciiCase [] signature := by
+  rintro ⟨nonempty, offset, within, _⟩
+  change offset + signature.length ≤ 0 at within
+  have empty : signature.length = 0 := by omega
+  exact nonempty (List.length_eq_zero_iff.mp empty)
+
+/-- The prefix-scoped scanner continues on an available empty body. -/
+theorem bodyOnlyEmpty (route : List Nat) (signatures : List (List Nat)) (input : Input)
+    (ready : Available input []) : evaluate (.bodyOnly route signatures) input = .continue := by
+  apply (continuationExact _ _ _ ready).mpr
+  rintro ⟨_, signature, _, found⟩
+  exact noEmptyMatch signature found
+
+/-- The suffix-scoped scanner continues on an available empty body. -/
+theorem bodySuffixEmpty (route : List Nat) (signatures : List (List Nat)) (input : Input)
+    (ready : Available input []) : evaluate (.bodySuffix route signatures) input = .continue := by
+  apply (continuationExact _ _ _ ready).mpr
+  rintro ⟨_, signature, _, found⟩
+  exact noEmptyMatch signature found
 
 /-- Policy evaluation waits for completeness after the header gate. -/
 def IncompleteContract (policy : Policy) : Prop :=
