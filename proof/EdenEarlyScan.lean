@@ -6,30 +6,48 @@ import EdenBodyScan
 namespace EdenEarlyScan
 
 open EdenTargetScan (Decision target)
-open EdenBodyScan (Input containsSignature containsSignatureExact BoundedSignature
+open EdenBodyScan (Input Comparison containsSignature containsSignatureExact BoundedSignature
   normalized normalizedLength readBody)
 
 /-- The source evaluator selects the original frame, first line or original body. -/
 inductive Policy where
-  | absentFrameMarkers (route : List Nat) (signatures : List (List Nat))
+  | frameMarkers (route : List Nat) (comparison : Comparison) (refuseOnMatch : Bool)
+      (signatures : List (List Nat))
   | framePrefixBody (route : List Nat) (required : Option (List Nat)) (signatures : List (List Nat))
   | lineScopeBody (route qualifier : List Nat) (signatures : List (List Nat))
   | frameField (route label decoration expected : List Nat)
+  | lineScopeValue (prefixes : List (List Nat)) (route qualifier label : List Nat)
+      (signatures : List (List Nat))
+  | querySignatures (exact folded : List (List Nat))
+
+/-- Refuse when no declared case-folded signature appears in the frame. -/
+def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
+  .frameMarkers route .ignoreAsciiCase false signatures
 
 /-- Select the route from the region used by this evaluator. -/
 def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   match policy with
-  | .absentFrameMarkers route _ | .frameField route _ _ _ =>
+  | .frameMarkers route _ _ _ | .frameField route _ _ _ =>
     (target head).map route.isPrefixOf
   | .framePrefixBody route _ _ => some (route.isPrefixOf head)
   | .lineScopeBody route qualifier _ =>
     let line := head.takeWhile (· != 13)
     some (route.isPrefixOf line && containsSignature .exact line qualifier)
+  | .lineScopeValue prefixes route qualifier _ _ =>
+    let line := head.takeWhile (· != 13)
+    some (prefixes.any (fun candidate => candidate.isPrefixOf line) &&
+      containsSignature .exact line route && containsSignature .exact line qualifier)
+  | .querySignatures .. => (target head).map (fun _ => true)
 
 /-- The frame-field evaluator waits for completeness before selecting a route. -/
 def completesBeforeRoute : Policy → Bool
   | .frameField .. => true
   | _ => false
+
+/-- Only the target-query evaluator can finish without the completion signal. -/
+def requiresCompletion : Policy → Bool
+  | .querySignatures .. => false
+  | _ => true
 
 /-- An SDK observation either supplies bytes or returns a decision before the scan. -/
 inductive Selection where
@@ -56,24 +74,27 @@ def select (policy : Policy) (input : Input) : Option Selection :=
     if completesBeforeRoute policy && !input.complete then some .needMore
     else (selectRoute policy input.head).map fun inScope =>
       if !inScope then .outsideScope
-      else if !input.complete then .needMore
+      else if requiresCompletion policy && !input.complete then .needMore
       else match policy with
-      | .absentFrameMarkers .. | .frameField .. => .available input.head
-      | .framePrefixBody .. | .lineScopeBody .. => observedBody input
+      | .frameMarkers .. | .frameField .. => .available input.head
+      | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
+      | .querySignatures .. =>
+        let bytes := (target input.head).getD []
+        .available ((bytes.dropWhile (· != 63)).drop 1)
 
-/-- Find the first full, case-folded occurrence of the field label. -/
-def firstField (frame label : List Nat) : Option Nat :=
-  let needle := normalized .ignoreAsciiCase label
-  let bytes := normalized .ignoreAsciiCase frame
+/-- Find the first complete occurrence under the source's comparison. -/
+def firstMatch (comparison : Comparison) (frame label : List Nat) : Option Nat :=
+  let needle := normalized comparison label
+  let bytes := normalized comparison frame
   if needle.isEmpty then none
   else (List.range (bytes.length + 1 - needle.length)).find?
     (fun offset => needle.isPrefixOf (bytes.drop offset))
 
-/-- A located label ends within the original frame. -/
-theorem firstFieldBound (frame label : List Nat) (offset : Nat)
-    (located : firstField frame label = some offset) :
+/-- The located label ends within the original bytes. -/
+theorem firstMatchBound (comparison : Comparison) (frame label : List Nat) (offset : Nat)
+    (located : firstMatch comparison frame label = some offset) :
     offset + label.length ≤ frame.length := by
-  simp only [firstField, normalizedLength] at located
+  simp only [firstMatch, normalizedLength] at located
   split at located
   · cases located
   · have within := List.mem_range.mp (List.mem_of_find?_eq_some located)
@@ -105,52 +126,72 @@ theorem fieldLinePrefix (bytes : List Nat) : fieldLine bytes <+: bytes := by
 
 /-- Extract the original field value and remove one leading decoration when present. -/
 def fieldValue (frame label decoration : List Nat) : Option (List Nat) :=
-  (firstField frame label).map fun offset =>
+  (firstMatch .ignoreAsciiCase frame label).map fun offset =>
     let bytes := fieldLine ((frame.drop (offset + label.length)).dropWhile isSpace)
     if decoration.isPrefixOf bytes then bytes.drop decoration.length else bytes
 
 /-- The scan checks exactly the policy predicate in the selected original bytes. -/
 def check (policy : Policy) (bytes : List Nat) : Bool :=
   match policy with
-  | .absentFrameMarkers _ signatures =>
-    signatures.all fun signature => !containsSignature .ignoreAsciiCase bytes signature
+  | .frameMarkers _ comparison refuseOnMatch signatures =>
+    if refuseOnMatch then signatures.any (containsSignature comparison bytes)
+    else signatures.all fun signature => !containsSignature comparison bytes signature
   | .framePrefixBody _ required signatures =>
     (required.map (containsSignature .exact bytes)).getD true &&
       signatures.any (containsSignature .exact bytes)
   | .lineScopeBody _ _ signatures => signatures.any (containsSignature .exact bytes)
   | .frameField _ label decoration expected => fieldValue bytes label decoration == some expected
+  | .lineScopeValue _ _ _ label signatures =>
+    ((firstMatch .exact bytes label).map fun offset =>
+      signatures.any (containsSignature .exact (bytes.drop (offset + label.length)))).getD false
+  | .querySignatures exact folded =>
+    exact.any (containsSignature .exact bytes) || folded.any (containsSignature .ignoreAsciiCase bytes)
 
 /-- Each matching signature occupies a complete window in its selected region. -/
 def Refuses (policy : Policy) (bytes : List Nat) : Prop :=
   match policy with
-  | .absentFrameMarkers _ signatures =>
-    ∀ signature ∈ signatures, ¬ BoundedSignature .ignoreAsciiCase bytes signature
+  | .frameMarkers _ comparison refuseOnMatch signatures =>
+    if refuseOnMatch then ∃ signature, signature ∈ signatures ∧ BoundedSignature comparison bytes signature
+    else ∀ signature ∈ signatures, ¬ BoundedSignature comparison bytes signature
   | .framePrefixBody _ required signatures =>
     (∀ signature, required = some signature → BoundedSignature .exact bytes signature) ∧
       ∃ signature, signature ∈ signatures ∧ BoundedSignature .exact bytes signature
   | .lineScopeBody _ _ signatures =>
     ∃ signature, signature ∈ signatures ∧ BoundedSignature .exact bytes signature
   | .frameField _ label decoration expected => fieldValue bytes label decoration = some expected
+  | .lineScopeValue _ _ _ label signatures =>
+    ∃ offset, firstMatch .exact bytes label = some offset ∧
+      ∃ signature, signature ∈ signatures ∧
+        BoundedSignature .exact (bytes.drop (offset + label.length)) signature
+  | .querySignatures exact folded =>
+    (∃ signature, signature ∈ exact ∧ BoundedSignature .exact bytes signature) ∨
+      ∃ signature, signature ∈ folded ∧ BoundedSignature .ignoreAsciiCase bytes signature
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
 theorem checkExact (policy : Policy) (bytes : List Nat) :
     check policy bytes = true ↔ Refuses policy bytes := by
   cases policy with
-  | absentFrameMarkers route signatures =>
-    simp only [check, Refuses, List.all_eq_true]
-    constructor
-    · intro allMissing signature member found
-      have scanned := (containsSignatureExact _ _ _).mpr found
-      have missing := allMissing signature member
-      simp [scanned] at missing
-    · intro allMissing signature member
-      cases found : containsSignature .ignoreAsciiCase bytes signature with
-      | false => rfl
-      | true => exact (allMissing signature member ((containsSignatureExact _ _ _).mp found)).elim
+  | frameMarkers route comparison refuseOnMatch signatures =>
+    cases refuseOnMatch with
+    | true => simp [check, Refuses, containsSignatureExact]
+    | false =>
+      simp only [check, Refuses, Bool.false_eq_true, ite_false, List.all_eq_true]
+      constructor
+      · intro allMissing signature member found
+        have scanned := (containsSignatureExact _ _ _).mpr found
+        have missing := allMissing signature member
+        simp [scanned] at missing
+      · intro allMissing signature member
+        cases found : containsSignature comparison bytes signature with
+        | false => rfl
+        | true => exact (allMissing signature member ((containsSignatureExact _ _ _).mp found)).elim
   | framePrefixBody route required signatures =>
     cases required <;> simp [check, Refuses, containsSignatureExact]
   | lineScopeBody route qualifier signatures => simp [check, Refuses, containsSignatureExact]
   | frameField route label decoration expected => simp [check, Refuses]
+  | lineScopeValue prefixes route qualifier label signatures =>
+    cases found : firstMatch .exact bytes label <;> simp [check, Refuses, found, containsSignatureExact]
+  | querySignatures exact folded => simp [check, Refuses, containsSignatureExact]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=
@@ -201,19 +242,27 @@ theorem outsideScope (policy : Policy) : OutsideScopeContract policy := by
 /-- A matching route waits for completion before consulting the scanner. -/
 def IncompleteContract (policy : Policy) : Prop :=
   ∀ input count, input.headers = .ready count → input.complete = false →
+    requiresCompletion policy = true →
     selectRoute policy input.head = some true →
     evaluate policy input = some .needMore
 
 /-- An incomplete in-scope request cannot be refused by the final scan. -/
 theorem incompleteWaits (policy : Policy) : IncompleteContract policy := by
-  intro input count ready incomplete routed
-  cases timing : completesBeforeRoute policy <;> simp [evaluate, select, ready, incomplete, routed, timing]
+  intro input count ready incomplete waits routed
+  cases timing : completesBeforeRoute policy <;> simp [evaluate, select, ready, incomplete, waits, routed, timing]
 
 /-- A completeness-first guard waits before any route classification. -/
 theorem completenessFirstWaits (policy : Policy) (input : Input) (count : Nat)
     (ready : input.headers = .ready count) (incomplete : input.complete = false)
     (first : completesBeforeRoute policy = true) : evaluate policy input = some .needMore := by
   simp [evaluate, select, ready, incomplete, first]
+
+/-- Changing only the completion bit leaves the target-query result unchanged. -/
+theorem queryIgnoresCompletion (exact folded : List (List Nat)) (input : Input) :
+    evaluate (.querySignatures exact folded) { input with complete := false } =
+      evaluate (.querySignatures exact folded) { input with complete := true } := by
+  cases input.headers <;>
+    simp [evaluate, select, completesBeforeRoute, requiresCompletion]
 
 /-- No SDK observation produces an edit decision. -/
 def NoEdits (policy : Policy) : Prop :=

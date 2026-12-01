@@ -115,6 +115,7 @@ BODY_SCAN_THEOREMS = {
 
 COMPLETE_SCAN = "EdenCompleteScan"
 COMPLETE_SCAN_SOURCES = {
+    "CVE-2026-106931": ("prefix", "06880c2bc6368c69bd70c8777e107b3afd051d405d26870a10259455544691cf"),
     "CVE-2026-64849": ("prefix", "59e6ec3e600e55cd9fd08d0cc4eff8f4400cfd4562c94e270e90c02458eb0d35"),
     "CVE-2025-11201": ("prefix", "ed7d81e88b047e67a9936ae77d26e4283d56b820a33c973d0809fc39861e0c75"),
     "CVE-2025-43867": ("prefix", "dd4f00dcf6773f21331f2debd4cde76f99e71bf26f1e6814a49029962f67f6bc"),
@@ -195,6 +196,28 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2020-11978": ("methodMarkerBody", "b59839c4c41fa4ab79a65da54027891a574da000a642340926e4a187f528a29c"),
+    "CVE-2021-22204": ("bodyOnly", "7442a55bc93d903c67aa7cb17939454a06cb4ff6036bd238f81b51d195328e65"),
+    "CVE-2021-43798": ("prefixTarget", "31001f13bf73ba3778a2c82e243369ea91af69dc3f3e691b6715376b984e9150"),
+    "CVE-2023-22894": ("prefixTarget", "5c654e3b9ee5e3bf37c6f23bbf3d9a40b95a2e4b97512d48956731bfb606bc2f"),
+    "CVE-2023-39780": ("bodyOnly", "40f4da176fc0313bd2c4d702ab3e2aa94cdc7fc7c0a3b05e64a368f15384afd9"),
+    "CVE-2026-0322": ("bodyOnly", "f4d4f6096e93857c0be340273bee318a16e2f124f42da108a5c05942ced4ab51"),
+    "CVE-2026-104935": ("headerPresence", "482e0520e805172771efbdc83b2a6b121cf400980fadcc1dfe7099de7add2d97"),
+    "CVE-2026-105133": ("missingSingleHeader", "5e6022b68c0c268af4ca12383af6ea57cc9654ac1e4d3772c18e835c53fa92bb"),
+    "CVE-2026-110264": ("bodyOnly", "562688b9a7eddd33abe1722262d6a4637b7edf781078cfdf7f74f01371904752"),
+    "CVE-2026-110447": ("targetMarkerTarget", "4838e8de5edeb631758241c8cfad4616e2d9524c2b0e8da81bdaa8a7dd484a5d"),
+    "CVE-2026-118527": ("prefixAndBodyMarker", "2a674cdd326daeb72488a14800b0f5e40c60fbc09cf54e368f98a73fd8745d4e"),
+    "CVE-2026-119977": ("routeOnly", "c48d246c230c6690a7b7ea07a93d0e7bfc3da1dd26993fa7c039643175286d61"),
+    "CVE-2026-28318": ("trimmedHeader", "3b523e24e8192a142378c436de70e78eed7da617d12118156ffbf3747d01cf4c"),
+    "CVE-2026-41679": ("prefixAndBodyMarker", "a1fde210405a13e83c679f260c3f1dcc30d8106ec240f599305f87eb74e7d3de"),
+    "CVE-2026-7273": ("queryAndFormLimits", "9100a007720cc1ed55030beb8c8701a4af584389ad787df331b5e2f2977cccc6"),
+    "CVE-2026-76418": ("formLimit", "769165ea99f48167586cf4a7f708a3e40099725bf5dd647bbe77d1111183ffda"),
+    "CVE-2026-88779": ("bodyLimit", "9911aa80aaa8ac6e7eda9b1531e166a20ab4d8a017ca4d2ee97c9240f4d67b9e"),
+    "CVE-2026-94127": ("queryLimit", "10b934294a9aff1e3b4c9e870dc531b048c0b4a598ffe8eb5ab35b22eac84bfc"),
+    "CVE-2026-9586": ("exactPathTargetAndBody", "325fbb6b068a2846827c5570ecba215a8b21e12ac9432da15d6c53accdba5a70"),
+    "CVE-2026-96654": ("prefixQueryTarget", "f0069d3fe180311eeaad6e2f6f85df9d00ff18c59a5d3aef19e455bcbe157ab7"),
+    "CVE-2026-96655": ("prefixTarget", "aa5830a896d9b2cb926167d32479a4bafbc5e844f13308c916da58a2a6981d62"),
+    "CVE-2026-96656": ("bodyOnly", "052db6bbaff3d7f439401a35bd38358fdfa9b11bf5d87db1502e5f582d9a8938"),
     "CVE-2026-0300": ("queryAndBodyLimit", "ac62a806b0855c8c51d1f1982e3335d6ba1b04d38872f8565fcb375995ed5168"),
     "CVE-2026-39987": ("missingHeaderExceptMethod", "359d5c56c8e194649e39970c655ef5d21e0e28997052ac84b977b6a25af404b5"),
     "CVE-2026-42208": ("singleTargetMarker", "7410980155aabeff99080750bd73f401cef7a4f527b38489093879844e685452"),
@@ -221,11 +244,42 @@ REGION_SCAN_SOURCES = {
     "CVE-2026-105134": ("bodySuffix", "502f4c420f956cb7a40fb216a0d5b824853fd98f07316351788e96bdefafcb4a"),
 }
 WINDOW_SCAN_PORTS = {
+    "CVE-2023-39780": "bodyOnlyEmpty",
+    "CVE-2026-110447": "scopedTargetEmpty",
     "CVE-2014-8361": "bodyOnlyEmpty",
     "CVE-2019-7256": "bodyOnlyEmpty",
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "exactPathTargetAndBody": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".exactPathTargetAndBody route signatures",
+    ),
+    "targetMarkerTarget": (
+        "(qualifier : List Nat) (signatures : List (List Nat))", "qualifier signatures",
+        ".scopedTarget (.markers [qualifier]) signatures",
+    ),
+    "methodMarkerBody": (
+        "(verb marker : List Nat) (signatures : List (List Nat))", "verb marker signatures",
+        ".scopedBody (.methodAndMarker verb marker) signatures",
+    ),
+    "queryAndFormLimits": (
+        "(route : List Nat) (limit : Nat)", "route limit", ".queryAndFormLimits route limit",
+    ),
+    "bodyLimit": ("(route : List Nat) (limit : Nat)", "route limit", ".bodyLimit route limit"),
+    "formLimit": ("(route : List Nat) (limit : Nat)", "route limit", ".formLimit route limit"),
+    "headerPresence": ("(route absent present : List Nat)", "route absent present", ".headerPresence route absent present"),
+    "routeOnly": ("(route : List Nat)", "route", ".routeOnly route"),
+    "prefixTarget": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".scopedTarget (.prefix route) signatures",
+    ),
+    "trimmedHeader": ("(name expected : List Nat)", "name expected", ".trimmedHeader name expected"),
+    "missingSingleHeader": ("(route name : List Nat)", "route name", ".missingHeaders route none [name]"),
+    "prefixQueryTarget": (
+        "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
+        ".scopedTarget (.prefixAndQueryMarker route marker) signatures",
+    ),
     "singleTargetMarker": (
         "(qualifier : List Nat) (signatures : List (List Nat))", "qualifier signatures",
         ".scopedTargetAndBody (.markers [qualifier]) signatures",
@@ -302,6 +356,11 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2025-8110": ("lineScopeValue", "f6ee88d7e21c141526efd152c21e110ef79c1ff041572f63862b02eff92933a3"),
+    "CVE-2026-116606": ("exactAbsentFrameMarkers", "00900dd6ba6f14b18c2c43025756469b017af252bab9af025a8d16dbad8a0df7"),
+    "CVE-2026-21589": ("querySignatures", "fc10be64b571b19f173d36511eb6d662b49ff91cd4c0f492591ed18e5e9201d5"),
+    "CVE-2026-21858": ("framePrefixSignatures", "b8cfb5116690efc8ebc937f1cb972ff291bd810db8535097d91038d784115d95"),
+    "CVE-2026-42016": ("presentFrameMarkers", "3bca16da8db7eea6e1d3ba64ce153e704c8b56babbb314e1d3cc072c3b2468d4"),
     "CVE-2017-7921": ("absentFrameMarkers", "4c20852e9d7a6738531dfe73bf19dfae129690ea44b7a5c7a3692530ceb0821c"),
     "CVE-2026-102895": ("frameField", "ccbef8bcab59dc3fb4c40a62b43c91e2baf3b1a06a327bcf9ebce9f8f24daf51"),
     "CVE-2026-33017": ("framePrefixAndBody", "44e83b862e69e63cd63b68b2bd0f075fceea5cd9a4f3b2e95f8295f16f85de04"),
@@ -309,6 +368,23 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "querySignatures": ("(exact folded : List (List Nat))", "exact folded", ".querySignatures exact folded"),
+    "exactAbsentFrameMarkers": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".frameMarkers route .exact false signatures",
+    ),
+    "presentFrameMarkers": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".frameMarkers route .ignoreAsciiCase true signatures",
+    ),
+    "lineScopeValue": (
+        "(prefixes : List (List Nat)) (route qualifier label : List Nat) (signatures : List (List Nat))",
+        "prefixes route qualifier label signatures", ".lineScopeValue prefixes route qualifier label signatures",
+    ),
+    "framePrefixSignatures": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".framePrefixBody route none signatures",
+    ),
     "absentFrameMarkers": (
         "(route : List Nat) (signatures : List (List Nat))", "route signatures",
         ".absentFrameMarkers route signatures",
@@ -333,7 +409,7 @@ EARLY_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires the selected original region and its predicate."),
     "continuationExact": ("ContinuationContract", "A selected region continues exactly on a policy miss."),
     "outsideScope": ("OutsideScopeContract", "The scope gate bypasses the scanner outside the route."),
-    "incompleteWaits": ("IncompleteContract", "An incomplete in-scope request waits for completion."),
+    "incompleteWaits": ("IncompleteContract", "A completion-dependent rule waits on incomplete scoped input."),
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
 
@@ -497,14 +573,25 @@ def region_scan_proof(advisory, adapter, digest, write):
         raise ValueError("region policy proof needs review for changed source")
     specification = REGION_SCAN_PARAMETERS[rule]
     extra = ""
-    if advisory in WINDOW_SCAN_PORTS:
+    empty_rule = WINDOW_SCAN_PORTS.get(advisory)
+    if empty_rule == "scopedTargetEmpty":
+        parameters, arguments, _ = specification
+        extra = (
+            f"\n\n/-- The Proof V1 port continues when the borrowed target is empty. -/\n"
+            f"theorem emptyTargetContinues {parameters} (input : {BODY_SCAN}.Input) (body : List Nat)\n"
+            f"    (ready : {COMPLETE_SCAN}.Available input body)"
+            f" (empty : {COMPLETE_SCAN}.target input.head = []) :\n"
+            f"    {REGION_SCAN}.evaluate (policy {arguments}) input = .continue :=\n"
+            f"  {REGION_SCAN}.scopedTargetEmpty (.markers [qualifier]) signatures input body ready empty"
+        )
+    elif empty_rule is not None:
         parameters, arguments, _ = specification
         extra = (
             f"\n\n/-- The Proof V1 port continues on an available empty original body. -/\n"
             f"theorem emptyBodyContinues {parameters} (input : {BODY_SCAN}.Input)\n"
             f"    (ready : {COMPLETE_SCAN}.Available input []) :\n"
             f"    {REGION_SCAN}.evaluate (policy {arguments}) input = .continue :=\n"
-            f"  {REGION_SCAN}.{WINDOW_SCAN_PORTS[advisory]} {arguments} input ready"
+            f"  {REGION_SCAN}.{empty_rule} {arguments} input ready"
         )
     return policy_scan_proof(advisory, adapter, digest, write, REGION_SCAN, "RegionScan",
                              specification, REGION_SCAN_THEOREMS, extra)
@@ -515,8 +602,17 @@ def early_scan_proof(advisory, adapter, digest, write):
     rule, expected_digest = EARLY_SCAN_SOURCES[advisory]
     if digest != expected_digest:
         raise ValueError("ordered policy proof needs review for changed source")
+    extra = ""
+    if rule == "querySignatures":
+        extra = (
+            f"\n\n/-- Target-query inspection is independent of the completion bit. -/\n"
+            f"theorem completionIndependent (exact folded : List (List Nat)) (input : {BODY_SCAN}.Input) :\n"
+            f"    {EARLY_SCAN}.evaluate (policy exact folded) {{ input with complete := false }} =\n"
+            f"      {EARLY_SCAN}.evaluate (policy exact folded) {{ input with complete := true }} :=\n"
+            f"  {EARLY_SCAN}.queryIgnoresCompletion exact folded input"
+        )
     return policy_scan_proof(advisory, adapter, digest, write, EARLY_SCAN, "EarlyScan",
-                             EARLY_SCAN_PARAMETERS[rule], EARLY_SCAN_THEOREMS)
+                             EARLY_SCAN_PARAMETERS[rule], EARLY_SCAN_THEOREMS, extra)
 
 
 def policy_scan_proof(advisory, adapter, digest, write, model, stem, specification, theorems, extra=""):
@@ -600,7 +696,7 @@ def source_proofs(write):
                     or candidate.get("source_sha256") != digest
                     or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
                 ):
-                    raise ValueError("empty-body theorem requires the source-bound bounded-window Proof V1 port")
+                    raise ValueError("empty-region theorem requires the source-bound bounded-window Proof V1 port")
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
                 if advisory in sources:
                     decisions[model].append(bind(advisory, source.parent.parent, digest, write))
@@ -681,15 +777,17 @@ def audit_reports(proofs, decisions):
         f"{REGION_SCAN}.bodySuffixEmpty": classical,
         f"{REGION_SCAN}.queryValueBound": quotient,
         f"{REGION_SCAN}.queryLimitExact": quotient,
-        f"{EARLY_SCAN}.firstFieldBound": quotient,
+        f"{REGION_SCAN}.scopedTargetEmpty": classical,
+        f"{EARLY_SCAN}.firstMatchBound": quotient,
         f"{EARLY_SCAN}.fieldLinePrefix": quotient,
         f"{EARLY_SCAN}.checkExact": classical,
         f"{EARLY_SCAN}.completenessFirstWaits": quotient,
+        f"{EARLY_SCAN}.queryIgnoresCompletion": quotient,
+        "CVE_2026_21589.completionIndependent": quotient,
     })
-    dependencies.update({
-        f"{advisory.replace('-', '_')}.emptyBodyContinues": classical
-        for advisory in WINDOW_SCAN_PORTS
-    })
+    for advisory, rule in WINDOW_SCAN_PORTS.items():
+        theorem = "emptyTargetContinues" if rule == "scopedTargetEmpty" else "emptyBodyContinues"
+        dependencies[f"{advisory.replace('-', '_')}.{theorem}"] = classical
     per_model = {
         TARGET_SCAN: {"refusalExact": quotient},
         BODY_SCAN: {

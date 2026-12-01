@@ -55,10 +55,10 @@ if not pin["edit"]:
 
 port = pin.get("port", "standard")
 if port == "boundedWindows":
-    legacy = b"body.windows(n.len().min(body.len())).any(|w| eq_ignore_case(w, n))"
-    if source.count(legacy) != 1:
-        sys.exit("The source does not have the reviewed body window scan.")
-    source = source.replace(legacy, b"contains_signature(body, n)")
+    legacy = rb"\b(body|target)\.windows\(n\.len\(\)\.min\(\1\.len\(\)\)\)\.any\(\|w\| eq_ignore_case\(w, n\)\)"
+    source, replaced = re.subn(legacy, rb"contains_signature(\1, n)", source)
+    if replaced != 1:
+        sys.exit("The source does not have one reviewed window scan.")
     helper = (proof_dir / "bounded-window.rs").read_bytes()
     Path("bounded-window.rs").write_bytes(helper)
     source += b"\n" + helper
