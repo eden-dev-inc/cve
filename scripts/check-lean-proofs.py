@@ -37,6 +37,9 @@ COMPLETE_GATE = re.compile(
 TOMCAT = "CVE-2025-24813"
 TOMCAT_SOURCE = "c5947c2778a896597117da3dfba39af8e83a1d9557d976d8da8115e6735cea2d"
 TOMCAT_THEOREMS = ("refusalExact", "continuationExact", "incompleteWaits", "neverEdits")
+LOG4J = "CVE-2021-44228"
+LOG4J_SOURCE = "c42ff1fb636421a4e89be783753a2c653e0db5e2f1b2d81e573aaddacdeb11f6"
+LOG4J_MODEL = "EdenLog4jRedaction"
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
     "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
@@ -374,6 +377,8 @@ def source_proofs(write):
                 if digest != TOMCAT_SOURCE:
                     raise ValueError("Tomcat decision model needs review for the changed source")
                 check_tomcat_port(source.parent.parent, original)
+            if advisory == LOG4J and digest != LOG4J_SOURCE:
+                raise ValueError("Log4j redaction model needs review for the changed source")
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
                 if advisory in sources:
                     decisions[model].append(bind(advisory, source.parent.parent, digest, write))
@@ -412,6 +417,14 @@ def audit_reports(proofs, decisions):
     dependencies = dict.fromkeys((name for _, name in proofs), no_axioms)
     dependencies.update(dict.fromkeys((f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS), no_axioms))
     dependencies.update({
+        f"{LOG4J_MODEL}.firstMatchSound": classical,
+        f"{LOG4J_MODEL}.planFromSound": classical,
+        f"{LOG4J_MODEL}.planFuelSufficient": classical,
+        f"{LOG4J_MODEL}.originalEditsBounded": classical,
+        f"{LOG4J_MODEL}.writesAuthorized": classical,
+        f"{LOG4J_MODEL}.selectBodyExact": quotient,
+        f"{LOG4J_MODEL}.callbacksAuthorized": classical,
+        f"{LOG4J_MODEL}.editExact": classical,
         f"{TARGET_SCAN}.containsExact": quotient,
         f"{BODY_SCAN}.normalizedLength": extensionality,
         f"{BODY_SCAN}.containsSignatureExact": quotient,
@@ -463,6 +476,11 @@ def replay(lean_bin, proofs, decisions):
     tomcat_source = tomcat.read_text(encoding="utf-8")
     if not tomcat_source.startswith(IMPORT):
         raise ValueError("Tomcat proof must import the shared readiness model")
+    log4j = ROOT / "cve" / LOG4J / "http-request-filter/proof/Redaction.lean"
+    log4j_source = log4j.read_text(encoding="utf-8")
+    log4j_import = f"prelude\nimport {BODY_SCAN}\n"
+    if not log4j_source.startswith(log4j_import):
+        raise ValueError("Log4j proof must import the shared body model")
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
@@ -474,7 +492,8 @@ def replay(lean_bin, proofs, decisions):
             (work / f"{module}.lean").write_bytes((ROOT / "proof" / f"{module}.lean").read_bytes())
         (work / "CatalogueProofs.lean").write_text(
             IMPORT + "".join(f"import {model}\n" for model in DECISION_MODELS) + "\n" +
-            tomcat_source[len(IMPORT):] + "\n" + "\n".join(body for body, _ in sources) +
+            tomcat_source[len(IMPORT):] + "\n" + log4j_source[len(log4j_import):] + "\n" +
+            "\n".join(body for body, _ in sources) +
             "\n" + audit,
             encoding="utf-8",
         )

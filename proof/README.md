@@ -54,6 +54,15 @@ source to its exact rule, including scoped method and header conditions,
 signature checks, or body limits selected by a header value. The model
 takes the SDK observations and the source policy literals as inputs.
 
+[Log4j's redaction proof](../cve/CVE-2021-44228/http-request-filter/proof/Redaction.lean)
+covers the original-body gate, the `Edit` result and the ranges and bytes
+requested at the edit sink. Every callback, including one the sink rejects,
+requires a scoped, complete body. Its range must cover a whole match inside
+the SDK's original body range, using unsigned 32-bit coordinates and the
+declared replacement. Planned edits are ordered and disjoint, and `Edit`
+requires a nonempty plan with every callback accepted. The checker pins
+the Rust source reviewed against the model.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and
@@ -68,6 +77,21 @@ The command checks all source bindings, audits the theorems for axiom
 dependencies and replays the compiled proofs in a fresh kernel. Run it without
 `--lean-bin` for a source binding check alone.
 
+For Log4j, run the ABI check on x86-64 Linux with Rust 1.93.1, binutils,
+bubblewrap and the [pinned public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/737fb1f1c9ff19e4c45293c537d33d0a1a32a45f/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz).
+
+```bash
+bash cve/CVE-2021-44228/http-request-filter/proof/check-abi.sh /path/to/eden-epatch-sdk-1.0.0.tar.gz
+```
+
+The check rebuilds the same ELF twice, checks its digest and sole export,
+then loads it without network access. It checks the Proof V1 descriptor
+and the status, decision and absence of callbacks for neutral complete,
+pending and invalid-metadata inputs. The Lean proof covers the allowed
+edit requests in the source model.
+
 These source proofs are inputs to the [signed .epatch workflow](../docs/sphinx-epatch.md).
 Release qualification also requires the contract-authorized theorem and replay
-of the exact compiled artifact.
+of the exact compiled artifact. The deployed host checks ABI layout and keeps
+authority over edit acceptance and the resulting request. A source theorem
+covers the modeled decisions and effects under its stated SDK assumptions.
