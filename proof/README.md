@@ -62,8 +62,12 @@ requested at the edit sink. Every callback, including one the sink rejects,
 requires a scoped, complete body. Its range must cover a whole match inside
 the SDK's original body range, using unsigned 32-bit coordinates and the
 declared replacement. Planned edits are ordered and disjoint, and `Edit`
-requires a nonempty plan with every callback accepted. The checker pins
-the Rust source reviewed against the model.
+requires a nonempty plan with every callback accepted. The proposed frame
+copies the original bytes between edits and preserves the prefix and suffix
+outside the qualified body. A rejected callback yields no proposed frame,
+even after an earlier callback accepted a write. Host validation still
+governs forwarding. The checker pins the Rust source reviewed against
+the model.
 
 [The Next.js header deletion proof](../cve/CVE-2025-29927/http-request-filter/proof/HeaderDeletion.lean)
 covers the Proof V1 port with an SDK-qualified original head. Each submitted
