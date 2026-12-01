@@ -200,6 +200,23 @@ The command checks all source bindings, audits the theorems for axiom
 dependencies and replays the compiled proofs in a fresh kernel. Run it without
 `--lean-bin` for a source binding check alone.
 
+To hand off the checked Lean sources for one advisory, run the replay with
+its inventory identifier and a new archive path.
+
+```bash
+python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin \
+  --advisory CVE-2025-24813 --proof-sources CVE-2025-24813-lean-sources.tar
+```
+
+The archive contains the advisory's readiness and decision or effect proofs
+in `CatalogueProofs.lean`, their shared module dependencies, the pinned
+toolchain, module order, and the expected axiom reports. Replay the extracted
+sources with that toolchain by compiling the modules in `module-order.txt`
+order, setting `LEAN_PATH` to the extraction directory, and running
+`leanchecker --fresh CatalogueProofs`. The archive is a source handoff for
+review. Release qualification requires the signed proof and its corresponding
+contract-authorized solution export.
+
 All 300 advisories have a source and ELF pin in the
 [Proof V1 candidate manifest](abi-candidates.json). The source checker
 requires the manifest to match the complete inventory and checks each

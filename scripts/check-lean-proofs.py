@@ -4,13 +4,15 @@
 import argparse
 from collections import Counter
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+import tarfile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,11 +56,11 @@ DECODED_MULTIPART_PORT = "a1eba150ef40d630b783ff936f67b84a0f0bcbba3c28183a7b2a3d
 PREFERRED_FIELD = "CVE-2026-130159"
 PREFERRED_FIELD_PORT = "b68c82078b71476a6b01679ffbaaa01feed54c03286f91606fb09db7c034762f"
 DEDICATED_DECISION_PROOFS = {
-    TOMCAT: "TomcatGuard",
-    LOG4J: "Redaction",
-    JENKINS: "JenkinsCliGuard",
-    CHECK_POINT: "QueryGuard",
-    NEXT_JS: "HeaderDeletion",
+    TOMCAT: ("TomcatGuard", SHARED, "EdenTomcatGuard"),
+    LOG4J: ("Redaction", "EdenBodyScan", LOG4J_MODEL),
+    JENKINS: ("JenkinsCliGuard", "EdenCompleteScan", JENKINS_MODEL),
+    CHECK_POINT: ("QueryGuard", "EdenBodyScan", CHECK_POINT_MODEL),
+    NEXT_JS: ("HeaderDeletion", "EdenHeaderScan", HEADER_DELETION),
 }
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
@@ -1092,6 +1094,11 @@ DECISION_MODELS = {
     EARLY_SCAN: (EARLY_SCAN_SOURCES, early_scan_proof, EARLY_SCAN_THEOREMS, "ordered gate"),
     REGION_SCAN: (REGION_SCAN_SOURCES, region_scan_proof, REGION_SCAN_THEOREMS, "region"),
 }
+REPLAY_MODELS = (
+    SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, "EdenDecodedScan",
+    "EdenFormScan", "EdenHeaderFields", "EdenScanLimits", EARLY_SCAN, "EdenMultipart",
+    "EdenMultipartDecoded", REGION_SCAN,
+)
 
 
 def source_proofs(write):
@@ -1172,9 +1179,9 @@ def source_proofs(write):
                 if candidate.get("port") != "boundedWindows":
                     raise ValueError("empty-region theorem requires the source-bound bounded-window Proof V1 port")
             decision_count = 0
-            dedicated = DEDICATED_DECISION_PROOFS.get(advisory)
-            if dedicated is not None:
-                if not (source.parent.parent / "proof" / f"{dedicated}.lean").is_file():
+            if advisory in DEDICATED_DECISION_PROOFS:
+                stem, _, _ = DEDICATED_DECISION_PROOFS[advisory]
+                if not (source.parent.parent / "proof" / f"{stem}.lean").is_file():
                     raise ValueError("dedicated Lean decision or effect proof is missing")
                 decision_count += 1
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
@@ -1395,61 +1402,102 @@ def audit_reports(proofs, decisions):
     }
 
 
-def replay(lean_bin, proofs, decisions):
-    """Compile the checked proofs together and replay all declarations in a fresh kernel."""
+def replay_sources(proofs, decisions, advisory):
+    """Assemble ordered Lean source modules and their expected axiom reports for the chosen scope."""
+    reports = audit_reports(proofs, decisions)
+    dedicated = DEDICATED_DECISION_PROOFS
+    direct_models = [SHARED, *DECISION_MODELS]
+    if advisory is not None:
+        if "_" in advisory:
+            raise ValueError(f"advisory is outside the checked inventory: {advisory}")
+        namespace = advisory.replace("-", "_")
+        readiness_name = f"{namespace}.requestReadiness"
+        proofs = [(body, name) for body, name in proofs if name == readiness_name]
+        if not proofs:
+            raise ValueError(f"advisory is outside the checked inventory: {advisory}")
+        decisions = {
+            model: [(body, name) for body, name in group if name == namespace]
+            for model, group in decisions.items()
+        }
+        direct_models = [SHARED, *(model for model, group in decisions.items() if group)]
+        dedicated = {advisory: dedicated[advisory]} if advisory in dedicated else {}
+
+    inputs = {}
+    namespaces = set()
+    bodies = []
+    for identifier, (stem, model, namespace) in dedicated.items():
+        path = ROOT / "cve" / identifier / "http-request-filter/proof" / f"{stem}.lean"
+        source = path.read_text(encoding="utf-8")
+        imports = f"prelude\nimport {model}\n"
+        if not source.startswith(imports):
+            raise ValueError(f"{identifier}: decision proof must import {model}")
+        if model not in direct_models:
+            direct_models.append(model)
+        namespaces.add(namespace)
+        bodies.append(source[len(imports):])
+
+    needed = set(direct_models)
+    for model in reversed(REPLAY_MODELS):
+        if model in needed:
+            contents = (ROOT / "proof" / f"{model}.lean").read_bytes()
+            inputs[model] = contents
+            for dependency in re.findall(rb"(?m)^import (\w+)$", contents):
+                if dependency != b"Init":
+                    needed.add(dependency.decode("ascii"))
+    if needed != inputs.keys():
+        raise ValueError("shared Lean modules must be listed in dependency order")
+    inputs = {model: inputs[model] for model in REPLAY_MODELS if model in inputs}
+    sources = proofs + [proof for group in decisions.values() for proof in group]
+    bodies.extend(body for body, _ in sources)
+    if advisory is not None:
+        namespaces.update(inputs)
+        namespaces.add(advisory.replace("-", "_"))
+        reports = {
+            name: report for name, report in reports.items() if name.partition(".")[0] in namespaces
+        }
+    audited = "".join(f"#print axioms {name}\n" for name in reports)
+    imports = "".join(f"import {model}\n" for model in direct_models)
+    inputs["CatalogueProofs"] = (
+        "prelude\n" + imports + "\n" + "\n".join(bodies) + "\n" + audited
+    ).encode("utf-8")
+    return inputs, reports
+
+
+def save_proof_sources(path, inputs, reports, toolchain):
+    """Write a deterministic, source-only tar after replay, creating a new archive exclusively."""
+    files = {f"{module}.lean": contents for module, contents in inputs.items()}
+    files["lean-toolchain"] = toolchain
+    files["module-order.txt"] = "".join(f"{module}\n" for module in inputs).encode("utf-8")
+    files["theorem-axioms.txt"] = "".join(f"{report}\n" for report in reports.values()).encode("utf-8")
+    with NamedTemporaryFile(dir=path.parent) as pending:
+        with tarfile.open(fileobj=pending, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+            for name, contents in files.items():
+                member = tarfile.TarInfo(name)
+                member.size = len(contents)
+                archive.addfile(member, BytesIO(contents))
+        pending.flush()
+        os.link(pending.name, path)
+
+
+def replay(lean_bin, proofs, decisions, advisory, proof_sources):
+    """Fresh-kernel replay of the checked scope, optionally saving its portable Lean inputs."""
     lean = lean_bin / "lean"
     checker = lean_bin / "leanchecker"
-    version = (ROOT / "proof/lean-toolchain").read_text().strip().split(":v")[1]
+    toolchain = (ROOT / "proof/lean-toolchain").read_bytes()
+    version = toolchain.decode("ascii").strip().split(":v")[1]
     actual_version = subprocess.check_output([lean, "--version"], text=True)
     if not actual_version.startswith(f"Lean (version {version},"):
         raise ValueError(f"expected Lean {version}")
-    tomcat = ROOT / "cve" / TOMCAT / "http-request-filter/proof/TomcatGuard.lean"
-    tomcat_source = tomcat.read_text(encoding="utf-8")
-    if not tomcat_source.startswith(IMPORT):
-        raise ValueError("Tomcat proof must import the shared readiness model")
-    log4j = ROOT / "cve" / LOG4J / "http-request-filter/proof/Redaction.lean"
-    log4j_source = log4j.read_text(encoding="utf-8")
-    log4j_import = f"prelude\nimport {BODY_SCAN}\n"
-    if not log4j_source.startswith(log4j_import):
-        raise ValueError("Log4j proof must import the shared body model")
-    jenkins = ROOT / "cve" / JENKINS / "http-request-filter/proof/JenkinsCliGuard.lean"
-    jenkins_source = jenkins.read_text(encoding="utf-8")
-    jenkins_import = f"prelude\nimport {COMPLETE_SCAN}\n"
-    if not jenkins_source.startswith(jenkins_import):
-        raise ValueError("Jenkins proof must import the shared complete-body model")
-    query = ROOT / "cve" / CHECK_POINT / "http-request-filter/proof/QueryGuard.lean"
-    query_source = query.read_text(encoding="utf-8")
-    query_import = f"prelude\nimport {BODY_SCAN}\n"
-    if not query_source.startswith(query_import):
-        raise ValueError("Check Point proof must import the shared body model")
-    next_js = ROOT / "cve" / NEXT_JS / "http-request-filter/proof/HeaderDeletion.lean"
-    header_deletion = next_js.read_text(encoding="utf-8")
-    header_import = f"prelude\nimport {HEADER_SCAN}\n"
-    if not header_deletion.startswith(header_import):
-        raise ValueError("Next.js proof must import the shared header model")
-
-    reports = audit_reports(proofs, decisions)
-    audit = "".join(f"#print axioms {name}\n" for name in reports)
-    models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, "EdenDecodedScan", "EdenFormScan",
-              "EdenHeaderFields", "EdenScanLimits", EARLY_SCAN, "EdenMultipart", "EdenMultipartDecoded", REGION_SCAN)
-    sources = proofs + [proof for group in decisions.values() for proof in group]
+    inputs, reports = replay_sources(proofs, decisions, advisory)
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)
-        for module in models:
-            (work / f"{module}.lean").write_bytes((ROOT / "proof" / f"{module}.lean").read_bytes())
-        (work / "CatalogueProofs.lean").write_text(
-            IMPORT + "".join(f"import {model}\n" for model in DECISION_MODELS) + "\n" +
-            tomcat_source[len(IMPORT):] + "\n" + log4j_source[len(log4j_import):] + "\n" +
-            jenkins_source[len(jenkins_import):] + "\n" +
-            query_source[len(query_import):] + "\n" +
-            header_deletion[len(header_import):] + "\n" +
-            "\n".join(body for body, _ in sources) +
-            "\n" + audit,
-            encoding="utf-8",
-        )
+        for module, contents in inputs.items():
+            (work / f"{module}.lean").write_bytes(contents)
         env = dict(os.environ, LEAN_PATH=directory,
                    PATH=os.pathsep.join((str(lean_bin), os.defpath)))
-        for module in models:
+        for module in inputs:
+            if module == "CatalogueProofs":
+                break
             subprocess.run(
                 [lean, "-DwarningAsError=true", "-o", f"{module}.olean", f"{module}.lean"],
                 cwd=work, env=env, check=True,
@@ -1468,6 +1516,8 @@ def replay(lean_bin, proofs, decisions):
             raise ValueError(f"proof axiom audit differs from expectations:\n{differences}")
         subprocess.run([checker, "--fresh", SHARED], cwd=work, env=env, check=True)
         subprocess.run([checker, "--fresh", "CatalogueProofs"], cwd=work, env=env, check=True)
+    if proof_sources is not None:
+        save_proof_sources(proof_sources, inputs, reports, toolchain)
     print(f"Replayed {len(reports)} Lean theorems with the expected axiom dependencies.")
 
 
@@ -1476,7 +1526,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate the individual proofs")
     parser.add_argument("--lean-bin", type=Path, help="directory with pinned lean and leanchecker")
+    parser.add_argument("--advisory", help="replay a single inventoried CVE or GHSA")
+    parser.add_argument("--proof-sources", type=Path, help="create a new tar of the replayed Lean sources")
     args = parser.parse_args()
+    if args.advisory is not None and (args.lean_bin is None or args.write):
+        parser.error("--advisory requires --lean-bin and cannot be combined with --write")
+    if args.proof_sources is not None and args.advisory is None:
+        parser.error("--proof-sources requires --advisory")
     try:
         proofs, counts, decisions = source_proofs(args.write)
         print(f"Checked {len(proofs)} source bindings ({counts[True]} with immediate completeness checks).")
@@ -1486,7 +1542,7 @@ def main():
         print(f"Checked decision or effect proof coverage for all {len(proofs)} inventoried advisories.")
         print(f"Checked source and Proof V1 ABI pins for all {len(proofs)} inventoried advisories.")
         if args.lean_bin is not None:
-            replay(args.lean_bin.resolve(), proofs, decisions)
+            replay(args.lean_bin.resolve(), proofs, decisions, args.advisory, args.proof_sources)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
