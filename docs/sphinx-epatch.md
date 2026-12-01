@@ -10,6 +10,8 @@ Eden implementation source and protected application source stay private.
 
 The [catalogue Lean proofs](../proof/README.md) explain how to replay the
 source-level theorems before assembling release inputs.
+The [Tomcat Proof V1 inputs](../cve/CVE-2025-24813/http-request-filter/epatch/README.md)
+rebuild the exact defensive ELF from the public SDK.
 
 Choose an advisory from the [migration inventory](epatch-migration.csv). Each
 row identifies the original source directory by Git commit and tree SHA. Record

@@ -55,6 +55,22 @@ def project(source):
     return COMPLETE_GATE.match(source, end) is not None
 
 
+def check_tomcat_port(adapter, legacy):
+    """Require the Proof V1 port to preserve the reviewed evaluator byte for byte."""
+    for before, after in (
+        (b"Decision, EDIT, EditSink", b"Decision, EditSink"),
+        (b"CONTINUE | REFUSE | NEED_MORE | EDIT", b"CONTINUE | REFUSE | NEED_MORE"),
+        (b"fn eden_http_remediation_v3()", b"fn eden_http_proof_remediation_v1()"),
+    ):
+        if legacy.count(before) != 1:
+            raise ValueError("Tomcat ABI declaration differs from the reviewed source")
+        legacy = legacy.replace(before, after, 1)
+
+    port = (adapter / "epatch/proof/tomcat_guard_v1.rs").read_bytes()
+    if port != legacy:
+        raise ValueError("Tomcat Proof V1 source differs from the reviewed ABI port")
+
+
 def source_proofs(write):
     """Bind each theorem's source identity and gate to its inventoried Rust blob."""
     inventory = json.loads(subprocess.check_output(
@@ -78,8 +94,10 @@ def source_proofs(write):
                 raise ValueError("Rust source differs from the inventoried blob")
             digest = sha256(original).hexdigest()
             complete = project(original.decode("utf-8"))
-            if advisory == TOMCAT and digest != TOMCAT_SOURCE:
-                raise ValueError("Tomcat decision model needs review for the changed source")
+            if advisory == TOMCAT:
+                if digest != TOMCAT_SOURCE:
+                    raise ValueError("Tomcat decision model needs review for the changed source")
+                check_tomcat_port(source.parent.parent, original)
             namespace = advisory.replace("-", "_")
             body = (
                 f"namespace {namespace}\n\n"
