@@ -1,6 +1,7 @@
 prelude
 import EdenBodyScan
 import EdenDecodedScan
+import EdenFormScan
 
 /-! Request decisions whose route and readiness checks precede the final scan. -/
 
@@ -11,6 +12,7 @@ open EdenBodyScan (Input Comparison containsSignature containsSignatureExact Bou
   normalized normalizedLength readBody)
 open EdenDecodedScan (DecodedPolicy foldedPrefix decode scanDecoded scanDecodedExact Rejected
   domainText domainTextExact AcceptedText)
+open EdenFormScan (EncodedPolicy encodedCheck encodedCheckExact EncodedMatch)
 
 /-- The source evaluator selects the original frame, first line or original body. -/
 inductive Policy where
@@ -30,6 +32,7 @@ inductive Policy where
   | qualifiedFrameAbsence (route qualifier marker : List Nat)
   | decodedZones (route : List Nat) (rules : DecodedPolicy)
   | domainStrings (route : List Nat) (accepts : Nat → Bool)
+  | encodedField (rules : EncodedPolicy)
 
 /-- Refuse when no declared case-folded signature appears in the frame. -/
 def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
@@ -56,10 +59,12 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
     (target head).map fun bytes =>
       route.isPrefixOf bytes && containsSignature .ignoreAsciiCase bytes qualifier
   | .decodedZones route _ | .domainStrings route _ => (target head).map (foldedPrefix route)
+  | .encodedField rules => (target head).map rules.route.isPrefixOf
 
 /-- Policies with completeness-first readiness wait before selecting a route. -/
 def completesBeforeRoute : Policy → Bool
-  | .frameField .. | .qualifiedFrameAbsence .. | .decodedZones .. | .domainStrings .. => true
+  | .frameField .. | .qualifiedFrameAbsence .. | .decodedZones .. | .domainStrings .. |
+      .encodedField .. => true
   | _ => false
 
 /-- Only the target-query evaluator can finish without the completion signal. -/
@@ -96,7 +101,8 @@ def select (policy : Policy) (input : Input) : Option Selection :=
       else match policy with
       | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. => .available input.head
       | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
-      | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. => observedBody input
+      | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. | .encodedField .. =>
+        observedBody input
       | .frameAndBody _ frameSignatures _ =>
         match observedBody input with
         | .available body =>
@@ -191,6 +197,8 @@ def check (policy : Policy) (head bytes : List Nat) : Bool :=
     scanDecoded rules false (decode ((target head).getD [])) ||
       scanDecoded rules false (decode bytes)
   | .domainStrings _ accepts => !domainText accepts false bytes
+  | .encodedField rules =>
+    encodedCheck rules bytes || encodedCheck rules ((target head).getD [])
 
 /-- The selected original region and, where declared, the target determine refusal. -/
 def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
@@ -224,6 +232,8 @@ def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
     Rejected rules false (decode ((target head).getD [])) ∨
       Rejected rules false (decode bytes)
   | .domainStrings _ accepts => ¬ AcceptedText accepts false bytes
+  | .encodedField rules =>
+    EncodedMatch rules bytes ∨ EncodedMatch rules ((target head).getD [])
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
 theorem checkExact (policy : Policy) (head bytes : List Nat) :
@@ -263,6 +273,7 @@ theorem checkExact (policy : Policy) (head bytes : List Nat) :
   | domainStrings route accepts =>
     cases wellShaped : domainText accepts false bytes <;>
       simp [check, Refuses, ← domainTextExact, wellShaped]
+  | encodedField rules => simp [check, Refuses, encodedCheckExact]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=

@@ -2,15 +2,19 @@ prelude
 import EdenHeaderScan
 import EdenEarlyScan
 import EdenMultipart
+import EdenFormScan
 
 /-! Original-region contracts for complete-message signature policies. -/
 
 namespace EdenRegionScan
 
 open EdenTargetScan (Decision)
-open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact lowerAscii)
+open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact lowerAscii normalized)
 open EdenCompleteScan (Available completeBody completeBodyExact path target)
 open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
+open EdenDecodedScan (foldedPrefix foldedPrefixExact)
+open EdenFormScan (PriorityPolicy OperandPolicy formTarget priorityCheck priorityCheckExact PriorityMatch
+  operandCheck operandCheckExact OperandMatch)
 
 /-- The route, method and target predicates that gate a separate signature scan. -/
 inductive TargetScope where
@@ -169,6 +173,11 @@ inductive Policy where
   | scopedMissingHeader (scope : TargetScope) (name : List Nat)
   | bodyMethodMissingHeader (route verb name marker : List Nat)
   | headerEquals (name expected : List Nat)
+  | priorityFields (rules : PriorityPolicy)
+  | operandField (rules : OperandPolicy)
+  | bodyMarkersMissingHeader (route name : List Nat) (markers : List (List Nat))
+  | headerMarkerBodyLimit (name marker : List Nat) (limit : Nat)
+  | trimmedHeaderPrefixesBodyLimit (name : List Nat) (prefixes : List (List Nat)) (limit : Nat)
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -334,6 +343,18 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
     route.isPrefixOf bytes && equalFolded (method arrived) verb &&
       containsSignature .ignoreAsciiCase body marker && (lookup name (headers arrived)).isNone
   | .headerEquals name expected => equalFolded ((lookup name (headers arrived)).getD []) expected
+  | .priorityFields rules => priorityCheck rules (formTarget arrived) arrived body
+  | .operandField rules => operandCheck rules (formTarget arrived) arrived body
+  | .bodyMarkersMissingHeader route name markers =>
+    route.isPrefixOf bytes && markers.all (containsSignature .ignoreAsciiCase body) &&
+      (lookup name (headers arrived)).isNone
+  | .headerMarkerBodyLimit name marker limit =>
+    (lookup name (headers arrived)).any (fun value => containsSignature .ignoreAsciiCase value marker) &&
+      decide (limit < body.length)
+  | .trimmedHeaderPrefixesBodyLimit name prefixes limit =>
+    (lookup name (headers arrived)).any (fun value =>
+      prefixes.any (fun candidate => foldedPrefix candidate (trimTrailing value))) &&
+      decide (limit < body.length)
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -465,12 +486,24 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
     route <+: bytes ∧ equalFolded (method arrived) verb = true ∧
       BoundedSignature .ignoreAsciiCase body marker ∧ lookup name (headers arrived) = none
   | .headerEquals name expected => equalFolded ((lookup name (headers arrived)).getD []) expected = true
+  | .priorityFields rules => PriorityMatch rules (formTarget arrived) arrived body
+  | .operandField rules => OperandMatch rules (formTarget arrived) arrived body
+  | .bodyMarkersMissingHeader route name markers =>
+    route <+: bytes ∧ (∀ marker ∈ markers, BoundedSignature .ignoreAsciiCase body marker) ∧
+      lookup name (headers arrived) = none
+  | .headerMarkerBodyLimit name marker limit =>
+    (∃ value, lookup name (headers arrived) = some value ∧ BoundedSignature .ignoreAsciiCase value marker) ∧
+      limit < body.length
+  | .trimmedHeaderPrefixesBodyLimit name prefixes limit =>
+    (∃ value, lookup name (headers arrived) = some value ∧
+      ∃ candidate, candidate ∈ prefixes ∧ normalized .ignoreAsciiCase candidate <+:
+        normalized .ignoreAsciiCase (trimTrailing value)) ∧ limit < body.length
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact,
-    anyRegionExact, accumulatorExact, and_assoc]
+    anyRegionExact, accumulatorExact, priorityCheckExact, operandCheckExact, and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
   case missingHeaders route verb names =>
@@ -483,6 +516,10 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases lookup present (headers arrived) <;> simp
   case headerLimit name limit =>
     cases lookup name (headers arrived) <;> simp
+  case headerMarkerBodyLimit name marker limit =>
+    cases lookup name (headers arrived) <;> simp [containsSignatureExact]
+  case trimmedHeaderPrefixesBodyLimit name prefixes limit =>
+    cases lookup name (headers arrived) <;> simp [foldedPrefixExact]
   case pathHostPrefix route qualifier name allowed =>
     intro _ _
     let value := (lookup name (headers arrived)).getD []

@@ -83,7 +83,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 98 complete-message
+The [original-region model](EdenRegionScan.lean) covers 106 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -98,7 +98,7 @@ search and part-header selection for two of those guards. Its theorems
 bound each selected header slice and show that a matched boundary advances
 within the original body.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 24 guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 25 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
@@ -115,6 +115,14 @@ provides enough steps, and that rejection requires a policy transition in
 one decoded view. The quoted-text guard checks only the original body
 and uses a lexical condition on complete quoted spans. Both models take
 the guard's byte predicates as parameters.
+
+The [form-field model](EdenFormScan.lean) covers the first selected fields in
+the original frame or body, the priority order for repeated body fields, and
+the original ranges supplied to the decoders. The proofs bound the retained
+operand and tie rejection to a selected value. The encoded-field guard checks
+the route before reading the body and examines each field with fresh decoder
+and recognizer state. The models take the source policy bytes and byte
+predicates as parameters.
 
 The bounded-window Proof V1 ports use a complete, nonempty signature width.
 The proofs cover continuation on an available empty body for CVE-2026-105134,
