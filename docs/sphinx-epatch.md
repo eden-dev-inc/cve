@@ -98,6 +98,25 @@ installed image, verify the package, import it, record operator approval and
 activate it on a compatible route. Record the effective revision and the
 unchanged image and process identities with that activation receipt.
 
+For a group of signed inputs, put `runtime.tar`, `proof.json`,
+`build-inputs.tar` and `bundle.json` under `qualified/<ADVISORY>/`.
+Run the catalogue packer with the independently trusted proof key and
+Contract pin shared by that group.
+
+```sh
+python3 scripts/pack-epatch-catalogue.py --inputs qualified --output packages \
+  --proof-public-key proof-public-key.der \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256"
+```
+
+Use `--advisory` repeatedly to process a reviewed group in that order.
+The packer uses the released CLI to verify signatures, checks the signed
+Runtime advisory against the inventory, and writes one local `.epatch`
+per accepted entry. Repeating the command preserves identical outputs and
+refuses different bytes at an existing path. Its JSON report identifies
+missing or refused entries and its exit status is nonzero if any remain.
+Replay and qualify the resulting packages before Registry publication.
+
 ## 3. Publish as Eden Development Inc.
 
 Eden CLI 2.10.2 supports `--contract-sha256` on both `eden patch publish`
