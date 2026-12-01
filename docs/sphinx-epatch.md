@@ -8,6 +8,9 @@ Eden implementation source and protected application source stay private.
 
 ## 1. Select a patch and pin the release contract
 
+The [catalogue Lean proofs](../proof/README.md) explain how to replay the
+source-level theorems before assembling release inputs.
+
 Choose an advisory from the [migration inventory](epatch-migration.csv). Each
 row identifies the original source directory by Git commit and tree SHA. Record
 the new release source commit separately after reviewing the migrated package.

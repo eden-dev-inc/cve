@@ -1,0 +1,38 @@
+# Catalogue Lean proofs
+
+Each inventoried HTTP filter has a `proof/RequestReadiness.lean` theorem for
+the evaluator in its pinned Rust source. Before reaching request policy,
+unavailable header counts produce a failure and pending header counts
+produce `NeedMore`. Where the evaluator waits for message completeness
+immediately after the header count, the theorem also covers that wait.
+
+The checker compares the local Rust source to the inventoried Git blob, then
+matches the SDK entrypoint and reads its readiness prefix. It regenerates
+the expected Lean source binding in memory and compares it to the checked-in
+theorem. Lean proves the behavior of that projection for every readiness
+input. The ready branch beyond the projected prefix belongs to each guard's
+own policy.
+
+[Tomcat's decision proof](../cve/CVE-2025-24813/http-request-filter/proof/TomcatGuard.lean)
+also covers exact refusal and continuation for the route and suffix predicates,
+waiting on incomplete messages and the absence of an edit decision. It models
+the reviewed Rust evaluator with abstract byte constants and SDK observations.
+The checker pins the exact source used for that review.
+
+## Replay
+
+From the repository root, pass the directory containing `lean` and
+`leanchecker` from the [pinned Lean release](https://github.com/leanprover/lean4/releases/tag/v4.36.0-rc2)
+and ensure the Git history contains the migration inventory's source commit.
+
+```bash
+python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin
+```
+
+The command checks all source bindings, audits the theorems for axiom
+dependencies and replays the compiled proofs in a fresh kernel. Run it without
+`--lean-bin` for a source binding check alone.
+
+These source proofs are inputs to the [signed .epatch workflow](../docs/sphinx-epatch.md).
+Release qualification also requires the contract-authorized theorem and replay
+of the exact compiled artifact.
