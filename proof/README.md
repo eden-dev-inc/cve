@@ -81,7 +81,10 @@ with neutral names and pins both the legacy source and generated port.
 relates the scanner to a marker at a token boundary in the original body.
 It covers refusal for a complete scoped request, continuation before body
 inspection outside scope, waiting on incomplete scoped requests and the
-absence of edit decisions.
+absence of edit decisions. When the SDK returns the qualified original body
+slice, the refusal proof identifies an original byte offset of a matching
+token within that range. A preceding separator used as a token boundary
+must also lie inside the same body.
 
 [The Check Point query proof](../cve/CVE-2024-24919/http-request-filter/proof/QueryGuard.lean)
 selects the suffix after the first query delimiter in the original request

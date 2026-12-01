@@ -1225,6 +1225,8 @@ def audit_reports(proofs, decisions):
         f"{JENKINS_MODEL}.incompleteWaits": extensionality,
         f"{JENKINS_MODEL}.outsideScope": extensionality,
         f"{JENKINS_MODEL}.neverEdits": extensionality,
+        f"{JENKINS_MODEL}.scanOffsets": classical,
+        f"{JENKINS_MODEL}.refusalAtOriginalOffset": classical,
         f"{LOG4J_MODEL}.firstMatchSound": classical,
         f"{LOG4J_MODEL}.planFromSound": classical,
         f"{LOG4J_MODEL}.planFuelSufficient": classical,
