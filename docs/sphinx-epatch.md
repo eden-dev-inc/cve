@@ -13,6 +13,12 @@ row identifies the original source directory by Git commit and tree SHA. Record
 the new release source commit separately after reviewing the migrated package.
 Identify the exact software and advisory records for `targets.json`.
 
+Run `python3 scripts/check-epatch-inventory.py --source-manifest` to get the
+pinned `Cargo.toml`, `patch.toml`, and `src/lib.rs` Git blob IDs for every
+advisory. The manifest identifies the original authoring inputs and retains
+each ledger status. SDK, proof and release identities come from the signed
+qualification described below.
+
 Use a Runtime TAR already qualified for the exact V1 ABI and ELF, its signed
 `proof.json`, and the corresponding Lean solution export. For a Sphinx 0.10.0
 package, select Patch API 1.0.0 and HTTP/1.1. The signed member inventory

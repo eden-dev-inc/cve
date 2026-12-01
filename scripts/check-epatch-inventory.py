@@ -4,6 +4,7 @@
 import argparse
 from collections import Counter
 import csv
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -36,12 +37,13 @@ FIELDS = {
     "qualification_status", "qualification_note", *RELEASE_FIELDS,
 }
 STATUSES = ("pending", "blocked", "published")
+SOURCE_INPUTS = ("Cargo.toml", "patch.toml", "src/lib.rs")
 
 
 def source_directories():
     """Read advisory directory identities from Git without fetching their file contents."""
     result = subprocess.run(
-        ["git", "ls-tree", "-z", f"{SOURCE_COMMIT}:cve"],
+        ["git", "--no-replace-objects", "ls-tree", "-z", f"{SOURCE_COMMIT}:cve"],
         cwd=ROOT, check=True, capture_output=True, text=True,
     )
     directories = {}
@@ -53,6 +55,34 @@ def source_directories():
     if len(directories) != 300:
         raise ValueError(f"expected 300 pinned advisories, found {len(directories)}")
     return directories
+
+
+def check_source_inputs(directories):
+    """Find required legacy input blobs in the pinned tree without reading their contents."""
+    result = subprocess.run(
+        ["git", "--no-replace-objects", "ls-tree", "-r", "-z", f"{SOURCE_COMMIT}:cve"],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    )
+    required = {
+        f"{advisory}/http-request-filter/{name}": advisory
+        for advisory in directories
+        for name in SOURCE_INPUTS
+    }
+    errors = []
+    inputs = {advisory: [] for advisory in directories}
+    for record in filter(None, result.stdout.split("\0")):
+        metadata, path = record.split("\t", maxsplit=1)
+        advisory = required.pop(path, None)
+        if advisory is None:
+            continue
+        mode, kind, object_id = metadata.split()
+        if kind != "blob" or mode not in {"100644", "100755"}:
+            errors.append(f"cve/{path}: legacy source input must be a regular Git blob")
+            continue
+        inputs[advisory].append({"path": f"cve/{path}", "git_blob": object_id})
+
+    errors.extend(f"cve/{path}: missing legacy source input" for path in sorted(required))
+    return errors, inputs
 
 
 def canonical_uuid(value):
@@ -91,9 +121,9 @@ def check_published(row):
 
 
 def check_inventory(path, directories):
-    """Report omitted, duplicate, malformed and incorrectly promoted ledger rows."""
+    """Report invalid ledger rows and collect their status by advisory."""
     errors = []
-    statuses = Counter()
+    statuses = {}
     seen = set()
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle, strict=True)
@@ -120,7 +150,7 @@ def check_inventory(path, directories):
                 errors.append(f"{advisory}: pinned source identity mismatch")
 
             status = row["qualification_status"]
-            statuses[status] += 1
+            statuses[advisory] = status
             if status == "published":
                 errors.extend(f"{advisory}: {error}" for error in check_published(row))
             elif status == "blocked" and not row["qualification_note"]:
@@ -133,10 +163,12 @@ def check_inventory(path, directories):
 
 
 def main():
-    """Check the ledger, exit nonzero for errors, and print counts by state."""
+    """Validate the ledger and its inputs, then print counts or the pinned input manifest."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, default=ROOT / "docs/epatch-migration.csv")
-    parser.add_argument("--source-commit", action="store_true", help="Print the pinned source commit")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--source-commit", action="store_true", help="Print the pinned source commit")
+    output.add_argument("--source-manifest", action="store_true", help="Print the pinned legacy source inputs as JSON")
     args = parser.parse_args()
     if args.source_commit:
         print(SOURCE_COMMIT)
@@ -144,16 +176,35 @@ def main():
 
     try:
         target_tree = subprocess.check_output(
-            ["git", "rev-parse", "--verify", f"{SOURCE_COMMIT}^{{tree}}"], cwd=ROOT, text=True,
+            ["git", "--no-replace-objects", "rev-parse", "--verify", f"{SOURCE_COMMIT}^{{tree}}"],
+            cwd=ROOT, text=True,
         ).strip()
         if target_tree != SOURCE_TREE:
             raise ValueError("pinned catalogue root tree mismatch")
-        errors, statuses = check_inventory(args.inventory, source_directories())
+        directories = source_directories()
+        errors, statuses = check_inventory(args.inventory, directories)
+        input_errors, inputs = check_source_inputs(directories)
     except (OSError, ValueError, csv.Error, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
-    if errors:
-        parser.exit(1, "\n".join(errors) + "\n")
-    print(", ".join(f"{statuses[status]} {status}" for status in STATUSES))
+    if errors or input_errors:
+        parser.exit(1, "\n".join(errors + input_errors) + "\n")
+    if args.source_manifest:
+        print(json.dumps({
+            "source_commit": SOURCE_COMMIT,
+            "source_tree": SOURCE_TREE,
+            "advisories": [
+                {
+                    "advisory": advisory,
+                    "qualification_status": statuses[advisory],
+                    "source_tree": directories[advisory],
+                    "legacy_source_inputs": sorted(inputs[advisory], key=lambda entry: entry["path"]),
+                }
+                for advisory in sorted(directories)
+            ],
+        }, indent=2))
+    else:
+        counts = Counter(statuses.values())
+        print(", ".join(f"{counts[status]} {status}" for status in STATUSES))
     return 0
 
 
