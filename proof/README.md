@@ -46,6 +46,14 @@ requires a scoped request and a whole signature window in the target or
 body. The model also proves continuation on a selector or signature
 miss, waiting on incomplete input, and the absence of an edit decision.
 
+The [header policy model](EdenHeaderScan.lean) covers 28 guards that use
+the same header lookup after the original-body gate. It proves that the
+lookup stays within the supplied header slice and has enough scan steps
+for the entire slice. Each `proof/HeaderScan.lean` binds the reviewed
+source to its exact rule, including scoped method and header conditions,
+signature checks, or body limits selected by a header value. The model
+takes the SDK observations and the source policy literals as inputs.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and
