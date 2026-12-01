@@ -58,6 +58,12 @@ eden patch bundle provision --release "$EDEN_RELEASE_URL" \
   --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" --output replay-tools
 ```
 
+For disconnected verification, `--release` also accepts a local copy of the
+signed release inputs with their pinned toolchain assets. Keep the provisioned
+tools, approved trust file, trusted public key and contract digest with the
+`.epatch`. Local verification uses these files and the CLI. It needs no
+Registry login, deployed Eden Service, or private engine source.
+
 ## 2. Assemble and replay the release
 
 Use the exact `build-inputs.tar` and signed `bundle.json` supplied by the
@@ -97,6 +103,20 @@ applies its own Runtime admission checks to the original Runtime TAR. On the
 installed image, verify the package, import it, record operator approval and
 activate it on a compatible route. Record the effective revision and the
 unchanged image and process identities with that activation receipt.
+
+For an HTTP/1.1 release with an approved emulator reference, Eden CLI 2.10.2
+can also evaluate the matching capture locally. Use the emulator trust file
+for that reference and its provisioned verifier tools.
+
+```sh
+eden sphinx --emulator --bundle release.epatch capture.http \
+  --proof-public-key proof-public-key.der \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
+  --trust emulator-kit/trust.json --output verified-capture
+```
+
+The evaluator keeps the capture on the machine and records proof and ABI
+results in `verified-capture/receipt.json`. Use a new output directory.
 
 For a group of signed inputs, put `runtime.tar`, `proof.json`,
 `build-inputs.tar` and `bundle.json` under `qualified/<ADVISORY>/`.
