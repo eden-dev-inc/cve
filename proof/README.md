@@ -135,6 +135,9 @@ identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
 exact refusal and continuation conditions for the selected bytes. The field
 scanner's label extent and value prefix are bounded in the original view.
+Each refusal proof identifies the selected source as the arrived frame,
+parsed target, query suffix, or SDK body range. A selected body requires a
+valid, fully arrived range and uses the corresponding slice of original bytes.
 The immediate query scan produces the same decision for either completion bit.
 The qualified frame checks wait for completeness before testing the target.
 They inspect the original arrived frame once the target is in scope.

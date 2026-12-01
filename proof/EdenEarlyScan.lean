@@ -11,7 +11,7 @@ namespace EdenEarlyScan
 
 open EdenTargetScan (Decision target)
 open EdenBodyScan (Input Comparison containsSignature containsSignatureExact BoundedSignature
-  normalized normalizedLength readBody)
+  normalized normalizedLength readBody OriginalRange originalInput originalBytesReady readOriginalBytes)
 open EdenDecodedScan (DecodedPolicy foldedPrefix decode scanDecoded scanDecodedExact Rejected
   domainText domainTextExact AcceptedText)
 open EdenFormScan (EncodedPolicy encodedCheck encodedCheckExact EncodedMatch)
@@ -94,12 +94,19 @@ def requiresCompletion : Policy → Bool
   | .querySignatures .. => false
   | _ => true
 
-/-- An SDK observation either supplies bytes or returns a decision before the scan. -/
+/-- The source that supplied the bytes to the scanner. -/
+inductive OriginalRegion where
+  | frame
+  | target
+  | query
+  | body
+
+/-- An SDK observation either supplies a region and its bytes or stops the scan. -/
 inductive Selection where
   | failure
   | needMore
   | outsideScope
-  | available (bytes : List Nat)
+  | available (region : OriginalRegion) (bytes : List Nat)
 
 /-- Read only the original body view after its range and byte gates. -/
 def observedBody (input : Input) : Selection :=
@@ -107,7 +114,39 @@ def observedBody (input : Input) : Selection :=
   | .failure => .failure
   | .needMore => .needMore
   | .outsideScope => .outsideScope
-  | .body bytes => .available bytes
+  | .body bytes => .available .body bytes
+
+/-- Apply a secondary scope predicate only after the original body has arrived. -/
+def filterBody (input : Input) (keep : Unit → Bool) : Selection :=
+  match observedBody input with
+  | .available region body =>
+    if keep () then .available region body else .outsideScope
+  | outcome => outcome
+
+/-- Select the scan source after the readiness and route gates have passed. -/
+def scanRegion (policy : Policy) (input : Input) : Selection :=
+  match policy with
+  | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. | .originAgreement .. |
+      .foldedFrameField .. | .frameValueLimit .. =>
+    .available .frame input.head
+  | .unpairedByteLimit lead continues limit =>
+    if unpairedCheck lead continues limit input.head then .available .frame input.head
+    else observedBody input
+  | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
+  | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. | .encodedField .. |
+      .routedFoldedBody .. | .routedRuns .. | .routedBodyLimit .. | .routedNestingLimit .. |
+      .allRoutedBody .. =>
+    observedBody input
+  | .routedTargetMarkers .. => .available .target ((target input.head).getD [])
+  | .frameAndBody _ frameSignatures _ =>
+    filterBody input fun _ => frameSignatures.any (containsSignature .ignoreAsciiCase input.head)
+  | .absentFrameAndBody _ marker _ =>
+    filterBody input fun _ => !containsSignature .ignoreAsciiCase input.head marker
+  | .frameMarkerBody _ marker _ =>
+    if containsSignature .exact input.head marker then observedBody input else .outsideScope
+  | .querySignatures .. | .routedQuery .. =>
+    let bytes := (target input.head).getD []
+    .available .query ((bytes.dropWhile (· != 63)).drop 1)
 
 /-- Route, completeness, and body observations follow source order.
     A target-based policy models decisions on SDK-qualified request lines. -/
@@ -120,35 +159,110 @@ def select (policy : Policy) (input : Input) : Option Selection :=
     else (selectRoute policy input.head).map fun inScope =>
       if !inScope then .outsideScope
       else if requiresCompletion policy && !input.complete then .needMore
-      else match policy with
-      | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. | .originAgreement .. |
-          .foldedFrameField .. | .frameValueLimit .. =>
-        .available input.head
-      | .unpairedByteLimit lead continues limit =>
-        if unpairedCheck lead continues limit input.head then .available input.head else observedBody input
-      | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
-      | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. | .encodedField .. |
-          .routedFoldedBody .. | .routedRuns .. | .routedBodyLimit .. | .routedNestingLimit .. |
-          .allRoutedBody .. =>
-        observedBody input
-      | .routedTargetMarkers .. => .available ((target input.head).getD [])
-      | .frameAndBody _ frameSignatures _ =>
-        match observedBody input with
-        | .available body =>
-          if frameSignatures.any (containsSignature .ignoreAsciiCase input.head) then .available body
-          else .outsideScope
-        | outcome => outcome
-      | .absentFrameAndBody _ marker _ =>
-        match observedBody input with
-        | .available body =>
-          if containsSignature .ignoreAsciiCase input.head marker then .outsideScope
-          else .available body
-        | outcome => outcome
-      | .frameMarkerBody _ marker _ =>
-        if containsSignature .exact input.head marker then observedBody input else .outsideScope
-      | .querySignatures .. | .routedQuery .. =>
-        let bytes := (target input.head).getD []
-        .available ((bytes.dropWhile (· != 63)).drop 1)
+      else scanRegion policy input
+
+/-- Relate the selected bytes to their actual source in the original input.
+    Only the body branch requires an ordered, valid and fully arrived range. -/
+def OriginalBytes (region : OriginalRegion) (arrived : List Nat) (extent : UInt32)
+    (range : OriginalRange) (bytes : List Nat) : Prop :=
+  match region with
+  | .frame => bytes = arrived
+  | .target => bytes = (target arrived).getD []
+  | .query => bytes = ((((target arrived).getD []).dropWhile (· != 63)).drop 1)
+  | .body => range.Valid extent ∧ range.stop.toNat ≤ arrived.length ∧ bytes = range.slice arrived
+
+private theorem observedBodyOriginal (observations : EdenRequestReadiness.Headers) (arrived : List Nat)
+    (complete : Bool) (extent : UInt32) (range : OriginalRange) (region : OriginalRegion)
+    (bytes : List Nat)
+    (selected : observedBody (originalInput observations arrived complete extent range) =
+      .available region bytes) :
+    OriginalBytes region arrived extent range bytes := by
+  cases observations with
+  | unavailable => simp [observedBody, readBody, originalInput] at selected
+  | pending => simp [observedBody, readBody, originalInput] at selected
+  | ready count =>
+    cases read : readOriginalBytes arrived complete extent range with
+    | error reason => simp [observedBody, readBody, originalInput, read] at selected
+    | ok result =>
+      cases result with
+      | unavailable => simp [observedBody, readBody, originalInput, read] at selected
+      | pending => simp [observedBody, readBody, originalInput, read] at selected
+      | ready body =>
+        have same : OriginalRegion.body = region ∧ body = bytes := by
+          simpa [observedBody, readBody, originalInput, read] using selected
+        obtain ⟨rfl, rfl⟩ := same
+        obtain ⟨valid, present, slice⟩ := (originalBytesReady arrived complete extent range body).mp read
+        exact ⟨valid, present, slice.symm⟩
+
+private theorem preserveOriginalBytes (arrived : List Nat) (extent : UInt32) (range : OriginalRange)
+    {region other : OriginalRegion} {bytes data : List Nat}
+    (same : Selection.available other data = .available region bytes)
+    (source : OriginalBytes other arrived extent range data) :
+    OriginalBytes region arrived extent range bytes := by
+  cases same
+  exact source
+
+private theorem filteredBodyOriginal (observations : EdenRequestReadiness.Headers) (arrived : List Nat)
+    (complete : Bool) (extent : UInt32) (range : OriginalRange) (keep : Unit → Bool)
+    (region : OriginalRegion) (bytes : List Nat)
+    (selected : filterBody (originalInput observations arrived complete extent range) keep =
+      .available region bytes) :
+    OriginalBytes region arrived extent range bytes := by
+  unfold filterBody at selected
+  cases observed : observedBody (originalInput observations arrived complete extent range) with
+  | failure => simp [observed] at selected
+  | needMore => simp [observed] at selected
+  | outsideScope => simp [observed] at selected
+  | available kind data =>
+    simp only [observed] at selected
+    split at selected
+    · exact preserveOriginalBytes arrived extent range selected
+        (observedBodyOriginal observations arrived complete extent range kind data observed)
+    · cases selected
+
+private theorem scanRegionOriginal (policy : Policy) (observations : EdenRequestReadiness.Headers)
+    (arrived : List Nat) (complete : Bool) (extent : UInt32) (range : OriginalRange)
+    (region : OriginalRegion) (bytes : List Nat)
+    (selected : scanRegion policy (originalInput observations arrived complete extent range) =
+      .available region bytes) : OriginalBytes region arrived extent range bytes := by
+  have bodySource := observedBodyOriginal observations arrived complete extent range region bytes
+  have filteredSource := fun keep =>
+    filteredBodyOriginal observations arrived complete extent range keep region bytes
+  cases policy <;> simp only [scanRegion] at selected
+  all_goals first
+    | exact bodySource selected
+    | exact filteredSource _ selected
+    | exact preserveOriginalBytes arrived extent range selected rfl
+    | skip
+  case unpairedByteLimit lead continues limit =>
+    split at selected
+    · exact preserveOriginalBytes arrived extent range selected rfl
+    · exact bodySource selected
+  case frameMarkerBody route marker signature =>
+    split at selected
+    · exact bodySource selected
+    · cases selected
+
+private theorem scanRegionAfterGates (policy : Policy) (input : Input)
+    (region : OriginalRegion) (bytes : List Nat)
+    (selected : select policy input = some (.available region bytes)) :
+    scanRegion policy input = .available region bytes := by
+  cases headers : input.headers with
+  | unavailable => simp [select, headers] at selected
+  | pending => simp [select, headers] at selected
+  | ready count =>
+    simp only [select, headers] at selected
+    split at selected
+    · cases selected
+    · cases route : selectRoute policy input.head with
+      | none => simp [route] at selected
+      | some active =>
+        cases active
+        · simp [route] at selected
+        · simp [route] at selected
+          split at selected
+          · cases selected
+          · exact selected
 
 /-- Find the first complete occurrence under the source's comparison. -/
 def firstMatch (comparison : Comparison) (frame label : List Nat) : Option Nat :=
@@ -350,7 +464,7 @@ def evaluate (policy : Policy) (input : Input) : Option Decision :=
     | .failure => .failure
     | .needMore => .needMore
     | .outsideScope => .continue
-    | .available bytes => if check policy input.head bytes then .refuse else .continue
+    | .available _ bytes => if check policy input.head bytes then .refuse else .continue
 
 /-- A complete frame whose count reaches the limit refuses before any body observation. -/
 theorem frameLimitRefuses (lead : Nat) (continues : Nat → Bool) (limit count : Nat) (input : Input)
@@ -358,12 +472,13 @@ theorem frameLimitRefuses (lead : Nat) (continues : Nat → Bool) (limit count :
     (matched : UnpairedMatch lead continues limit input.head) :
     evaluate (.unpairedByteLimit lead continues limit) input = some .refuse := by
   have detected := (unpairedCheckExact _ _ _ _).mpr matched
-  simp [evaluate, select, ready, complete, completesBeforeRoute, selectRoute, requiresCompletion, check, detected]
+  simp [evaluate, select, scanRegion, ready, complete, completesBeforeRoute, selectRoute,
+    requiresCompletion, check, detected]
 
 /-- Refusal requires both a selected region and its exact scan predicate. -/
 def RefusalContract (policy : Policy) : Prop :=
   ∀ input, evaluate policy input = some .refuse ↔
-    ∃ bytes, select policy input = some (.available bytes) ∧ Refuses policy input.head bytes
+    ∃ region bytes, select policy input = some (.available region bytes) ∧ Refuses policy input.head bytes
 
 /-- Exhaust the gate and scanner outcomes to establish refusal. -/
 theorem refusalExact (policy : Policy) : RefusalContract policy := by
@@ -372,15 +487,41 @@ theorem refusalExact (policy : Policy) : RefusalContract policy := by
   | none => simp [evaluate, observed]
   | some state =>
     cases state <;> simp [evaluate, observed, ← checkExact]
+    constructor
+    · intro found
+      exact ⟨_, _, ⟨rfl, rfl⟩, found⟩
+    · rintro ⟨_, _, ⟨rfl, rfl⟩, found⟩
+      exact found
+
+/-- Refusal retains the source-specific gates and witnesses the exact bytes
+    supplied by the frame, target, query or qualified SDK body range. -/
+def OriginalFrameRefusal (policy : Policy) : Prop :=
+  ∀ (observations : EdenRequestReadiness.Headers) (arrived : List Nat) (complete : Bool)
+      (extent : UInt32) (range : OriginalRange),
+    evaluate policy (originalInput observations arrived complete extent range) = some .refuse ↔
+      ∃ region bytes, select policy (originalInput observations arrived complete extent range) =
+        some (.available region bytes) ∧ OriginalBytes region arrived extent range bytes ∧
+        Refuses policy arrived bytes
+
+/-- Join each ordered gate and scan to the region it actually uses. -/
+theorem originalFrameRefusalExact (policy : Policy) : OriginalFrameRefusal policy := by
+  intro observations arrived complete extent range
+  rw [refusalExact]
+  constructor
+  · rintro ⟨region, bytes, selected, refused⟩
+    exact ⟨region, bytes, selected, scanRegionOriginal policy observations arrived complete extent range
+      region bytes (scanRegionAfterGates policy _ region bytes selected), refused⟩
+  · rintro ⟨region, bytes, selected, _, refused⟩
+    exact ⟨region, bytes, selected, refused⟩
 
 /-- A selected region continues exactly when the predicate misses. -/
 def ContinuationContract (policy : Policy) : Prop :=
-  ∀ input bytes, select policy input = some (.available bytes) →
+  ∀ input region bytes, select policy input = some (.available region bytes) →
     (evaluate policy input = some .continue ↔ ¬ Refuses policy input.head bytes)
 
 /-- The decision is exhaustive for a selected, readable region. -/
 theorem continuationExact (policy : Policy) : ContinuationContract policy := by
-  intro input bytes selected
+  intro input region bytes selected
   simp [evaluate, selected, ← checkExact]
 
 /-- An out-of-scope guard continues at its route gate.
@@ -421,7 +562,7 @@ theorem queryIgnoresCompletion (exact folded : List (List Nat)) (input : Input) 
     evaluate (.querySignatures exact folded) { input with complete := false } =
       evaluate (.querySignatures exact folded) { input with complete := true } := by
   cases input.headers <;>
-    simp [evaluate, select, completesBeforeRoute, requiresCompletion]
+    simp [evaluate, select, scanRegion, completesBeforeRoute, requiresCompletion]
 
 /-- No SDK observation produces an edit decision. -/
 def NoEdits (policy : Policy) : Prop :=

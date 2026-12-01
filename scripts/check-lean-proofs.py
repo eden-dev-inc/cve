@@ -807,6 +807,9 @@ EARLY_SCAN_PARAMETERS = {
 }
 EARLY_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires the selected original region and its predicate."),
+    "originalFrameRefusalExact": (
+        "OriginalFrameRefusal", "Refusal uses the exact original bytes supplied by the selected region.",
+    ),
     "continuationExact": ("ContinuationContract", "A selected region continues exactly on a policy miss."),
     "outsideScope": ("OutsideScopeContract", "The scope gate bypasses the scanner outside the route."),
     "incompleteWaits": ("IncompleteContract", "A completion-dependent rule waits on incomplete scoped input."),
@@ -1287,6 +1290,7 @@ def audit_reports(proofs, decisions):
         f"{EARLY_SCAN}.firstMatchBound": quotient,
         f"{EARLY_SCAN}.fieldLinePrefix": quotient,
         f"{EARLY_SCAN}.checkExact": classical,
+        f"{EARLY_SCAN}.originalFrameRefusalExact": classical,
         f"{EARLY_SCAN}.completenessFirstWaits": quotient,
         f"{EARLY_SCAN}.queryIgnoresCompletion": quotient,
         "EdenMultipart.partHeadersBound": quotient,
@@ -1370,7 +1374,7 @@ def audit_reports(proofs, decisions):
         },
         EARLY_SCAN: {
             "refusalExact": classical, "continuationExact": classical, "outsideScope": quotient,
-            "incompleteWaits": quotient, "neverEdits": quotient,
+            "incompleteWaits": quotient, "neverEdits": quotient, "originalFrameRefusalExact": classical,
         },
     }
     for model, (_, _, theorems, _) in DECISION_MODELS.items():

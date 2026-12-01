@@ -15,6 +15,11 @@ theorem refusalExact (lead : Nat) (continues : Nat → Bool) (limit : Nat) :
     EdenEarlyScan.RefusalContract (policy lead continues limit) :=
   EdenEarlyScan.refusalExact (policy lead continues limit)
 
+/-- Refusal uses the exact original bytes supplied by the selected region. -/
+theorem originalFrameRefusalExact (lead : Nat) (continues : Nat → Bool) (limit : Nat) :
+    EdenEarlyScan.OriginalFrameRefusal (policy lead continues limit) :=
+  EdenEarlyScan.originalFrameRefusalExact (policy lead continues limit)
+
 /-- A selected region continues exactly on a policy miss. -/
 theorem continuationExact (lead : Nat) (continues : Nat → Bool) (limit : Nat) :
     EdenEarlyScan.ContinuationContract (policy lead continues limit) :=
