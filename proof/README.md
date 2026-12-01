@@ -27,6 +27,8 @@ and [CVE-2024-5205](../cve/CVE-2024-5205/http-request-filter/proof/TargetScan.le
 share the same [decision model](EdenTargetScan.lean). For a ready SDK view
 with a parsed method separator, refusal requires both the configured route
 prefix and a complete signature match within the bytes the guard scans.
+The refusal proof places that window in the original first line after its
+first method separator.
 The model also proves continuation outside that condition and the absence
 of an edit decision. Each proof is bound to its reviewed Rust source.
 
@@ -73,9 +75,11 @@ the model.
 covers the Proof V1 port with an SDK-qualified original head. Each submitted
 span is one complete field line whose name matches the configured name.
 The spans are ordered and disjoint and leave the request line, final head
-terminator, and body outside every edit. The port returns `Edit` only after
-every planned deletion is accepted. The recipe tests the Rust line walker
-with neutral names and pins both the legacy source and generated port.
+terminator, and body outside every edit. Applying the accepted plan to the
+qualified original frame preserves those bytes and all nonmatching fields
+in order. A rejected callback produces no proposed rewrite. The recipe
+tests the Rust line walker with neutral names and pins both the legacy
+source and generated port.
 
 [The Jenkins token proof](../cve/CVE-2024-23897/http-request-filter/proof/JenkinsCliGuard.lean)
 relates the scanner to a marker at a token boundary in the original body.

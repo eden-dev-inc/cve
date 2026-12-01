@@ -68,6 +68,9 @@ TARGET_SCAN_SOURCES = {
 }
 TARGET_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires the scoped route and a complete signature match."),
+    "originalLineRefusalExact": (
+        "OriginalLineRefusal", "The signature window lies in the original first line after the method separator.",
+    ),
     "continuationExact": ("ContinuationContract", "A parsed request outside the refusal condition continues."),
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
@@ -1225,6 +1228,8 @@ def audit_reports(proofs, decisions):
         f"{HEADER_DELETION}.callbackRequiresQualifiedHead": classical,
         f"{HEADER_DELETION}.gateNeverEdits": extensionality,
         f"{HEADER_DELETION}.editExact": classical,
+        f"{HEADER_DELETION}.nonEditHasNoRewrite": extensionality,
+        f"{HEADER_DELETION}.editKeepsOtherFields": classical,
         f"{CHECK_POINT_MODEL}.querySuffix": classical,
         f"{CHECK_POINT_MODEL}.queryBound": classical,
         f"{CHECK_POINT_MODEL}.matchExact": quotient,
@@ -1255,6 +1260,8 @@ def audit_reports(proofs, decisions):
         f"{LOG4J_MODEL}.nonEditHasNoRewrite": extensionality,
         f"{LOG4J_MODEL}.editKeepsOutsideBody": classical,
         f"{TARGET_SCAN}.containsExact": quotient,
+        f"{TARGET_SCAN}.targetOriginalLine": classical,
+        f"{TARGET_SCAN}.originalLineRefusalExact": classical,
         f"{BODY_SCAN}.normalizedLength": extensionality,
         f"{BODY_SCAN}.containsSignatureExact": quotient,
         f"{BODY_SCAN}.matchesExact": quotient,
@@ -1355,7 +1362,7 @@ def audit_reports(proofs, decisions):
         theorem = "emptyTargetContinues" if rule == "scopedTargetEmpty" else "emptyBodyContinues"
         dependencies[f"{advisory.replace('-', '_')}.{theorem}"] = classical
     per_model = {
-        TARGET_SCAN: {"refusalExact": quotient},
+        TARGET_SCAN: {"refusalExact": quotient, "originalLineRefusalExact": classical},
         BODY_SCAN: {
             "refusalExact": quotient, "continuationExact": quotient, "outsideScope": quotient,
             "incompleteWaits": quotient, "originalFrameRefusalExact": quotient,

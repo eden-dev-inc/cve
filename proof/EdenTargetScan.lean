@@ -28,6 +28,40 @@ def target (head : List Nat) : Option (List Nat) :=
   | [] => none
   | _ :: rest => some rest
 
+private theorem firstSpace (line : List Nat) (delimiter : Nat) (bytes : List Nat)
+    (found : line.dropWhile (· != 32) = delimiter :: bytes) :
+    ∃ method, line = method ++ 32 :: bytes ∧ ∀ byte ∈ method, byte ≠ 32 := by
+  induction line with
+  | nil => simp at found
+  | cons first rest earlier =>
+    by_cases space : first = 32
+    · subst first
+      have same : (32 :: rest) = delimiter :: bytes := by
+        simpa [List.dropWhile_cons] using found
+      have suffix := (List.cons.inj same).2
+      subst rest
+      exact ⟨[], rfl, by simp⟩
+    · have foundTail : rest.dropWhile (· != 32) = delimiter :: bytes := by
+        simpa [List.dropWhile_cons, space] using found
+      obtain ⟨method, segments, beforeSpace⟩ := earlier foundTail
+      refine ⟨first :: method, by simp [segments], ?_⟩
+      intro byte member
+      rcases List.mem_cons.mp member with rfl | inMethod
+      · exact space
+      · exact beforeSpace byte inMethod
+
+/-- The target starts after the first method separator on the original first line. -/
+theorem targetOriginalLine (head bytes : List Nat) (parsed : target head = some bytes) :
+    ∃ method, head.takeWhile (· != 13) = method ++ 32 :: bytes ∧
+      ∀ byte ∈ method, byte ≠ 32 := by
+  unfold target at parsed
+  cases observed : (head.takeWhile (· != 13)).dropWhile (· != 32) with
+  | nil => simp [observed] at parsed
+  | cons delimiter rest =>
+    have suffix : rest = bytes := by simpa [observed] using parsed
+    subst rest
+    exact firstSpace _ delimiter bytes observed
+
 /-- Search each offset at which a non-empty signature can fit. -/
 def contains (bytes signature : List Nat) : Bool :=
   if signature.isEmpty then false
@@ -90,6 +124,31 @@ theorem refusalExact : RefusalContract := by
   · rintro ⟨route, signature, member, found⟩
     have appears := List.any_eq_true.mpr ⟨signature, member, (containsExact bytes signature).mpr found⟩
     exact ite_eq_left ⟨route, appears⟩
+
+/-- A refusal witnesses a whole configured signature in the original first
+    line. The matched window follows the method separator and ends before
+    any later line. -/
+def OriginalLineRefusal : Prop :=
+  ∀ (policy : Policy) (count : Nat) (head bytes : List Nat), target head = some bytes →
+    evaluate policy (.ready count) head = some .refuse →
+      ∃ method signature offset,
+        head.takeWhile (· != 13) = method ++ 32 :: bytes ∧
+        (∀ byte ∈ method, byte ≠ 32) ∧ signature ∈ policy.signatures ∧ signature ≠ [] ∧
+        method.length + 1 + offset + signature.length ≤ (head.takeWhile (· != 13)).length ∧
+        signature.isPrefixOf ((head.takeWhile (· != 13)).drop (method.length + 1 + offset)) = true
+
+/-- Translate the target-relative signature witness to the original line. -/
+theorem originalLineRefusalExact : OriginalLineRefusal := by
+  intro policy count head bytes parsed refused
+  obtain ⟨_, signature, member, nonempty, offset, fits, matched⟩ :=
+    (refusalExact policy count head bytes parsed).mp refused
+  obtain ⟨method, segments, beforeSpace⟩ := targetOriginalLine head bytes parsed
+  refine ⟨method, signature, offset, segments, beforeSpace, member, nonempty, ?_, ?_⟩
+  · rw [segments, List.length_append, List.length_cons]
+    omega
+  · rw [segments, show method.length + 1 + offset = method.length + (offset + 1) by omega,
+      List.drop_length_add_append, List.drop_succ_cons]
+    exact matched
 
 /-- Continuation is exactly a route miss or a signature miss on a parsed target. -/
 def ContinuationContract : Prop :=
