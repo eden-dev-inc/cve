@@ -75,6 +75,17 @@ inductive ScanInput where
   | outsideScope
   | body (bytes : List Nat)
 
+/-- Read the original body observation after the guard's earlier gates permit it. -/
+def readBody (input : Input) : ScanInput :=
+  match input.range with
+  | .unavailable => .failure
+  | .pending => .needMore
+  | .ready _ =>
+    match input.bytes with
+    | .error _ | .ok .unavailable => .failure
+    | .ok .pending => .needMore
+    | .ok (.ready body) => .body body
+
 /-- Resolve the SDK gates in the same order as the scoped Rust evaluator. -/
 def scanInput (policy : Policy) (input : Input) : Option ScanInput :=
   match input.headers with
@@ -84,14 +95,7 @@ def scanInput (policy : Policy) (input : Input) : Option ScanInput :=
     (target input.head).map fun bytes =>
       if !inScope policy bytes then .outsideScope
       else if !input.complete then .needMore
-      else match input.range with
-      | .unavailable => .failure
-      | .pending => .needMore
-      | .ready _ =>
-        match input.bytes with
-        | .error _ | .ok .unavailable => .failure
-        | .ok .pending => .needMore
-        | .ok (.ready body) => .body body
+      else readBody input
 
 /-- Finish the evaluator with the bounded body scan on the selected branch. -/
 def evaluate (comparison : Comparison) (policy : Policy) (input : Input) : Option Decision :=
@@ -121,7 +125,7 @@ theorem scanInputExact (policy : Policy) (input : Input) (body : List Nat) :
       | none => simp [scanInput, Scannable, parsed]
       | some bytes =>
         cases withinRoute : inScope policy bytes <;> cases complete <;> cases range <;>
-          cases observation <;> simp [scanInput, Scannable, parsed, withinRoute]
+          cases observation <;> simp [scanInput, readBody, Scannable, parsed, withinRoute]
         next result => cases result <;> simp
 
 /-- A configured signature has a complete match within the body. -/

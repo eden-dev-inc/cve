@@ -38,6 +38,14 @@ available body. It proves that a positive match uses a complete window
 inside the observed bytes and that the guard issues no edit decision.
 The model takes the SDK observations and the policy literals as inputs.
 
+The [complete-body model](EdenCompleteScan.lean) covers 32 filters that
+check completeness and obtain the original body before applying scope.
+The individual `proof/CompleteScan.lean` files identify the selected
+route or auxiliary marker test. Once the body is available, refusal
+requires a scoped request and a whole signature window in the target or
+body. The model also proves continuation on a selector or signature
+miss, waiting on incomplete input, and the absence of an edit decision.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and

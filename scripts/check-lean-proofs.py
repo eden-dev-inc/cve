@@ -104,6 +104,48 @@ BODY_SCAN_THEOREMS = {
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
 
+COMPLETE_SCAN = "EdenCompleteScan"
+COMPLETE_SCAN_SOURCES = {
+    "CVE-2025-11201": ("prefix", "ed7d81e88b047e67a9936ae77d26e4283d56b820a33c973d0809fc39861e0c75"),
+    "CVE-2025-43867": ("prefix", "dd4f00dcf6773f21331f2debd4cde76f99e71bf26f1e6814a49029962f67f6bc"),
+    "CVE-2025-43874": ("prefix", "1fb6b23876eeaab6131c82fe69d6b32ce45ffd45db44062dc039ebb69289c91a"),
+    "CVE-2025-61624": ("prefix", "adfc19e0d80958f4d3c82407286eff81f63b364552a04a073fcec094f6fbb238"),
+    "CVE-2026-104286": ("prefix", "cef35386609b0db6b5e0b7bdc3db03f267845e91ab1b68828cf6eb51aea29e53"),
+    "CVE-2026-120522": ("prefix", "e0b5a7e1a3851ce0ebfcfc44417a585948af810afee4202819215e49c71b2cc3"),
+    "CVE-2026-126147": ("prefix", "41a3a01e9bbee874e2702b39e71292e092dd4f377a6c9828540dd7ae2d4fd4ec"),
+    "CVE-2026-129165": ("prefix", "ff0daca9ab9d2eb7919360c0cadc3bfd2e1ba9d6f242daa111bbbb6c4c084671"),
+    "CVE-2026-129260": ("prefix", "e150efdb753d8e493dda40d4feaa23d1a10202d1169dd4f575a31aac4c20d7e4"),
+    "CVE-2026-129433": ("prefixAndBodyMarker", "b1dfee6641fa9d78642c989637366898216aec9cc1e89225360c901fc111ea55"),
+    "CVE-2026-15733": ("prefix", "d60a6a54502d4bb34d9f3918e03972272963b556190ac5747c845fb552cb2824"),
+    "CVE-2026-20253": ("prefix", "d8957a01d0fb606643570cf39a76884c33d0016352ddbb635c039d825a707f24"),
+    "CVE-2026-27175": ("prefix", "225db51c2a340cca7ec795e0c1ae3962c57fb4304cc99ebb9b3b89829ec14622"),
+    "CVE-2026-27305": ("prefixOrTargetMarker", "e9c7841f7bad61559694e41ab9291ab419928c85fef9e011f307e3a9d4534a4d"),
+    "CVE-2026-39813": ("prefix", "e2de2a35acea05ff3ef1e0efc44e1e9daffb2e780b373e4a5c4dedf6bc6a2274"),
+    "CVE-2026-42271": ("targetMarker", "04ec50c000f8f162e774aee43534d1db8e4b3a8cb4fe644fd0fce6c426e95437"),
+    "CVE-2026-48282": ("prefixOrTargetMarker", "8323905d7d72693952897ef1e784156f844f83b8d87f86323322a02b2f0bbb64"),
+    "CVE-2026-6483": ("pathSuffix", "7e099b4f434d703e25c325a6b774f19f9f23d2123d3c43972ae0512b89525701"),
+    "CVE-2026-66066": ("prefixAndBodyMarker", "955f3f65bf7b0701174a3be2eb1d0d97de23e2bdb29b898cf19431892a9f0316"),
+    "CVE-2026-6973": ("prefix", "17938d84bf06584475fef17775a86fb5e933a6ad29a970f2f4b8615a4e815085"),
+    "CVE-2026-76519": ("prefix", "8ccba39f96f32f323daf20cac7a601cbab74989b47f01852b47df44ea9e23e0a"),
+    "CVE-2026-8037": ("prefix", "d89591180d335fd29a71a2b7e0256669229eba5d03140566b08d1aa27bea0161"),
+    "CVE-2026-85706": ("targetMarker", "20bb0bb9bbdb6d3596d559486b43d438516e57d603bc3da5b320da259b45adb4"),
+    "CVE-2026-93616": ("prefix", "6301449df44a2fcf2a8dc7e79fb6e48e508d84a29af2678477959100b45c2ad7"),
+    "CVE-2026-9440": ("prefix", "4cbd42825f2b3faf5919f2fd84eeb44cb97a7ef82d0e348e6f9e13e3d9f0b306"),
+    "CVE-2026-9441": ("prefix", "f9b66fa9fe028f949df3de8a23eca6751a415677279499a6dde405a746c6c412"),
+    "CVE-2026-9514": ("pathSuffix", "6b658c6da1d6d9b2a665d82eb9ec845f8af78bea3af4b5475d0e6fc8bc8d467c"),
+    "CVE-2026-9515": ("pathSuffix", "484282a1934489fac25a0efe3e5ab34e70a725d47a94d7c8f187b6c448424834"),
+    "CVE-2026-9531": ("pathSuffix", "fb0cfc025dc62545c6d1aed852489ca12d5b44c42e9baa83d31072407eeb8428"),
+    "CVE-2026-9532": ("pathSuffix", "ac353f084480c91fcd0f3d4aa8dd35bcd86014c06c57e141b652dad8b89f8e07"),
+    "CVE-2026-9533": ("pathSuffix", "b354dfc1e07c9243a6b853598a19ea64ac7be8a9ee59dbe04afedbe8cc6c2154"),
+    "CVE-2026-9534": ("pathSuffix", "85687090adb44716dbc991d93f333b7eb8f9b21407d5358e9cf4a20ea2684a95"),
+}
+COMPLETE_SCAN_THEOREMS = {
+    "refusalExact": ("RefusalContract", "Refusal requires an available body, the selected scope and a whole signature match."),
+    "continuationExact": ("ContinuationContract", "An available body continues on a selector miss or a signature miss."),
+    "incompleteWaits": ("IncompleteContract", "Incomplete input waits before applying scope."),
+    "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
+}
+
 
 def project(source):
     """Recognize the readiness prefix at the SDK's actual evaluator entrypoint."""
@@ -203,6 +245,33 @@ def body_scan_proof(advisory, adapter, digest, write):
     return body, namespace
 
 
+def complete_scan_proof(advisory, adapter, digest, write):
+    """Bind the complete-frame selector and comparator to the reviewed evaluator."""
+    selector, expected_digest = COMPLETE_SCAN_SOURCES[advisory]
+    if digest != expected_digest:
+        raise ValueError("complete body policy proof needs review for changed source")
+    namespace = advisory.replace("-", "_")
+    declarations = "\n\n".join(
+        f"/-- {contract} -/\ntheorem {name} : {COMPLETE_SCAN}.{proposition} selector :=\n"
+        f"  {COMPLETE_SCAN}.{name} selector"
+        for name, (proposition, contract) in COMPLETE_SCAN_THEOREMS.items()
+    )
+    body = (
+        f"namespace {namespace}\n\n"
+        f'/-- Pinned Rust evaluator and comparison loop for {advisory}. -/\n'
+        f'def completeScanSourceSha256 : String := "{digest}"\n\n'
+        f"/-- Selector used once the guard has an available body. -/\n"
+        f"def selector : {COMPLETE_SCAN}.Scope := .{selector}\n\n"
+        f"{declarations}\n\n"
+        f"end {namespace}\n"
+    )
+    write_or_check_proof(
+        adapter / "proof/CompleteScan.lean", f"prelude\nimport {COMPLETE_SCAN}\n\n{body}", write,
+        "complete body decision proof differs from its source binding",
+    )
+    return body, namespace
+
+
 def source_proofs(write):
     """Bind each theorem's source identity and gate to its inventoried Rust blob."""
     inventory = json.loads(subprocess.check_output(
@@ -212,6 +281,7 @@ def source_proofs(write):
     proofs = []
     target_proofs = []
     body_proofs = []
+    complete_proofs = []
     counts = Counter()
     for row in inventory["advisories"]:
         advisory = row["advisory"]
@@ -236,6 +306,8 @@ def source_proofs(write):
                 target_proofs.append(target_scan_proof(advisory, source.parent.parent, digest, write))
             if advisory in BODY_SCAN_SOURCES:
                 body_proofs.append(body_scan_proof(advisory, source.parent.parent, digest, write))
+            if advisory in COMPLETE_SCAN_SOURCES:
+                complete_proofs.append(complete_scan_proof(advisory, source.parent.parent, digest, write))
             namespace = advisory.replace("-", "_")
             body = (
                 f"namespace {namespace}\n\n"
@@ -258,10 +330,12 @@ def source_proofs(write):
             raise ValueError(f"{advisory}: {error}") from error
     if len(body_proofs) != len(BODY_SCAN_SOURCES):
         raise ValueError("reviewed body scan is missing from the inventory")
-    return proofs, counts, target_proofs, body_proofs
+    if len(complete_proofs) != len(COMPLETE_SCAN_SOURCES):
+        raise ValueError("reviewed complete body policy is missing from the inventory")
+    return proofs, counts, target_proofs, body_proofs, complete_proofs
 
 
-def replay(lean_bin, proofs, target_proofs, body_proofs):
+def replay(lean_bin, proofs, target_proofs, body_proofs, complete_proofs):
     """Compile the checked proofs together and replay all declarations in a fresh kernel."""
     lean = lean_bin / "lean"
     checker = lean_bin / "leanchecker"
@@ -285,6 +359,11 @@ def replay(lean_bin, proofs, target_proofs, body_proofs):
     theorems.extend(
         f"{namespace}.{name}" for _, namespace in body_proofs for name in BODY_SCAN_THEOREMS
     )
+    complete_model_theorems = ("scopeExact", "completeBodyExact", "matchExact")
+    theorems.extend(f"{COMPLETE_SCAN}.{name}" for name in complete_model_theorems)
+    theorems.extend(
+        f"{namespace}.{name}" for _, namespace in complete_proofs for name in COMPLETE_SCAN_THEOREMS
+    )
     standard_axioms = {f"{TARGET_SCAN}.containsExact"}
     standard_axioms.update(f"{namespace}.refusalExact" for _, namespace in target_proofs)
     standard_axioms.update(f"{BODY_SCAN}.{name}" for name in body_model_theorems[1:])
@@ -292,19 +371,21 @@ def replay(lean_bin, proofs, target_proofs, body_proofs):
         f"{namespace}.{name}" for _, namespace in body_proofs
         for name in BODY_SCAN_THEOREMS if name != "neverEdits"
     )
+    standard_axioms.update(f"{COMPLETE_SCAN}.{name}" for name in complete_model_theorems[1:])
     audit = "".join(f"#print axioms {name}\n" for name in theorems)
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)
-        for module in (SHARED, TARGET_SCAN, BODY_SCAN):
+        for module in (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN):
             (work / f"{module}.lean").write_bytes((ROOT / "proof" / f"{module}.lean").read_bytes())
         (work / "CatalogueProofs.lean").write_text(
-            IMPORT + f"import {BODY_SCAN}\n\n" + tomcat_source[len(IMPORT):] + "\n" +
-            "\n".join(body for body, _ in proofs + target_proofs + body_proofs) + "\n" + audit,
+            IMPORT + f"import {COMPLETE_SCAN}\n\n" + tomcat_source[len(IMPORT):] + "\n" +
+            "\n".join(body for body, _ in proofs + target_proofs + body_proofs + complete_proofs) +
+            "\n" + audit,
             encoding="utf-8",
         )
         env = dict(os.environ, LEAN_PATH=directory,
                    PATH=os.pathsep.join((str(lean_bin), os.defpath)))
-        for module in (SHARED, TARGET_SCAN, BODY_SCAN):
+        for module in (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN):
             subprocess.run(
                 [lean, "-DwarningAsError=true", "-o", f"{module}.olean", f"{module}.lean"],
                 cwd=work, env=env, check=True,
@@ -318,6 +399,11 @@ def replay(lean_bin, proofs, target_proofs, body_proofs):
                                        if line and not line.startswith("'")))
         axiom_reports = dict.fromkeys(standard_axioms, "[propext, Quot.sound]")
         axiom_reports[f"{BODY_SCAN}.normalizedLength"] = "[propext]"
+        axiom_reports[f"{COMPLETE_SCAN}.scopeExact"] = "[propext, Classical.choice, Quot.sound]"
+        for _, namespace in complete_proofs:
+            axiom_reports[f"{namespace}.refusalExact"] = "[propext, Classical.choice, Quot.sound]"
+            axiom_reports[f"{namespace}.continuationExact"] = "[propext, Classical.choice, Quot.sound]"
+            axiom_reports[f"{namespace}.incompleteWaits"] = "[propext]"
         expected = {
             f"'{name}' depends on axioms: {axiom_reports[name]}" if name in axiom_reports
             else f"'{name}' does not depend on any axioms"
@@ -339,12 +425,13 @@ def main():
     parser.add_argument("--lean-bin", type=Path, help="directory with pinned lean and leanchecker")
     args = parser.parse_args()
     try:
-        proofs, counts, target_proofs, body_proofs = source_proofs(args.write)
+        proofs, counts, target_proofs, body_proofs, complete_proofs = source_proofs(args.write)
         print(f"Checked {len(proofs)} source bindings ({counts[True]} with immediate completeness checks).")
         print(f"Checked {len(target_proofs)} request-target decision proof bindings.")
         print(f"Checked {len(body_proofs)} scoped body scan decision proof bindings.")
+        print(f"Checked {len(complete_proofs)} complete body decision proof bindings.")
         if args.lean_bin is not None:
-            replay(args.lean_bin.resolve(), proofs, target_proofs, body_proofs)
+            replay(args.lean_bin.resolve(), proofs, target_proofs, body_proofs, complete_proofs)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
