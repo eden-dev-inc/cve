@@ -3,6 +3,7 @@ import EdenHeaderScan
 import EdenEarlyScan
 import EdenMultipart
 import EdenFormScan
+import EdenHeaderFields
 
 /-! Original-region contracts for complete-message signature policies. -/
 
@@ -15,6 +16,7 @@ open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 open EdenDecodedScan (foldedPrefix foldedPrefixExact)
 open EdenFormScan (PriorityPolicy OperandPolicy formTarget priorityCheck priorityCheckExact PriorityMatch
   operandCheck operandCheckExact OperandMatch)
+open EdenHeaderFields (Overlong anyOverlong anyOverlongFrom anyOverlongExact)
 
 /-- The route, method and target predicates that gate a separate signature scan. -/
 inductive TargetScope where
@@ -178,6 +180,12 @@ inductive Policy where
   | bodyMarkersMissingHeader (route name : List Nat) (markers : List (List Nat))
   | headerMarkerBodyLimit (name marker : List Nat) (limit : Nat)
   | trimmedHeaderPrefixesBodyLimit (name : List Nat) (prefixes : List (List Nat)) (limit : Nat)
+  | suffixLocatedLimits (route targetLabel bodyLabel : List Nat) (limit : Nat)
+  | prefixLocatedMismatch (route label expected : List Nat)
+  | suffixTargetMarker (route marker : List Nat)
+  | overlongHeaderValue (limit : Nat)
+  | headerByteAndSizeLimits (name : List Nat) (counted byteLimit sizeLimit : Nat)
+  | frameMarkersBody (markers : List (List Nat)) (signature : List Nat)
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -220,6 +228,29 @@ theorem queryLimitExact (maxValue : Nat) (bytes : List Nat) :
     exceedsQueryLimit maxValue bytes = true ↔
       ∃ segment, segment ∈ bytes.splitOn 38 ∧ maxValue < (queryValue segment).length := by
   simp [exceedsQueryLimit, List.any_eq_true]
+
+/-- Select the first folded label and its value from the same original region. -/
+def locatedValue (region label : List Nat) (stopAtSpace : Bool) : Option (List Nat) :=
+  (EdenEarlyScan.firstMatch .ignoreAsciiCase region label).map fun offset =>
+    (region.drop (offset + label.length)).takeWhile (fun byte => byte != 38 && (!stopAtSpace || byte != 32))
+
+/-- The located value occupies a range after the complete label in the original view. -/
+theorem locatedValueBound (region label : List Nat) (stopAtSpace : Bool) (value : List Nat)
+    (found : locatedValue region label stopAtSpace = some value) :
+    ∃ offset, EdenEarlyScan.firstMatch .ignoreAsciiCase region label = some offset ∧
+      offset + label.length + value.length ≤ region.length := by
+  cases selected : EdenEarlyScan.firstMatch .ignoreAsciiCase region label with
+  | none => simp [locatedValue, selected] at found
+  | some offset =>
+    have labelBound := EdenEarlyScan.firstMatchBound .ignoreAsciiCase region label offset selected
+    let rest := region.drop (offset + label.length)
+    have leading : (rest.takeWhile (fun byte => byte != 38 && (!stopAtSpace || byte != 32))) <+: rest := by
+      simp [List.takeWhile_prefix]
+    have valueBound := leading.length_le
+    simp [locatedValue, selected] at found
+    subst value
+    simp only [rest, List.length_drop] at valueBound
+    exact ⟨offset, rfl, by omega⟩
 
 /-- Use independent original slices for every configured signature check. -/
 def check (policy : Policy) (arrived body : List Nat) : Bool :=
@@ -355,6 +386,21 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
     (lookup name (headers arrived)).any (fun value =>
       prefixes.any (fun candidate => foldedPrefix candidate (trimTrailing value))) &&
       decide (limit < body.length)
+  | .suffixLocatedLimits route targetLabel bodyLabel limit =>
+    route.isSuffixOf (path bytes) &&
+      ((locatedValue bytes targetLabel true).any (fun value => decide (limit < value.length)) ||
+        (locatedValue body bodyLabel false).any (fun value => decide (limit < value.length)))
+  | .prefixLocatedMismatch route label expected =>
+    route.isPrefixOf bytes && (locatedValue bytes label true).any (fun value => !equalFolded value expected)
+  | .suffixTargetMarker route marker =>
+    route.isSuffixOf (path bytes) && containsSignature .ignoreAsciiCase bytes marker
+  | .overlongHeaderValue limit => anyOverlong limit (headers arrived)
+  | .headerByteAndSizeLimits name counted byteLimit sizeLimit =>
+    (lookup name (headers arrived)).any fun value =>
+      decide (byteLimit < (value.filter (· == counted)).length) || decide (sizeLimit < value.length)
+  | .frameMarkersBody markers signature =>
+    markers.any (containsSignature .ignoreAsciiCase arrived) &&
+      containsSignature .ignoreAsciiCase body signature
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -498,12 +544,28 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
     (∃ value, lookup name (headers arrived) = some value ∧
       ∃ candidate, candidate ∈ prefixes ∧ normalized .ignoreAsciiCase candidate <+:
         normalized .ignoreAsciiCase (trimTrailing value)) ∧ limit < body.length
+  | .suffixLocatedLimits route targetLabel bodyLabel limit =>
+    route <:+ path bytes ∧
+      ((∃ value, locatedValue bytes targetLabel true = some value ∧ limit < value.length) ∨
+        ∃ value, locatedValue body bodyLabel false = some value ∧ limit < value.length)
+  | .prefixLocatedMismatch route label expected =>
+    route <+: bytes ∧ ∃ value, locatedValue bytes label true = some value ∧ equalFolded value expected = false
+  | .suffixTargetMarker route marker =>
+    route <:+ path bytes ∧ BoundedSignature .ignoreAsciiCase bytes marker
+  | .overlongHeaderValue limit => Overlong limit (headers arrived).length (headers arrived)
+  | .headerByteAndSizeLimits name counted byteLimit sizeLimit =>
+    ∃ value, lookup name (headers arrived) = some value ∧
+      (byteLimit < (value.filter (· == counted)).length ∨ sizeLimit < value.length)
+  | .frameMarkersBody markers signature =>
+    (∃ marker, marker ∈ markers ∧ BoundedSignature .ignoreAsciiCase arrived marker) ∧
+      BoundedSignature .ignoreAsciiCase body signature
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact,
-    anyRegionExact, accumulatorExact, priorityCheckExact, operandCheckExact, and_assoc]
+    anyRegionExact, accumulatorExact, priorityCheckExact, operandCheckExact, anyOverlong,
+    anyOverlongExact, and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
   case missingHeaders route verb names =>
@@ -520,6 +582,12 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases lookup name (headers arrived) <;> simp [containsSignatureExact]
   case trimmedHeaderPrefixesBodyLimit name prefixes limit =>
     cases lookup name (headers arrived) <;> simp [foldedPrefixExact]
+  case suffixLocatedLimits route targetLabel bodyLabel limit =>
+    cases locatedValue (target arrived) targetLabel true <;> cases locatedValue body bodyLabel false <;> simp
+  case prefixLocatedMismatch route label expected =>
+    cases locatedValue (target arrived) label true <;> simp
+  case headerByteAndSizeLimits name counted byteLimit sizeLimit =>
+    cases lookup name (headers arrived) <;> simp
   case pathHostPrefix route qualifier name allowed =>
     intro _ _
     let value := (lookup name (headers arrived)).getD []

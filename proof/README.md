@@ -83,7 +83,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 106 complete-message
+The [original-region model](EdenRegionScan.lean) covers 116 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -91,6 +91,8 @@ length checks, continuation on a policy miss and the absence of edit
 decisions. Each `proof/RegionScan.lean` identifies the reviewed Rust
 evaluator and its rule. The model includes cross-region identifier
 comparison and preserves the accumulator rule's complete window bounds.
+Located parameter values follow the first matching label and remain inside
+their original target or body slice.
 Policy bytes are parameters of the model.
 
 The [multipart model](EdenMultipart.lean) reproduces the source's boundary
@@ -98,7 +100,7 @@ search and part-header selection for two of those guards. Its theorems
 bound each selected header slice and show that a matched boundary advances
 within the original body.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 25 guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 27 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
@@ -107,6 +109,10 @@ scanner's label extent and value prefix are bounded in the original view.
 The immediate query scan produces the same decision for either completion bit.
 The qualified frame checks wait for completeness before testing the target.
 They inspect the original arrived frame once the target is in scope.
+The [header-field model](EdenHeaderFields.lean) compares the original origin
+and host values after the request-line gate. It also bounds a separate
+header-length scan, showing that each step advances and that refusal
+requires an overlong value in a visited line.
 
 Two ordered guards check a case-folded target prefix after completeness
 and before reading the original body. The [decoding model](EdenDecodedScan.lean)

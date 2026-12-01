@@ -205,6 +205,16 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-111214": ("pathAndBodyMarker", "e70ec117cb467922bb987c53d97841eae78b2d9be9e1079bb1c56f365d2a5337"),
+    "CVE-2026-127215": ("bodyWithMissingHeader", "2f6d928b3320efb53b06f5e942cb1f6bf043c230ba616f085034bfdcf5d9c017"),
+    "CVE-2026-129250": ("suffixLocatedLimits", "fc1a6b17bb3076bef5ab7a8563764259a78f306e7c65042e57f22b61733ce165"),
+    "CVE-2026-44578": ("prefixTargetAndBody", "17b04d074937e3fbbb60fafcad051a45bb36e09b1e12654f035d4eca03f0c87d"),
+    "CVE-2026-71519": ("prefixLocatedMismatch", "9ff201d34eb523bd2e2ce8364ca00a7a6a7dacd2c0df3831836c137421dc7688"),
+    "CVE-2026-71531": ("prefixLocatedMismatch", "576fcc8fdea64b378b665af740bbae4e657b0605d0262800daa990d26a544542"),
+    "CVE-2026-129258": ("suffixTargetMarker", "a44fafdde83180063d245f926e40da477c2d14fade7499ff700b10bae2a461e3"),
+    "CVE-2026-128130": ("overlongHeaderValue", "be51f32c2233033cc5fdb554a10ce2bba9db4a6db0d4a95161ce2cb44028ee6f"),
+    "CVE-2026-128124": ("headerByteAndSizeLimits", "e95f99cfe2358983d03671d392d3079c4249b478db98ee55a7e6ef970501a1da"),
+    "CVE-2026-103026": ("frameMarkersBody", "d35a0514e33cad0422474c6aa1ff62887ce53a325ce6c7a5a91e32707ff81815"),
     "CVE-2026-130160": ("priorityFields", "7e41d75373933d81ac481ac22dfd834a9002aca7957f6756cb602d069140381f"),
     "CVE-2026-133476": ("operandField", "f5c994bbb683dfabd6276e8783915ca2f70bf58af26472296dd13615dc9c21f3"),
     "CVE-2026-18053": ("bodyMarkersMissingHeader", "1892db8ceba4433910c9020a801fe96eb3f1365857a0ad9334028f092b648faa"),
@@ -321,6 +331,28 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "suffixLocatedLimits": (
+        "(route targetLabel bodyLabel : List Nat) (limit : Nat)", "route targetLabel bodyLabel limit",
+        ".suffixLocatedLimits route targetLabel bodyLabel limit",
+    ),
+    "prefixTargetAndBody": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".scopedTargetAndBody (.prefix route) signatures",
+    ),
+    "prefixLocatedMismatch": (
+        "(route label expected : List Nat)", "route label expected", ".prefixLocatedMismatch route label expected",
+    ),
+    "suffixTargetMarker": (
+        "(route marker : List Nat)", "route marker", ".suffixTargetMarker route marker",
+    ),
+    "overlongHeaderValue": ("(limit : Nat)", "limit", ".overlongHeaderValue limit"),
+    "headerByteAndSizeLimits": (
+        "(name : List Nat) (counted byteLimit sizeLimit : Nat)", "name counted byteLimit sizeLimit",
+        ".headerByteAndSizeLimits name counted byteLimit sizeLimit",
+    ),
+    "frameMarkersBody": (
+        "(first second signature : List Nat)", "first second signature", ".frameMarkersBody [first, second] signature",
+    ),
     "priorityFields": ("(rules : EdenFormScan.PriorityPolicy)", "rules", ".priorityFields rules"),
     "operandField": ("(rules : EdenFormScan.OperandPolicy)", "rules", ".operandField rules"),
     "bodyMarkersMissingHeader": (
@@ -533,6 +565,8 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-88711": ("originAgreement", "3ffeef6d0bc8c61a938f31b52cfdca04cdd99059fe060a98b66f699e4ad72cfc"),
+    "CVE-2026-107950": ("routedFoldedBody", "056b575a3d68c469a690334383a3e4ea5f295df1708451e742b5ca15644add1f"),
     "CVE-2026-5765": ("encodedField", "107f281f894b9974d48dcb35eb8b77625b51dcf461d84f7c53102f9eb5be216a"),
     "CVE-2026-95643": ("decodedZones", "f9bc2212a1dfe562d93ffa1af5225dd2748d227caaf8e03f35c6af4afddebc9c"),
     "CVE-2026-95645": ("domainStrings", "f10ae0544e0a784e5a49a7e449176f8b92242f69556ed771bc5a9b03841daa2d"),
@@ -560,6 +594,13 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "originAgreement": (
+        "(requestPrefix originName hostName : List Nat)", "requestPrefix originName hostName",
+        ".originAgreement requestPrefix originName hostName",
+    ),
+    "routedFoldedBody": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures", ".routedFoldedBody route signatures",
+    ),
     "encodedField": ("(rules : EdenFormScan.EncodedPolicy)", "rules", ".encodedField rules"),
     "decodedZones": (
         "(route : List Nat) (rules : EdenDecodedScan.DecodedPolicy)", "route rules", ".decodedZones route rules",
@@ -630,7 +671,9 @@ EARLY_SCAN_THEOREMS = {
     "incompleteWaits": ("IncompleteContract", "A completion-dependent rule waits on incomplete scoped input."),
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
-COMPLETENESS_FIRST_EARLY_RULES = {"decodedZones", "domainStrings", "qualifiedFrameAbsence", "encodedField"}
+COMPLETENESS_FIRST_EARLY_RULES = {
+    "decodedZones", "domainStrings", "qualifiedFrameAbsence", "encodedField", "originAgreement", "routedFoldedBody",
+}
 
 
 def project(source):
@@ -1055,6 +1098,13 @@ def audit_reports(proofs, decisions):
         "EdenFormScan.operandInExact": quotient,
         "EdenFormScan.operandCheckExact": classical,
         "EdenFormScan.encodedCheckExact": quotient,
+        "EdenHeaderFields.originHostBound": extensionality,
+        "EdenHeaderFields.hostNamePrefix": extensionality,
+        "EdenHeaderFields.originCheckExact": quotient,
+        "EdenHeaderFields.fieldTailAdvances": quotient,
+        "EdenHeaderFields.anyOverlongFuelSufficient": quotient,
+        "EdenHeaderFields.anyOverlongExact": classical,
+        "EdenRegionScan.locatedValueBound": quotient,
         "CVE_2026_21589.completionIndependent": quotient,
     })
     for advisory, (rule, _) in EARLY_SCAN_SOURCES.items():
@@ -1131,8 +1181,8 @@ def replay(lean_bin, proofs, decisions):
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
-    models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, "EdenDecodedScan", "EdenFormScan", EARLY_SCAN,
-              "EdenMultipart", REGION_SCAN)
+    models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, "EdenDecodedScan", "EdenFormScan",
+              "EdenHeaderFields", EARLY_SCAN, "EdenMultipart", REGION_SCAN)
     sources = proofs + [proof for group in decisions.values() for proof in group]
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)
