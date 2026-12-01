@@ -4,16 +4,32 @@ set -euo pipefail
 umask 077
 export LC_ALL=C
 
-if [[ $# != 2 ]]; then
-    printf 'Usage: %s ADVISORY SDK_ARCHIVE\n' "${0##*/}" >&2
+if [[ $# != 2 && $# != 3 ]]; then
+    printf 'Usage: %s ADVISORY SDK_ARCHIVE [NEW_ABI_INPUTS_TAR]\n' "${0##*/}" >&2
     exit 2
 fi
 
 proof_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 advisory=$1
 sdk_archive=$(realpath -e -- "$2")
+inputs_archive=
+pending_archive=
+if [[ $# == 3 ]]; then
+    output_dir=$(realpath -e -- "$(dirname -- "$3")")
+    inputs_archive="$output_dir/$(basename -- "$3")"
+    if [[ -e $inputs_archive || -L $inputs_archive ]]; then
+        printf 'ABI inputs output already exists\n' >&2
+        exit 2
+    fi
+fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/eden-cve-proof-v1.XXXXXXXX")
-trap 'rm -rf -- "$work"' EXIT
+cleanup() {
+    rm -rf -- "$work"
+    if [[ -n $pending_archive ]]; then
+        rm -f -- "$pending_archive"
+    fi
+}
+trap cleanup EXIT
 cd -- "$work"
 
 printf '%s  %s\n' dd28ea1a8065e3a477997e16b16abacfd2e166b2b57da2c1fca69b89e576e713 "$sdk_archive" | sha256sum --check --status
@@ -167,3 +183,10 @@ if [[ -n $helper_name ]]; then
     "${isolated[@]}" --ro-bind "$work/helper-test" /work/helper-test /work/helper-test
 fi
 sha256sum guard.rs abi-smoke.rs
+
+if [[ -n $inputs_archive ]]; then
+    pending_archive=$(mktemp --tmpdir="$output_dir" .eden-cve-abi-inputs.XXXXXXXX)
+    env -u TAR_OPTIONS tar --create --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@0 \
+        --mode=0644 --file="$pending_archive" -- guard.rs patch.bin
+    ln -T -- "$pending_archive" "$inputs_archive"
+fi

@@ -237,6 +237,18 @@ The check verifies the Proof V1 descriptor and the status, decision and
 absence of callbacks for neutral complete, pending and invalid-metadata
 inputs. The Lean theorems specify the modeled policies and allowed edits.
 
+To hand the same checked native inputs to a release reviewer, supply a new
+TAR path as the final argument.
+
+```bash
+bash proof/check-abi.sh CVE-2024-23897 /path/to/eden-epatch-sdk-1.0.0.tar.gz \
+  CVE-2024-23897-abi-inputs.tar
+```
+
+The recipe writes the exact compiled `patch.bin` and its generated `guard.rs`
+after the checks pass. Pair these inputs with the advisory's Lean source
+archive when requesting release qualification.
+
 These source proofs are inputs to the [signed .epatch workflow](../docs/sphinx-epatch.md).
 Release qualification also requires the contract-authorized theorem and replay
 of the exact compiled artifact. The deployed host checks ABI layout and keeps
