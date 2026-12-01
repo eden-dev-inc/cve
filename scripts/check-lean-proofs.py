@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check source bindings and replay the catalogue's Lean readiness proofs."""
+"""Check source bindings and replay the catalogue's Lean proofs."""
 
 import argparse
 from collections import Counter
@@ -37,6 +37,17 @@ COMPLETE_GATE = re.compile(
 TOMCAT = "CVE-2025-24813"
 TOMCAT_SOURCE = "c5947c2778a896597117da3dfba39af8e83a1d9557d976d8da8115e6735cea2d"
 TOMCAT_THEOREMS = ("refusalExact", "continuationExact", "incompleteWaits", "neverEdits")
+TARGET_SCAN = "EdenTargetScan"
+TARGET_SCAN_SOURCES = {
+    "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
+    "CVE-2024-5204": "36ee99fa0a5e4c499c4722871e004a95d53d95bb553a2db6138289e907207ef5",
+    "CVE-2024-5205": "7661e30bf77a947736319525527f58f82b01b0f01af1debdd4515fb71db2cb21",
+}
+TARGET_SCAN_THEOREMS = {
+    "refusalExact": ("RefusalContract", "Refusal requires the scoped route and a complete signature match."),
+    "continuationExact": ("ContinuationContract", "A parsed request outside the refusal condition continues."),
+    "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
+}
 
 
 def project(source):
@@ -70,6 +81,37 @@ def check_tomcat_port(adapter, legacy):
     if port != legacy:
         raise ValueError("Tomcat Proof V1 source differs from the reviewed ABI port")
 
+    sdk_pin = (adapter / "epatch/proof/abi-sdk-v1.sha256").read_bytes()
+    if not re.fullmatch(rb"[a-f0-9]{64}\n", sdk_pin):
+        raise ValueError("Proof V1 SDK pin must have 64 lowercase hex digits and one line feed")
+
+
+def target_scan_proof(advisory, adapter, digest, write):
+    """Bind a reviewed request-target scan model to the advisory's exact Rust bytes."""
+    if digest != TARGET_SCAN_SOURCES[advisory]:
+        raise ValueError("request-target decision proof needs review for the changed source")
+    namespace = advisory.replace("-", "_")
+    declarations = "\n\n".join(
+        f"/-- {contract} -/\ntheorem {name} : {TARGET_SCAN}.{proposition} :=\n"
+        f"  {TARGET_SCAN}.{name}"
+        for name, (proposition, contract) in TARGET_SCAN_THEOREMS.items()
+    )
+    body = (
+        f"namespace {namespace}\n\n"
+        f'/-- Pinned Rust source used to review the model for {advisory}. -/\n'
+        f'def targetScanSourceSha256 : String := "{digest}"\n\n'
+        f"{declarations}\n\n"
+        f"end {namespace}\n"
+    )
+    proof = adapter / "proof/TargetScan.lean"
+    expected = f"prelude\nimport {TARGET_SCAN}\n\n{body}"
+    if write:
+        proof.parent.mkdir(exist_ok=True)
+        proof.write_text(expected, encoding="utf-8")
+    elif proof.read_text(encoding="utf-8") != expected:
+        raise ValueError("request-target decision proof differs from its source binding")
+    return body, namespace
+
 
 def source_proofs(write):
     """Bind each theorem's source identity and gate to its inventoried Rust blob."""
@@ -78,6 +120,7 @@ def source_proofs(write):
         cwd=ROOT,
     ))
     proofs = []
+    target_proofs = []
     counts = Counter()
     for row in inventory["advisories"]:
         advisory = row["advisory"]
@@ -98,6 +141,8 @@ def source_proofs(write):
                 if digest != TOMCAT_SOURCE:
                     raise ValueError("Tomcat decision model needs review for the changed source")
                 check_tomcat_port(source.parent.parent, original)
+            if advisory in TARGET_SCAN_SOURCES:
+                target_proofs.append(target_scan_proof(advisory, source.parent.parent, digest, write))
             namespace = advisory.replace("-", "_")
             body = (
                 f"namespace {namespace}\n\n"
@@ -118,10 +163,10 @@ def source_proofs(write):
             counts[complete] += 1
         except (ValueError, OSError) as error:
             raise ValueError(f"{advisory}: {error}") from error
-    return proofs, counts
+    return proofs, counts, target_proofs
 
 
-def replay(lean_bin, proofs):
+def replay(lean_bin, proofs, target_proofs):
     """Compile the checked proofs together and replay all declarations in a fresh kernel."""
     lean = lean_bin / "lean"
     checker = lean_bin / "leanchecker"
@@ -136,21 +181,29 @@ def replay(lean_bin, proofs):
 
     theorems = [name for _, name in proofs]
     theorems.extend(f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS)
+    theorems.append(f"{TARGET_SCAN}.containsExact")
+    theorems.extend(
+        f"{namespace}.{name}" for _, namespace in target_proofs for name in TARGET_SCAN_THEOREMS
+    )
+    standard_axioms = {f"{TARGET_SCAN}.containsExact"}
+    standard_axioms.update(f"{namespace}.refusalExact" for _, namespace in target_proofs)
     audit = "".join(f"#print axioms {name}\n" for name in theorems)
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)
-        (work / f"{SHARED}.lean").write_bytes((ROOT / "proof" / f"{SHARED}.lean").read_bytes())
+        for module in (SHARED, TARGET_SCAN):
+            (work / f"{module}.lean").write_bytes((ROOT / "proof" / f"{module}.lean").read_bytes())
         (work / "CatalogueProofs.lean").write_text(
-            IMPORT + "\n" + tomcat_source[len(IMPORT):] + "\n" +
-            "\n".join(body for body, _ in proofs) + "\n" + audit,
+            IMPORT + f"import {TARGET_SCAN}\n\n" + tomcat_source[len(IMPORT):] + "\n" +
+            "\n".join(body for body, _ in proofs + target_proofs) + "\n" + audit,
             encoding="utf-8",
         )
         env = dict(os.environ, LEAN_PATH=directory,
                    PATH=os.pathsep.join((str(lean_bin), os.defpath)))
-        subprocess.run(
-            [lean, "-DwarningAsError=true", "-o", f"{SHARED}.olean", f"{SHARED}.lean"],
-            cwd=work, env=env, check=True,
-        )
+        for module in (SHARED, TARGET_SCAN):
+            subprocess.run(
+                [lean, "-DwarningAsError=true", "-o", f"{module}.olean", f"{module}.lean"],
+                cwd=work, env=env, check=True,
+            )
         result = subprocess.run(
             [lean, "-DwarningAsError=true", "-o", "CatalogueProofs.olean", "CatalogueProofs.lean"],
             cwd=work, env=env, text=True, stdout=subprocess.PIPE,
@@ -158,14 +211,18 @@ def replay(lean_bin, proofs):
         if result.returncode:
             raise ValueError("\n".join(line for line in result.stdout.splitlines()
                                        if line and not line.startswith("'")))
-        expected = {f"'{name}' does not depend on any axioms" for name in theorems}
+        expected = {
+            f"'{name}' depends on axioms: [propext, Quot.sound]" if name in standard_axioms
+            else f"'{name}' does not depend on any axioms"
+            for name in theorems
+        }
         observed = set(result.stdout.splitlines())
         if observed != expected:
             differences = "\n".join(sorted(observed - expected or expected - observed))
             raise ValueError(f"proof axiom audit differs from expectations:\n{differences}")
         subprocess.run([checker, "--fresh", SHARED], cwd=work, env=env, check=True)
         subprocess.run([checker, "--fresh", "CatalogueProofs"], cwd=work, env=env, check=True)
-    print(f"Replayed {len(theorems)} axiom-free Lean theorems.")
+    print(f"Replayed {len(theorems)} Lean theorems with the expected axiom dependencies.")
 
 
 def main():
@@ -175,10 +232,11 @@ def main():
     parser.add_argument("--lean-bin", type=Path, help="directory with pinned lean and leanchecker")
     args = parser.parse_args()
     try:
-        proofs, counts = source_proofs(args.write)
+        proofs, counts, target_proofs = source_proofs(args.write)
         print(f"Checked {len(proofs)} source bindings ({counts[True]} with immediate completeness checks).")
+        print(f"Checked {len(target_proofs)} request-target decision proof bindings.")
         if args.lean_bin is not None:
-            replay(args.lean_bin.resolve(), proofs)
+            replay(args.lean_bin.resolve(), proofs, target_proofs)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 

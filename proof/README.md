@@ -19,6 +19,15 @@ waiting on incomplete messages and the absence of an edit decision. It models
 the reviewed Rust evaluator with abstract byte constants and SDK observations.
 The checker pins the exact source used for that review.
 
+The request-line scanners in [CVE-2024-5196](../cve/CVE-2024-5196/http-request-filter/proof/TargetScan.lean),
+[CVE-2024-5204](../cve/CVE-2024-5204/http-request-filter/proof/TargetScan.lean)
+and [CVE-2024-5205](../cve/CVE-2024-5205/http-request-filter/proof/TargetScan.lean)
+share the same [decision model](EdenTargetScan.lean). For a ready SDK view
+with a parsed method separator, refusal requires both the configured route
+prefix and a complete signature match within the bytes the guard scans.
+The model also proves continuation outside that condition and the absence
+of an edit decision. Each proof is bound to its reviewed Rust source.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and
