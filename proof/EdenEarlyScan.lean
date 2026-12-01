@@ -45,6 +45,7 @@ inductive Policy where
   | foldedFrameField (route label decoration expected : List Nat)
   | routedBodyLimit (route : List Nat) (limit : Nat)
   | routedNestingLimit (route : List Nat) (limit : Nat)
+  | allRoutedBody (route : List Nat) (signatures : List (List Nat))
 
 /-- Refuse when no declared case-folded signature appears in the frame. -/
 def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
@@ -56,7 +57,8 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   | .frameMarkers route _ _ _ | .frameField route _ _ _ | .frameAndBody route _ _ |
       .targetValuePrefix route _ _ | .absentFrameAndBody route _ _ |
       .foldedFrameField route _ _ _ | .routedRuns route _ | .routedFoldedBody route _ |
-      .routedTargetMarkers route _ | .routedBodyLimit route _ | .routedNestingLimit route _ =>
+      .routedTargetMarkers route _ | .routedBodyLimit route _ | .routedNestingLimit route _ |
+      .allRoutedBody route _ =>
     (target head).map route.isPrefixOf
   | .framePrefixBody route _ _ | .frameMarkerBody route _ _ => some (route.isPrefixOf head)
   | .lineScopeBody route qualifier _ =>
@@ -120,7 +122,8 @@ def select (policy : Policy) (input : Input) : Option Selection :=
         .available input.head
       | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
       | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. | .encodedField .. |
-          .routedFoldedBody .. | .routedRuns .. | .routedBodyLimit .. | .routedNestingLimit .. =>
+          .routedFoldedBody .. | .routedRuns .. | .routedBodyLimit .. | .routedNestingLimit .. |
+          .allRoutedBody .. =>
         observedBody input
       | .routedTargetMarkers .. => .available ((target input.head).getD [])
       | .frameAndBody _ frameSignatures _ =>
@@ -228,6 +231,7 @@ def check (policy : Policy) (head bytes : List Nat) : Bool :=
     (fieldValue bytes label decoration).any (fun value => equalFolded value expected)
   | .routedBodyLimit _ limit => decide (limit < bytes.length)
   | .routedNestingLimit _ limit => decide (limit < peakFrom 0 bytes)
+  | .allRoutedBody _ signatures => signatures.all (containsSignature .ignoreAsciiCase bytes)
 
 /-- The selected original region and, where declared, the target determine refusal. -/
 def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
@@ -273,6 +277,8 @@ def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
     ∃ value, fieldValue bytes label decoration = some value ∧ equalFolded value expected = true
   | .routedBodyLimit _ limit => limit < bytes.length
   | .routedNestingLimit _ limit => ReachesAbove limit 0 bytes
+  | .allRoutedBody _ signatures =>
+    ∀ signature ∈ signatures, BoundedSignature .ignoreAsciiCase bytes signature
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
 theorem checkExact (policy : Policy) (head bytes : List Nat) :
@@ -321,6 +327,7 @@ theorem checkExact (policy : Policy) (head bytes : List Nat) :
     cases selected : fieldValue bytes label decoration <;> simp [check, Refuses, selected]
   | routedBodyLimit route limit => simp [check, Refuses]
   | routedNestingLimit route limit => simp [check, Refuses, peakFromExact]
+  | allRoutedBody route signatures => simp [check, Refuses, containsSignatureExact]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=

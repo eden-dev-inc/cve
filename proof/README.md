@@ -83,7 +83,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 121 complete-message
+The [original-region model](EdenRegionScan.lean) covers 129 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -103,7 +103,14 @@ search and part-header selection for two of those guards. Its theorems
 bound each selected header slice and show that a matched boundary advances
 within the original body.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 32 guards that select
+The [decoded multipart model](EdenMultipartDecoded.lean) covers
+CVE-2026-129015. It requires a matching route, the first original boundary
+value, and complete decoded signatures in the headers and content of the
+same part. Its Proof V1 matcher reads one decoded byte at a time from a
+bounded original slice. The build validates the generated source digest and
+tests short and complete decoded windows with neutral data.
+
+The [ordered gate model](EdenEarlyScan.lean) covers 35 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the

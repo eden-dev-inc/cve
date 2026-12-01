@@ -2,6 +2,7 @@ prelude
 import EdenHeaderScan
 import EdenEarlyScan
 import EdenMultipart
+import EdenMultipartDecoded
 import EdenFormScan
 import EdenHeaderFields
 
@@ -189,6 +190,9 @@ inductive Policy where
   | decodedFieldValues (label : List Nat) (accepts : Nat → Bool)
   | exactPathRegionMarkers (route qualifier : List Nat) (targetOnly : Bool) (markers : List (List Nat))
   | labeledHeaderPrefix (name label : List Nat) (prefixes : List (List Nat))
+  | decodedMultipart (rules : EdenMultipartDecoded.Policy)
+  | bodyOriginPrefixMismatch (route marker name prefixBytes : List Nat)
+  | prefixedHeaderValue (route name : List Nat) (choices : List (List Nat))
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -450,6 +454,13 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
     (path bytes == route) && anyRegion [qualifier] bytes second && anyRegion markers bytes second
   | .labeledHeaderPrefix name label prefixes =>
     (headerSuffix name label arrived).any (fun value => prefixes.any (fun candidate => foldedPrefix candidate value))
+  | .decodedMultipart rules => EdenMultipartDecoded.check rules arrived body
+  | .bodyOriginPrefixMismatch route marker name prefixBytes =>
+    let value := (lookup name (headers arrived)).getD []
+    route.isPrefixOf bytes && containsSignature .ignoreAsciiCase body marker && !prefixBytes.isPrefixOf value
+  | .prefixedHeaderValue route name choices =>
+    route.isPrefixOf bytes &&
+      (lookup name (headers arrived)).any (fun value => choices.any (fun candidate => foldedPrefix candidate value))
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -617,13 +628,21 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
     ∃ value, headerSuffix name label arrived = some value ∧
       ∃ candidate, candidate ∈ prefixes ∧ normalized .ignoreAsciiCase candidate <+:
         normalized .ignoreAsciiCase value
+  | .decodedMultipart rules => EdenMultipartDecoded.Match rules arrived body
+  | .bodyOriginPrefixMismatch route marker name prefixBytes =>
+    route <+: bytes ∧ BoundedSignature .ignoreAsciiCase body marker ∧
+      ¬ prefixBytes <+: (lookup name (headers arrived)).getD []
+  | .prefixedHeaderValue route name choices =>
+    route <+: bytes ∧ ∃ value, lookup name (headers arrived) = some value ∧
+      ∃ candidate, candidate ∈ choices ∧ normalized .ignoreAsciiCase candidate <+:
+        normalized .ignoreAsciiCase value
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact,
     anyRegionExact, accumulatorExact, priorityCheckExact, operandCheckExact, anyOverlong,
-    anyOverlongExact, decodedValuesExact, and_assoc]
+    anyOverlongExact, decodedValuesExact, EdenMultipartDecoded.checkExact, and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
   case missingHeaders route verb names =>
@@ -648,6 +667,15 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases lookup name (headers arrived) <;> simp
   case labeledHeaderPrefix name label prefixes =>
     cases headerSuffix name label arrived <;> simp [foldedPrefixExact]
+  case bodyOriginPrefixMismatch route marker name prefixBytes =>
+    intro _ _
+    let value := (lookup name (headers arrived)).getD []
+    change prefixBytes.isPrefixOf value = false ↔ ¬ prefixBytes <+: value
+    have equivalent : prefixBytes.isPrefixOf value = true ↔ prefixBytes <+: value := by simp
+    rw [← equivalent]
+    cases prefixBytes.isPrefixOf value <;> simp
+  case prefixedHeaderValue route name choices =>
+    cases lookup name (headers arrived) <;> simp [foldedPrefixExact]
   case pathHostPrefix route qualifier name allowed =>
     intro _ _
     let value := (lookup name (headers arrived)).getD []

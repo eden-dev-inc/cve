@@ -67,6 +67,15 @@ elif port == "prefixBytes":
         sys.exit("The source does not have one reviewed route-prefix comparison.")
     source = source.replace(legacy, b"prefix_matches(target, ROUTE)")
     helper_name = "byte-prefix.rs"
+elif port == "boundedDecodedWindows":
+    opening = b"fn contains_ci_decoded(region: &[u8], needle: &[u8]) -> bool {"
+    following = b"fn find_lower("
+    if source.count(opening) != 1 or source.count(following) != 1:
+        sys.exit("The source does not have one reviewed decoded window scan.")
+    start = source.index(opening)
+    stop = source.index(following, start)
+    source = source[:start] + source[stop:]
+    helper_name = "bounded-decoded-window.rs"
 elif port == "qualifiedHeaderDeletion":
     opening = b"        let Some(at) = find_ignore_case(head, BYPASS) else {"
     closing = b"        Ok(Decision::Edit)\n"

@@ -31,14 +31,17 @@ structure Policy where
 def labelTail (bytes label : List Nat) : Option (List Nat) :=
   (firstMatch .ignoreAsciiCase bytes label).map fun offset => bytes.drop (offset + label.length)
 
-/-- Decode the boundary from the original content-type value. -/
-def readBoundary (policy : Policy) (value : List Nat) : Option (List Nat) := do
-  let rest ← labelTail value policy.boundaryLabel
+/-- Read the quoted or unquoted boundary from an original field suffix. -/
+def boundaryValue (rest : List Nat) : Option (List Nat) :=
   if rest.head? == some 34 then
     let quoted := rest.drop 1
     if quoted.contains 34 then some (quoted.takeWhile (· != 34)) else none
   else
     some (rest.takeWhile (fun byte => byte != 59 && byte != 13 && byte != 10 && byte != 32))
+
+/-- Extract a boundary after the complete label in the original content-type value. -/
+def readBoundary (policy : Policy) (value : List Nat) : Option (List Nat) :=
+  (labelTail value policy.boundaryLabel).bind boundaryValue
 
 /-- Check candidate field labels in order within the selected part header bytes. -/
 def carriesField (policy : Policy) : Nat → List Nat → Bool

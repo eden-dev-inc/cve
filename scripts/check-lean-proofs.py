@@ -49,6 +49,8 @@ CHECK_POINT_MODEL = "EdenQueryGuard"
 NEXT_JS = "CVE-2025-29927"
 NEXT_JS_SOURCE = "537f6229e2c9b7239e2a199a8c8421620f831b2b0177299736c8b5eee55f876f"
 HEADER_DELETION = "EdenHeaderDeletion"
+DECODED_MULTIPART = "CVE-2026-129015"
+DECODED_MULTIPART_PORT = "a1eba150ef40d630b783ff936f67b84a0f0bcbba3c28183a7b2a3dea62c32a50"
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
     "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
@@ -205,6 +207,14 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-129015": ("decodedMultipart", "297a9154133031a39bb27e93d2e72547a9d7c9b477b94871a400b36964a50163"),
+    "CVE-2026-40383": ("targetMarkerTarget", "d107622de1bba9bd5cca6f3a678dc30da0664d3088bf2e088a4ce46ab377e8a7"),
+    "CVE-2026-41084": ("fieldConsistency", "f0fd1c19ac75f024f24e3eadc4668b1f83b969bd3cc9eeb53f2b357883604b6d"),
+    "CVE-2026-67260": ("fieldConsistency", "16e86fdea85f70cbaea6383d21c8fc9511ed1a54256de4cff4e8117e4d903a45"),
+    "CVE-2026-127216": ("bodyOriginPrefixMismatch", "752e6ec71f8192c90e563ed98175f86a23e70fce7bc1ad29eeb6d418d198b882"),
+    "CVE-2026-67444": ("prefixedHeaderValue", "f8017522d05f3c3bba854cc58dd3fc64609a1cdaf5cd5f8c5b98443d2a9605b3"),
+    "CVE-2026-89037": ("targetMarkerMissingHeader", "869defdce08352957275da36beb61261b295aad824f6d4cf2a438e4d730bee21"),
+    "CVE-2026-127213": ("singleBodyMissingHeader", "46e5f1b857072ea672919e5b1c35711458dd393fb052d40c832e894cd8e3b543"),
     "CVE-2026-104129": ("decodedFieldValues", "9e471ff0f7525d50516df880eab835248f271a89a224b0dd4fb97945df1fe8ce"),
     "CVE-2026-110279": ("unscopedHeaderName", "34696af8ffca123a389144d52dd6bbf01859662f3e3216349812ae9aea64bb11"),
     "CVE-2022-25486": ("exactPathRegionMarkers", "2de4fbafc0e830ec605a0a3f37f3301a791bb4a5a1e0df453159d08385140f69"),
@@ -336,6 +346,15 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "decodedMultipart": ("(rules : EdenMultipartDecoded.Policy)", "rules", ".decodedMultipart rules"),
+    "bodyOriginPrefixMismatch": (
+        "(route marker name prefixBytes : List Nat)", "route marker name prefixBytes",
+        ".bodyOriginPrefixMismatch route marker name prefixBytes",
+    ),
+    "prefixedHeaderValue": (
+        "(route name : List Nat) (choices : List (List Nat))", "route name choices",
+        ".prefixedHeaderValue route name choices",
+    ),
     "decodedFieldValues": (
         "(label : List Nat) (accepts : Nat → Bool)", "label accepts", ".decodedFieldValues label accepts",
     ),
@@ -586,6 +605,9 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-63655": ("routedBodyLimit", "4cb04345bb9fb0451dfb19db4fbf97dc47b43fa06f45b1071272ce1cf5b3c0a5"),
+    "CVE-2026-77604": ("allRoutedBody", "12259b11f7fa75af023b0e1ed8781f9d02d0084c44e4de14ee181e933a68f081"),
+    "CVE-2026-96651": ("routedQuery", "e945eb654e507d93bb46c668547ac37e1a7e1a5399c26a44410e0ac843fb5f9b"),
     "CVE-2026-114938": ("routedRuns", "cdc6982a36740978cc51b74f460beb32fa847ddb05fbae464d3afb24fea892bc"),
     "CVE-2026-102657": ("routedTargetMarkers", "419582f93d804fc2aa83a0465ce1c0f88764173ee537c92b89336860a14a3e7c"),
     "CVE-2026-106023": ("foldedFrameField", "cf6593f83abc93c6a45d8c7a1621945c78f9d9c633e18d1250ece046dd722d81"),
@@ -620,6 +642,10 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "allRoutedBody": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".allRoutedBody route signatures",
+    ),
     "routedRuns": (
         "(route : List Nat) (rules : EdenScanLimits.RunPolicy)", "route rules", ".routedRuns route rules",
     ),
@@ -875,6 +901,11 @@ def region_scan_proof(advisory, adapter, digest, write):
         raise ValueError("region policy proof needs review for changed source")
     specification = REGION_SCAN_PARAMETERS[rule]
     extra = ""
+    if advisory == DECODED_MULTIPART:
+        extra = (
+            "\n\n/-- SHA-256 of the generated Proof V1 source with the bounded decoded matcher. -/\n"
+            f'def portSourceSha256 : String := "{DECODED_MULTIPART_PORT}"'
+        )
     empty_rule = WINDOW_SCAN_PORTS.get(advisory)
     if empty_rule == "scopedTargetEmpty":
         parameters, arguments, _ = specification
@@ -1011,6 +1042,15 @@ def source_proofs(write):
                     or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
                 ):
                     raise ValueError("header deletion proof requires the pinned qualified-head port")
+            if advisory == DECODED_MULTIPART:
+                candidate = candidates.get(advisory, {})
+                if (
+                    candidate.get("source_sha256") != digest
+                    or candidate.get("port") != "boundedDecodedWindows"
+                    or candidate.get("port_source_sha256") != DECODED_MULTIPART_PORT
+                    or candidate.get("edit") is not False
+                ):
+                    raise ValueError("multipart proof requires the pinned bounded decoded-window port")
             if advisory in WINDOW_SCAN_PORTS:
                 candidate = candidates.get(advisory, {})
                 if (
@@ -1120,6 +1160,14 @@ def audit_reports(proofs, decisions):
         "EdenMultipart.partHeadersBound": quotient,
         "EdenMultipart.nextBoundaryBound": quotient,
         "EdenMultipart.nextBoundaryAdvances": quotient,
+        "EdenMultipartDecoded.findFoldedBound": quotient,
+        "EdenMultipartDecoded.afterEndBound": classical,
+        "EdenMultipartDecoded.partStepAdvances": classical,
+        "EdenMultipartDecoded.decodedWindowBound": classical,
+        "EdenMultipartDecoded.matchesPartExact": quotient,
+        "EdenMultipartDecoded.scanPartsFuelSufficient": classical,
+        "EdenMultipartDecoded.scanPartsExact": quotient,
+        "EdenMultipartDecoded.checkExact": classical,
         "EdenDecodedScan.foldedPrefixExact": classical,
         "EdenDecodedScan.stepConsumes": classical,
         "EdenDecodedScan.decodeFromBound": classical,
@@ -1231,7 +1279,7 @@ def replay(lean_bin, proofs, decisions):
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
     models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, "EdenDecodedScan", "EdenFormScan",
-              "EdenHeaderFields", "EdenScanLimits", EARLY_SCAN, "EdenMultipart", REGION_SCAN)
+              "EdenHeaderFields", "EdenScanLimits", EARLY_SCAN, "EdenMultipart", "EdenMultipartDecoded", REGION_SCAN)
     sources = proofs + [proof for group in decisions.values() for proof in group]
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)
