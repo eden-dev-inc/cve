@@ -43,6 +43,9 @@ LOG4J_MODEL = "EdenLog4jRedaction"
 JENKINS = "CVE-2024-23897"
 JENKINS_SOURCE = "7f560187495ce948f64911b40705cdd569419d6d47591dabe6b1725b404ffb0f"
 JENKINS_MODEL = "EdenJenkinsCliGuard"
+CHECK_POINT = "CVE-2024-24919"
+CHECK_POINT_SOURCE = "85d0dc52685bf23f8249dc87aaa2daeb264144f209d4a92b95d1363dd9f1279c"
+CHECK_POINT_MODEL = "EdenQueryGuard"
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
     "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
@@ -192,13 +195,48 @@ HEADER_SCAN_THEOREMS = {
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
     "CVE-2025-31161": ("cookieRegions", "6a9bb8e2e7175ab1124fd4473375d678b40bc01d58b3af2b12538185ac50bc41"),
+    "CVE-2025-32432": ("pathAndBodyMarker", "cf8055c665452544deb427300f754d1632b452fa92e5d0a2d2eaa15ebd979b61"),
     "CVE-2026-41940": ("methodAndFields", "424b93bea0103e7d2bed77058293260cf0e3bea6fe7eab62d71b68beeaa9b970"),
     "CVE-2026-12569": ("bodyOnly", "316a6e76cc5fe2230370c3bad76e3e91b2069c0395581ab90812469cfa6f336f"),
+    "CVE-2026-48907": ("targetMarkers", "04b17a14ee5f74ab79ffc32ac7201041afc0a637018587ba4ed84a2f71cc3914"),
+    "CVE-2026-48908": ("prefixedTargetMarkers", "ea79728ac5ebca857c457725324a222c436b2dc07cfc92ecf17e660d7e5ec3c6"),
+    "CVE-2026-48939": ("methodAndTargetMarker", "b8ce97c308249e3b9138bb84e92e6c5a08af7a97207bc6f3fd8483cba9a9fa1f"),
+    "CVE-2026-5430": ("headerValuePrefix", "ec8421419ed35aa6c78ca30e790dfaab078ee704901d5b47059d08cf2dccbe96"),
+    "CVE-2026-56290": ("targetMarkers", "7862e8d2714db7bcdd59f51d331992bf79a42e122a11223936b330ad6515acfd"),
+    "CVE-2026-56291": ("targetMarkers", "174b43844249eff40e019ca3bef8d5817af5b9720c2de1be2d71ab7b682d1fa0"),
 }
 REGION_SCAN_PARAMETERS = {
-    "cookieRegions": ("(routes signatures : List (List Nat)) (name : List Nat)", "routes signatures name"),
-    "methodAndFields": ("(route verb required excluded : List Nat)", "route verb required excluded"),
-    "bodyOnly": ("(route : List Nat) (signatures : List (List Nat))", "route signatures"),
+    "cookieRegions": (
+        "(routes signatures : List (List Nat)) (name : List Nat)", "routes signatures name",
+        ".cookieRegions routes signatures name",
+    ),
+    "methodAndFields": (
+        "(route verb required excluded : List Nat)", "route verb required excluded",
+        ".methodAndFields route verb required excluded",
+    ),
+    "bodyOnly": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures", ".bodyOnly route signatures",
+    ),
+    "pathAndBodyMarker": (
+        "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
+        ".pathAndBodyMarker route marker signatures",
+    ),
+    "targetMarkers": (
+        "(qualifiers signatures : List (List Nat))", "qualifiers signatures",
+        ".scopedTargetAndBody (.markers qualifiers) signatures",
+    ),
+    "prefixedTargetMarkers": (
+        "(route : List Nat) (qualifiers signatures : List (List Nat))", "route qualifiers signatures",
+        ".scopedTargetAndBody (.prefixedMarkers route qualifiers) signatures",
+    ),
+    "methodAndTargetMarker": (
+        "(verb marker : List Nat) (signatures : List (List Nat))", "verb marker signatures",
+        ".scopedTargetAndBody (.methodAndMarker verb marker) signatures",
+    ),
+    "headerValuePrefix": (
+        "(route name : List Nat) (signatures : List (List Nat))", "route name signatures",
+        ".headerValuePrefix route name signatures",
+    ),
 }
 REGION_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires the complete original body and the declared region match."),
@@ -366,7 +404,7 @@ def region_scan_proof(advisory, adapter, digest, write):
     if digest != expected_digest:
         raise ValueError("region policy proof needs review for changed source")
     namespace = advisory.replace("-", "_")
-    parameters, arguments = REGION_SCAN_PARAMETERS[rule]
+    parameters, arguments, expression = REGION_SCAN_PARAMETERS[rule]
     declarations = "\n\n".join(
         f"/-- {contract} -/\ntheorem {name} {parameters} :\n"
         f"    {REGION_SCAN}.{proposition} (policy {arguments}) :=\n"
@@ -379,7 +417,7 @@ def region_scan_proof(advisory, adapter, digest, write):
         f'def regionScanSourceSha256 : String := "{digest}"\n\n'
         f"/-- Parameters represent the policy literals in the reviewed source. -/\n"
         f"def policy {parameters} : {REGION_SCAN}.Policy :=\n"
-        f"  .{rule} {arguments}\n\n"
+        f"  {expression}\n\n"
         f"{declarations}\n\n"
         f"end {namespace}\n"
     )
@@ -432,6 +470,8 @@ def source_proofs(write):
                 raise ValueError("Log4j redaction model needs review for the changed source")
             if advisory == JENKINS and digest != JENKINS_SOURCE:
                 raise ValueError("Jenkins token model needs review for the changed source")
+            if advisory == CHECK_POINT and digest != CHECK_POINT_SOURCE:
+                raise ValueError("Check Point query model needs review for the changed source")
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
                 if advisory in sources:
                     decisions[model].append(bind(advisory, source.parent.parent, digest, write))
@@ -470,6 +510,14 @@ def audit_reports(proofs, decisions):
     dependencies = dict.fromkeys((name for _, name in proofs), no_axioms)
     dependencies.update(dict.fromkeys((f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS), no_axioms))
     dependencies.update({
+        f"{CHECK_POINT_MODEL}.querySuffix": classical,
+        f"{CHECK_POINT_MODEL}.queryBound": classical,
+        f"{CHECK_POINT_MODEL}.matchExact": quotient,
+        f"{CHECK_POINT_MODEL}.refusalExact": classical,
+        f"{CHECK_POINT_MODEL}.continuationExact": quotient,
+        f"{CHECK_POINT_MODEL}.bypassExact": quotient,
+        f"{CHECK_POINT_MODEL}.incompleteWaits": quotient,
+        f"{CHECK_POINT_MODEL}.neverEdits": quotient,
         f"{JENKINS_MODEL}.scanCandidates": extensionality,
         f"{JENKINS_MODEL}.scanExact": quotient,
         f"{JENKINS_MODEL}.refusalExact": classical,
@@ -499,6 +547,7 @@ def audit_reports(proofs, decisions):
         f"{HEADER_SCAN}.lookupFuelSufficient": quotient,
         f"{HEADER_SCAN}.ruleExact": classical,
         f"{REGION_SCAN}.checkExact": classical,
+        f"{REGION_SCAN}.selectsExact": classical,
     })
     per_model = {
         TARGET_SCAN: {"refusalExact": quotient},
@@ -551,6 +600,11 @@ def replay(lean_bin, proofs, decisions):
     jenkins_import = f"prelude\nimport {COMPLETE_SCAN}\n"
     if not jenkins_source.startswith(jenkins_import):
         raise ValueError("Jenkins proof must import the shared complete-body model")
+    query = ROOT / "cve" / CHECK_POINT / "http-request-filter/proof/QueryGuard.lean"
+    query_source = query.read_text(encoding="utf-8")
+    query_import = f"prelude\nimport {BODY_SCAN}\n"
+    if not query_source.startswith(query_import):
+        raise ValueError("Check Point proof must import the shared body model")
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
@@ -564,6 +618,7 @@ def replay(lean_bin, proofs, decisions):
             IMPORT + "".join(f"import {model}\n" for model in DECISION_MODELS) + "\n" +
             tomcat_source[len(IMPORT):] + "\n" + log4j_source[len(log4j_import):] + "\n" +
             jenkins_source[len(jenkins_import):] + "\n" +
+            query_source[len(query_import):] + "\n" +
             "\n".join(body for body, _ in sources) +
             "\n" + audit,
             encoding="utf-8",

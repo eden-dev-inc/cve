@@ -69,15 +69,19 @@ It covers refusal for a complete scoped request, continuation before body
 inspection outside scope, waiting on incomplete scoped requests and the
 absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers the complete-message
-rules for [CVE-2025-31161](../cve/CVE-2025-31161/http-request-filter/proof/RegionScan.lean),
-[CVE-2026-41940](../cve/CVE-2026-41940/http-request-filter/proof/RegionScan.lean)
-and [CVE-2026-12569](../cve/CVE-2026-12569/http-request-filter/proof/RegionScan.lean).
-The theorems distinguish the target, original body and selected header
-value as separate scan regions. They cover the applicable method and route
-conditions, whole signature windows, continuation on a policy miss and
-the absence of edit decisions. Policy bytes are parameters and each source
-binding identifies the reviewed Rust evaluator.
+[The Check Point query proof](../cve/CVE-2024-24919/http-request-filter/proof/QueryGuard.lean)
+selects the suffix after the first query delimiter in the original request
+target. On an SDK-qualified request line it proves the route, completeness
+and bounded signature conditions for refusal, early continuation outside
+scope or without a query, and the absence of edit decisions.
+
+The [original-region model](EdenRegionScan.lean) covers ten complete-message
+rules that distinguish the target, original body and selected header value
+as separate scan regions. It proves the applicable method, route and
+auxiliary marker conditions, whole signature windows, continuation on a
+policy miss and the absence of edit decisions. Each `proof/RegionScan.lean`
+identifies the reviewed Rust evaluator and its rule. Policy bytes are
+parameters of the model.
 
 ## Replay
 

@@ -10,11 +10,45 @@ open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExa
 open EdenCompleteScan (Available completeBody completeBodyExact path target)
 open EdenHeaderScan (equalFolded method lookup headers)
 
+/-- The route, method and target predicates that gate a separate signature scan. -/
+inductive TargetScope where
+  | markers (qualifiers : List (List Nat))
+  | prefixedMarkers (route : List Nat) (qualifiers : List (List Nat))
+  | methodAndMarker (verb marker : List Nat)
+
+/-- The scope checks only the request-target and method bytes. -/
+def selects (scope : TargetScope) (verb bytes : List Nat) : Bool :=
+  match scope with
+  | .markers qualifiers => qualifiers.any (containsSignature .ignoreAsciiCase bytes)
+  | .prefixedMarkers route qualifiers =>
+    route.isPrefixOf bytes && qualifiers.any (containsSignature .ignoreAsciiCase bytes)
+  | .methodAndMarker expected marker =>
+    equalFolded verb expected && containsSignature .ignoreAsciiCase bytes marker
+
+/-- Every selector marker occupies a complete window in the target bytes. -/
+def Selected (scope : TargetScope) (verb bytes : List Nat) : Prop :=
+  match scope with
+  | .markers qualifiers =>
+    ∃ qualifier, qualifier ∈ qualifiers ∧ BoundedSignature .ignoreAsciiCase bytes qualifier
+  | .prefixedMarkers route qualifiers =>
+    route <+: bytes ∧
+      ∃ qualifier, qualifier ∈ qualifiers ∧ BoundedSignature .ignoreAsciiCase bytes qualifier
+  | .methodAndMarker expected marker =>
+    equalFolded verb expected = true ∧ BoundedSignature .ignoreAsciiCase bytes marker
+
+/-- The selector is equivalent to its declared method, route and bounded-match conditions. -/
+theorem selectsExact (scope : TargetScope) (verb bytes : List Nat) :
+    selects scope verb bytes = true ↔ Selected scope verb bytes := by
+  cases scope <;> simp [selects, Selected, containsSignatureExact]
+
 /-- Each rule carries only the policy bytes used by its source evaluator. -/
 inductive Policy where
   | cookieRegions (routes signatures : List (List Nat)) (name : List Nat)
   | methodAndFields (route verb required excluded : List Nat)
   | bodyOnly (route : List Nat) (signatures : List (List Nat))
+  | pathAndBodyMarker (route marker : List Nat) (signatures : List (List Nat))
+  | scopedTargetAndBody (scope : TargetScope) (signatures : List (List Nat))
+  | headerValuePrefix (route name : List Nat) (signatures : List (List Nat))
 
 /-- Use independent original slices for every configured signature check. -/
 def check (policy : Policy) (arrived body : List Nat) : Bool :=
@@ -33,6 +67,17 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
       !containsSignature .ignoreAsciiCase body excluded
   | .bodyOnly route signatures =>
     route.isPrefixOf bytes && signatures.any (containsSignature .ignoreAsciiCase body)
+  | .pathAndBodyMarker route marker signatures =>
+    (path bytes == route) && containsSignature .ignoreAsciiCase body marker &&
+      signatures.any (containsSignature .ignoreAsciiCase body)
+  | .scopedTargetAndBody scope signatures =>
+    selects scope (method arrived) bytes && signatures.any (fun signature =>
+      containsSignature .ignoreAsciiCase bytes signature ||
+      containsSignature .ignoreAsciiCase body signature)
+  | .headerValuePrefix route name signatures =>
+    let value := (lookup name (headers arrived)).getD []
+    route.isPrefixOf (bytes.takeWhile (· != 32)) &&
+      signatures.any (containsSignature .ignoreAsciiCase value)
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -52,11 +97,22 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
   | .bodyOnly route signatures =>
     route <+: bytes ∧ ∃ signature, signature ∈ signatures ∧
       BoundedSignature .ignoreAsciiCase body signature
+  | .pathAndBodyMarker route marker signatures =>
+    path bytes = route ∧ BoundedSignature .ignoreAsciiCase body marker ∧
+      ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature
+  | .scopedTargetAndBody scope signatures =>
+    Selected scope (method arrived) bytes ∧ ∃ signature, signature ∈ signatures ∧
+      (BoundedSignature .ignoreAsciiCase bytes signature ∨
+        BoundedSignature .ignoreAsciiCase body signature)
+  | .headerValuePrefix route name signatures =>
+    let value := (lookup name (headers arrived)).getD []
+    route <+: bytes.takeWhile (· != 32) ∧ ∃ signature, signature ∈ signatures ∧
+      BoundedSignature .ignoreAsciiCase value signature
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
-  cases policy <;> simp [check, Refuses, ← containsSignatureExact, and_assoc]
+  cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, and_assoc]
 
 /-- Apply the policy only after the complete original body becomes available. -/
 def evaluate (policy : Policy) (input : Input) : Decision :=
