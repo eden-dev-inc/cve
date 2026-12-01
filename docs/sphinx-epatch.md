@@ -95,11 +95,10 @@ unchanged image and process identities with that activation receipt.
 
 ## 3. Publish as Eden Development Inc.
 
-Use a released CLI that exposes `--contract-sha256` on both `eden patch publish`
-and `eden patch pull`, and verify that the Registry accepts the same signed
-Patch Contract. Check both commands with `--help` before enrolling a terminal
-or publishing. The public Linux CLI 2.10.0 exposes the Contract pin for the
-local commands above.
+Eden CLI 2.10.2 supports `--contract-sha256` on both `eden patch publish`
+and `eden patch pull`. Check both commands with `--help` and verify that the
+Registry accepts the same signed Patch Contract before enrolling a terminal
+or publishing.
 
 Approve the terminal in your browser and select **Eden Development Inc.**
 Confirm the expected organization UUID and namespace. You can reuse this
