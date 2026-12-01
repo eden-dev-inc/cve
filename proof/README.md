@@ -38,7 +38,7 @@ available body. It proves that a positive match uses a complete window
 inside the observed bytes and that the guard issues no edit decision.
 The model takes the SDK observations and the policy literals as inputs.
 
-The [complete-body model](EdenCompleteScan.lean) covers 37 filters that
+The [complete-body model](EdenCompleteScan.lean) covers 39 filters that
 check completeness and obtain the original body before applying scope.
 The individual `proof/CompleteScan.lean` files identify the selected
 route or auxiliary marker test. Once the body is available, refusal
@@ -75,7 +75,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 72 complete-message
+The [original-region model](EdenRegionScan.lean) covers 89 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -85,7 +85,12 @@ evaluator and its rule. The model includes cross-region identifier
 comparison and preserves the accumulator rule's complete window bounds.
 Policy bytes are parameters of the model.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 13 guards that select
+The [multipart model](EdenMultipart.lean) reproduces the source's boundary
+search and part-header selection for two of those guards. Its theorems
+bound each selected header slice and show that a matched boundary advances
+within the original body.
+
+The [ordered gate model](EdenEarlyScan.lean) covers 15 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the

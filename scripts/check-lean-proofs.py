@@ -116,6 +116,8 @@ BODY_SCAN_THEOREMS = {
 
 COMPLETE_SCAN = "EdenCompleteScan"
 COMPLETE_SCAN_SOURCES = {
+    "CVE-2026-61511": ("prefix", "ad33d5aa822130670be2159ca0788c428269db1b3e86d2a31c59370fcc254c89"),
+    "CVE-2026-82504": ("prefix", "62e728fbdd9c9ccc96b22fe4eb7ec8cea49f6daa50d5a33184aceeab686add24"),
     "CVE-2026-121653": ("prefix", "1f264f13dbd5a177ac931f715df516838db5b5164b77f257dfbd995a3c41c91e"),
     "CVE-2026-59774": ("pathSuffix", "ad023a5ff8df811b8e879b8b4add7381a2dbd9017eb323b86a5139b09c4b7ba4"),
     "CVE-2026-93674": ("prefix", "9f10e323c257ec9cf0eb1067eddc5f906fe0b1750c7a72f2c808d13062f35c1c"),
@@ -200,6 +202,23 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-107415": ("methodFormLimit", "f854e47a87f1ca550fc3e6667b8710a083aa4ff27aedccc27cd7dbf50861183f"),
+    "CVE-2026-111334": ("exactQueryLimit", "ad2b9a2546d690a3a7d12e66f1007258448b9b36c9e62223d1acd5d5b7f1e025"),
+    "CVE-2026-114509": ("bodyOnly", "377245deec517fc3a90f01414f3298dfab41b307206d752e780f0e2b7b95fdcd"),
+    "CVE-2026-115560": ("multipartFields", "1e4cc1ce45d2428656c87875f359fcfd3c66088dc79fc0be1b7340bcc23ddc91"),
+    "CVE-2026-120869": ("headerName", "81cd6d2140e7bf76340d82365ccadd157871054ee66d71c911d632de57b04096"),
+    "CVE-2026-124020": ("pathHostPrefix", "1b843ad171948058a31a3699f6b8796736e04d339d605e74ccbf22e3282bdd08"),
+    "CVE-2026-126714": ("multipartFields", "bbffe8475666f65e51a35b58a49da38bf417c307089ff39a03870faba3e719c7"),
+    "CVE-2026-128027": ("unscopedBody", "670c187434fe26cb3d5b2b2b198f9b8613234212a1815a1ad9a2021093af0602"),
+    "CVE-2026-129167": ("exactMarkerOrRegion", "7d36a5f2217f6a14cb8917f6d2a113b823d49b59ee72ce47b4701c70cc429735"),
+    "CVE-2026-129171": ("prefixTarget", "1e2fbbc6837b5ed4734c80ea3eb99420ba2bc474cf4e853767f1100895f9fb81"),
+    "CVE-2026-23734": ("prefixMarkerTarget", "a8dca6fc64ada1324efd24d5a79bebe522c912b934f86c755524364364b8a335"),
+    "CVE-2026-25939": ("missingHeaderExceptMethod", "166f37b10bb7992af22f8eff83c086cc0ddde54d162858390fbe5ab8ce510ead"),
+    "CVE-2026-27760": ("singleTargetMarker", "17a9738343e2e7ccdb9e9e5d60c2bc14f7ceeeda2f45cbc984ba3c7a40528f05"),
+    "CVE-2026-41176": ("suffixMethodMissing", "d6e480255c6d725d11f0479a73458378833b5d90a88fee3e5560917a9e5e8f32"),
+    "CVE-2026-62071": ("requiredBodyMarker", "bc970bf33fd517c016bcd5340a0f996a53e425dd10395087f37bab8312e70d4f"),
+    "CVE-2026-86863": ("headerName", "80237f28a12079859eddf464dab442305162fcbfde28f98b7ec522008e92dd2a"),
+    "CVE-2026-88773": ("headerPair", "9557407080a66a7ff09586751a9dde179b0dc09f60ada686c18b9f077ff35f3c"),
     "CVE-2016-10972": ("singleBodySignature", "0ddbb70e9d26ac8e3f87ac48e587328e6406b83b22caa09b49d6294c74afd5c8"),
     "CVE-2020-11981": ("fieldConsistency", "f8417eb88d8555f2d2dfc8e7f0350c4f8be197e1b919bd10e88c15b639ccc8d9"),
     "CVE-2020-36847": ("bodyAccumulator", "7919c1b64219f5fbef01dffb8ecae15b8b1687c2c772652b3f3e2a357a72b744"),
@@ -282,6 +301,38 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "methodFormLimit": (
+        "(route verb : List Nat) (limit : Nat)", "route verb limit", ".methodFormLimit route verb limit",
+    ),
+    "exactQueryLimit": (
+        "(route : List Nat) (limit : Nat)", "route limit", ".exactQueryLimit route limit",
+    ),
+    "headerName": ("(route name : List Nat)", "route name", ".headerNames route [name]"),
+    "unscopedBody": ("(signatures : List (List Nat))", "signatures", ".bodyOnly [] signatures"),
+    "prefixMarkerTarget": (
+        "(route qualifier : List Nat) (signatures : List (List Nat))", "route qualifier signatures",
+        ".scopedTarget (.prefixedMarkers route [qualifier]) signatures",
+    ),
+    "requiredBodyMarker": (
+        "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
+        ".requiredBodyMarker route marker signatures",
+    ),
+    "headerPair": ("(first second : List Nat)", "first second", ".headerPair first second"),
+    "multipartFields": (
+        "(rules : EdenMultipart.Policy)", "rules", ".multipartFields rules",
+    ),
+    "pathHostPrefix": (
+        "(route qualifier name allowed : List Nat)", "route qualifier name allowed",
+        ".pathHostPrefix route qualifier name allowed",
+    ),
+    "exactMarkerOrRegion": (
+        "(route : List Nat) (first second third fourth : Nat) (signatures : List (List Nat))",
+        "route first second third fourth signatures",
+        ".exactMarkerOrRegion route [first, second, third, fourth] signatures",
+    ),
+    "suffixMethodMissing": (
+        "(route verb name : List Nat)", "route verb name", ".suffixMethodMissing route verb name",
+    ),
     "routeRegionMarkers": (
         "(route : List Nat) (qualifiers signatures : List (List Nat))", "route qualifiers signatures",
         ".routeRegionMarkers route qualifiers signatures",
@@ -431,6 +482,8 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-120209": ("frameAndBody", "9942af5bd944256796d56f04362f1e6a941b600212f5037dc140b2fbefa648e9"),
+    "CVE-2026-33439": ("targetValuePrefix", "9f54746a590c9600f3010fd71e4c59f0739ed9501157e29ab9fac77cb0053392"),
     "CVE-2026-121683": ("absentFrameMarkers", "5cae977075ef6e8a902768bddfd304de8005f8b89711d69f1b29d7d6b8aad787"),
     "CVE-2026-123807": ("routedQuery", "fc6771fb09c2eef1cd3184af47a133b2c57b668f2706565a6d0b430423ac81bc"),
     "CVE-2026-126187": ("frameMarkerBody", "49e315270ec378c7032ad399b610ba3d5c83df27fe5f23cae43ca85e3c3c9fec"),
@@ -446,6 +499,13 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "frameAndBody": (
+        "(route : List Nat) (frameSignatures bodySignatures : List (List Nat))",
+        "route frameSignatures bodySignatures", ".frameAndBody route frameSignatures bodySignatures",
+    ),
+    "targetValuePrefix": (
+        "(route label signature : List Nat)", "route label signature", ".targetValuePrefix route label signature",
+    ),
     "routedQuery": (
         "(route : List Nat) (signatures : List (List Nat))", "route signatures",
         ".routedQuery route signatures",
@@ -868,6 +928,9 @@ def audit_reports(proofs, decisions):
         f"{EARLY_SCAN}.checkExact": classical,
         f"{EARLY_SCAN}.completenessFirstWaits": quotient,
         f"{EARLY_SCAN}.queryIgnoresCompletion": quotient,
+        "EdenMultipart.partHeadersBound": quotient,
+        "EdenMultipart.nextBoundaryBound": quotient,
+        "EdenMultipart.nextBoundaryAdvances": quotient,
         "CVE_2026_21589.completionIndependent": quotient,
     })
     for advisory, rule in WINDOW_SCAN_PORTS.items():
@@ -936,7 +999,7 @@ def replay(lean_bin, proofs, decisions):
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
-    models = (SHARED, *DECISION_MODELS)
+    models = (SHARED, TARGET_SCAN, BODY_SCAN, COMPLETE_SCAN, HEADER_SCAN, EARLY_SCAN, "EdenMultipart", REGION_SCAN)
     sources = proofs + [proof for group in decisions.values() for proof in group]
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)

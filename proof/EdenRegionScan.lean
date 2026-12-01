@@ -1,6 +1,7 @@
 prelude
 import EdenHeaderScan
 import EdenEarlyScan
+import EdenMultipart
 
 /-! Original-region contracts for complete-message signature policies. -/
 
@@ -153,6 +154,15 @@ inductive Policy where
   | suffixRegionMissing (route marker name : List Nat)
   | bodyAccumulator (route needle : List Nat)
   | fieldConsistency (rules : FieldPolicy)
+  | methodFormLimit (route verb : List Nat) (limit : Nat)
+  | exactQueryLimit (route : List Nat) (limit : Nat)
+  | headerNames (route : List Nat) (names : List (List Nat))
+  | requiredBodyMarker (route marker : List Nat) (signatures : List (List Nat))
+  | headerPair (first second : List Nat)
+  | multipartFields (rules : EdenMultipart.Policy)
+  | pathHostPrefix (route qualifier name allowed : List Nat)
+  | exactMarkerOrRegion (route marker : List Nat) (signatures : List (List Nat))
+  | suffixMethodMissing (route verb name : List Nat)
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -294,6 +304,24 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
       (identifiersDisagree rules verb bytes body ||
         (lookup rules.requiredHeader (headers arrived)).isNone ||
         rules.signatures.any (containsSignature .ignoreAsciiCase body))
+  | .methodFormLimit route verb limit =>
+    (bytes.takeWhile (· != 32) == route) && equalFolded (method arrived) verb && exceedsQueryLimit limit body
+  | .exactQueryLimit route limit =>
+    (bytes.takeWhile (· != 63) == route) && exceedsQueryLimit limit (query bytes)
+  | .headerNames route names =>
+    route.isPrefixOf bytes && names.any (fun name => (lookup name (headers arrived)).isSome)
+  | .requiredBodyMarker route marker signatures =>
+    route.isPrefixOf bytes && containsSignature .ignoreAsciiCase body marker && anyRegion signatures bytes body
+  | .headerPair first second =>
+    (lookup first (headers arrived)).isSome && (lookup second (headers arrived)).isSome
+  | .multipartFields rules => EdenMultipart.check rules arrived body
+  | .pathHostPrefix route qualifier name allowed =>
+    route.isPrefixOf (path bytes) && containsSignature .ignoreAsciiCase bytes qualifier &&
+      !allowed.isPrefixOf ((lookup name (headers arrived)).getD [])
+  | .exactMarkerOrRegion route marker signatures =>
+    route.isPrefixOf bytes && (anyRegion signatures bytes body || containsSignature .exact body marker)
+  | .suffixMethodMissing route verb name =>
+    route.isSuffixOf (path bytes) && equalFolded (method arrived) verb && (lookup name (headers arrived)).isNone
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -399,6 +427,26 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
       (∃ candidate, candidate ∈ rules.allowedMethods ∧ equalFolded verb candidate = true) ∧
       ((identifiersDisagree rules verb bytes body = true ∨ lookup rules.requiredHeader (headers arrived) = none) ∨
         ∃ signature, signature ∈ rules.signatures ∧ BoundedSignature .ignoreAsciiCase body signature)
+  | .methodFormLimit route verb limit =>
+    bytes.takeWhile (· != 32) = route ∧ equalFolded (method arrived) verb = true ∧
+      ∃ segment, segment ∈ body.splitOn 38 ∧ limit < (queryValue segment).length
+  | .exactQueryLimit route limit =>
+    bytes.takeWhile (· != 63) = route ∧
+      ∃ segment, segment ∈ (query bytes).splitOn 38 ∧ limit < (queryValue segment).length
+  | .headerNames route names =>
+    route <+: bytes ∧ ∃ name, name ∈ names ∧ (lookup name (headers arrived)).isSome = true
+  | .requiredBodyMarker route marker signatures =>
+    route <+: bytes ∧ BoundedSignature .ignoreAsciiCase body marker ∧ RegionMatch signatures bytes body
+  | .headerPair first second =>
+    (lookup first (headers arrived)).isSome = true ∧ (lookup second (headers arrived)).isSome = true
+  | .multipartFields rules => EdenMultipart.check rules arrived body = true
+  | .pathHostPrefix route qualifier name allowed =>
+    route <+: path bytes ∧ BoundedSignature .ignoreAsciiCase bytes qualifier ∧
+      ¬ allowed <+: (lookup name (headers arrived)).getD []
+  | .exactMarkerOrRegion route marker signatures =>
+    route <+: bytes ∧ (RegionMatch signatures bytes body ∨ BoundedSignature .exact body marker)
+  | .suffixMethodMissing route verb name =>
+    route <:+ path bytes ∧ equalFolded (method arrived) verb = true ∧ lookup name (headers arrived) = none
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
@@ -417,6 +465,13 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases lookup present (headers arrived) <;> simp
   case headerLimit name limit =>
     cases lookup name (headers arrived) <;> simp
+  case pathHostPrefix route qualifier name allowed =>
+    intro _ _
+    let value := (lookup name (headers arrived)).getD []
+    change (allowed.isPrefixOf value = false ↔ ¬ allowed <+: value)
+    have equivalent : allowed.isPrefixOf value = true ↔ allowed <+: value := by simp
+    rw [← equivalent]
+    cases allowed.isPrefixOf value <;> simp
 
 /-- Apply the policy only after the complete original body becomes available. -/
 def evaluate (policy : Policy) (input : Input) : Decision :=
