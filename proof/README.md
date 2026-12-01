@@ -28,6 +28,16 @@ prefix and a complete signature match within the bytes the guard scans.
 The model also proves continuation outside that condition and the absence
 of an edit decision. Each proof is bound to its reviewed Rust source.
 
+
+The [scoped body model](EdenBodyScan.lean) covers 44 filters that select
+the request route before obtaining the original body. Each
+`proof/BodyScan.lean` binds the reviewed Rust source and its comparison mode.
+The proof covers immediate continuation outside the route, waiting on
+incomplete input, and the exact refusal and continuation conditions on an
+available body. It proves that a positive match uses a complete window
+inside the observed bytes and that the guard issues no edit decision.
+The model takes the SDK observations and the policy literals as inputs.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and

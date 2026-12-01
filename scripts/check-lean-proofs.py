@@ -49,6 +49,61 @@ TARGET_SCAN_THEOREMS = {
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
 
+BODY_SCAN = "EdenBodyScan"
+BODY_SCAN_SOURCES = {
+    "CVE-2023-34468": ("ignoreAsciiCase", "0baa7f916f119e86201f0891e36505f731f532835fc6141f1136aeef271d5fbf"),
+    "CVE-2024-5186": ("exact", "dc40146e0af72983363d6c0a1ab201632fc55c6c04a1868cb3236ea84c1a8d13"),
+    "CVE-2024-5218": ("exact", "8a8dc1fa33ac94bb9b05a47218fa4b804b173427d2bbcdd06be84ebee62fce5e"),
+    "CVE-2024-5220": ("exact", "f2da4d9fc53a91f11d9b42854737b39acc09c52ea02b5686c3d614b71f91c48b"),
+    "CVE-2024-5221": ("exact", "2283aea18d7d7016fab039a0f32ad90218c3fcd850b482e6d3db87288f81a141"),
+    "CVE-2024-5223": ("exact", "94947c0c20cf7b89d9273af00c250c3480a9bf18d13d633bcf3a68982adf0748"),
+    "CVE-2024-5225": ("ignoreAsciiCase", "d8e3aaa0a95f51e5bfc0c9daf950b986d0b69f28b5f471dd34b24b99df382a2a"),
+    "CVE-2024-5227": ("exact", "d6bdc9e6259de82c55be4ea7a222d33ed1ebb3c3f32fe8ad4ee38c2da7adc654"),
+    "CVE-2024-5229": ("exact", "0cbbb0373d5ee28c54a8c6016573d0f385eb9d744c8592a3b385a5b3693ef1ce"),
+    "CVE-2024-5273": ("exact", "a5d8bf6a2ca36ed654331b3bd460d2a0996cc6920899726e84a051c34897041b"),
+    "CVE-2026-102764": ("exact", "b2d02aa3308e1c3af3230e4fb8a3948f6a4c60a02e8c7fceef176aff641c14d6"),
+    "CVE-2026-105948": ("ignoreAsciiCase", "4029669993b9a42b92dc884a961d43d522962b78903703f5a61594b100ffbbb3"),
+    "CVE-2026-111560": ("ignoreAsciiCase", "060ab49f2905e721eea7b91be64ab4c86a77c2bfcc7b9c53fee2995d721c27d9"),
+    "CVE-2026-111793": ("ignoreAsciiCase", "aadd62027490ffd4e2563a17fe3c25eb3c9fc3ac49b52646a9b90199ea3c9dce"),
+    "CVE-2026-114604": ("ignoreAsciiCase", "6279750e3711b2153c5387e1698dfb0e2f7fa9a204dc852f0bb0328ab2bf869e"),
+    "CVE-2026-114625": ("ignoreAsciiCase", "4f3389d181cd0deeb962c795628f6e9cfab387ffbe70f8cd58731d029df35a6c"),
+    "CVE-2026-116468": ("ignoreAsciiCase", "d117f31c4550c8dbdc475f83d5eaa357a6da1264bd47d76233db12dab140b5be"),
+    "CVE-2026-119171": ("ignoreAsciiCase", "60317f4621934fbfdc72234885a09a849e1866cd9f29f4116eb29128f1a4e0d7"),
+    "CVE-2026-119618": ("ignoreAsciiCase", "1f04b0e0481edbf66b3d9c64fb8decbb6aebded99463fceda408e384ccc76642"),
+    "CVE-2026-12062": ("ignoreAsciiCase", "0de93f8f6e006984f64616821115ad4e0ca68ec23f74756d4be56223646c853f"),
+    "CVE-2026-123218": ("exact", "888a1156641900664167e35f04bb90d8f75f6a5beb9f1ea0d0e7cce74cc32e8a"),
+    "CVE-2026-123488": ("ignoreAsciiCase", "4e12fa1b073faa698890bc767dbf474f87e79a9ac1ae6e1799de09cb31f10184"),
+    "CVE-2026-123668": ("ignoreAsciiCase", "8a02dec97cf32bd1cd74b58b44d146ae13c3030073c3ac49c88d293ed2fede78"),
+    "CVE-2026-125117": ("ignoreAsciiCase", "b07fe1517de3c91178dabd8029e61b3f129fa060429ac154b4ffb3935856ec88"),
+    "CVE-2026-126082": ("ignoreAsciiCase", "402d1fc78fa6256e2c1427abd355c4fc1afdc1ed199ed1eb0fdd446606657339"),
+    "CVE-2026-19868": ("ignoreAsciiCase", "f5795dd4ad6c0925a77515eeb9c3f5391d0e67bb789481b308f3b43178c93354"),
+    "CVE-2026-20320": ("exact", "ba59dfa6af80a7bb70948ff828d0f9316bda1fa5ca685b6f9f0ca4749e58aa29"),
+    "CVE-2026-40853": ("ignoreAsciiCase", "4e391940470ed4313c2dbc9fc4c7850799c90f0e39f442672f871d029b8fda46"),
+    "CVE-2026-44929": ("ignoreAsciiCase", "f6cf59c91870ad77a6c61f557d532c9e8c018e284829b8c6a91e331c26ef899b"),
+    "CVE-2026-48356": ("ignoreAsciiCase", "3dc6f0c166e4aa4181324b49d52f27f1736331bff8a8ce331875caf10712204c"),
+    "CVE-2026-49236": ("ignoreAsciiCase", "eb98a082373fccbd2c76d413ab7b33a555ba48c3586e1b84307646513a304786"),
+    "CVE-2026-71395": ("ignoreAsciiCase", "0171f27d04a2ef6b77609fabe6c1d2d7f9a4dcdb74a7a84475bd58409152d793"),
+    "CVE-2026-75650": ("exact", "e8bdd5ae2f3e39ff39a8a0affa95367f74aa8406ab2c71e24b70da46471d1472"),
+    "CVE-2026-76981": ("ignoreAsciiCase", "8e6120d52d46c9e843d6d0ea0fc81c4ac8023b5d350d44726c40474105905bef"),
+    "CVE-2026-77690": ("exact", "c4ccc083af30925cb1c58095bfc2939b22563a089ded8321d5037a280160972c"),
+    "CVE-2026-95814": ("ignoreAsciiCase", "235d10e67abf7d9b0d51df111b6ac51c33fe9845e7451a9fbc7ef6f1fdbb8936"),
+    "CVE-2026-96443": ("ignoreAsciiCase", "8d5643d9b84d46d58c4d1ec3ac1204399ff32134bb44c74fb29fc368552d3cb4"),
+    "CVE-2026-96455": ("ignoreAsciiCase", "aad59f5de784568fa3f40beba7ce2a185081e8dc12c7d888de30d0d0f59ad91a"),
+    "CVE-2026-96652": ("ignoreAsciiCase", "222dd0a7d11a014c09923c09cdb2e36b275ae83522ceecc0eb25aca25a8ade06"),
+    "CVE-2026-9667": ("ignoreAsciiCase", "b88559bb40c1be0897a4477b031eeef538296d0b90b851c0fd2e12ae8e642df3"),
+    "CVE-2026-9668": ("ignoreAsciiCase", "dcf78ae1c1a2a3d3b434d3cf6c1a7a09639dcafd80a43f4354b8f811139d1f09"),
+    "CVE-2026-96775": ("ignoreAsciiCase", "99aca041e6405810e0be80984e42b474444929f437249760620ba63c0dacc991"),
+    "CVE-2026-9852": ("ignoreAsciiCase", "17ec239f8157a85a8858b0a51fe850888df9363ecc3df82117cf639d3bc71436"),
+    "CVE-2026-9859": ("ignoreAsciiCase", "b3c93e3f3d77a7dc7bf861e5113b6b4a097d79e673f1449b129be5dc91064a46"),
+}
+BODY_SCAN_THEOREMS = {
+    "refusalExact": ("RefusalContract", "A scoped, available body is refused exactly on a bounded signature match."),
+    "continuationExact": ("ContinuationContract", "A scoped, available body continues exactly on a signature miss."),
+    "outsideScope": ("OutsideScopeContract", "A parsed request outside the route continues before any body check."),
+    "incompleteWaits": ("IncompleteContract", "A scoped request waits until the message is complete."),
+    "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
+}
+
 
 def project(source):
     """Recognize the readiness prefix at the SDK's actual evaluator entrypoint."""
@@ -86,6 +141,15 @@ def check_tomcat_port(adapter, legacy):
         raise ValueError("Proof V1 SDK pin must have 64 lowercase hex digits and one line feed")
 
 
+def write_or_check_proof(path, expected, write, error):
+    """Regenerate a source-bound proof or require its exact reviewed declaration."""
+    if write:
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(expected, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != expected:
+        raise ValueError(error)
+
+
 def target_scan_proof(advisory, adapter, digest, write):
     """Bind a reviewed request-target scan model to the advisory's exact Rust bytes."""
     if digest != TARGET_SCAN_SOURCES[advisory]:
@@ -105,11 +169,37 @@ def target_scan_proof(advisory, adapter, digest, write):
     )
     proof = adapter / "proof/TargetScan.lean"
     expected = f"prelude\nimport {TARGET_SCAN}\n\n{body}"
-    if write:
-        proof.parent.mkdir(exist_ok=True)
-        proof.write_text(expected, encoding="utf-8")
-    elif proof.read_text(encoding="utf-8") != expected:
-        raise ValueError("request-target decision proof differs from its source binding")
+    write_or_check_proof(
+        proof, expected, write, "request-target decision proof differs from its source binding",
+    )
+    return body, namespace
+
+
+def body_scan_proof(advisory, adapter, digest, write):
+    """Bind the evaluator and comparator model to the reviewed Rust source."""
+    comparison, expected_digest = BODY_SCAN_SOURCES[advisory]
+    if digest != expected_digest:
+        raise ValueError("body scan proof needs review for the changed source")
+    namespace = advisory.replace("-", "_")
+    declarations = "\n\n".join(
+        f"/-- {contract} -/\ntheorem {name} : {BODY_SCAN}.{proposition} comparison :=\n"
+        f"  {BODY_SCAN}.{name} comparison"
+        for name, (proposition, contract) in BODY_SCAN_THEOREMS.items()
+    )
+    body = (
+        f"namespace {namespace}\n\n"
+        f'/-- Pinned Rust evaluator and comparison loop for {advisory}. -/\n'
+        f'def bodyScanSourceSha256 : String := "{digest}"\n\n'
+        f"/-- Byte comparison used by the pinned SDK guard. -/\n"
+        f"def comparison : {BODY_SCAN}.Comparison := .{comparison}\n\n"
+        f"{declarations}\n\n"
+        f"end {namespace}\n"
+    )
+    proof = adapter / "proof/BodyScan.lean"
+    write_or_check_proof(
+        proof, f"prelude\nimport {BODY_SCAN}\n\n{body}", write,
+        "body scan decision proof differs from its source binding",
+    )
     return body, namespace
 
 
@@ -121,6 +211,7 @@ def source_proofs(write):
     ))
     proofs = []
     target_proofs = []
+    body_proofs = []
     counts = Counter()
     for row in inventory["advisories"]:
         advisory = row["advisory"]
@@ -143,6 +234,8 @@ def source_proofs(write):
                 check_tomcat_port(source.parent.parent, original)
             if advisory in TARGET_SCAN_SOURCES:
                 target_proofs.append(target_scan_proof(advisory, source.parent.parent, digest, write))
+            if advisory in BODY_SCAN_SOURCES:
+                body_proofs.append(body_scan_proof(advisory, source.parent.parent, digest, write))
             namespace = advisory.replace("-", "_")
             body = (
                 f"namespace {namespace}\n\n"
@@ -163,10 +256,12 @@ def source_proofs(write):
             counts[complete] += 1
         except (ValueError, OSError) as error:
             raise ValueError(f"{advisory}: {error}") from error
-    return proofs, counts, target_proofs
+    if len(body_proofs) != len(BODY_SCAN_SOURCES):
+        raise ValueError("reviewed body scan is missing from the inventory")
+    return proofs, counts, target_proofs, body_proofs
 
 
-def replay(lean_bin, proofs, target_proofs):
+def replay(lean_bin, proofs, target_proofs, body_proofs):
     """Compile the checked proofs together and replay all declarations in a fresh kernel."""
     lean = lean_bin / "lean"
     checker = lean_bin / "leanchecker"
@@ -185,21 +280,31 @@ def replay(lean_bin, proofs, target_proofs):
     theorems.extend(
         f"{namespace}.{name}" for _, namespace in target_proofs for name in TARGET_SCAN_THEOREMS
     )
+    body_model_theorems = ("normalizedLength", "containsSignatureExact", "matchesExact", "scanInputExact")
+    theorems.extend(f"{BODY_SCAN}.{name}" for name in body_model_theorems)
+    theorems.extend(
+        f"{namespace}.{name}" for _, namespace in body_proofs for name in BODY_SCAN_THEOREMS
+    )
     standard_axioms = {f"{TARGET_SCAN}.containsExact"}
     standard_axioms.update(f"{namespace}.refusalExact" for _, namespace in target_proofs)
+    standard_axioms.update(f"{BODY_SCAN}.{name}" for name in body_model_theorems[1:])
+    standard_axioms.update(
+        f"{namespace}.{name}" for _, namespace in body_proofs
+        for name in BODY_SCAN_THEOREMS if name != "neverEdits"
+    )
     audit = "".join(f"#print axioms {name}\n" for name in theorems)
     with TemporaryDirectory(prefix="eden-catalogue-lean-") as directory:
         work = Path(directory)
-        for module in (SHARED, TARGET_SCAN):
+        for module in (SHARED, TARGET_SCAN, BODY_SCAN):
             (work / f"{module}.lean").write_bytes((ROOT / "proof" / f"{module}.lean").read_bytes())
         (work / "CatalogueProofs.lean").write_text(
-            IMPORT + f"import {TARGET_SCAN}\n\n" + tomcat_source[len(IMPORT):] + "\n" +
-            "\n".join(body for body, _ in proofs + target_proofs) + "\n" + audit,
+            IMPORT + f"import {BODY_SCAN}\n\n" + tomcat_source[len(IMPORT):] + "\n" +
+            "\n".join(body for body, _ in proofs + target_proofs + body_proofs) + "\n" + audit,
             encoding="utf-8",
         )
         env = dict(os.environ, LEAN_PATH=directory,
                    PATH=os.pathsep.join((str(lean_bin), os.defpath)))
-        for module in (SHARED, TARGET_SCAN):
+        for module in (SHARED, TARGET_SCAN, BODY_SCAN):
             subprocess.run(
                 [lean, "-DwarningAsError=true", "-o", f"{module}.olean", f"{module}.lean"],
                 cwd=work, env=env, check=True,
@@ -211,8 +316,10 @@ def replay(lean_bin, proofs, target_proofs):
         if result.returncode:
             raise ValueError("\n".join(line for line in result.stdout.splitlines()
                                        if line and not line.startswith("'")))
+        axiom_reports = dict.fromkeys(standard_axioms, "[propext, Quot.sound]")
+        axiom_reports[f"{BODY_SCAN}.normalizedLength"] = "[propext]"
         expected = {
-            f"'{name}' depends on axioms: [propext, Quot.sound]" if name in standard_axioms
+            f"'{name}' depends on axioms: {axiom_reports[name]}" if name in axiom_reports
             else f"'{name}' does not depend on any axioms"
             for name in theorems
         }
@@ -232,11 +339,12 @@ def main():
     parser.add_argument("--lean-bin", type=Path, help="directory with pinned lean and leanchecker")
     args = parser.parse_args()
     try:
-        proofs, counts, target_proofs = source_proofs(args.write)
+        proofs, counts, target_proofs, body_proofs = source_proofs(args.write)
         print(f"Checked {len(proofs)} source bindings ({counts[True]} with immediate completeness checks).")
         print(f"Checked {len(target_proofs)} request-target decision proof bindings.")
+        print(f"Checked {len(body_proofs)} scoped body scan decision proof bindings.")
         if args.lean_bin is not None:
-            replay(args.lean_bin.resolve(), proofs, target_proofs)
+            replay(args.lean_bin.resolve(), proofs, target_proofs, body_proofs)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
