@@ -8,7 +8,7 @@ namespace EdenRegionScan
 open EdenTargetScan (Decision)
 open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact)
 open EdenCompleteScan (Available completeBody completeBodyExact path target)
-open EdenHeaderScan (equalFolded method lookup headers trimTrailing)
+open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 
 /-- The route, method and target predicates that gate a separate signature scan. -/
 inductive TargetScope where
@@ -53,6 +53,31 @@ inductive Policy where
   | headerValuePrefix (route name : List Nat) (signatures : List (List Nat))
   | headerValuePath (route name : List Nat) (signatures : List (List Nat))
   | headerMissingOrValue (route name expected : List Nat)
+  | missingHeaders (route : List Nat) (excludedVerb : Option (List Nat)) (names : List (List Nat))
+  | queryLimits (route : List Nat) (maxValue : Nat) (maxBody : Option Nat)
+  | prefixAndBodyMarker (route marker : List Nat) (signatures : List (List Nat))
+
+/-- A parameter value comprises only the bytes after its first assignment delimiter. -/
+def queryValue (segment : List Nat) : List Nat :=
+  (segment.dropWhile (· != 61)).drop 1
+
+/-- A selected value always fits within its original parameter segment. -/
+theorem queryValueBound (segment : List Nat) : (queryValue segment).length ≤ segment.length := by
+  have total : (segment.takeWhile (· != 61)).length +
+      (segment.dropWhile (· != 61)).length = segment.length := by
+    rw [← List.length_append, List.takeWhile_append_dropWhile]
+  simp only [queryValue, List.length_drop]
+  omega
+
+/-- Split only on parameter separators before checking individual value lengths. -/
+def exceedsQueryLimit (maxValue : Nat) (bytes : List Nat) : Bool :=
+  (bytes.splitOn 38).any fun segment => decide ((queryValue segment).length > maxValue)
+
+/-- Every length refusal has a witness in one original parameter segment. -/
+theorem queryLimitExact (maxValue : Nat) (bytes : List Nat) :
+    exceedsQueryLimit maxValue bytes = true ↔
+      ∃ segment, segment ∈ bytes.splitOn 38 ∧ maxValue < (queryValue segment).length := by
+  simp [exceedsQueryLimit, List.any_eq_true]
 
 /-- Use independent original slices for every configured signature check. -/
 def check (policy : Policy) (arrived body : List Nat) : Bool :=
@@ -97,6 +122,17 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
       | some value =>
         let trimmed := trimTrailing value
         trimmed.isEmpty || equalFolded trimmed expected
+  | .missingHeaders route excludedVerb names =>
+    route.isPrefixOf bytes &&
+      !(excludedVerb.map (equalFolded (method arrived))).getD false &&
+      names.all fun name => (lookup name (headers arrived)).isNone
+  | .queryLimits route maxValue maxBody =>
+    route.isPrefixOf (bytes.takeWhile (· != 63)) &&
+      (exceedsQueryLimit maxValue (query bytes) ||
+        (maxBody.map fun limit => decide (body.length > limit)).getD false)
+  | .prefixAndBodyMarker route marker signatures =>
+    route.isPrefixOf bytes && containsSignature .ignoreAsciiCase body marker &&
+      signatures.any (containsSignature .ignoreAsciiCase body)
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -141,6 +177,17 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
       match lookup name (headers arrived) with
       | none => True
       | some value => trimTrailing value = [] ∨ equalFolded (trimTrailing value) expected = true
+  | .missingHeaders route excludedVerb names =>
+    route <+: bytes ∧
+      (∀ verb, excludedVerb = some verb → equalFolded (method arrived) verb = false) ∧
+      ∀ name ∈ names, lookup name (headers arrived) = none
+  | .queryLimits route maxValue maxBody =>
+    route <+: bytes.takeWhile (· != 63) ∧
+      ((∃ segment, segment ∈ (query bytes).splitOn 38 ∧ maxValue < (queryValue segment).length) ∨
+        (∃ limit, maxBody = some limit ∧ limit < body.length))
+  | .prefixAndBodyMarker route marker signatures =>
+    route <+: bytes ∧ BoundedSignature .ignoreAsciiCase body marker ∧
+      ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase body signature
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
@@ -148,6 +195,10 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
+  case missingHeaders route verb names =>
+    cases verb <;> simp
+  case queryLimits route maxValue limit =>
+    cases limit <;> simp [queryLimitExact]
 
 /-- Apply the policy only after the complete original body becomes available. -/
 def evaluate (policy : Policy) (input : Input) : Decision :=

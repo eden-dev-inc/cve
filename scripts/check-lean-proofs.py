@@ -115,6 +115,7 @@ BODY_SCAN_THEOREMS = {
 
 COMPLETE_SCAN = "EdenCompleteScan"
 COMPLETE_SCAN_SOURCES = {
+    "CVE-2026-64849": ("prefix", "59e6ec3e600e55cd9fd08d0cc4eff8f4400cfd4562c94e270e90c02458eb0d35"),
     "CVE-2025-11201": ("prefix", "ed7d81e88b047e67a9936ae77d26e4283d56b820a33c973d0809fc39861e0c75"),
     "CVE-2025-43867": ("prefix", "dd4f00dcf6773f21331f2debd4cde76f99e71bf26f1e6814a49029962f67f6bc"),
     "CVE-2025-43874": ("prefix", "1fb6b23876eeaab6131c82fe69d6b32ce45ffd45db44062dc039ebb69289c91a"),
@@ -194,6 +195,13 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-0300": ("queryAndBodyLimit", "ac62a806b0855c8c51d1f1982e3335d6ba1b04d38872f8565fcb375995ed5168"),
+    "CVE-2026-39987": ("missingHeaderExceptMethod", "359d5c56c8e194649e39970c655ef5d21e0e28997052ac84b977b6a25af404b5"),
+    "CVE-2026-42208": ("singleTargetMarker", "7410980155aabeff99080750bd73f401cef7a4f527b38489093879844e685452"),
+    "CVE-2026-82078": ("prefixAndBodyMarker", "339e1da1c084331b452536a458100f4470b949a5df234e9ee088a5904e7c89aa"),
+    "CVE-2026-82329": ("missingHeaders", "0d3b216f02a0b2c2884c75debd89783cac7077c529eed38ed0270abcd4d87107"),
+    "CVE-2026-88771": ("queryLimit", "ec1c3bb66bef5bea692b035d7ff402aece1701c9245ff523dcbc02b5ff6fce47"),
+    "CVE-2026-88772": ("queryLimit", "6966479fed72e17fec4d7361c15cecb01fa530481b73923233bd771feba03597"),
     "CVE-2014-8361": ("bodyOnly", "54a4c182ddcd5dcd888eae6f184965fd2a008568971f83933c3b05fbb0b9f569"),
     "CVE-2017-5689": ("headerMissingOrValue", "78e3df4aae44ca42fdc4f46a197d76d5d29500270584e0c70eaa93e40badd9c0"),
     "CVE-2019-7256": ("bodyOnly", "b44654aa37311df65fe98b7a7f2f45facf2f73da2f3fc8015fb82480b3bdaf49"),
@@ -218,6 +226,28 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "singleTargetMarker": (
+        "(qualifier : List Nat) (signatures : List (List Nat))", "qualifier signatures",
+        ".scopedTargetAndBody (.markers [qualifier]) signatures",
+    ),
+    "missingHeaders": (
+        "(route firstName secondName : List Nat)", "route firstName secondName",
+        ".missingHeaders route none [firstName, secondName]",
+    ),
+    "missingHeaderExceptMethod": (
+        "(route verb name : List Nat)", "route verb name", ".missingHeaders route (some verb) [name]",
+    ),
+    "queryLimit": (
+        "(route : List Nat) (maxValue : Nat)", "route maxValue", ".queryLimits route maxValue none",
+    ),
+    "queryAndBodyLimit": (
+        "(route : List Nat) (maxValue maxBody : Nat)", "route maxValue maxBody",
+        ".queryLimits route maxValue (some maxBody)",
+    ),
+    "prefixAndBodyMarker": (
+        "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
+        ".prefixAndBodyMarker route marker signatures",
+    ),
     "cookieRegions": (
         "(routes signatures : List (List Nat)) (name : List Nat)", "routes signatures name",
         ".cookieRegions routes signatures name",
@@ -268,6 +298,42 @@ REGION_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires the complete original body and the declared region match."),
     "continuationExact": ("ContinuationContract", "An available body continues exactly on a policy miss."),
     "incompleteWaits": ("IncompleteContract", "The guard waits until the complete original message arrives."),
+    "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
+}
+EARLY_SCAN = "EdenEarlyScan"
+EARLY_SCAN_SOURCES = {
+    "CVE-2017-7921": ("absentFrameMarkers", "4c20852e9d7a6738531dfe73bf19dfae129690ea44b7a5c7a3692530ceb0821c"),
+    "CVE-2026-102895": ("frameField", "ccbef8bcab59dc3fb4c40a62b43c91e2baf3b1a06a327bcf9ebce9f8f24daf51"),
+    "CVE-2026-33017": ("framePrefixAndBody", "44e83b862e69e63cd63b68b2bd0f075fceea5cd9a4f3b2e95f8295f16f85de04"),
+    "CVE-2026-60004": ("lineScopeBody", "678a8ad6c42dca8b00a29f915f6ced0f62e6573139d53945d304b3576c3d06a9"),
+    "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
+}
+EARLY_SCAN_PARAMETERS = {
+    "absentFrameMarkers": (
+        "(route : List Nat) (signatures : List (List Nat))", "route signatures",
+        ".absentFrameMarkers route signatures",
+    ),
+    "frameField": (
+        "(route label decoration expected : List Nat)", "route label decoration expected",
+        ".frameField route label decoration expected",
+    ),
+    "framePrefixAndBody": (
+        "(route required : List Nat) (signatures : List (List Nat))", "route required signatures",
+        ".framePrefixBody route (some required) signatures",
+    ),
+    "lineScopeBody": (
+        "(route qualifier : List Nat) (signatures : List (List Nat))", "route qualifier signatures",
+        ".lineScopeBody route qualifier signatures",
+    ),
+    "framePrefixBody": (
+        "(route signature : List Nat)", "route signature", ".framePrefixBody route none [signature]",
+    ),
+}
+EARLY_SCAN_THEOREMS = {
+    "refusalExact": ("RefusalContract", "Refusal requires the selected original region and its predicate."),
+    "continuationExact": ("ContinuationContract", "A selected region continues exactly on a policy miss."),
+    "outsideScope": ("OutsideScopeContract", "The scope gate bypasses the scanner outside the route."),
+    "incompleteWaits": ("IncompleteContract", "An incomplete in-scope request waits for completion."),
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
 
@@ -429,35 +495,54 @@ def region_scan_proof(advisory, adapter, digest, write):
     rule, expected_digest = REGION_SCAN_SOURCES[advisory]
     if digest != expected_digest:
         raise ValueError("region policy proof needs review for changed source")
-    namespace = advisory.replace("-", "_")
-    parameters, arguments, expression = REGION_SCAN_PARAMETERS[rule]
-    declarations = "\n\n".join(
-        f"/-- {contract} -/\ntheorem {name} {parameters} :\n"
-        f"    {REGION_SCAN}.{proposition} (policy {arguments}) :=\n"
-        f"  {REGION_SCAN}.{name} (policy {arguments})"
-        for name, (proposition, contract) in REGION_SCAN_THEOREMS.items()
-    )
+    specification = REGION_SCAN_PARAMETERS[rule]
+    extra = ""
     if advisory in WINDOW_SCAN_PORTS:
-        declarations += (
+        parameters, arguments, _ = specification
+        extra = (
             f"\n\n/-- The Proof V1 port continues on an available empty original body. -/\n"
             f"theorem emptyBodyContinues {parameters} (input : {BODY_SCAN}.Input)\n"
             f"    (ready : {COMPLETE_SCAN}.Available input []) :\n"
             f"    {REGION_SCAN}.evaluate (policy {arguments}) input = .continue :=\n"
             f"  {REGION_SCAN}.{WINDOW_SCAN_PORTS[advisory]} {arguments} input ready"
         )
+    return policy_scan_proof(advisory, adapter, digest, write, REGION_SCAN, "RegionScan",
+                             specification, REGION_SCAN_THEOREMS, extra)
+
+
+def early_scan_proof(advisory, adapter, digest, write):
+    """Bind the ordered SDK gates to the reviewed evaluator and scan policy."""
+    rule, expected_digest = EARLY_SCAN_SOURCES[advisory]
+    if digest != expected_digest:
+        raise ValueError("ordered policy proof needs review for changed source")
+    return policy_scan_proof(advisory, adapter, digest, write, EARLY_SCAN, "EarlyScan",
+                             EARLY_SCAN_PARAMETERS[rule], EARLY_SCAN_THEOREMS)
+
+
+def policy_scan_proof(advisory, adapter, digest, write, model, stem, specification, theorems, extra=""):
+    """Supply the reviewed policy parameters and cite the matching shared contracts."""
+    namespace = advisory.replace("-", "_")
+    parameters, arguments, expression = specification
+    declarations = "\n\n".join(
+        f"/-- {contract} -/\ntheorem {name} {parameters} :\n"
+        f"    {model}.{proposition} (policy {arguments}) :=\n"
+        f"  {model}.{name} (policy {arguments})"
+        for name, (proposition, contract) in theorems.items()
+    )
+    source_pin = stem[0].lower() + stem[1:] + "SourceSha256"
     body = (
         f"namespace {namespace}\n\n"
         f'/-- Pinned Rust evaluator and region selection for {advisory}. -/\n'
-        f'def regionScanSourceSha256 : String := "{digest}"\n\n'
+        f'def {source_pin} : String := "{digest}"\n\n'
         f"/-- Parameters represent the policy literals in the reviewed source. -/\n"
-        f"def policy {parameters} : {REGION_SCAN}.Policy :=\n"
+        f"def policy {parameters} : {model}.Policy :=\n"
         f"  {expression}\n\n"
-        f"{declarations}\n\n"
+        f"{declarations}{extra}\n\n"
         f"end {namespace}\n"
     )
     write_or_check_proof(
-        adapter / "proof/RegionScan.lean", f"prelude\nimport {REGION_SCAN}\n\n{body}", write,
-        "region decision proof differs from its source binding",
+        adapter / f"proof/{stem}.lean", f"prelude\nimport {model}\n\n{body}", write,
+        f"{stem} decision proof differs from its source binding",
     )
     return body, namespace
 
@@ -469,6 +554,7 @@ DECISION_MODELS = {
     COMPLETE_SCAN: (COMPLETE_SCAN_SOURCES, complete_scan_proof, COMPLETE_SCAN_THEOREMS, "complete body"),
     HEADER_SCAN: (HEADER_SCAN_SOURCES, header_scan_proof, HEADER_SCAN_THEOREMS, "header"),
     REGION_SCAN: (REGION_SCAN_SOURCES, region_scan_proof, REGION_SCAN_THEOREMS, "region"),
+    EARLY_SCAN: (EARLY_SCAN_SOURCES, early_scan_proof, EARLY_SCAN_THEOREMS, "ordered gate"),
 }
 
 
@@ -593,6 +679,12 @@ def audit_reports(proofs, decisions):
         f"{REGION_SCAN}.selectsExact": classical,
         f"{REGION_SCAN}.bodyOnlyEmpty": classical,
         f"{REGION_SCAN}.bodySuffixEmpty": classical,
+        f"{REGION_SCAN}.queryValueBound": quotient,
+        f"{REGION_SCAN}.queryLimitExact": quotient,
+        f"{EARLY_SCAN}.firstFieldBound": quotient,
+        f"{EARLY_SCAN}.fieldLinePrefix": quotient,
+        f"{EARLY_SCAN}.checkExact": classical,
+        f"{EARLY_SCAN}.completenessFirstWaits": quotient,
     })
     dependencies.update({
         f"{advisory.replace('-', '_')}.emptyBodyContinues": classical
@@ -614,6 +706,10 @@ def audit_reports(proofs, decisions):
         REGION_SCAN: {
             "refusalExact": classical, "continuationExact": classical, "incompleteWaits": quotient,
             "neverEdits": quotient,
+        },
+        EARLY_SCAN: {
+            "refusalExact": classical, "continuationExact": classical, "outsideScope": quotient,
+            "incompleteWaits": quotient, "neverEdits": quotient,
         },
     }
     for model, (_, _, theorems, _) in DECISION_MODELS.items():
