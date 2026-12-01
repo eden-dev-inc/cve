@@ -1083,6 +1083,11 @@ def source_proofs(write):
         cwd=ROOT,
     ))
     candidates = json.loads((ROOT / "proof/abi-candidates.json").read_bytes())
+    inventoried = {row["advisory"] for row in inventory["advisories"]}
+    missing = sorted(inventoried - candidates.keys())
+    extra = sorted(candidates.keys() - inventoried)
+    if missing or extra:
+        raise ValueError(f"Proof V1 candidate inventory differs (missing {missing}, extra {extra})")
     proofs = []
     decisions = {model: [] for model in DECISION_MODELS}
     counts = Counter()
@@ -1100,6 +1105,19 @@ def source_proofs(write):
             if source.read_bytes() != original:
                 raise ValueError("Rust source differs from the inventoried blob")
             digest = sha256(original).hexdigest()
+            candidate = candidates[advisory]
+            if candidate.get("source_sha256") != digest:
+                raise ValueError("Proof V1 candidate differs from the inventoried Rust source")
+            if (
+                not re.fullmatch(r"[a-f0-9]{64}", candidate.get("elf_sha256", ""))
+                or not re.fullmatch(r"[a-zA-Z0-9_]+", candidate.get("crate", ""))
+                or not isinstance(candidate.get("edit"), bool)
+            ):
+                raise ValueError("Proof V1 candidate needs an exact ELF digest, crate and edit capability")
+            if candidate.get("port", "standard") != "standard" and not re.fullmatch(
+                r"[a-f0-9]{64}", candidate.get("port_source_sha256", "")
+            ):
+                raise ValueError("Proof V1 port needs an exact generated source digest")
             complete = project(original.decode("utf-8"))
             if advisory == TOMCAT:
                 if digest != TOMCAT_SOURCE:
@@ -1112,40 +1130,28 @@ def source_proofs(write):
             if advisory == CHECK_POINT and digest != CHECK_POINT_SOURCE:
                 raise ValueError("Check Point query model needs review for the changed source")
             if advisory == NEXT_JS:
-                candidate = candidates.get(advisory, {})
                 if (
                     digest != NEXT_JS_SOURCE
-                    or candidate.get("source_sha256") != digest
                     or candidate.get("port") != "qualifiedHeaderDeletion"
                     or candidate.get("edit") is not True
-                    or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
                 ):
                     raise ValueError("header deletion proof requires the pinned qualified-head port")
             if advisory == DECODED_MULTIPART:
-                candidate = candidates.get(advisory, {})
                 if (
-                    candidate.get("source_sha256") != digest
-                    or candidate.get("port") != "boundedDecodedWindows"
+                    candidate.get("port") != "boundedDecodedWindows"
                     or candidate.get("port_source_sha256") != DECODED_MULTIPART_PORT
                     or candidate.get("edit") is not False
                 ):
                     raise ValueError("multipart proof requires the pinned bounded decoded-window port")
             if advisory == PREFERRED_FIELD:
-                candidate = candidates.get(advisory, {})
                 if (
-                    candidate.get("source_sha256") != digest
-                    or candidate.get("port") != "preferredField"
+                    candidate.get("port") != "preferredField"
                     or candidate.get("port_source_sha256") != PREFERRED_FIELD_PORT
                     or candidate.get("edit") is not False
                 ):
                     raise ValueError("preferred field proof requires the pinned original-view port")
             if advisory in WINDOW_SCAN_PORTS:
-                candidate = candidates.get(advisory, {})
-                if (
-                    candidate.get("port") != "boundedWindows"
-                    or candidate.get("source_sha256") != digest
-                    or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
-                ):
+                if candidate.get("port") != "boundedWindows":
                     raise ValueError("empty-region theorem requires the source-bound bounded-window Proof V1 port")
             decision_count = 0
             dedicated = DEDICATED_DECISION_PROOFS.get(advisory)
@@ -1437,6 +1443,7 @@ def main():
             label = DECISION_MODELS[model][3]
             print(f"Checked {len(group)} {label} decision proof bindings.")
         print(f"Checked decision or effect proof coverage for all {len(proofs)} inventoried advisories.")
+        print(f"Checked source and Proof V1 ABI pins for all {len(proofs)} inventoried advisories.")
         if args.lean_bin is not None:
             replay(args.lean_bin.resolve(), proofs, decisions)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:

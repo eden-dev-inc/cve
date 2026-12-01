@@ -176,7 +176,12 @@ The command checks all source bindings, audits the theorems for axiom
 dependencies and replays the compiled proofs in a fresh kernel. Run it without
 `--lean-bin` for a source binding check alone.
 
-Run the ABI check for any [pinned candidate](abi-candidates.json) on x86-64
+All 300 advisories have a source and ELF pin in the
+[Proof V1 candidate manifest](abi-candidates.json). The source checker
+requires the manifest to match the complete inventory and checks each
+source digest against its inventoried Rust blob.
+
+Run the ABI check for any pinned candidate on x86-64
 Linux with Rust 1.93.1, binutils, bubblewrap and the public SDK archive.
 [Pinned public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/737fb1f1c9ff19e4c45293c537d33d0a1a32a45f/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz)
 
