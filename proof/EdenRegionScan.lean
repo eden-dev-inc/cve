@@ -15,7 +15,7 @@ open EdenCompleteScan (Available completeBody completeBodyExact path target)
 open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 open EdenDecodedScan (foldedPrefix foldedPrefixExact)
 open EdenFormScan (PriorityPolicy OperandPolicy formTarget priorityCheck priorityCheckExact PriorityMatch
-  operandCheck operandCheckExact OperandMatch)
+  operandCheck operandCheckExact OperandMatch scanPriority scanPriorityExact PriorityRejected)
 open EdenHeaderFields (Overlong anyOverlong anyOverlongFrom anyOverlongExact)
 
 /-- The route, method and target predicates that gate a separate signature scan. -/
@@ -186,6 +186,9 @@ inductive Policy where
   | overlongHeaderValue (limit : Nat)
   | headerByteAndSizeLimits (name : List Nat) (counted byteLimit sizeLimit : Nat)
   | frameMarkersBody (markers : List (List Nat)) (signature : List Nat)
+  | decodedFieldValues (label : List Nat) (accepts : Nat → Bool)
+  | exactPathRegionMarkers (route qualifier : List Nat) (targetOnly : Bool) (markers : List (List Nat))
+  | labeledHeaderPrefix (name label : List Nat) (prefixes : List (List Nat))
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -251,6 +254,46 @@ theorem locatedValueBound (region label : List Nat) (stopAtSpace : Bool) (value 
     subst value
     simp only [rest, List.length_drop] at valueBound
     exact ⟨offset, rfl, by omega⟩
+
+/-- Inspect only values after complete field names at the original parameter edges. -/
+def decodedValues (label : List Nat) (accepts : Nat → Bool) (region : List Nat) : Bool :=
+  scanPriority region [⟨label, .foldedEdge⟩]
+    (fun value => (EdenDecodedScan.decode value).any (fun byte => !accepts byte))
+    (region.length + 1) 0
+
+/-- A positive result locates an original field whose decoded value violates the byte policy. -/
+def RejectedDecodedValue (label : List Nat) (accepts : Nat → Bool) (region : List Nat) : Prop :=
+  PriorityRejected region [⟨label, .foldedEdge⟩]
+    (fun value => (EdenDecodedScan.decode value).any (fun byte => !accepts byte)) (region.length + 1) 0
+
+/-- The bounded decoded lookup implements its declared rejection condition. -/
+theorem decodedValuesExact (label : List Nat) (accepts : Nat → Bool) (region : List Nat) :
+    decodedValues label accepts region = true ↔ RejectedDecodedValue label accepts region := by
+  exact scanPriorityExact _ _ _ _ _
+
+/-- Borrow the original suffix after the first complete label in a selected header. -/
+def headerSuffix (name label arrived : List Nat) : Option (List Nat) := do
+  let value ← lookup name (headers arrived)
+  let offset ← EdenEarlyScan.firstMatch .ignoreAsciiCase value label
+  pure (value.drop (offset + label.length))
+
+/-- A returned suffix follows a complete label and stays within the selected header. -/
+theorem headerSuffixBound (name label arrived suffix : List Nat)
+    (found : headerSuffix name label arrived = some suffix) :
+    ∃ value offset, lookup name (headers arrived) = some value ∧
+      EdenEarlyScan.firstMatch .ignoreAsciiCase value label = some offset ∧
+      offset + label.length + suffix.length ≤ value.length := by
+  cases field : lookup name (headers arrived) with
+  | none => simp [headerSuffix, field] at found
+  | some value =>
+    cases labelAt : EdenEarlyScan.firstMatch .ignoreAsciiCase value label with
+    | none => simp [headerSuffix, field, labelAt] at found
+    | some offset =>
+      have inside := EdenEarlyScan.firstMatchBound .ignoreAsciiCase value label offset labelAt
+      simp [headerSuffix, field, labelAt] at found
+      subst suffix
+      simp only [List.length_drop]
+      exact ⟨value, offset, rfl, labelAt, by omega⟩
 
 /-- Use independent original slices for every configured signature check. -/
 def check (policy : Policy) (arrived body : List Nat) : Bool :=
@@ -401,6 +444,12 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
   | .frameMarkersBody markers signature =>
     markers.any (containsSignature .ignoreAsciiCase arrived) &&
       containsSignature .ignoreAsciiCase body signature
+  | .decodedFieldValues label accepts => decodedValues label accepts arrived || decodedValues label accepts body
+  | .exactPathRegionMarkers route qualifier targetOnly markers =>
+    let second := if targetOnly then [] else body
+    (path bytes == route) && anyRegion [qualifier] bytes second && anyRegion markers bytes second
+  | .labeledHeaderPrefix name label prefixes =>
+    (headerSuffix name label arrived).any (fun value => prefixes.any (fun candidate => foldedPrefix candidate value))
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -559,13 +608,22 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
   | .frameMarkersBody markers signature =>
     (∃ marker, marker ∈ markers ∧ BoundedSignature .ignoreAsciiCase arrived marker) ∧
       BoundedSignature .ignoreAsciiCase body signature
+  | .decodedFieldValues label accepts =>
+    RejectedDecodedValue label accepts arrived ∨ RejectedDecodedValue label accepts body
+  | .exactPathRegionMarkers route qualifier targetOnly markers =>
+    let second := if targetOnly then [] else body
+    path bytes = route ∧ RegionMatch [qualifier] bytes second ∧ RegionMatch markers bytes second
+  | .labeledHeaderPrefix name label prefixes =>
+    ∃ value, headerSuffix name label arrived = some value ∧
+      ∃ candidate, candidate ∈ prefixes ∧ normalized .ignoreAsciiCase candidate <+:
+        normalized .ignoreAsciiCase value
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :
     check policy arrived body = true ↔ Refuses policy arrived body := by
   cases policy <;> simp [check, Refuses, selectsExact, ← containsSignatureExact, queryLimitExact,
     anyRegionExact, accumulatorExact, priorityCheckExact, operandCheckExact, anyOverlong,
-    anyOverlongExact, and_assoc]
+    anyOverlongExact, decodedValuesExact, and_assoc]
   case headerMissingOrValue route name expected =>
     cases lookup name (headers arrived) <;> simp
   case missingHeaders route verb names =>
@@ -588,6 +646,8 @@ theorem checkExact (policy : Policy) (arrived body : List Nat) :
     cases locatedValue (target arrived) label true <;> simp
   case headerByteAndSizeLimits name counted byteLimit sizeLimit =>
     cases lookup name (headers arrived) <;> simp
+  case labeledHeaderPrefix name label prefixes =>
+    cases headerSuffix name label arrived <;> simp [foldedPrefixExact]
   case pathHostPrefix route qualifier name allowed =>
     intro _ _
     let value := (lookup name (headers arrived)).getD []

@@ -3,6 +3,7 @@ import EdenBodyScan
 import EdenDecodedScan
 import EdenFormScan
 import EdenHeaderFields
+import EdenScanLimits
 
 /-! Request decisions whose route and readiness checks precede the final scan. -/
 
@@ -15,6 +16,8 @@ open EdenDecodedScan (DecodedPolicy foldedPrefix decode scanDecoded scanDecodedE
   domainText domainTextExact AcceptedText)
 open EdenFormScan (EncodedPolicy encodedCheck encodedCheckExact EncodedMatch)
 open EdenHeaderFields (originCheck originCheckExact OriginMismatch)
+open EdenHeaderScan (equalFolded)
+open EdenScanLimits (RunPolicy RunMatch scanRunsFrom scanRunsExact peakFrom ReachesAbove peakFromExact)
 
 /-- The source evaluator selects the original frame, first line or original body. -/
 inductive Policy where
@@ -37,6 +40,11 @@ inductive Policy where
   | encodedField (rules : EncodedPolicy)
   | originAgreement (requestPrefix originName hostName : List Nat)
   | routedFoldedBody (route : List Nat) (signatures : List (List Nat))
+  | routedRuns (route : List Nat) (rules : RunPolicy)
+  | routedTargetMarkers (route : List Nat) (signatures : List (List Nat))
+  | foldedFrameField (route label decoration expected : List Nat)
+  | routedBodyLimit (route : List Nat) (limit : Nat)
+  | routedNestingLimit (route : List Nat) (limit : Nat)
 
 /-- Refuse when no declared case-folded signature appears in the frame. -/
 def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) : Policy :=
@@ -46,7 +54,9 @@ def Policy.absentFrameMarkers (route : List Nat) (signatures : List (List Nat)) 
 def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   match policy with
   | .frameMarkers route _ _ _ | .frameField route _ _ _ | .frameAndBody route _ _ |
-      .targetValuePrefix route _ _ | .absentFrameAndBody route _ _ =>
+      .targetValuePrefix route _ _ | .absentFrameAndBody route _ _ |
+      .foldedFrameField route _ _ _ | .routedRuns route _ | .routedFoldedBody route _ |
+      .routedTargetMarkers route _ | .routedBodyLimit route _ | .routedNestingLimit route _ =>
     (target head).map route.isPrefixOf
   | .framePrefixBody route _ _ | .frameMarkerBody route _ _ => some (route.isPrefixOf head)
   | .lineScopeBody route qualifier _ =>
@@ -65,12 +75,12 @@ def selectRoute (policy : Policy) (head : List Nat) : Option Bool :=
   | .decodedZones route _ | .domainStrings route _ => (target head).map (foldedPrefix route)
   | .encodedField rules => (target head).map rules.route.isPrefixOf
   | .originAgreement requestPrefix _ _ => some (requestPrefix.isPrefixOf (head.takeWhile (· != 13)))
-  | .routedFoldedBody route _ => (target head).map route.isPrefixOf
 
 /-- Policies with completeness-first readiness wait before selecting a route. -/
 def completesBeforeRoute : Policy → Bool
   | .frameField .. | .qualifiedFrameAbsence .. | .decodedZones .. | .domainStrings .. |
-      .encodedField .. | .originAgreement .. | .routedFoldedBody .. => true
+      .encodedField .. | .originAgreement .. | .routedFoldedBody .. | .routedRuns .. |
+      .foldedFrameField .. => true
   | _ => false
 
 /-- Only the target-query evaluator can finish without the completion signal. -/
@@ -105,12 +115,14 @@ def select (policy : Policy) (input : Input) : Option Selection :=
       if !inScope then .outsideScope
       else if requiresCompletion policy && !input.complete then .needMore
       else match policy with
-      | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. | .originAgreement .. =>
+      | .frameMarkers .. | .frameField .. | .qualifiedFrameAbsence .. | .originAgreement .. |
+          .foldedFrameField .. =>
         .available input.head
       | .framePrefixBody .. | .lineScopeBody .. | .lineScopeValue .. => observedBody input
       | .targetValuePrefix .. | .decodedZones .. | .domainStrings .. | .encodedField .. |
-          .routedFoldedBody .. =>
+          .routedFoldedBody .. | .routedRuns .. | .routedBodyLimit .. | .routedNestingLimit .. =>
         observedBody input
+      | .routedTargetMarkers .. => .available ((target input.head).getD [])
       | .frameAndBody _ frameSignatures _ =>
         match observedBody input with
         | .available body =>
@@ -209,6 +221,13 @@ def check (policy : Policy) (head bytes : List Nat) : Bool :=
     encodedCheck rules bytes || encodedCheck rules ((target head).getD [])
   | .originAgreement _ originName hostName => originCheck originName hostName bytes
   | .routedFoldedBody _ signatures => signatures.any (containsSignature .ignoreAsciiCase bytes)
+  | .routedRuns _ rules =>
+    scanRunsFrom rules bytes.length bytes || scanRunsFrom rules head.length head
+  | .routedTargetMarkers _ signatures => signatures.any (containsSignature .ignoreAsciiCase bytes)
+  | .foldedFrameField _ label decoration expected =>
+    (fieldValue bytes label decoration).any (fun value => equalFolded value expected)
+  | .routedBodyLimit _ limit => decide (limit < bytes.length)
+  | .routedNestingLimit _ limit => decide (limit < peakFrom 0 bytes)
 
 /-- The selected original region and, where declared, the target determine refusal. -/
 def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
@@ -247,6 +266,13 @@ def Refuses (policy : Policy) (head bytes : List Nat) : Prop :=
   | .originAgreement _ originName hostName => OriginMismatch originName hostName bytes
   | .routedFoldedBody _ signatures =>
     ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase bytes signature
+  | .routedRuns _ rules => RunMatch rules bytes.length bytes ∨ RunMatch rules head.length head
+  | .routedTargetMarkers _ signatures =>
+    ∃ signature, signature ∈ signatures ∧ BoundedSignature .ignoreAsciiCase bytes signature
+  | .foldedFrameField _ label decoration expected =>
+    ∃ value, fieldValue bytes label decoration = some value ∧ equalFolded value expected = true
+  | .routedBodyLimit _ limit => limit < bytes.length
+  | .routedNestingLimit _ limit => ReachesAbove limit 0 bytes
 
 /-- The scan result is equivalent to its bounded matching or field predicate. -/
 theorem checkExact (policy : Policy) (head bytes : List Nat) :
@@ -289,6 +315,12 @@ theorem checkExact (policy : Policy) (head bytes : List Nat) :
   | encodedField rules => simp [check, Refuses, encodedCheckExact]
   | originAgreement requestPrefix originName hostName => simp [check, Refuses, originCheckExact]
   | routedFoldedBody route signatures => simp [check, Refuses, containsSignatureExact]
+  | routedRuns route rules => simp [check, Refuses, scanRunsExact]
+  | routedTargetMarkers route signatures => simp [check, Refuses, containsSignatureExact]
+  | foldedFrameField route label decoration expected =>
+    cases selected : fieldValue bytes label decoration <;> simp [check, Refuses, selected]
+  | routedBodyLimit route limit => simp [check, Refuses]
+  | routedNestingLimit route limit => simp [check, Refuses, peakFromExact]
 
 /-- Finish policy evaluation after the ordered SDK gates. -/
 def evaluate (policy : Policy) (input : Input) : Option Decision :=

@@ -83,7 +83,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 116 complete-message
+The [original-region model](EdenRegionScan.lean) covers 121 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -93,6 +93,9 @@ evaluator and its rule. The model includes cross-region identifier
 comparison and preserves the accumulator rule's complete window bounds.
 Located parameter values follow the first matching label and remain inside
 their original target or body slice.
+Decoded field policies inspect values only at recognized parameter edges.
+Header suffix policies consume only the bytes after the first complete
+label in the selected original field.
 Policy bytes are parameters of the model.
 
 The [multipart model](EdenMultipart.lean) reproduces the source's boundary
@@ -100,7 +103,7 @@ search and part-header selection for two of those guards. Its theorems
 bound each selected header slice and show that a matched boundary advances
 within the original body.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 27 guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 32 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the
@@ -113,6 +116,11 @@ The [header-field model](EdenHeaderFields.lean) compares the original origin
 and host values after the request-line gate. It also bounds a separate
 header-length scan, showing that each step advances and that refusal
 requires an overlong value in a visited line.
+The [scan limits model](EdenScanLimits.lean) includes witnesses for a
+complete contiguous run and for the peak nesting depth in an original body.
+Run checks use the original byte count as their scan budget. Each byte can
+increase nesting depth by one level, so the peak cannot exceed the available
+body length when the initial depth is zero.
 
 Two ordered guards check a case-folded target prefix after completeness
 and before reading the original body. The [decoding model](EdenDecodedScan.lean)
