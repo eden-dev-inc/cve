@@ -63,6 +63,22 @@ declared replacement. Planned edits are ordered and disjoint, and `Edit`
 requires a nonempty plan with every callback accepted. The checker pins
 the Rust source reviewed against the model.
 
+[The Jenkins token proof](../cve/CVE-2024-23897/http-request-filter/proof/JenkinsCliGuard.lean)
+relates the scanner to a marker at a token boundary in the original body.
+It covers refusal for a complete scoped request, continuation before body
+inspection outside scope, waiting on incomplete scoped requests and the
+absence of edit decisions.
+
+The [original-region model](EdenRegionScan.lean) covers the complete-message
+rules for [CVE-2025-31161](../cve/CVE-2025-31161/http-request-filter/proof/RegionScan.lean),
+[CVE-2026-41940](../cve/CVE-2026-41940/http-request-filter/proof/RegionScan.lean)
+and [CVE-2026-12569](../cve/CVE-2026-12569/http-request-filter/proof/RegionScan.lean).
+The theorems distinguish the target, original body and selected header
+value as separate scan regions. They cover the applicable method and route
+conditions, whole signature windows, continuation on a policy miss and
+the absence of edit decisions. Policy bytes are parameters and each source
+binding identifies the reviewed Rust evaluator.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and
@@ -77,18 +93,20 @@ The command checks all source bindings, audits the theorems for axiom
 dependencies and replays the compiled proofs in a fresh kernel. Run it without
 `--lean-bin` for a source binding check alone.
 
-For Log4j, run the ABI check on x86-64 Linux with Rust 1.93.1, binutils,
-bubblewrap and the [pinned public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/737fb1f1c9ff19e4c45293c537d33d0a1a32a45f/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz).
+Run the ABI check for any [pinned candidate](abi-candidates.json) on x86-64
+Linux with Rust 1.93.1, binutils, bubblewrap and the public SDK archive.
+[Pinned public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/737fb1f1c9ff19e4c45293c537d33d0a1a32a45f/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz)
 
 ```bash
-bash cve/CVE-2021-44228/http-request-filter/proof/check-abi.sh /path/to/eden-epatch-sdk-1.0.0.tar.gz
+bash proof/check-abi.sh CVE-2024-23897 /path/to/eden-epatch-sdk-1.0.0.tar.gz
 ```
 
-The check rebuilds the same ELF twice, checks its digest and sole export,
-then loads it without network access. It checks the Proof V1 descriptor
-and the status, decision and absence of callbacks for neutral complete,
-pending and invalid-metadata inputs. The Lean proof covers the allowed
-edit requests in the source model.
+The recipe changes the exported entrypoint to Proof V1 and removes the
+unused edit capability from refusal-only ports. It rebuilds the ELF twice,
+checks its digest and sole export, then loads it without network access.
+The check verifies the Proof V1 descriptor and the status, decision and
+absence of callbacks for neutral complete, pending and invalid-metadata
+inputs. The Lean theorems specify the modeled policies and allowed edits.
 
 These source proofs are inputs to the [signed .epatch workflow](../docs/sphinx-epatch.md).
 Release qualification also requires the contract-authorized theorem and replay

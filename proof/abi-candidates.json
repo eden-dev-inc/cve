@@ -1,0 +1,32 @@
+{
+  "CVE-2021-44228": {
+    "crate": "log4j_redaction",
+    "elf_sha256": "be4e2eb470a9d087bc9a05f01cdd774e3ff5e0c5c4d023e7896f4ce381765a10",
+    "source_sha256": "c42ff1fb636421a4e89be783753a2c653e0db5e2f1b2d81e573aaddacdeb11f6",
+    "edit": true
+  },
+  "CVE-2024-23897": {
+    "crate": "jenkins_cli_guard",
+    "elf_sha256": "44edbb7d6b842830dff3fb2a6d016a34602192d28efbbecdc51611d2ead48c4a",
+    "source_sha256": "7f560187495ce948f64911b40705cdd569419d6d47591dabe6b1725b404ffb0f",
+    "edit": false
+  },
+  "CVE-2025-31161": {
+    "crate": "crushftp_request_guard",
+    "elf_sha256": "b8c77cc543bb2d3630449066199239353c2221ddd4f1172ff67e0f87289669dc",
+    "source_sha256": "6a9bb8e2e7175ab1124fd4473375d678b40bc01d58b3af2b12538185ac50bc41",
+    "edit": false
+  },
+  "CVE-2026-12569": {
+    "crate": "windchill_request_guard",
+    "elf_sha256": "53c78e09099f1b7fde6e36198f9e6d09c955cba7fce0ae0e07b3c014673b8f60",
+    "source_sha256": "316a6e76cc5fe2230370c3bad76e3e91b2069c0395581ab90812469cfa6f336f",
+    "edit": false
+  },
+  "CVE-2026-41940": {
+    "crate": "cpanel_request_guard",
+    "elf_sha256": "626e84d224590f77fb261f8e35c6dc51600f54e70b0c35566f408b3c5e29b742",
+    "source_sha256": "424b93bea0103e7d2bed77058293260cf0e3bea6fe7eab62d71b68beeaa9b970",
+    "edit": false
+  }
+}

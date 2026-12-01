@@ -45,7 +45,12 @@ fn main() {
     assert_eq!(api.output_size as usize, size_of::<ModuleOutput>());
     assert_eq!(api.sink_size as usize, size_of::<EditSink>());
     assert_eq!(api.message_size as usize, size_of::<MessageInput>());
-    assert_eq!(api.capabilities, CONTINUE | REFUSE | EDIT | NEED_MORE);
+    let expected_capabilities = match std::env::args().nth(1).as_deref() {
+        Some("edit") => CONTINUE | REFUSE | EDIT | NEED_MORE,
+        Some("no-edit") => CONTINUE | REFUSE | NEED_MORE,
+        _ => panic!("Expected a reviewed capability profile."),
+    };
+    assert_eq!(api.capabilities, expected_capabilities);
     assert_eq!(api.required_inputs, 0);
     assert_eq!(api.state_bytes, 0);
 

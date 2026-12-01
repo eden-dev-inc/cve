@@ -40,6 +40,9 @@ TOMCAT_THEOREMS = ("refusalExact", "continuationExact", "incompleteWaits", "neve
 LOG4J = "CVE-2021-44228"
 LOG4J_SOURCE = "c42ff1fb636421a4e89be783753a2c653e0db5e2f1b2d81e573aaddacdeb11f6"
 LOG4J_MODEL = "EdenLog4jRedaction"
+JENKINS = "CVE-2024-23897"
+JENKINS_SOURCE = "7f560187495ce948f64911b40705cdd569419d6d47591dabe6b1725b404ffb0f"
+JENKINS_MODEL = "EdenJenkinsCliGuard"
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
     "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
@@ -184,6 +187,23 @@ HEADER_SCAN_THEOREMS = {
     "refusalExact": ("RefusalContract", "Refusal requires an available original body and the selected header rule."),
     "continuationExact": ("ContinuationContract", "An available body continues exactly on a policy miss."),
     "incompleteWaits": ("IncompleteContract", "An incomplete message waits before header policy."),
+    "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
+}
+REGION_SCAN = "EdenRegionScan"
+REGION_SCAN_SOURCES = {
+    "CVE-2025-31161": ("cookieRegions", "6a9bb8e2e7175ab1124fd4473375d678b40bc01d58b3af2b12538185ac50bc41"),
+    "CVE-2026-41940": ("methodAndFields", "424b93bea0103e7d2bed77058293260cf0e3bea6fe7eab62d71b68beeaa9b970"),
+    "CVE-2026-12569": ("bodyOnly", "316a6e76cc5fe2230370c3bad76e3e91b2069c0395581ab90812469cfa6f336f"),
+}
+REGION_SCAN_PARAMETERS = {
+    "cookieRegions": ("(routes signatures : List (List Nat)) (name : List Nat)", "routes signatures name"),
+    "methodAndFields": ("(route verb required excluded : List Nat)", "route verb required excluded"),
+    "bodyOnly": ("(route : List Nat) (signatures : List (List Nat))", "route signatures"),
+}
+REGION_SCAN_THEOREMS = {
+    "refusalExact": ("RefusalContract", "Refusal requires the complete original body and the declared region match."),
+    "continuationExact": ("ContinuationContract", "An available body continues exactly on a policy miss."),
+    "incompleteWaits": ("IncompleteContract", "The guard waits until the complete original message arrives."),
     "neverEdits": ("NoEdits", "The evaluator never chooses the edit decision."),
 }
 
@@ -340,12 +360,43 @@ def header_scan_proof(advisory, adapter, digest, write):
     return body, namespace
 
 
+def region_scan_proof(advisory, adapter, digest, write):
+    """Bind the region match and its parameter shapes to the reviewed evaluator."""
+    rule, expected_digest = REGION_SCAN_SOURCES[advisory]
+    if digest != expected_digest:
+        raise ValueError("region policy proof needs review for changed source")
+    namespace = advisory.replace("-", "_")
+    parameters, arguments = REGION_SCAN_PARAMETERS[rule]
+    declarations = "\n\n".join(
+        f"/-- {contract} -/\ntheorem {name} {parameters} :\n"
+        f"    {REGION_SCAN}.{proposition} (policy {arguments}) :=\n"
+        f"  {REGION_SCAN}.{name} (policy {arguments})"
+        for name, (proposition, contract) in REGION_SCAN_THEOREMS.items()
+    )
+    body = (
+        f"namespace {namespace}\n\n"
+        f'/-- Pinned Rust evaluator and region selection for {advisory}. -/\n'
+        f'def regionScanSourceSha256 : String := "{digest}"\n\n'
+        f"/-- Parameters represent the policy literals in the reviewed source. -/\n"
+        f"def policy {parameters} : {REGION_SCAN}.Policy :=\n"
+        f"  .{rule} {arguments}\n\n"
+        f"{declarations}\n\n"
+        f"end {namespace}\n"
+    )
+    write_or_check_proof(
+        adapter / "proof/RegionScan.lean", f"prelude\nimport {REGION_SCAN}\n\n{body}", write,
+        "region decision proof differs from its source binding",
+    )
+    return body, namespace
+
+
 # Dependency order for compiling the shared models, followed by their per-advisory records.
 DECISION_MODELS = {
     TARGET_SCAN: (TARGET_SCAN_SOURCES, target_scan_proof, TARGET_SCAN_THEOREMS, "request-target"),
     BODY_SCAN: (BODY_SCAN_SOURCES, body_scan_proof, BODY_SCAN_THEOREMS, "scoped body scan"),
     COMPLETE_SCAN: (COMPLETE_SCAN_SOURCES, complete_scan_proof, COMPLETE_SCAN_THEOREMS, "complete body"),
     HEADER_SCAN: (HEADER_SCAN_SOURCES, header_scan_proof, HEADER_SCAN_THEOREMS, "header"),
+    REGION_SCAN: (REGION_SCAN_SOURCES, region_scan_proof, REGION_SCAN_THEOREMS, "region"),
 }
 
 
@@ -379,6 +430,8 @@ def source_proofs(write):
                 check_tomcat_port(source.parent.parent, original)
             if advisory == LOG4J and digest != LOG4J_SOURCE:
                 raise ValueError("Log4j redaction model needs review for the changed source")
+            if advisory == JENKINS and digest != JENKINS_SOURCE:
+                raise ValueError("Jenkins token model needs review for the changed source")
             for model, (sources, bind, _, _) in DECISION_MODELS.items():
                 if advisory in sources:
                     decisions[model].append(bind(advisory, source.parent.parent, digest, write))
@@ -417,6 +470,13 @@ def audit_reports(proofs, decisions):
     dependencies = dict.fromkeys((name for _, name in proofs), no_axioms)
     dependencies.update(dict.fromkeys((f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS), no_axioms))
     dependencies.update({
+        f"{JENKINS_MODEL}.scanCandidates": extensionality,
+        f"{JENKINS_MODEL}.scanExact": quotient,
+        f"{JENKINS_MODEL}.refusalExact": classical,
+        f"{JENKINS_MODEL}.continuationExact": quotient,
+        f"{JENKINS_MODEL}.incompleteWaits": extensionality,
+        f"{JENKINS_MODEL}.outsideScope": extensionality,
+        f"{JENKINS_MODEL}.neverEdits": extensionality,
         f"{LOG4J_MODEL}.firstMatchSound": classical,
         f"{LOG4J_MODEL}.planFromSound": classical,
         f"{LOG4J_MODEL}.planFuelSufficient": classical,
@@ -438,6 +498,7 @@ def audit_reports(proofs, decisions):
         f"{HEADER_SCAN}.lookupBound": quotient,
         f"{HEADER_SCAN}.lookupFuelSufficient": quotient,
         f"{HEADER_SCAN}.ruleExact": classical,
+        f"{REGION_SCAN}.checkExact": classical,
     })
     per_model = {
         TARGET_SCAN: {"refusalExact": quotient},
@@ -449,6 +510,10 @@ def audit_reports(proofs, decisions):
             "refusalExact": classical, "continuationExact": classical, "incompleteWaits": extensionality,
         },
         HEADER_SCAN: {
+            "refusalExact": classical, "continuationExact": classical, "incompleteWaits": quotient,
+            "neverEdits": quotient,
+        },
+        REGION_SCAN: {
             "refusalExact": classical, "continuationExact": classical, "incompleteWaits": quotient,
             "neverEdits": quotient,
         },
@@ -481,6 +546,11 @@ def replay(lean_bin, proofs, decisions):
     log4j_import = f"prelude\nimport {BODY_SCAN}\n"
     if not log4j_source.startswith(log4j_import):
         raise ValueError("Log4j proof must import the shared body model")
+    jenkins = ROOT / "cve" / JENKINS / "http-request-filter/proof/JenkinsCliGuard.lean"
+    jenkins_source = jenkins.read_text(encoding="utf-8")
+    jenkins_import = f"prelude\nimport {COMPLETE_SCAN}\n"
+    if not jenkins_source.startswith(jenkins_import):
+        raise ValueError("Jenkins proof must import the shared complete-body model")
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
@@ -493,6 +563,7 @@ def replay(lean_bin, proofs, decisions):
         (work / "CatalogueProofs.lean").write_text(
             IMPORT + "".join(f"import {model}\n" for model in DECISION_MODELS) + "\n" +
             tomcat_source[len(IMPORT):] + "\n" + log4j_source[len(log4j_import):] + "\n" +
+            jenkins_source[len(jenkins_import):] + "\n" +
             "\n".join(body for body, _ in sources) +
             "\n" + audit,
             encoding="utf-8",

@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Rebuild the source-bound module and exercise its Proof V1 descriptor and neutral I/O.
+set -euo pipefail
+umask 077
+export LC_ALL=C
+
+if [[ $# != 2 ]]; then
+    printf 'Usage: %s ADVISORY SDK_ARCHIVE\n' "${0##*/}" >&2
+    exit 2
+fi
+
+proof_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+advisory=$1
+sdk_archive=$(realpath -e -- "$2")
+work=$(mktemp -d "${TMPDIR:-/tmp}/eden-cve-proof-v1.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+cd -- "$work"
+
+printf '%s  %s\n' dd28ea1a8065e3a477997e16b16abacfd2e166b2b57da2c1fca69b89e576e713 "$sdk_archive" | sha256sum --check --status
+tar -xzf "$sdk_archive"
+env -u TMPDIR bash --noprofile --norc eden-epatch-sdk-1.0.0/build-pinned-sdk.sh
+cp -- eden-epatch-sdk-1.0.0/libeden_gateway_remediation.rlib .
+compiler=$(rustup which --toolchain 1.93.1 rustc)
+toolchain=$(dirname -- "$(dirname -- "$compiler")")
+candidate=$(python3 - "$proof_dir" "$advisory" <<'PYTHON'
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+
+proof_dir = Path(sys.argv[1])
+advisory = sys.argv[2]
+candidates = json.loads((proof_dir / "abi-candidates.json").read_bytes())
+if advisory not in candidates:
+    sys.exit("No reviewed Proof V1 ABI candidate for this advisory.")
+pin = candidates[advisory]
+source_path = proof_dir.parent / "cve" / advisory / "http-request-filter/src/lib.rs"
+source = source_path.read_bytes()
+if sha256(source).hexdigest() != pin["source_sha256"]:
+    sys.exit("The Rust source differs from the reviewed Proof V1 input.")
+
+entrypoint = b"fn eden_http_remediation_v3()"
+if source.count(entrypoint) != 1:
+    sys.exit("The reviewed source must have one legacy HTTP entrypoint.")
+source = source.replace(entrypoint, b"fn eden_http_proof_remediation_v1()")
+
+if not pin["edit"]:
+    if source.count(b"NEED_MORE | EDIT") != 1:
+        sys.exit("The source does not have the reviewed edit capability declaration.")
+    source = source.replace(b"NEED_MORE | EDIT", b"NEED_MORE")
+    source, removed = re.subn(rb"\bEDIT,\s+", b"", source)
+    if removed != 1:
+        sys.exit("The source does not have the reviewed Edit capability import.")
+
+Path("guard.rs").write_bytes(source)
+print(pin["crate"], pin["elf_sha256"], "edit" if pin["edit"] else "no-edit")
+PYTHON
+)
+read -r crate elf capability <<< "$candidate"
+cp -- "$proof_dir/abi-smoke.rs" .
+isolated=(
+    bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL
+    --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64
+    --ro-bind-try /etc/alternatives /etc/alternatives --dev /dev --proc /proc
+    --tmpfs /tmp --clearenv --setenv PATH /usr/bin --setenv LC_ALL C --setenv TMPDIR /tmp
+)
+build=("${isolated[@]}" --ro-bind "$toolchain" /tools/rust --bind "$work" /work --chdir /work /tools/rust/bin/rustc)
+for output in patch.bin replay.bin; do
+    "${build[@]}" --edition=2024 --target=x86_64-unknown-linux-gnu \
+        --crate-type=cdylib --crate-name="$crate" \
+        -C opt-level=3 -C panic=abort -C strip=symbols -C lto=fat -C codegen-units=1 \
+        -C force-unwind-tables=no -C link-arg=-nostartfiles \
+        --extern eden_gateway_remediation=libeden_gateway_remediation.rlib guard.rs -o "$output"
+done
+cmp -- patch.bin replay.bin
+printf '%s  %s\n' "$elf" patch.bin | sha256sum --check
+imports=$(nm -D --undefined-only patch.bin)
+exports=$(nm -D --defined-only --format=posix patch.bin | cut -d' ' -f 1)
+if [[ -n $imports || $exports != eden_http_proof_remediation_v1 ]]; then
+    printf 'The defensive ELF must export only the Proof V1 entrypoint and import no symbols.\n' >&2
+    exit 1
+fi
+dynamic_section=$(readelf -dW patch.bin)
+if [[ $dynamic_section == *"(NEEDED)"* ]]; then
+    printf 'The defensive ELF unexpectedly declares a dependency.\n' >&2
+    exit 1
+fi
+"${build[@]}" --edition=2024 --target=x86_64-unknown-linux-gnu \
+    -C panic=abort --extern eden_gateway_remediation=libeden_gateway_remediation.rlib \
+    abi-smoke.rs -o abi-smoke
+"${isolated[@]}" --ro-bind "$work/patch.bin" /work/patch.bin \
+  --ro-bind "$work/abi-smoke" /work/abi-smoke --chdir /work /work/abi-smoke "$capability"
+sha256sum guard.rs abi-smoke.rs
