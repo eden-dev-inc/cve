@@ -135,6 +135,14 @@
     "port": "boundedWindows",
     "port_source_sha256": "93be9488f8115e379b63ce387993c9dcf6ee9b92de0c431b4f363d29369df9bf"
   },
+  "CVE-2025-29927": {
+    "crate": "cve_2025_29927",
+    "elf_sha256": "ec3c86f8de35af9a3602168ba17a0a25ff52e15e45129e56fae84930a8d57461",
+    "source_sha256": "537f6229e2c9b7239e2a199a8c8421620f831b2b0177299736c8b5eee55f876f",
+    "edit": true,
+    "port": "qualifiedHeaderDeletion",
+    "port_source_sha256": "2fb131f6a06bd77c49cfaff73ddb77465dea35b1f3ac5b22801236282c748e30"
+  },
   "CVE-2025-31161": {
     "crate": "crushftp_request_guard",
     "elf_sha256": "b8c77cc543bb2d3630449066199239353c2221ddd4f1172ff67e0f87289669dc",
@@ -331,6 +339,18 @@
     "source_sha256": "316a6e76cc5fe2230370c3bad76e3e91b2069c0395581ab90812469cfa6f336f",
     "edit": false
   },
+  "CVE-2026-126150": {
+    "crate": "cve_2026_126150",
+    "elf_sha256": "4f813b6e9090dac56b3921a6c60a0952c02c71b8a45f8158c92059d456d83e25",
+    "source_sha256": "68d26c42e3d4734fdfe7a20d3be6704475c07162e4d28063a27bdd5af7db6fed",
+    "edit": false
+  },
+  "CVE-2026-126155": {
+    "crate": "cve_2026_126155",
+    "elf_sha256": "dda2a4f92adaf8e99b09aeca8a25de6e56fee7d0b747193a1aad99a410db5d7f",
+    "source_sha256": "836f90d2ecb772e5a24ddbabb36f2761e190e84a88f69d5359c45b219c5d3a34",
+    "edit": false
+  },
   "CVE-2026-126164": {
     "crate": "cve_2026_126164",
     "elf_sha256": "f185b9939ec5230abcce1fbcafc8ac2995bb6acb3d7fbcfe4e0f5d6f67edd05d",
@@ -361,10 +381,22 @@
     "source_sha256": "bbffe8475666f65e51a35b58a49da38bf417c307089ff39a03870faba3e719c7",
     "edit": false
   },
+  "CVE-2026-128023": {
+    "crate": "cve_2026_128023",
+    "elf_sha256": "0acfa322b24e33c92c691d3c117351242e346c691ccf6e78f57909281e9b0cb1",
+    "source_sha256": "3ca6ba233d5f3632dd57840106e8c0c5a09fd64652dbbbd95525fd96eca5a60e",
+    "edit": false
+  },
   "CVE-2026-128027": {
     "crate": "cve_2026_128027",
     "elf_sha256": "318844da95f40ab963c4d805b186a84eaa67ec8890bd05be44e39f64c8ff9b3e",
     "source_sha256": "670c187434fe26cb3d5b2b2b198f9b8613234212a1815a1ad9a2021093af0602",
+    "edit": false
+  },
+  "CVE-2026-129161": {
+    "crate": "cve_2026_129161",
+    "elf_sha256": "72adcd0ef2b824f0ec0ec4f1e9a941456cd5753be09d96da9317966920a2cdee",
+    "source_sha256": "8b4b97691ed0fd1d8aa3afb6ca5484955060d1c222ae9a5d4869dc6a1ec1b674",
     "edit": false
   },
   "CVE-2026-129167": {
@@ -439,6 +471,12 @@
     "source_sha256": "9f54746a590c9600f3010fd71e4c59f0739ed9501157e29ab9fac77cb0053392",
     "edit": false
   },
+  "CVE-2026-36356": {
+    "crate": "cve_2026_36356",
+    "elf_sha256": "44f4ebdb791f81889937f93c711ab469b55d19fdc1b5fdc22d5bf6b6189553cd",
+    "source_sha256": "57aee8bd78abd7479df09d7a7088b5e29505b4091f2b2405b20567d59b4a5d48",
+    "edit": false
+  },
   "CVE-2026-3844": {
     "crate": "cve_2026_3844",
     "elf_sha256": "e55df9bf9289b59e044f7832e70db93e67762ebf45595d60d124224dd3dc48bb",
@@ -491,6 +529,12 @@
     "crate": "cve_2026_42208",
     "elf_sha256": "02e32a7c02130115badc188faeb03bb80158b06bd3bb6e12a5849a935344b50b",
     "source_sha256": "7410980155aabeff99080750bd73f401cef7a4f527b38489093879844e685452",
+    "edit": false
+  },
+  "CVE-2026-42252": {
+    "crate": "cve_2026_42252",
+    "elf_sha256": "b155f166e665c15edbd48583c2d690b2ebcba9e92c1a03b2c9d9edfca1d0de83",
+    "source_sha256": "25121e69e554b2675f938c4d975087136801a8c9293b84b95dbd01ff91e5a471",
     "edit": false
   },
   "CVE-2026-45434": {
@@ -617,6 +661,12 @@
     "crate": "cve_2026_82504",
     "elf_sha256": "3558825c6b2b284e24d85f30648128cef5964270d4bf5011e215e6363fa6580a",
     "source_sha256": "62e728fbdd9c9ccc96b22fe4eb7ec8cea49f6daa50d5a33184aceeab686add24",
+    "edit": false
+  },
+  "CVE-2026-85632": {
+    "crate": "cve_2026_85632",
+    "elf_sha256": "d3c5f5bad90adf7747429a25f8729d63b7b6e51cfa8967afd83b980040a90d3e",
+    "source_sha256": "f7b25a6a514f8f4e9f6c82e4d54fa35e97dc89f9eab6c983d411a1c168a5959b",
     "edit": false
   },
   "CVE-2026-86863": {

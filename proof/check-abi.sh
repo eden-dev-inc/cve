@@ -67,6 +67,28 @@ elif port == "prefixBytes":
         sys.exit("The source does not have one reviewed route-prefix comparison.")
     source = source.replace(legacy, b"prefix_matches(target, ROUTE)")
     helper_name = "byte-prefix.rs"
+elif port == "qualifiedHeaderDeletion":
+    opening = b"        let Some(at) = find_ignore_case(head, BYPASS) else {"
+    closing = b"        Ok(Decision::Edit)\n"
+    if source.count(opening) != 1 or source.count(closing) != 1:
+        sys.exit("The source does not have one reviewed header deletion block.")
+    start = source.index(opening)
+    stop = source.index(closing, start) + len(closing)
+    source = source[:start] + b"""        let body_start = match request.body_range() {
+            Availability::Ready(range) => range.start as usize,
+            Availability::NeedMore => return Ok(Decision::NeedMore),
+            Availability::Unavailable => return Err(Failure),
+        };
+        let qualified_head = head.get(..body_start).ok_or(Failure)?;
+        let field = BYPASS.strip_suffix(b":").ok_or(Failure)?;
+        let edited = delete_matching_headers(qualified_head, field, Failure, |start, end| {
+            let start = u32::try_from(start).map_err(|_| Failure)?;
+            let end = u32::try_from(end).map_err(|_| Failure)?;
+            edits.replace(start, end, DELETION)
+        })?;
+        Ok(if edited { Decision::Edit } else { Decision::Continue })
+""" + source[stop:]
+    helper_name = "header-deletions.rs"
 elif port != "standard":
     sys.exit("Unknown Proof V1 source port.")
 

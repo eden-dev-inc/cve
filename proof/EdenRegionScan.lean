@@ -15,6 +15,7 @@ open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 /-- The route, method and target predicates that gate a separate signature scan. -/
 inductive TargetScope where
   | prefix (route : List Nat)
+  | prefixAndMethod (route verb : List Nat)
   | markers (qualifiers : List (List Nat))
   | prefixedMarkers (route : List Nat) (qualifiers : List (List Nat))
   | methodAndMarker (verb marker : List Nat)
@@ -26,6 +27,7 @@ inductive TargetScope where
 def selects (scope : TargetScope) (verb bytes : List Nat) : Bool :=
   match scope with
   | .prefix route => route.isPrefixOf bytes
+  | .prefixAndMethod route expected => route.isPrefixOf bytes && equalFolded verb expected
   | .markers qualifiers => qualifiers.any (containsSignature .ignoreAsciiCase bytes)
   | .prefixedMarkers route qualifiers =>
     route.isPrefixOf bytes && qualifiers.any (containsSignature .ignoreAsciiCase bytes)
@@ -42,6 +44,7 @@ def selects (scope : TargetScope) (verb bytes : List Nat) : Bool :=
 def Selected (scope : TargetScope) (verb bytes : List Nat) : Prop :=
   match scope with
   | .prefix route => route <+: bytes
+  | .prefixAndMethod route expected => route <+: bytes ∧ equalFolded verb expected = true
   | .markers qualifiers =>
     ∃ qualifier, qualifier ∈ qualifiers ∧ BoundedSignature .ignoreAsciiCase bytes qualifier
   | .prefixedMarkers route qualifiers =>
@@ -163,6 +166,8 @@ inductive Policy where
   | pathHostPrefix (route qualifier name allowed : List Nat)
   | exactMarkerOrRegion (route marker : List Nat) (signatures : List (List Nat))
   | suffixMethodMissing (route verb name : List Nat)
+  | scopedMissingHeader (scope : TargetScope) (name : List Nat)
+  | bodyMethodMissingHeader (route verb name marker : List Nat)
 
 /-- Search the target and the original body independently under the same comparison. -/
 def anyRegion (signatures : List (List Nat)) (bytes body : List Nat) : Bool :=
@@ -322,6 +327,11 @@ def check (policy : Policy) (arrived body : List Nat) : Bool :=
     route.isPrefixOf bytes && (anyRegion signatures bytes body || containsSignature .exact body marker)
   | .suffixMethodMissing route verb name =>
     route.isSuffixOf (path bytes) && equalFolded (method arrived) verb && (lookup name (headers arrived)).isNone
+  | .scopedMissingHeader scope name =>
+    selects scope (method arrived) bytes && (lookup name (headers arrived)).isNone
+  | .bodyMethodMissingHeader route verb name marker =>
+    route.isPrefixOf bytes && equalFolded (method arrived) verb &&
+      containsSignature .ignoreAsciiCase body marker && (lookup name (headers arrived)).isNone
 
 /-- A firing selector and a whole bounded match in the explicitly allowed regions. -/
 def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
@@ -447,6 +457,11 @@ def Refuses (policy : Policy) (arrived body : List Nat) : Prop :=
     route <+: bytes ∧ (RegionMatch signatures bytes body ∨ BoundedSignature .exact body marker)
   | .suffixMethodMissing route verb name =>
     route <:+ path bytes ∧ equalFolded (method arrived) verb = true ∧ lookup name (headers arrived) = none
+  | .scopedMissingHeader scope name =>
+    Selected scope (method arrived) bytes ∧ lookup name (headers arrived) = none
+  | .bodyMethodMissingHeader route verb name marker =>
+    route <+: bytes ∧ equalFolded (method arrived) verb = true ∧
+      BoundedSignature .ignoreAsciiCase body marker ∧ lookup name (headers arrived) = none
 
 /-- The executable policy tests are equivalent to their bounded region predicates. -/
 theorem checkExact (policy : Policy) (arrived body : List Nat) :

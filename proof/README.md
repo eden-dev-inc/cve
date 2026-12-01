@@ -63,6 +63,14 @@ declared replacement. Planned edits are ordered and disjoint, and `Edit`
 requires a nonempty plan with every callback accepted. The checker pins
 the Rust source reviewed against the model.
 
+[The Next.js header deletion proof](../cve/CVE-2025-29927/http-request-filter/proof/HeaderDeletion.lean)
+covers the Proof V1 port with an SDK-qualified original head. Each submitted
+span is one complete field line whose name matches the configured name.
+The spans are ordered and disjoint and leave the request line, final head
+terminator, and body outside every edit. The port returns `Edit` only after
+every planned deletion is accepted. The recipe tests the Rust line walker
+with neutral names and pins both the legacy source and generated port.
+
 [The Jenkins token proof](../cve/CVE-2024-23897/http-request-filter/proof/JenkinsCliGuard.lean)
 relates the scanner to a marker at a token boundary in the original body.
 It covers refusal for a complete scoped request, continuation before body
@@ -75,7 +83,7 @@ target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
 
-The [original-region model](EdenRegionScan.lean) covers 89 complete-message
+The [original-region model](EdenRegionScan.lean) covers 95 complete-message
 rules that distinguish the target, original body and selected header value
 as separate scan regions. It proves the applicable method, route and
 auxiliary marker conditions, whole signature windows, query value and body
@@ -90,7 +98,7 @@ search and part-header selection for two of those guards. Its theorems
 bound each selected header slice and show that a matched boundary advances
 within the original body.
 
-The [ordered gate model](EdenEarlyScan.lean) covers 15 guards that select
+The [ordered gate model](EdenEarlyScan.lean) covers 16 guards that select
 the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
 identifies the source and its gate order. Theorems show when a request
 outside scope bypasses inspection, which incomplete requests wait, and the

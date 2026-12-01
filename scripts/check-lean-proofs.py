@@ -46,6 +46,9 @@ JENKINS_MODEL = "EdenJenkinsCliGuard"
 CHECK_POINT = "CVE-2024-24919"
 CHECK_POINT_SOURCE = "85d0dc52685bf23f8249dc87aaa2daeb264144f209d4a92b95d1363dd9f1279c"
 CHECK_POINT_MODEL = "EdenQueryGuard"
+NEXT_JS = "CVE-2025-29927"
+NEXT_JS_SOURCE = "537f6229e2c9b7239e2a199a8c8421620f831b2b0177299736c8b5eee55f876f"
+HEADER_DELETION = "EdenHeaderDeletion"
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
     "CVE-2024-5196": "367fd89ea2815dc12094905f16c1a3b7f3a6935b4e4f0fb20515aeb7c07426f0",
@@ -202,6 +205,12 @@ HEADER_SCAN_THEOREMS = {
 }
 REGION_SCAN = "EdenRegionScan"
 REGION_SCAN_SOURCES = {
+    "CVE-2026-126150": ("singleBodyMissingHeader", "68d26c42e3d4734fdfe7a20d3be6704475c07162e4d28063a27bdd5af7db6fed"),
+    "CVE-2026-126155": ("targetMarkerMissingHeader", "836f90d2ecb772e5a24ddbabb36f2761e190e84a88f69d5359c45b219c5d3a34"),
+    "CVE-2026-128023": ("twoHeaderNames", "3ca6ba233d5f3632dd57840106e8c0c5a09fd64652dbbbd95525fd96eca5a60e"),
+    "CVE-2026-129161": ("bodyMethodMissingHeader", "8b4b97691ed0fd1d8aa3afb6ca5484955060d1c222ae9a5d4869dc6a1ec1b674"),
+    "CVE-2026-36356": ("methodTargetAndBody", "57aee8bd78abd7479df09d7a7088b5e29505b4091f2b2405b20567d59b4a5d48"),
+    "CVE-2026-42252": ("methodMarkerBody", "25121e69e554b2675f938c4d975087136801a8c9293b84b95dbd01ff91e5a471"),
     "CVE-2026-107415": ("methodFormLimit", "f854e47a87f1ca550fc3e6667b8710a083aa4ff27aedccc27cd7dbf50861183f"),
     "CVE-2026-111334": ("exactQueryLimit", "ad2b9a2546d690a3a7d12e66f1007258448b9b36c9e62223d1acd5d5b7f1e025"),
     "CVE-2026-114509": ("bodyOnly", "377245deec517fc3a90f01414f3298dfab41b307206d752e780f0e2b7b95fdcd"),
@@ -301,6 +310,23 @@ WINDOW_SCAN_PORTS = {
     "CVE-2026-105134": "bodySuffixEmpty",
 }
 REGION_SCAN_PARAMETERS = {
+    "singleBodyMissingHeader": (
+        "(route name marker : List Nat)", "route name marker", ".bodyWithMissingHeader route name [marker]",
+    ),
+    "targetMarkerMissingHeader": (
+        "(route marker name : List Nat)", "route marker name",
+        ".scopedMissingHeader (.prefixedMarkers route [marker]) name",
+    ),
+    "twoHeaderNames": (
+        "(route first second : List Nat)", "route first second", ".headerNames route [first, second]",
+    ),
+    "bodyMethodMissingHeader": (
+        "(route verb name marker : List Nat)", "route verb name marker", ".bodyMethodMissingHeader route verb name marker",
+    ),
+    "methodTargetAndBody": (
+        "(route verb : List Nat) (signatures : List (List Nat))", "route verb signatures",
+        ".scopedTargetAndBody (.prefixAndMethod route verb) signatures",
+    ),
     "methodFormLimit": (
         "(route verb : List Nat) (limit : Nat)", "route verb limit", ".methodFormLimit route verb limit",
     ),
@@ -482,6 +508,7 @@ REGION_SCAN_THEOREMS = {
 }
 EARLY_SCAN = "EdenEarlyScan"
 EARLY_SCAN_SOURCES = {
+    "CVE-2026-85632": ("absentFrameAndBody", "f7b25a6a514f8f4e9f6c82e4d54fa35e97dc89f9eab6c983d411a1c168a5959b"),
     "CVE-2026-120209": ("frameAndBody", "9942af5bd944256796d56f04362f1e6a941b600212f5037dc140b2fbefa648e9"),
     "CVE-2026-33439": ("targetValuePrefix", "9f54746a590c9600f3010fd71e4c59f0739ed9501157e29ab9fac77cb0053392"),
     "CVE-2026-121683": ("absentFrameMarkers", "5cae977075ef6e8a902768bddfd304de8005f8b89711d69f1b29d7d6b8aad787"),
@@ -499,6 +526,10 @@ EARLY_SCAN_SOURCES = {
     "CVE-2026-63030": ("framePrefixBody", "d5259e3e1db591ed129ee8b13442c0de1f9644919cdef6a20d870ed365e6ad30"),
 }
 EARLY_SCAN_PARAMETERS = {
+    "absentFrameAndBody": (
+        "(route marker : List Nat) (signatures : List (List Nat))", "route marker signatures",
+        ".absentFrameAndBody route marker signatures",
+    ),
     "frameAndBody": (
         "(route : List Nat) (frameSignatures bodySignatures : List (List Nat))",
         "route frameSignatures bodySignatures", ".frameAndBody route frameSignatures bodySignatures",
@@ -832,6 +863,16 @@ def source_proofs(write):
                 raise ValueError("Jenkins token model needs review for the changed source")
             if advisory == CHECK_POINT and digest != CHECK_POINT_SOURCE:
                 raise ValueError("Check Point query model needs review for the changed source")
+            if advisory == NEXT_JS:
+                candidate = candidates.get(advisory, {})
+                if (
+                    digest != NEXT_JS_SOURCE
+                    or candidate.get("source_sha256") != digest
+                    or candidate.get("port") != "qualifiedHeaderDeletion"
+                    or candidate.get("edit") is not True
+                    or not re.fullmatch(r"[0-9a-f]{64}", candidate.get("port_source_sha256", ""))
+                ):
+                    raise ValueError("header deletion proof requires the pinned qualified-head port")
             if advisory in WINDOW_SCAN_PORTS:
                 candidate = candidates.get(advisory, {})
                 if (
@@ -878,6 +919,16 @@ def audit_reports(proofs, decisions):
     dependencies = dict.fromkeys((name for _, name in proofs), no_axioms)
     dependencies.update(dict.fromkeys((f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS), no_axioms))
     dependencies.update({
+        f"{HEADER_DELETION}.fieldWidthPositive": quotient,
+        f"{HEADER_DELETION}.planExact": extensionality,
+        f"{HEADER_DELETION}.planBounded": quotient,
+        f"{HEADER_DELETION}.framePlanBounded": quotient,
+        f"{HEADER_DELETION}.callbacksAuthorized": extensionality,
+        f"{HEADER_DELETION}.callbackFits": quotient,
+        f"{HEADER_DELETION}.selectedFrameExact": classical,
+        f"{HEADER_DELETION}.callbackRequiresQualifiedHead": classical,
+        f"{HEADER_DELETION}.gateNeverEdits": extensionality,
+        f"{HEADER_DELETION}.editExact": classical,
         f"{CHECK_POINT_MODEL}.querySuffix": classical,
         f"{CHECK_POINT_MODEL}.queryBound": classical,
         f"{CHECK_POINT_MODEL}.matchExact": quotient,
@@ -996,6 +1047,11 @@ def replay(lean_bin, proofs, decisions):
     query_import = f"prelude\nimport {BODY_SCAN}\n"
     if not query_source.startswith(query_import):
         raise ValueError("Check Point proof must import the shared body model")
+    next_js = ROOT / "cve" / NEXT_JS / "http-request-filter/proof/HeaderDeletion.lean"
+    header_deletion = next_js.read_text(encoding="utf-8")
+    header_import = f"prelude\nimport {HEADER_SCAN}\n"
+    if not header_deletion.startswith(header_import):
+        raise ValueError("Next.js proof must import the shared header model")
 
     reports = audit_reports(proofs, decisions)
     audit = "".join(f"#print axioms {name}\n" for name in reports)
@@ -1010,6 +1066,7 @@ def replay(lean_bin, proofs, decisions):
             tomcat_source[len(IMPORT):] + "\n" + log4j_source[len(log4j_import):] + "\n" +
             jenkins_source[len(jenkins_import):] + "\n" +
             query_source[len(query_import):] + "\n" +
+            header_deletion[len(header_import):] + "\n" +
             "\n".join(body for body, _ in sources) +
             "\n" + audit,
             encoding="utf-8",
