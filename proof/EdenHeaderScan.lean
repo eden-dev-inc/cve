@@ -7,8 +7,9 @@ import EdenCompleteScan
 namespace EdenHeaderScan
 
 open EdenTargetScan (Decision)
-open EdenBodyScan (Input normalized containsSignature containsSignatureExact)
-open EdenCompleteScan (Available completeBody completeBodyExact Scope Scoped scopeExact inScope target)
+open EdenBodyScan (Input normalized containsSignature containsSignatureExact OriginalRange originalInput)
+open EdenCompleteScan (Available completeBody completeBodyExact Scope Scoped scopeExact inScope target
+  originalAvailableAnd)
 
 /-- Case-insensitive byte equality, including equal length. -/
 def equalFolded (left right : List Nat) : Bool :=
@@ -272,6 +273,21 @@ theorem refusalExact (rule : Rule) : RefusalContract rule := by
   · rintro ⟨body, available, matched⟩
     simp only [evaluate, (completeBodyExact input body).mpr available]
     exact ite_eq_left ((ruleExact _ _ _ _).mpr matched)
+
+/-- A header rule refuses only on a complete input with a valid and fully
+    arrived body range and an exact match on the original head and body. -/
+def OriginalFrameRefusal (rule : Rule) : Prop :=
+  ∀ (policy : Policy) (headers : EdenRequestReadiness.Headers) (arrived : List Nat) (complete : Bool)
+      (extent : UInt32) (range : OriginalRange),
+    evaluate rule policy (originalInput headers arrived complete extent range) = .refuse ↔
+      (∃ count, headers = .ready count) ∧ complete = true ∧ range.Valid extent ∧
+        range.stop.toNat ≤ arrived.length ∧ Refuses rule policy arrived (range.slice arrived)
+
+/-- Compose the header rule with the SDK's exact original slice. -/
+theorem originalFrameRefusalExact (rule : Rule) : OriginalFrameRefusal rule := by
+  intro policy observations arrived complete extent range
+  rw [refusalExact]
+  exact originalAvailableAnd observations arrived complete extent range (Refuses rule policy arrived)
 
 /-- A request with an available body continues exactly on a policy miss. -/
 def ContinuationContract (rule : Rule) : Prop :=

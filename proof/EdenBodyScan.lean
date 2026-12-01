@@ -249,6 +249,39 @@ theorem refusalExact (comparison : Comparison) : RefusalContract comparison := b
       Option.some.injEq]
     exact ite_eq_left ((matchesExact comparison policy body).mpr found)
 
+/-- A scoped body scanner refuses exactly for a parsed route and a match
+    on the complete input's valid, fully arrived original body slice. -/
+def OriginalFrameRefusal (comparison : Comparison) : Prop :=
+  ∀ (policy : Policy) (headers : Headers) (arrived : List Nat) (complete : Bool)
+      (extent : UInt32) (range : OriginalRange),
+    evaluate comparison policy (originalInput headers arrived complete extent range) = some .refuse ↔
+      (∃ count, headers = .ready count) ∧
+        (∃ bytes, target arrived = some bytes ∧ inScope policy bytes = true) ∧
+        complete = true ∧ range.Valid extent ∧ range.stop.toNat ≤ arrived.length ∧
+        Matches comparison policy (range.slice arrived)
+
+private theorem originalScannableExact (policy : Policy) (headers : Headers) (arrived : List Nat)
+    (complete : Bool) (extent : UInt32) (range : OriginalRange) (body : List Nat) :
+    Scannable policy (originalInput headers arrived complete extent range) body ↔
+      (∃ count, headers = .ready count) ∧
+        (∃ bytes, target arrived = some bytes ∧ inScope policy bytes = true) ∧
+        complete = true ∧ range.Valid extent ∧ range.stop.toNat ≤ arrived.length ∧
+        range.slice arrived = body := by
+  cases headers <;> simp [Scannable, originalInput, originalBytesReady]
+
+/-- Compose the route-first refusal theorem with the public SDK bounds. -/
+theorem originalFrameRefusalExact (comparison : Comparison) : OriginalFrameRefusal comparison := by
+  intro policy headers arrived complete extent range
+  rw [refusalExact]
+  constructor
+  · rintro ⟨body, available, found⟩
+    obtain ⟨ready, inRoute, finished, valid, present, rfl⟩ :=
+      (originalScannableExact policy headers arrived complete extent range body).mp available
+    exact ⟨ready, inRoute, finished, valid, present, found⟩
+  · rintro ⟨ready, inRoute, finished, valid, present, found⟩
+    exact ⟨range.slice arrived, (originalScannableExact policy headers arrived complete extent range _).mpr
+      ⟨ready, inRoute, finished, valid, present, rfl⟩, found⟩
+
 /-- With a body selected, absence of a signature match is equivalent to continuing. -/
 def ContinuationContract (comparison : Comparison) : Prop :=
   ∀ (policy : Policy) (input : Input) (body : List Nat), Scannable policy input body →

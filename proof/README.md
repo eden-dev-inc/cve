@@ -91,6 +91,12 @@ selects the suffix after the first query delimiter in the original request
 target. On an SDK-qualified request line it proves the route, completeness
 and bounded signature conditions for refusal, early continuation outside
 scope or without a query, and the absence of edit decisions.
+A refusal also identifies a whole signature window at an offset in the
+original target after that first delimiter.
+
+Each of the 112 scoped body, complete-body and header policy proofs ties its
+refusal conditions to the SDK's valid, fully arrived original body range.
+The scoped body family still checks the parsed route before reading the body.
 
 The [original-region model](EdenRegionScan.lean) covers 140 complete-message
 rules that distinguish the target, original body and selected header value

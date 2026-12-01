@@ -92,6 +92,22 @@ theorem originalAvailableExact (headers : Headers) (arrived : List Nat) (complet
         range.stop.toNat ≤ arrived.length ∧ range.slice arrived = body := by
   cases headers <;> simp [Available, originalInput, originalBytesReady]
 
+/-- Move a policy predicate from the successful SDK observation to the exact
+    original slice without changing its readiness or range conditions. -/
+theorem originalAvailableAnd (headers : Headers) (arrived : List Nat) (complete : Bool)
+    (extent : UInt32) (range : OriginalRange) (condition : List Nat → Prop) :
+    (∃ body, Available (originalInput headers arrived complete extent range) body ∧ condition body) ↔
+      (∃ count, headers = .ready count) ∧ complete = true ∧ range.Valid extent ∧
+        range.stop.toNat ≤ arrived.length ∧ condition (range.slice arrived) := by
+  constructor
+  · rintro ⟨body, available, found⟩
+    obtain ⟨ready, finished, valid, present, rfl⟩ :=
+      (originalAvailableExact headers arrived complete extent range body).mp available
+    exact ⟨ready, finished, valid, present, found⟩
+  · rintro ⟨ready, finished, valid, present, found⟩
+    exact ⟨range.slice arrived, (originalAvailableExact headers arrived complete extent range _).mpr
+      ⟨ready, finished, valid, present, rfl⟩, found⟩
+
 /-- A configured signature has a whole window in either the target or the body. -/
 def Match (policy : Policy) (bytes body : List Nat) : Prop :=
   ∃ signature, signature ∈ policy.signatures ∧
@@ -143,6 +159,24 @@ theorem refusalExact (scope : Scope) : RefusalContract scope := by
   · rintro ⟨body, available, selected, matched⟩
     simp only [evaluate, (completeBodyExact input body).mpr available, Bool.and_eq_true_iff]
     exact ite_eq_left ⟨(scopeExact _ _ _ _).mpr selected, (matchExact _ _ _).mpr matched⟩
+
+/-- The complete-body policy uses only the target and the valid, fully
+    arrived original body returned by the SDK. -/
+def OriginalFrameRefusal (scope : Scope) : Prop :=
+  ∀ (policy : Policy) (headers : Headers) (arrived : List Nat) (complete : Bool)
+      (extent : UInt32) (range : OriginalRange),
+    evaluate scope policy (originalInput headers arrived complete extent range) = .refuse ↔
+      (∃ count, headers = .ready count) ∧ complete = true ∧ range.Valid extent ∧
+        range.stop.toNat ≤ arrived.length ∧
+        Scoped scope policy (target arrived) (range.slice arrived) ∧
+        Match policy (target arrived) (range.slice arrived)
+
+/-- Compose the complete-body selector and match with the SDK bounds. -/
+theorem originalFrameRefusalExact (scope : Scope) : OriginalFrameRefusal scope := by
+  intro policy headers arrived complete extent range
+  rw [refusalExact]
+  exact originalAvailableAnd headers arrived complete extent range
+    (fun body => Scoped scope policy (target arrived) body ∧ Match policy (target arrived) body)
 
 /-- An available body continues exactly when the scoped match condition fails. -/
 def ContinuationContract (scope : Scope) : Prop :=

@@ -12,7 +12,7 @@ namespace EdenRegionScan
 
 open EdenTargetScan (Decision)
 open EdenBodyScan (Input BoundedSignature containsSignature containsSignatureExact lowerAscii normalized)
-open EdenCompleteScan (Available completeBody completeBodyExact originalAvailableExact path target)
+open EdenCompleteScan (Available completeBody completeBodyExact originalAvailableAnd path target)
 open EdenHeaderScan (equalFolded method lookup headers trimTrailing query)
 open EdenDecodedScan (foldedPrefix foldedPrefixExact)
 open EdenFormScan (PriorityPolicy OperandPolicy formTarget priorityCheck priorityCheckExact PriorityMatch
@@ -806,14 +806,7 @@ def OriginalFrameRefusal (policy : Policy) : Prop :=
 theorem originalFrameRefusalExact (policy : Policy) : OriginalFrameRefusal policy := by
   intro headers arrived complete extent range
   rw [refusalExact]
-  constructor
-  · rintro ⟨body, available, refused⟩
-    obtain ⟨ready, finished, valid, present, rfl⟩ :=
-      (originalAvailableExact headers arrived complete extent range body).mp available
-    exact ⟨ready, finished, valid, present, refused⟩
-  · rintro ⟨ready, finished, valid, present, refused⟩
-    exact ⟨range.slice arrived, (originalAvailableExact headers arrived complete extent range _).mpr
-      ⟨ready, finished, valid, present, rfl⟩, refused⟩
+  exact originalAvailableAnd headers arrived complete extent range (Refuses policy arrived)
 
 /-- For an available body, continuation is equivalent to a policy miss. -/
 def ContinuationContract (policy : Policy) : Prop :=
