@@ -34,7 +34,7 @@ CVE-2024-5220,cve/CVE-2024-5220,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b83b237
 CVE-2024-5221,cve/CVE-2024-5221,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fcd3b3297e78ac12e93d51e7b8291b6171d17737,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2024-5223,cve/CVE-2024-5223,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,44c95a6f1a9da76891c0c804bfd9e8f3204ee1e2,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2024-5225,cve/CVE-2024-5225,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ca14e4d74131f772177ee41f129f5841b0c7ee76,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2024-5227,cve/CVE-2024-5227,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,90396a1a15cd6925d8927444b5e913cc0077928b,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2024-5227,cve/CVE-2024-5227,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,90396a1a15cd6925d8927444b5e913cc0077928b,blocked,,,,,,,,,,,,,,,,,,,,The ER605 advisory concerns the PPTP VPN service with LDAP authentication. The retained fixture covers a synthetic HTTP management route and leaves the affected service unqualified.
 CVE-2024-5229,cve/CVE-2024-5229,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,16bea69c92a68640f0c56d1572406353c6970f15,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2024-5273,cve/CVE-2024-5273,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b76c53dd9091e928789590c2bd3d5d753aeec75a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-11201,cve/CVE-2025-11201,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,132555c8ca04d23d5b88544db9f4bed20511a367,pending,,,,,,,,,,,,,,,,,,,,
@@ -65,7 +65,7 @@ CVE-2026-105134,cve/CVE-2026-105134,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ab6
 CVE-2026-105948,cve/CVE-2026-105948,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,494470300c3ee8ed0b8b347f3f6a00ffe0986baa,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-106023,cve/CVE-2026-106023,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,80423934bc66dca17e00f8e8bc0c963caf95155d,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-106042,cve/CVE-2026-106042,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,196305fe821a0cf75aedb0f5cdb27c3c5d18d600,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-106931,cve/CVE-2026-106931,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,72bfbe74cfb12c192808873a36592f4b3c4a31f7,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-106931,cve/CVE-2026-106931,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,72bfbe74cfb12c192808873a36592f4b3c4a31f7,blocked,,,,,,,,,,,,,,,,,,,,The SiteGuard advisory concerns host-local statistics processing. The retained proof covers a synthetic HTTP request and the fixture excludes the local privilege path.
 CVE-2026-107412,cve/CVE-2026-107412,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fc1e9e87ea687019a359f0ad38d534d72603096c,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-107415,cve/CVE-2026-107415,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7cd4d382650dee7e92d600420f6415e6abaa2dea,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-107656,cve/CVE-2026-107656,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,e2ba2774774430a97dbce8297fca6446848d4c39,pending,,,,,,,,,,,,,,,,,,,,
@@ -93,7 +93,7 @@ CVE-2026-116606,cve/CVE-2026-116606,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,87a
 CVE-2026-118527,cve/CVE-2026-118527,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0cbd8e028d0bdcaa2312ca59b590bb8f7a2fda33,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-119171,cve/CVE-2026-119171,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0c1d77a5686c96d0c71aded10de7f2305b20d4db,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-119302,cve/CVE-2026-119302,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,34fe183448975d6a74508d680234beb3cfdcbd4b,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-119618,cve/CVE-2026-119618,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,646a39cf0486197afc422525c075b402e7b4642a,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-119618,cve/CVE-2026-119618,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,646a39cf0486197afc422525c075b402e7b4642a,blocked,,,,,,,,,,,,,,,,,,,,The Apache advisory concerns mod_http2 stream handling. The retained HTTP/1.1 fixture excludes HTTP/2 framing. Qualification needs evidence at the affected HTTP/2 boundary.
 CVE-2026-119977,cve/CVE-2026-119977,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,284f3f584f1f5596bc70527dd65a162027d15f1b,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-120209,cve/CVE-2026-120209,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,163586d5134a81744f299f3749232a900e71ffd2,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-120522,cve/CVE-2026-120522,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,9b8e77d26412eaad6c14183b9bc8ef3f2953363d,pending,,,,,,,,,,,,,,,,,,,,
@@ -144,7 +144,7 @@ CVE-2026-128027,cve/CVE-2026-128027,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b9a
 CVE-2026-128119,cve/CVE-2026-128119,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0e4e58a3478ee040e283c697bf6f2eed07adbb03,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128120,cve/CVE-2026-128120,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,510d74fede87a0030941a8250d09fc36d7ea772f,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128124,cve/CVE-2026-128124,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a4b785d0ca645be0a1e76a3fa76c83783f0adb5e,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-128125,cve/CVE-2026-128125,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,8f95cdff8dcb5fddddf337d6c191267ac7a9abc3,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-128125,cve/CVE-2026-128125,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,8f95cdff8dcb5fddddf337d6c191267ac7a9abc3,blocked,,,,,,,,,,,,,,,,,,,,The aiohttp advisory concerns client handling of response Set-Cookie and CookieJar storage. The fixture covers an inbound Cookie request header and excludes that client boundary.
 CVE-2026-128126,cve/CVE-2026-128126,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,95367afc15ce023f00683bad1d93b763d1406fac,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128127,cve/CVE-2026-128127,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,f308bced52fce44cf8ce4c3cea0405476075765c,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128130,cve/CVE-2026-128130,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d443a8e2d4fdf2a2129410670b019a4b820195c5,pending,,,,,,,,,,,,,,,,,,,,
@@ -262,7 +262,7 @@ CVE-2026-86863,cve/CVE-2026-86863,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b4939
 CVE-2026-8732,cve/CVE-2026-8732,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d607d14776ef6e63eb972104941dd2ee1173dab4,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-88711,cve/CVE-2026-88711,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c3f35ca568a479dc4cc7fc50b63cc2b2b936b450,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-88771,cve/CVE-2026-88771,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,43b5bea716c70dc606d8702920338070efaab794,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-88772,cve/CVE-2026-88772,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,4109f5915c201d6ef92f7c2a745b3845a466179f,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-88772,cve/CVE-2026-88772,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,4109f5915c201d6ef92f7c2a745b3845a466179f,blocked,,,,,,,,,,,,,,,,,,,,The Citrix advisory requires a DTLS-enabled NetScaler virtual server. The retained HTTP query fixture excludes the affected transport and parser.
 CVE-2026-88773,cve/CVE-2026-88773,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a4acb3578e93717ef0204c938e9d2501c5c1fb10,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-88779,cve/CVE-2026-88779,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d84c76c72d5f398fa3f2ffed98440213fc0dd77f,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-89037,cve/CVE-2026-89037,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,faaf3c91f3d89f0c52972c30b324a5167a0964cd,pending,,,,,,,,,,,,,,,,,,,,
