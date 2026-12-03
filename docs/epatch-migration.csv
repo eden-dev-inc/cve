@@ -298,4 +298,4 @@ CVE-2026-97229,cve/CVE-2026-97229,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2cb7c
 CVE-2026-9767,cve/CVE-2026-9767,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,1ad09170b41231030a63224e94bbbd33fba639af,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-9852,cve/CVE-2026-9852,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,044a5dd4243c2cb954b0eea03a8f3ecd9063ae68,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-9859,cve/CVE-2026-9859,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,095bcce8b81d5dab84031ae83a033fd0e8c9d9c2,pending,,,,,,,,,,,,,,,,,,,,
-GHSA-34m4-m9fh-gqp5,cve/GHSA-34m4-m9fh-gqp5,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a98aa562426cf14c795288115998f795b6d8fbfa,pending,,,,,,,,,,,,,,,,,,,,
+GHSA-34m4-m9fh-gqp5,cve/GHSA-34m4-m9fh-gqp5,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a98aa562426cf14c795288115998f795b6d8fbfa,blocked,,,,,,,,,,,,,,,,,,,,The published Ruby advisory carries a GHSA identifier and has no assigned CVE. The current Registry catalogue requires a CVE record for an affected-software target.
