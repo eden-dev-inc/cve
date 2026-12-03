@@ -50,7 +50,7 @@ CVE-2025-60021,cve/CVE-2025-60021,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d42fc
 CVE-2025-61624,cve/CVE-2025-61624,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ca86902b1f3158e0b2797103cd411f015ac036a8,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-69985,cve/CVE-2025-69985,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,522f51a89dfecfb7cf91cb58011dd866cb7fd06f,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-8110,cve/CVE-2025-8110,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5ca57e70c82d8b1e3994eb16fa005c9d550a5c66,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-0300,cve/CVE-2026-0300,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d4a59ada65f9e8b84046ccefd611edddbc92ee5c,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-0300,cve/CVE-2026-0300,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d4a59ada65f9e8b84046ccefd611edddbc92ee5c,blocked,,,,,,,,,,,,,,,,,,,,Palo Alto lists User-ID Authentication Portal as affected. The current lab bundle describes GlobalProtect. Confirm the exact target and defensive coverage before signing.
 CVE-2026-0322,cve/CVE-2026-0322,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0be809fb0308abada42cd4a135bf7acdf3e8fc1b,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-100109,cve/CVE-2026-100109,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,81844e45fdfbce185f0a7b515f7933d7dbcf808d,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-102657,cve/CVE-2026-102657,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,379ef60b9e229c2152d2853b7bbd7aa7877af296,pending,,,,,,,,,,,,,,,,,,,,
