@@ -6,7 +6,7 @@ CVE-2017-5689,cve/CVE-2017-5689,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5171a4c
 CVE-2017-7921,cve/CVE-2017-7921,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d8bbd0cb8d98d57ed8d5a05d358112880765f75a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2019-7256,cve/CVE-2019-7256,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,eb6f7f5e6bc7c3bbe48f3796a2268b43a8d1adad,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2020-11978,cve/CVE-2020-11978,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0b5d6217cb42f77121fa4a736c08ef7fcd33ace1,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2020-11981,cve/CVE-2020-11981,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7b03dab15094591beeaa5dfe5e8d0de252307f3d,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2020-11981,cve/CVE-2020-11981,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7b03dab15094591beeaa5dfe5e8d0de252307f3d,blocked,,,,,,,,,,,,,,,,,,,,Apache scopes this advisory to the Celery broker and worker in affected Airflow releases. The existing HTTP fixture lacks coverage of that path. Verify the exact affected release and defensive coverage before signing.
 CVE-2020-13927,cve/CVE-2020-13927,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,89efd02e7d4596b826300dad638bd8b405d92db3,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2020-36847,cve/CVE-2020-36847,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c1e8de09cc46e7340af550e84e69a9cc6dc19081,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2021-22204,cve/CVE-2021-22204,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,91afc2a6591a248246404e87ca5c2552dbbc055c,pending,,,,,,,,,,,,,,,,,,,,
@@ -140,7 +140,7 @@ CVE-2026-127216,cve/CVE-2026-127216,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,623
 CVE-2026-127217,cve/CVE-2026-127217,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7e8f92d16d39f61b235a35b94c0dfe61f8be25e7,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128014,cve/CVE-2026-128014,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ee13d5552b67a07ca993258f1bd9430779bdf0a3,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128023,cve/CVE-2026-128023,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,341c3eaaf7d0bc6d9d7cb8c05241dc176c7f1108,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-128027,cve/CVE-2026-128027,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b9aa8b50cf3bd292cb738eda06dbaec591a460b1,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-128027,cve/CVE-2026-128027,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b9aa8b50cf3bd292cb738eda06dbaec591a460b1,blocked,,,,,,,,,,,,,,,,,,,,The vendor advisory concerns inherited components in container base images. Confirm an affected image digest and inherited component plus the HTTP path covered by this guard before signing.
 CVE-2026-128119,cve/CVE-2026-128119,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0e4e58a3478ee040e283c697bf6f2eed07adbb03,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128120,cve/CVE-2026-128120,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,510d74fede87a0030941a8250d09fc36d7ea772f,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-128124,cve/CVE-2026-128124,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a4b785d0ca645be0a1e76a3fa76c83783f0adb5e,pending,,,,,,,,,,,,,,,,,,,,
@@ -233,7 +233,7 @@ CVE-2026-67260,cve/CVE-2026-67260,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c556a
 CVE-2026-67444,cve/CVE-2026-67444,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,3ba0b5a4a7ebed6fd993e65953b9d7da10848d85,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-67587,cve/CVE-2026-67587,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,34ab603a09cf7ac9eb572a1e376d9bf2a39c0d75,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-68905,cve/CVE-2026-68905,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7c11b0b9b2cb68f41e4912041e0d87da2cd55b53,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-68982,cve/CVE-2026-68982,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,e424fac38f17b20aec224c72e255d80cd438c3a7,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-68982,cve/CVE-2026-68982,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,e424fac38f17b20aec224c72e255d80cd438c3a7,blocked,,,,,,,,,,,,,,,,,,,,Apache scopes this advisory to callback handling at the Celery broker and worker boundary. The existing HTTP fixture lacks coverage of that path. Verify the exact affected release and defensive coverage before signing.
 CVE-2026-6973,cve/CVE-2026-6973,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,67809d9cff98ec6406011a6310318794570766ea,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-71395,cve/CVE-2026-71395,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a358849cd41cdb7b250855ab39d28c4bbe16adf1,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-71519,cve/CVE-2026-71519,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,74570d05b7f9979478f2b67150e4a7944fcdc14f,pending,,,,,,,,,,,,,,,,,,,,
