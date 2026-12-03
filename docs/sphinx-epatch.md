@@ -212,6 +212,6 @@ note. If the supported proof profile cannot express the existing guard's
 input observations or effects, record that compatibility gap. Use `pending`
 while release qualification is open. Run
 `python3 scripts/check-epatch-inventory.py` from the repository root. It
-compares all advisory source identities with the pinned Git tree and checks the
-required receipt fields for published rows. Keep the signed receipts for the
-independent release check.
+compares all advisory source identities with the pinned Git tree, checks the
+required receipt fields, and requires a distinct Registry release for each
+published advisory. Keep the signed receipts for the independent release check.

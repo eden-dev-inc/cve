@@ -128,10 +128,11 @@ def check_published(row):
 
 
 def check_inventory(path, directories):
-    """Report invalid ledger rows and collect their status by advisory."""
+    """Collect advisory statuses and require a distinct Registry release per published advisory."""
     errors = []
     statuses = {}
     seen = set()
+    release_owners = {}
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle, strict=True)
         if set(reader.fieldnames or ()) != FIELDS or len(reader.fieldnames or ()) != len(FIELDS):
@@ -159,7 +160,15 @@ def check_inventory(path, directories):
             status = row["qualification_status"]
             statuses[advisory] = status
             if status == "published":
-                errors.extend(f"{advisory}: {error}" for error in check_published(row))
+                release_errors = check_published(row)
+                if not release_errors:
+                    coordinates = (row["publisher_namespace"], row["package_name"], row["package_version"])
+                    for kind, identity in (("Registry version UUID", row["registry_version_uuid"]),
+                                           ("Registry package version", coordinates)):
+                        owner = release_owners.setdefault((kind, identity), advisory)
+                        if owner != advisory:
+                            release_errors.append(f"{kind} is already recorded for {owner}")
+                errors.extend(f"{advisory}: {error}" for error in release_errors)
             elif status == "blocked" and not row["qualification_note"]:
                 errors.append(f"{advisory}: blocked row needs a qualification note")
             elif status not in STATUSES:
