@@ -25,10 +25,11 @@ each ledger status. SDK, proof and release identities come from the signed
 qualification described below.
 
 Use a Runtime TAR already qualified for the exact V1 ABI and ELF, its signed
-`proof.json`, and the corresponding Lean solution export. For a Sphinx 0.10.0
-package, select Patch API 1.0.0 and HTTP/1.1. The signed member inventory
-covers the raw `proof/solution-leanexport-v3.1.0.ndjson` or the
-compressed pair `proof/solution-leanexport-v3.1.0.ndjson.gz` and
+`proof.json`, and the corresponding Lean solution export. For Sphinx 0.10.0
+and 0.10.2, select Patch API 1.0.0 and HTTP/1.1. Pin the signed Patch Contract,
+CLI and replay kit for the exact Sphinx release before qualifying a package.
+The signed member inventory covers the raw `proof/solution-leanexport-v3.1.0.ndjson`
+or the compressed pair `proof/solution-leanexport-v3.1.0.ndjson.gz` and
 `proof/solution-leanexport-v3.1.0.gzip.json`. It also covers
 `proof/abi-sdk-v1.sha256` in `build-inputs`. The SDK pin contains exactly 64
 lowercase hexadecimal characters followed by one line feed. Use the digest

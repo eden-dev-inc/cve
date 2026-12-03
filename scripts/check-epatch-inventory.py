@@ -100,7 +100,7 @@ def nonzero_hex(value, length):
 
 
 def check_published(row):
-    """Require the exact nonzero identities from admission and Registry readback."""
+    """Require exact admission and Registry identities and the release's Patch API profile."""
     missing = [field for field in RELEASE_FIELDS if not row[field]]
     if missing:
         return [f"published release is missing {', '.join(missing)}"]
@@ -119,10 +119,11 @@ def check_published(row):
         **{field: nonzero_hex(row[field], 64) for field in HASH_FIELDS},
     }
     errors = [f"invalid {field}" for field, valid in checks.items() if not valid]
-    if row["sphinx_version"].partition("+")[0] == "0.10.0" and (
+    sphinx_version = row["sphinx_version"].partition("+")[0]
+    if sphinx_version in {"0.10.0", "0.10.2"} and (
         row["patch_api_version"] != "1.0.0" or row["transport"] != "http1"
     ):
-        errors.append("Sphinx 0.10.0 requires Patch API 1.0.0 over HTTP/1.1")
+        errors.append(f"Sphinx {sphinx_version} requires Patch API 1.0.0 over HTTP/1.1")
     return errors
 
 
