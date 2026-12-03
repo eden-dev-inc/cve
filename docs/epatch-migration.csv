@@ -117,7 +117,7 @@ CVE-2026-125840,cve/CVE-2026-125840,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,3ad
 CVE-2026-125841,cve/CVE-2026-125841,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5859c5733e089df3dcf5dea6dd74def3f16b6285,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125842,cve/CVE-2026-125842,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2d8f7dceac984126f41999f04c76698149df1dda,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125843,cve/CVE-2026-125843,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,26b13102bf2b6c7df0b6217e811533d4a0283bc6,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-126082,cve/CVE-2026-126082,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cdc2428d511625433e2b6d1a5512061fee247e09,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-126082,cve/CVE-2026-126082,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cdc2428d511625433e2b6d1a5512061fee247e09,blocked,,,,,,,,,,,,,,,,,,,,The CNA rejected this duplicate and identifies CVE-2026-122006 as the replacement. The replacement is outside the pinned catalogue and needs its own affected-target and proof evidence.
 CVE-2026-126147,cve/CVE-2026-126147,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,1c80e0a23c4d20645e11a3b59f0d5aca18ac1c6a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-126150,cve/CVE-2026-126150,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,154baec95b2af7c7a59460219a7ca7243d0aee32,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-126155,cve/CVE-2026-126155,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c4feff11f676d69e2280c2548e8f2253a03c0b18,pending,,,,,,,,,,,,,,,,,,,,
