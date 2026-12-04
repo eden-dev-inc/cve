@@ -21,22 +21,24 @@ SEMVER = re.compile(
     r"(?:\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][a-zA-Z0-9-]*))*)?"
     r"(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?"
 )
-HASH_FIELDS = (
+QUALIFICATION_HASH_FIELDS = (
     "patch_contract_sha256", "runtime_archive_sha256", "artifact_sha256",
     "proof_sha256", "build_inputs_sha256", "abi_sdk_sha256", "epatch_sha256",
-    "runtime_activation_receipt_sha256", "registry_publish_receipt_sha256",
-    "registry_replay_receipt_sha256",
+    "runtime_activation_receipt_sha256",
 )
-RELEASE_FIELDS = (
+PUBLICATION_HASH_FIELDS = ("registry_publish_receipt_sha256", "registry_replay_receipt_sha256")
+QUALIFICATION_FIELDS = (
     "release_source_commit", "package_name", "package_version", "publisher_namespace",
-    "registry_version_uuid", "patch_api_version", "sphinx_version", "transport",
-    "sphinx_image_digest", *HASH_FIELDS,
+    "patch_api_version", "sphinx_version", "transport", "sphinx_image_digest",
+    *QUALIFICATION_HASH_FIELDS,
 )
+PUBLICATION_FIELDS = ("registry_version_uuid", *PUBLICATION_HASH_FIELDS)
+RELEASE_FIELDS = (*QUALIFICATION_FIELDS, *PUBLICATION_FIELDS)
 FIELDS = {
     "advisory", "source_path", "pinned_source_commit", "pinned_source_tree_sha",
     "qualification_status", "qualification_note", *RELEASE_FIELDS,
 }
-STATUSES = ("pending", "blocked", "published")
+STATUSES = ("pending", "blocked", "qualified", "published")
 SOURCE_INPUTS = ("Cargo.toml", "patch.toml", "src/lib.rs")
 
 
@@ -99,11 +101,12 @@ def nonzero_hex(value, length):
     return len(value) == length and re.fullmatch(r"[0-9a-f]+", value) is not None and value != "0" * length
 
 
-def check_published(row):
-    """Require exact admission and Registry identities and the release's Patch API profile."""
-    missing = [field for field in RELEASE_FIELDS if not row[field]]
+def check_release(row, status):
+    """Require signed package and installed evidence, plus Registry readback for published rows."""
+    required = RELEASE_FIELDS if status == "published" else QUALIFICATION_FIELDS
+    missing = [field for field in required if not row[field]]
     if missing:
-        return [f"published release is missing {', '.join(missing)}"]
+        return [f"{status} release is missing {', '.join(missing)}"]
 
     checks = {
         "release_source_commit": nonzero_hex(row["release_source_commit"], 40),
@@ -112,12 +115,17 @@ def check_published(row):
         "sphinx_version": SEMVER.fullmatch(row["sphinx_version"]),
         "publisher_namespace": row["publisher_namespace"].startswith("org/")
         and canonical_uuid(row["publisher_namespace"][4:]),
-        "registry_version_uuid": canonical_uuid(row["registry_version_uuid"]),
         "sphinx_image_digest": row["sphinx_image_digest"].startswith("sha256:")
         and nonzero_hex(row["sphinx_image_digest"].removeprefix("sha256:"), 64),
         "transport": row["transport"] in {"http1", "http2", "http3"},
-        **{field: nonzero_hex(row[field], 64) for field in HASH_FIELDS},
+        **{field: nonzero_hex(row[field], 64) for field in QUALIFICATION_HASH_FIELDS},
     }
+    if row["registry_version_uuid"]:
+        checks["registry_version_uuid"] = canonical_uuid(row["registry_version_uuid"])
+    checks.update({
+        field: nonzero_hex(row[field], 64)
+        for field in PUBLICATION_HASH_FIELDS if row[field]
+    })
     errors = [f"invalid {field}" for field, valid in checks.items() if not valid]
     sphinx_version = row["sphinx_version"].partition("+")[0]
     if sphinx_version in {"0.10.0", "0.10.2"} and (
@@ -128,7 +136,7 @@ def check_published(row):
 
 
 def check_inventory(path, directories):
-    """Collect advisory statuses and require a distinct Registry release per published advisory."""
+    """Collect advisory statuses and keep release identities distinct across advisories."""
     errors = []
     statuses = {}
     seen = set()
@@ -159,12 +167,14 @@ def check_inventory(path, directories):
 
             status = row["qualification_status"]
             statuses[advisory] = status
-            if status == "published":
-                release_errors = check_published(row)
+            if status in {"qualified", "published"}:
+                release_errors = check_release(row, status)
                 if not release_errors:
                     coordinates = (row["publisher_namespace"], row["package_name"], row["package_version"])
-                    for kind, identity in (("Registry version UUID", row["registry_version_uuid"]),
-                                           ("Registry package version", coordinates)):
+                    identities = [("Registry package version", coordinates)]
+                    if row["registry_version_uuid"]:
+                        identities.append(("Registry version UUID", row["registry_version_uuid"]))
+                    for kind, identity in identities:
                         owner = release_owners.setdefault((kind, identity), advisory)
                         if owner != advisory:
                             release_errors.append(f"{kind} is already recorded for {owner}")

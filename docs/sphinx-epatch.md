@@ -105,6 +105,13 @@ installed image, verify the package, import it, record operator approval and
 activate it on a compatible route. Record the effective revision and the
 unchanged image and process identities with that activation receipt.
 
+Set the inventory row to `qualified` once the exact signed bundle has passed
+replay and installed admission. Record the release source commit, package
+name and version, publisher namespace, Patch API, Patch Contract, Sphinx
+version, image digest and transport. Record the SHA-256 digests of the
+Runtime TAR, ELF, proof, build inputs, SDK, `.epatch` and activation receipt.
+The Registry version and its two receipt digests can be filled in after publication.
+
 For an HTTP/1.1 release with an approved emulator reference, Eden CLI 2.10.2
 can also evaluate the matching capture locally. Use the emulator trust file
 for that reference and its provisioned verifier tools.
@@ -199,11 +206,9 @@ separately from the CLI replay receipt. Resolve the countersignature's
 `key_id` against the independently trusted P-256 organization key. Verify
 the DER ECDSA signature over the SHA-256 of its canonical JSON statement.
 Compare its release identity and digests against the original Runtime TAR
-and the detached publisher statement and source archive. Record the package
-coordinates, API version, Patch Contract digest, installed Sphinx image and
-transport in the inventory. Record digests of the Runtime TAR, compiled ELF,
-proof, build inputs, compiled ABI SDK, `.epatch`, activation receipt, Registry
-publication receipt and `verified-registry/receipt.json`. Set the row to
+and the detached publisher statement and source archive. Add the Registry
+version UUID, publication receipt digest and `verified-registry/receipt.json`
+digest to the qualified inventory row. Set the row to
 `published` after verifying the organization receipt and completing the exact
 Registry readback and replay.
 
@@ -213,5 +218,6 @@ input observations or effects, record that compatibility gap. Use `pending`
 while release qualification is open. Run
 `python3 scripts/check-epatch-inventory.py` from the repository root. It
 compares all advisory source identities with the pinned Git tree, checks the
-required receipt fields, and requires a distinct Registry release for each
-published advisory. Keep the signed receipts for the independent release check.
+required fields and their formats, and enforces unique package coordinates
+across qualified and published rows and unique Registry version UUIDs wherever
+recorded. Verify signed receipts independently during release.
