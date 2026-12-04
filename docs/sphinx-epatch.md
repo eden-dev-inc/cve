@@ -54,15 +54,18 @@ version and `org/<organization UUID>` namespace. For this public catalogue the
 qualified manifest sets `visibility` to `public` and `tenant_id` to null.
 The CLI's `--public` flag confirms that audience at publication.
 
-Use Eden CLI 2.10.0 or later on Ubuntu 24.04 x86-64 to provision and replay
-Contract-bound Proof V1 packages. The host must support unprivileged user and network
-namespaces for the signed proof worker. Obtain the immutable release directory
-(`EDEN_RELEASE_URL`) and expected signed Patch Contract digest
-(`EDEN_PATCH_CONTRACT_SHA256`) through the release instructions. The release
-authority also supplies the P-256 proof public key in SPKI DER format and the
-independent `replay-kit/trust.json` configuration and approved theorem
-reference. Configure its tool paths to resolve to the authenticated files
-installed under `replay-tools`. [CLI release notes](https://eden.dev/changelog/cli)
+Obtain the expected signed Patch Contract digest
+(`EDEN_PATCH_CONTRACT_SHA256`), the P-256 proof public key in SPKI DER
+format, and the independently approved trust configuration for the exact
+package. For fixed-profile proof-only replay, use the approved recipe,
+toolchain and theorem reference supplied with the release.
+
+Use `eden patch bundle provision` on Ubuntu 24.04 x86-64 when the release
+supplies a schema 1 proof-toolchain descriptor and a signed provisioning plan.
+The namespace-based worker requires unprivileged user and network namespaces.
+Set `EDEN_RELEASE_URL` to the immutable release directory. Resolve the trust
+configuration's tool paths to the authenticated files installed under
+`replay-tools`. [CLI release notes](https://eden.dev/changelog/cli)
 
 ```sh
 curl -fsSL https://eden.dev/eden/install.sh | sh
@@ -71,11 +74,17 @@ eden patch bundle provision --release "$EDEN_RELEASE_URL" \
   --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" --output replay-tools
 ```
 
-For disconnected verification, `--release` also accepts a local copy of the
-signed release inputs with their pinned toolchain assets. Keep the provisioned
-tools, approved trust file, trusted public key and contract digest with the
-`.epatch`. Local verification uses these files and the CLI. It needs no
-Registry login, deployed Eden Service, or private engine source.
+With a signed provisioning plan, `--release` also accepts a local copy of the
+release metadata and its pinned assets.
+
+For an authored HTTP/1.1 package with Sphinx 0.10.2's schema 2 proof-toolchain
+descriptor, use the local proof supervisor provisioned by the operator and the
+matching schema 4 replay trust file. That file selects the signed Contract,
+the verified supervisor socket, and the effective policy. CLI 2.10.6 uses this
+configuration for authored replay. Its `patch bundle provision` command
+supports schema 1 descriptors and refuses the supervisor descriptor. Local
+replay uses the selected proof kit and needs no Registry login or running
+Eden Service.
 
 ## 2. Assemble and replay the release
 
@@ -118,11 +127,10 @@ model.
 
 Use the Eden CLI emulator for local behavior tests of compatible HTTP/1.1
 packages. Supply the exact signed `.epatch`, a matching local capture, and
-the trust file and provisioned verifier tools for the approved emulator
-reference and exact Patch Contract. Use the CLI build whose embedded
-emulator matches that verifier kit. Eden CLI 2.10.2 supports this flow
-on Linux x86-64. The emulator runs without an Eden Service or Registry
-session.
+the trust file for the independently approved replay reference and exact
+Patch Contract. For authored HTTP/1.1 with Sphinx 0.10.2, use the matching
+CLI 2.10.6 and the operator's supervised replay kit. Use proof-only replay
+for the fixed Tomcat profile.
 
 ```sh
 eden sphinx --emulator --bundle release.epatch capture.http \
