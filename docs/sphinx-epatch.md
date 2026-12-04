@@ -98,23 +98,17 @@ eden patch bundle replay release.epatch \
   --trust replay-kit/trust.json --output verified-local
 ```
 
-Replay checks the authorized theorem and rebuilds the exact ELF. The proof
-covers the patch's stated behavior within the declared ABI and model. Sphinx
-applies its own Runtime admission checks to the original Runtime TAR. On the
-installed image, verify the package, import it, record operator approval and
-activate it on a compatible route. Record the effective revision and the
-unchanged image and process identities with that activation receipt.
+Offline bundle replay checks the authorized theorem and rebuilds the exact
+ELF. The proof covers the patch's stated behavior within its declared ABI and
+model.
 
-Set the inventory row to `qualified` once the exact signed bundle has passed
-replay and installed admission. Record the release source commit, package
-name and version, publisher namespace, Patch API, Patch Contract, Sphinx
-version, image digest and transport. Record the SHA-256 digests of the
-Runtime TAR, ELF, proof, build inputs, SDK, `.epatch` and activation receipt.
-The Registry version and its two receipt digests can be filled in after publication.
+### Test behavior with the standalone emulator
 
-For an HTTP/1.1 release with an approved emulator reference, Eden CLI 2.10.2
-can also evaluate the matching capture locally. Use the emulator trust file
-for that reference and its provisioned verifier tools.
+Use the Eden CLI emulator for local behavior tests of compatible HTTP/1.1
+packages. Supply the exact signed `.epatch`, a matching local capture, and
+the trust file and provisioned verifier tools for the approved emulator
+reference. Eden CLI 2.10.2 supports this flow on Linux x86-64. The emulator
+runs without an Eden Service or Registry session.
 
 ```sh
 eden sphinx --emulator --bundle release.epatch capture.http \
@@ -123,8 +117,25 @@ eden sphinx --emulator --bundle release.epatch capture.http \
   --trust emulator-kit/trust.json --output verified-capture
 ```
 
-The evaluator keeps the capture on the machine and records proof and ABI
-results in `verified-capture/receipt.json`. Use a new output directory.
+The capture stays on the machine. Use a new output directory. The receipt
+at `verified-capture/receipt.json` records proof and ABI results and the
+observed decisions for that capture.
+
+### Record installed admission for release
+
+Sphinx applies its own Runtime admission checks to the original Runtime TAR.
+On the installed image, verify the package, import it, record operator
+approval and activate it on a compatible route. Record the effective revision
+and the unchanged image and process identities with that activation receipt.
+
+Set the inventory row to `qualified` once the exact signed bundle has passed
+replay and installed admission. Record the release source commit, package
+name and version, publisher namespace, Patch API, Patch Contract, Sphinx
+version, image digest and transport. Record the SHA-256 digests of the
+Runtime TAR, ELF, proof, build inputs, SDK, `.epatch` and activation receipt.
+The Registry version and its two receipt digests can be filled in after publication.
+
+### Assemble a batch with the catalogue packer
 
 For a group of signed inputs, put `runtime.tar`, `proof.json`,
 `build-inputs.tar` and `bundle.json` under `qualified/<ADVISORY>/`.
