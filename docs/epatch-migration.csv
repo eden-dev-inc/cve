@@ -17,14 +17,14 @@ CVE-2022-24288,cve/CVE-2022-24288,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,9ca7f
 CVE-2022-25486,cve/CVE-2022-25486,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b96e5122fb8668df2f7e23a0b821a95fcc917291,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2022-40127,cve/CVE-2022-40127,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ab5bc13731c09ca0b8c8aed4e819c21a0de87167,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-22884,cve/CVE-2023-22884,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c72d7d7eabab2be581b3cee2e3c75b657a745bac,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2023-22894,cve/CVE-2023-22894,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c474bd34ed88e6b3d4992b23324974ce78e0aa60,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2023-22894,cve/CVE-2023-22894,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c474bd34ed88e6b3d4992b23324974ce78e0aa60,pending,,,,,,,,,,,,,,,,,,,,Strapi @strapi/strapi 4.5.5 is an affected candidate. The recorded synthetic fixture did not exercise Strapi's public API. Confirm the exact Registry software record and qualify coverage of the affected API.
 CVE-2023-27524,cve/CVE-2023-27524,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,955c2de5ad7ef58a7734550151a9b973691163f3,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-34468,cve/CVE-2023-34468,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,6e42e222cac232e1fd716674613590e1a2cb1ed3,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-39780,cve/CVE-2023-39780,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2557622e710867c1c019f011bf3c575b85e7a165,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-49606,cve/CVE-2023-49606,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,00631e0dc0e1623e6aec719e47187130fb1a9b4a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-54335,cve/CVE-2023-54335,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,11abf0c847f7a49e6d4e7fee61ac25ba1fc483b8,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2024-23897,cve/CVE-2024-23897,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,26bb781dd6b1e5172d41a1d2ce3bd2a14a8f6a11,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2024-24919,cve/CVE-2024-24919,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,30a86b999192a4e71431c082dfccfe201731dc29,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2024-24919,cve/CVE-2024-24919,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,30a86b999192a4e71431c082dfccfe201731dc29,pending,,,,,,,,,,,,,,,,,,,,Check Point identifies the R81.20 Security Gateway build with Jumbo Hotfix Accumulator Take 24 as affected. Confirm the exact software build and Registry coverage before setting the target.
 CVE-2024-5186,cve/CVE-2024-5186,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,80756277e60a658003231c6be95402bd8fb0f4c9,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2024-5196,cve/CVE-2024-5196,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fd619756ef654a956bb1658122c84e24bb370294,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2024-5204,cve/CVE-2024-5204,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,39b110d058d4e9e5c7b40de8d598e406dfd63544,pending,,,,,,,,,,,,,,,,,,,,
@@ -39,7 +39,7 @@ CVE-2024-5229,cve/CVE-2024-5229,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,16bea69
 CVE-2024-5273,cve/CVE-2024-5273,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b76c53dd9091e928789590c2bd3d5d753aeec75a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-11201,cve/CVE-2025-11201,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,132555c8ca04d23d5b88544db9f4bed20511a367,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-24016,cve/CVE-2025-24016,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,e806c2bdea0a7e5ac5d57338ef4f94a82da304b2,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2025-24813,cve/CVE-2025-24813,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fe131f49e1c1aefc696d6772d08af85fc254526f,blocked,,,,,,,,,,,,,,,,,,,,Tomcat Runtime 1.0.1 activated on the published Sphinx 0.10.0 image under isolated fixture authority. One in-scope HTTP/1.1 upload reached the origin with its body unchanged. A separate run refused a benign GET. Release-bound proof signing and hosted Registry publication and exact replay remain pending.
+CVE-2025-24813,cve/CVE-2025-24813,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fe131f49e1c1aefc696d6772d08af85fc254526f,blocked,,,,,,,,,,,,,,,,,,,,Tomcat Runtime 1.0.1 activated on the published Sphinx 0.10.0 image under isolated fixture authority. One in-scope HTTP/1.1 upload reached the origin with its body unchanged. A separate run refused a benign GET. The 0.10.2 standalone proof worker rebuilt the exact ELF. The receiving manifest and signed release proof are pending along with installed activation and Registry readback.
 CVE-2025-28137,cve/CVE-2025-28137,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,f0c6fa7d0cf8f153896b5fe789447ab1335bd230,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-29927,cve/CVE-2025-29927,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,8715b68c102b562bc065367f429b5815650a183c,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-31161,cve/CVE-2025-31161,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,1e1f4456c6adecb77bd4765a75805b5be5e25c69,pending,,,,,,,,,,,,,,,,,,,,
@@ -110,7 +110,7 @@ CVE-2026-123807,cve/CVE-2026-123807,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5a0
 CVE-2026-124020,cve/CVE-2026-124020,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,69e070eeccdde5c2dcd16457e3ea781e5558be23,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-124021,cve/CVE-2026-124021,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,061221397f5086edf1b760d6e2d2b64f8f6ae0b2,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125117,cve/CVE-2026-125117,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2e627cb47907f91f18f6cc4b1c67a8b5952f3f97,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-12569,cve/CVE-2026-12569,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7c4e6403ae8f91dcffef7aad7915360894d385ad,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-12569,cve/CVE-2026-12569,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,7c4e6403ae8f91dcffef7aad7915360894d385ad,pending,,,,,,,,,,,,,,,,,,,,PTC lists Windchill PDMLink 13.1.3.0 as affected. Confirm the installed maintenance level and Registry software identity. Qualify FlexPLM separately before claiming coverage.
 CVE-2026-125838,cve/CVE-2026-125838,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5f09b4bb47e4496304a8f77d0dc68cb13e0e1544,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125839,cve/CVE-2026-125839,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a39f548ef893eea0b96c25f2ecddaf2d664951c9,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125840,cve/CVE-2026-125840,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,3ad54b5c50da2b1e9469de3ffb38fbccbd3d69cd,pending,,,,,,,,,,,,,,,,,,,,
@@ -199,7 +199,7 @@ CVE-2026-41084,cve/CVE-2026-41084,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d0d3d
 CVE-2026-41176,cve/CVE-2026-41176,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,72c4082472257ad78feafe174d53c9701c4baa63,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-41268,cve/CVE-2026-41268,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,55a44eca9db512aac76558d7b65ee4e1e6ae16bf,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-41679,cve/CVE-2026-41679,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,269d8fdd3132969edc21e37a4348c8a69ac90dc8,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-41940,cve/CVE-2026-41940,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,9af47734b18a5937b6d18cd2141043a62644dbe5,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-41940,cve/CVE-2026-41940,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,9af47734b18a5937b6d18cd2141043a62644dbe5,pending,,,,,,,,,,,,,,,,,,,,cPanel identifies affected cPanel and WHM release series. Confirm the exact affected build and Registry software identity. Qualify WP Squared separately before claiming coverage.
 CVE-2026-42016,cve/CVE-2026-42016,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a0b1f06b19a681d4e060b68414c7e6d44680245d,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-42208,cve/CVE-2026-42208,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,acb5bbaba5b9591f45418a474390dc51dadd5c95,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-42252,cve/CVE-2026-42252,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,645aa4b31db6deb679948a63268c269788961fe3,pending,,,,,,,,,,,,,,,,,,,,
