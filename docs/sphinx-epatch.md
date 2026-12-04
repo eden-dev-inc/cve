@@ -107,8 +107,10 @@ model.
 Use the Eden CLI emulator for local behavior tests of compatible HTTP/1.1
 packages. Supply the exact signed `.epatch`, a matching local capture, and
 the trust file and provisioned verifier tools for the approved emulator
-reference. Eden CLI 2.10.2 supports this flow on Linux x86-64. The emulator
-runs without an Eden Service or Registry session.
+reference and exact Patch Contract. Use the CLI build whose embedded
+emulator matches that verifier kit. Eden CLI 2.10.2 supports this flow
+on Linux x86-64. The emulator runs without an Eden Service or Registry
+session.
 
 ```sh
 eden sphinx --emulator --bundle release.epatch capture.http \
