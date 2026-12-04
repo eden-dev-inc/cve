@@ -136,7 +136,7 @@ def check_release(row, status):
 
 
 def check_inventory(path, directories):
-    """Collect advisory statuses and keep release identities distinct across advisories."""
+    """Reserve release evidence for qualified rows and keep release identities distinct."""
     errors = []
     statuses = {}
     seen = set()
@@ -179,9 +179,13 @@ def check_inventory(path, directories):
                         if owner != advisory:
                             release_errors.append(f"{kind} is already recorded for {owner}")
                 errors.extend(f"{advisory}: {error}" for error in release_errors)
-            elif status == "blocked" and not row["qualification_note"]:
-                errors.append(f"{advisory}: blocked row needs a qualification note")
-            elif status not in STATUSES:
+            elif status in {"pending", "blocked"}:
+                populated = [field for field in RELEASE_FIELDS if row[field]]
+                if populated:
+                    errors.append(f"{advisory}: {status} row has release evidence in {', '.join(populated)}")
+                if status == "blocked" and not row["qualification_note"]:
+                    errors.append(f"{advisory}: blocked row needs a qualification note")
+            else:
                 errors.append(f"{advisory}: unknown qualification status {status!r}")
 
     errors.extend(f"{advisory}: missing from the inventory" for advisory in sorted(directories.keys() - seen))

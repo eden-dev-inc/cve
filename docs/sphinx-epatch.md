@@ -215,9 +215,11 @@ Registry readback and replay.
 Use `blocked` for a known missing input and record it in the qualification
 note. If the supported proof profile cannot express the existing guard's
 input observations or effects, record that compatibility gap. Use `pending`
-while release qualification is open. Run
-`python3 scripts/check-epatch-inventory.py` from the repository root. It
-compares all advisory source identities with the pinned Git tree, checks the
-required fields and their formats, and enforces unique package coordinates
-across qualified and published rows and unique Registry version UUIDs wherever
-recorded. Verify signed receipts independently during release.
+while release qualification is open. Keep provisional release details in the
+qualification note or review receipts. Fill the release columns when marking an
+entry `qualified`.
+
+Run `python3 scripts/check-epatch-inventory.py` from the repository root. It
+compares advisory source identities with the pinned Git tree, checks release
+fields and their formats, and enforces unique package coordinates and Registry
+version UUIDs. Verify signed receipts independently during release.
