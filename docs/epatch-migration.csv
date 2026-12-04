@@ -1,7 +1,7 @@
 advisory,source_path,pinned_source_commit,pinned_source_tree_sha,qualification_status,release_source_commit,package_name,package_version,publisher_namespace,registry_version_uuid,patch_api_version,patch_contract_sha256,sphinx_version,transport,sphinx_image_digest,runtime_archive_sha256,artifact_sha256,proof_sha256,build_inputs_sha256,abi_sdk_sha256,epatch_sha256,runtime_activation_receipt_sha256,registry_publish_receipt_sha256,registry_replay_receipt_sha256,qualification_note
 CVE-2014-8361,cve/CVE-2014-8361,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c77a8fcaaab51682a3dd40803e0439c5d7c44563,pending,,,,,,,,,,,,,,,,,,,,D-Link SAP10079 limits the DIR-501 entry to US hardware revision A1. NVD lists the same revision and firmware through 1.01B04. Verify the Registry software identity and matching coverage before setting the target.
-CVE-2015-5468,cve/CVE-2015-5468,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,8e8f61f37722b5aa1d1f2b4bdfcf91da4a584c3f,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2016-10972,cve/CVE-2016-10972,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cf1632bc6fbf18111f76bb727a5ab78a71e301ee,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2015-5468,cve/CVE-2015-5468,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,8e8f61f37722b5aa1d1f2b4bdfcf91da4a584c3f,pending,,,,,,,,,,,,,,,,,,,,The WordPress SVN project wp-ecommerce-shop-styling has an exact tag for 2.5 that matches the affected NVD range. Verify the installed plugin build and Registry software identity.
+CVE-2016-10972,cve/CVE-2016-10972,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cf1632bc6fbf18111f76bb727a5ab78a71e301ee,pending,,,,,,,,,,,,,,,,,,,,tagDiv documents Newspaper parent theme 6.7.1 for WordPress and NVD lists that version as affected. Verify the exact theme package and Registry software identity.
 CVE-2017-5689,cve/CVE-2017-5689,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5171a4c5a1d9762c3cf0dd258745624bb1818012,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2017-7921,cve/CVE-2017-7921,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d8bbd0cb8d98d57ed8d5a05d358112880765f75a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2019-7256,cve/CVE-2019-7256,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,eb6f7f5e6bc7c3bbe48f3796a2268b43a8d1adad,pending,,,,,,,,,,,,,,,,,,,,
@@ -14,7 +14,7 @@ CVE-2021-38540,cve/CVE-2021-38540,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c3e34
 CVE-2021-43798,cve/CVE-2021-43798,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,32428059578d912241867ddf37c6c104b3abc21c,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2021-44228,cve/CVE-2021-44228,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,83c14672a344f5d192f213427f901186fe462cc2,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2022-24288,cve/CVE-2022-24288,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,9ca7f0d4397ee4db1b935c3f0604b3988320e75b,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2022-25486,cve/CVE-2022-25486,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b96e5122fb8668df2f7e23a0b821a95fcc917291,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2022-25486,cve/CVE-2022-25486,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b96e5122fb8668df2f7e23a0b821a95fcc917291,pending,,,,,,,,,,,,,,,,,,,,NVD lists CuppaCMS 1.0. The retained synthetic fixture leaves real CuppaCMS coverage open. Confirm the vendor artifact and Registry software identity.
 CVE-2022-40127,cve/CVE-2022-40127,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ab5bc13731c09ca0b8c8aed4e819c21a0de87167,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-22884,cve/CVE-2023-22884,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c72d7d7eabab2be581b3cee2e3c75b657a745bac,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2023-22894,cve/CVE-2023-22894,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c474bd34ed88e6b3d4992b23324974ce78e0aa60,pending,,,,,,,,,,,,,,,,,,,,Strapi @strapi/strapi 4.5.5 is an affected candidate. The recorded synthetic fixture did not exercise Strapi's public API. Confirm the exact Registry software record and qualify coverage of the affected API.
@@ -40,7 +40,7 @@ CVE-2024-5273,cve/CVE-2024-5273,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b76c53d
 CVE-2025-11201,cve/CVE-2025-11201,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,132555c8ca04d23d5b88544db9f4bed20511a367,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-24016,cve/CVE-2025-24016,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,e806c2bdea0a7e5ac5d57338ef4f94a82da304b2,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-24813,cve/CVE-2025-24813,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fe131f49e1c1aefc696d6772d08af85fc254526f,blocked,,,,,,,,,,,,,,,,,,,,Tomcat Runtime 1.0.1 activated on the published Sphinx 0.10.0 image under isolated fixture authority. One in-scope HTTP/1.1 upload reached the origin with its body unchanged. A separate run refused a benign GET. The 0.10.2 standalone proof worker rebuilt the exact ELF. The receiving manifest and signed release proof are pending along with installed activation and Registry readback.
-CVE-2025-28137,cve/CVE-2025-28137,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,f0c6fa7d0cf8f153896b5fe789447ab1335bd230,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2025-28137,cve/CVE-2025-28137,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,f0c6fa7d0cf8f153896b5fe789447ab1335bd230,blocked,,,,,,,,,,,,,,,,,,,,NVD scopes firmware 4.1.2cu.5182_B20201026 to the TOTOLINK A810R model. The retained login fixture leaves the affected notice configuration path unqualified.
 CVE-2025-29927,cve/CVE-2025-29927,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,8715b68c102b562bc065367f429b5815650a183c,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-31161,cve/CVE-2025-31161,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,1e1f4456c6adecb77bd4765a75805b5be5e25c69,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-32432,cve/CVE-2025-32432,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cf6c044a29c5e96441ce44635b6c8dd7dcbe48b4,pending,,,,,,,,,,,,,,,,,,,,
@@ -48,7 +48,7 @@ CVE-2025-43867,cve/CVE-2025-43867,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,e99cd
 CVE-2025-43874,cve/CVE-2025-43874,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,18d011c4bccea54d9be37a91955526ba878c8273,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-60021,cve/CVE-2025-60021,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d42fca761f7de144151526dfb9fed32a386b2164,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2025-61624,cve/CVE-2025-61624,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,ca86902b1f3158e0b2797103cd411f015ac036a8,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2025-69985,cve/CVE-2025-69985,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,522f51a89dfecfb7cf91cb58011dd866cb7fd06f,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2025-69985,cve/CVE-2025-69985,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,522f51a89dfecfb7cf91cb58011dd866cb7fd06f,pending,,,,,,,,,,,,,,,,,,,,The CNA includes FUXA 1.2.8. The vendor publishes @frangoteam/fuxa 1.2.8 and the matching Git release identifies server build 1.2.8-2638. Confirm the installed distribution and exact Registry target.
 CVE-2025-8110,cve/CVE-2025-8110,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5ca57e70c82d8b1e3994eb16fa005c9d550a5c66,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-0300,cve/CVE-2026-0300,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,d4a59ada65f9e8b84046ccefd611edddbc92ee5c,blocked,,,,,,,,,,,,,,,,,,,,Palo Alto lists User-ID Authentication Portal as affected. The current lab bundle describes GlobalProtect. Confirm the exact target and defensive coverage before signing.
 CVE-2026-0322,cve/CVE-2026-0322,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,0be809fb0308abada42cd4a135bf7acdf3e8fc1b,pending,,,,,,,,,,,,,,,,,,,,
@@ -117,7 +117,7 @@ CVE-2026-125840,cve/CVE-2026-125840,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,3ad
 CVE-2026-125841,cve/CVE-2026-125841,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5859c5733e089df3dcf5dea6dd74def3f16b6285,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125842,cve/CVE-2026-125842,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2d8f7dceac984126f41999f04c76698149df1dda,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-125843,cve/CVE-2026-125843,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,26b13102bf2b6c7df0b6217e811533d4a0283bc6,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-126082,cve/CVE-2026-126082,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cdc2428d511625433e2b6d1a5512061fee247e09,blocked,,,,,,,,,,,,,,,,,,,,The CNA rejected this duplicate and identifies CVE-2026-122006 as the replacement. The replacement is outside the pinned catalogue and needs its own affected-target and proof evidence.
+CVE-2026-126082,cve/CVE-2026-126082,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,cdc2428d511625433e2b6d1a5512061fee247e09,blocked,,,,,,,,,,,,,,,,,,,,The CNA rejected this duplicate and points to published CVE-2026-122006 for Rails Active Storage. The replacement needs separate source and proof evidence plus an exact target.
 CVE-2026-126147,cve/CVE-2026-126147,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,1c80e0a23c4d20645e11a3b59f0d5aca18ac1c6a,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-126150,cve/CVE-2026-126150,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,154baec95b2af7c7a59460219a7ca7243d0aee32,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-126155,cve/CVE-2026-126155,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c4feff11f676d69e2280c2548e8f2253a03c0b18,pending,,,,,,,,,,,,,,,,,,,,
@@ -188,7 +188,7 @@ CVE-2026-34908,cve/CVE-2026-34908,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,54bc7
 CVE-2026-34909,cve/CVE-2026-34909,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2af791fd84b4b07745503b1444a48018541d7815,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-34910,cve/CVE-2026-34910,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,5c4277d6ffc0f3cf491bedef83803e26d9bf46e5,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-35223,cve/CVE-2026-35223,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,4b8d5ae5f164e622a2f27aac999ce781a4096e7a,pending,,,,,,,,,,,,,,,,,,,,
-CVE-2026-36356,cve/CVE-2026-36356,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,205a4518a9d9a8051e9cbcf1d8ed2d1c84b8000f,pending,,,,,,,,,,,,,,,,,,,,
+CVE-2026-36356,cve/CVE-2026-36356,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,205a4518a9d9a8051e9cbcf1d8ed2d1c84b8000f,pending,,,,,,,,,,,,,,,,,,,,The CNA identifies MeiG Smart FORGE_SLT711 firmware MDM9607.LE.1.0-00110-STD.PROD-1. Use the vendor model reference CPE-SLT711 for lookup and confirm the exact installed build and Registry identity.
 CVE-2026-3844,cve/CVE-2026-3844,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,b9475db9d3b21f898c9fbdf56db0b74a6be65118,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-39813,cve/CVE-2026-39813,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,c3c104c09c1d1b1e922ad2cf1d79996bbad78dde,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-39987,cve/CVE-2026-39987,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,fe8fabc81665886cdb795bb0df7ef24f25a612b8,pending,,,,,,,,,,,,,,,,,,,,
@@ -298,4 +298,4 @@ CVE-2026-97229,cve/CVE-2026-97229,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,2cb7c
 CVE-2026-9767,cve/CVE-2026-9767,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,1ad09170b41231030a63224e94bbbd33fba639af,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-9852,cve/CVE-2026-9852,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,044a5dd4243c2cb954b0eea03a8f3ecd9063ae68,pending,,,,,,,,,,,,,,,,,,,,
 CVE-2026-9859,cve/CVE-2026-9859,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,095bcce8b81d5dab84031ae83a033fd0e8c9d9c2,pending,,,,,,,,,,,,,,,,,,,,
-GHSA-34m4-m9fh-gqp5,cve/GHSA-34m4-m9fh-gqp5,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a98aa562426cf14c795288115998f795b6d8fbfa,blocked,,,,,,,,,,,,,,,,,,,,The published Ruby advisory carries a GHSA identifier and has no assigned CVE. The current Registry catalogue requires a CVE record for an affected-software target.
+GHSA-34m4-m9fh-gqp5,cve/GHSA-34m4-m9fh-gqp5,62797e6726bdf2deeb73c74a8d9e3abb21c74e27,a98aa562426cf14c795288115998f795b6d8fbfa,blocked,,,,,,,,,,,,,,,,,,,,MITRE published CVE-2026-132825 and explicitly cites this Ruby advisory. Preserve the pinned GHSA source identity and verify Ruby software and CVE coverage in the Registry for the exact qualified version.
