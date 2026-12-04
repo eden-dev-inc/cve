@@ -13,6 +13,18 @@ source-level theorems before assembling release inputs.
 The [Tomcat Proof V1 inputs](../cve/CVE-2025-24813/http-request-filter/epatch/README.md)
 rebuild the exact defensive ELF from the public SDK.
 
+For Sphinx 0.10.2, pin the signed Eden CLI 2.10.6 release and its matching
+signed Patch Contract when qualifying a new catalogue bundle. Keep Patch API
+1.0.0 and the Native HTTP Proof V1 profile.
+
+Rebuild the reviewed catalogue ELF with [`proof/check-abi.sh`](../proof/check-abi.sh)
+and the advisory's [recorded pins](../proof/abi-candidates.json). The CLI's
+`eden patch build --compile` command checks source compilation with the public
+SDK's unsigned producer. That producer uses its own source path, crate name,
+and symbol settings, so its ELF can have a different digest. Use the exact ELF
+bound by the signed proof and Runtime TAR when preparing and replaying the
+release bundle.
+
 Choose an advisory from the [migration inventory](epatch-migration.csv). Each
 row identifies the original source directory by Git commit and tree SHA. Record
 the new release source commit separately after reviewing the migrated package.
