@@ -296,9 +296,9 @@ def stage_replay(advisory, ledger, args, record):
     if (destination / "local" / "release.epatch").read_bytes() != Path(record["epatch"]).read_bytes():
         return {"status": "error", "error": "replayed bundle differs from the packed bytes"}
     return {"status": "ok",
-            "fields": {"runtime_activation_receipt_sha256": receipt}
-            if args.activation_receipt else {},
-            "receipt": receipt}
+            "fields": {"runtime_activation_receipt_sha256": receipt},
+            "receipt": receipt,
+            "evidence": "offline bundle replay receipt"}
 
 
 def stage_qualify(advisory, ledger, args, reports):
@@ -312,8 +312,8 @@ def stage_qualify(advisory, ledger, args, reports):
                       or reports.get("replay", {}).get("blocked"))
     if missing_inputs:
         return {"blocked": True, "missing": missing_inputs}
-    if args.activation_receipt and not row["runtime_activation_receipt_sha256"]:
-        return {"status": "error", "error": "--activation-receipt given but no replay receipt recorded"}
+    if not row["runtime_activation_receipt_sha256"]:
+        return {"status": "error", "error": "no offline replay receipt recorded"}
     if args.release_commit:
         row["release_source_commit"] = args.release_commit
     row["patch_contract_sha256"] = args.contract_sha256
@@ -432,8 +432,6 @@ def main():
                         help="Public SDK archive for artifact rebuilds")
     parser.add_argument("--lean-bin", type=Path, help="Directory with pinned lean and leanchecker")
     parser.add_argument("--release-commit", help="Release source commit recorded in the ledger")
-    parser.add_argument("--activation-receipt", action="store_true",
-                        help="Treat the offline replay receipt as the activation evidence")
     parser.add_argument("--patch-api-version", default="1.0.0")
     parser.add_argument("--sphinx-version", default="0.10.2")
     parser.add_argument("--sphinx-image-digest", required=True,

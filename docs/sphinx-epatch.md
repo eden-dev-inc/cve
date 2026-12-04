@@ -185,16 +185,24 @@ report records missing or refused inputs, verified package digests, receipt
 locations and replay times. A nonzero exit indicates at least one entry
 needs attention. Successful local replay leaves the inventory unchanged.
 
-### Record installed qualification before catalogue publication
+### Record catalogue qualification before publication
 
-For the catalogue's `qualified` state, import the independently verified
-Runtime TAR on the intended Sphinx release, record operator approval and
-activate it on a compatible route. Record the effective revision and the
-image and process identities with the activation receipt. Capture the exact
-release source, package and namespace, Patch API, Patch Contract, Sphinx
-version, image digest and transport in the inventory. Record the digests of
-the Runtime TAR, ELF, proof, build inputs, SDK, `.epatch` and activation
-receipt. The Registry fields are filled in after publication.
+For the catalogue's `qualified` state, verify each signed release offline:
+the bundle replay under the independently approved trust configuration
+checks the authorized theorem and rebuilds the exact ELF with no running
+Sphinx instance. Record that replay receipt digest in
+`runtime_activation_receipt_sha256`. Capture the exact release source,
+package and namespace, Patch API, Patch Contract, Sphinx version, image
+digest and transport in the inventory, with the digests of the Runtime TAR,
+ELF, proof, build inputs, SDK, `.epatch` and replay receipt. The Registry
+fields are filled in after publication.
+
+Installed activation remains available as optional behavioral evidence:
+import the verified Runtime TAR on the intended pinned Sphinx release
+image, record operator approval, activate it on a compatible route, and
+record the activation receipt and image identity in the qualification
+note. Publication of a qualified row is not gated on installed
+activation.
 
 ## 3. Publish as Eden Development Inc.
 
