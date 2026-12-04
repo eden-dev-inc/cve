@@ -44,7 +44,7 @@ PROOFS = ROOT / "scripts/check-lean-proofs.py"
 INVENTORY_CHECK = ROOT / "scripts/check-epatch-inventory.py"
 
 SIGNED_INPUTS = ("runtime.tar", "proof.json", "build-inputs.tar", "bundle.json")
-EPATCH_LAYOUT = "epatch"
+EPATCH_LAYOUT = "http-request-filter/epatch"
 
 
 def sha256_file(path):
@@ -73,12 +73,17 @@ def write_inventory(fieldnames, rows):
     os.replace(temporary, INVENTORY)
 
 
-def run(command, allow_fail=False):
-    """Run a repository script or the CLI, returning (exit code, output)."""
+def run(command, allow_fail=False, limit=None):
+    """Run a repository script or the CLI, returning (exit code, output).
+
+    `limit` bounds only the diagnostic tail; JSON-parsed outputs pass
+    limit=None so large manifests are never sliced mid-structure.
+    """
     result = subprocess.run([str(part) for part in command], capture_output=True, text=True)
     if result.returncode and not allow_fail:
-        return result.returncode, result.stderr.strip()[-800:]
-    return result.returncode, (result.stdout or result.stderr).strip()[-800:]
+        return result.returncode, result.stderr.strip()[-limit:] if limit else result.stderr.strip()
+    output = (result.stdout or result.stderr).strip()
+    return result.returncode, output[-limit:] if limit else output
 
 
 def advisory_identifiers():
@@ -154,20 +159,33 @@ def stage_source(advisory, ledger, args):
     """The row's pinned source inputs match the manifest identity."""
     row = ledger.by_advisory[advisory]
     _, manifest = run([sys.executable, INVENTORY_CHECK, "--source-manifest"])
-    entries = {r["advisory"]: r for r in json.loads(manifest)["advisories"]}
+    parsed = json.loads(manifest)
+    entries = {r["advisory"]: r for r in parsed["advisories"]}
     if advisory not in entries:
         return {"status": "error", "error": f"{advisory} missing from the source manifest"}
     entry = entries[advisory]
-    if entry["source_path"] != row["source_path"]:
-        return {"status": "error", "error": f"{advisory} source path drifted from the ledger"}
+    if entry["source_tree"] != row["pinned_source_tree_sha"]:
+        return {"status": "error",
+                "error": f"{advisory} source tree drifted from the ledger"}
+    if entry["qualification_status"] != row["qualification_status"]:
+        return {"status": "error",
+                "error": f"{advisory} status drifted from the ledger"}
+    expected = {f"{row['source_path']}/http-request-filter/{name}" for name in
+                ("Cargo.toml", "patch.toml", "src/lib.rs")}
+    actual = {item["path"] for item in entry["legacy_source_inputs"]}
+    if not expected <= actual:
+        return {"status": "error",
+                "error": f"{advisory} legacy source inputs incomplete: {sorted(expected - actual)}"}
     return {"status": "ok", "fields": {}}
 
 
 def stage_proofs(advisory, ledger, args):
     """Replay the advisory's Lean decision or effect proof."""
-    command = [sys.executable, PROOFS, "--advisory", advisory]
-    if args.lean_bin:
-        command.extend(["--lean-bin", args.lean_bin])
+    if not args.lean_bin:
+        return {"blocked": True,
+                "missing": ["--lean-bin <pinned Lean toolchain (lean 4.36.0-rc2, leanchecker)"]}
+    command = [sys.executable, PROOFS, "--advisory", advisory,
+               "--lean-bin", args.lean_bin]
     code, output = run(command)
     if code:
         return {"status": "error", "error": f"Lean proof replay refused: {output}"}
@@ -181,7 +199,8 @@ def stage_artifact(advisory, ledger, args):
     if not rebuild.is_file():
         return {"status": "absent", "note": "no Proof V1 build layout for this entry"}
     if not args.sdk_archive:
-        return {"status": "error", "error": "--sdk-archive required to rebuild the artifact"}
+        return {"blocked": True,
+                "missing": ["--sdk-archive <verified public SDK 1.0.0 archive>"]}
     outputs = Path(mkdtemp(prefix=f"finalize-{advisory}-"))
     artifact = outputs / "patch.bin"
     code, output = run(["bash", rebuild, args.sdk_archive, artifact])
@@ -221,12 +240,21 @@ def stage_inputs(advisory, ledger, args):
     return {"status": "ok", "fields": fields}
 
 
-def stage_pack(advisory, ledger, args):
+def stage_pack(advisory, ledger, args, inputs=None):
     """Pack the exact archive with the CLI and match the ledger digest."""
     row = ledger.by_advisory[advisory]
     directory = Path(args.signed_inputs) / advisory
+    if inputs and inputs.get("blocked"):
+        return {"blocked": True, "missing": inputs.get("missing", [])}
+    eden = Path(args.eden)
+    if not (eden.is_file() and os.access(eden, os.X_OK)):
+        import shutil
+        resolved = shutil.which(str(eden))
+        if not resolved:
+            return {"blocked": True, "missing": [f"--eden <released Eden CLI 2.10.6> ({eden} not found)"]}
+        eden = Path(resolved)
     output = Path(args.output) / f"{advisory}.epatch"
-    command = [args.eden, "patch", "bundle", "pack", directory / "runtime.tar",
+    command = [eden, "patch", "bundle", "pack", directory / "runtime.tar",
                "--proof-public-key", args.proof_public_key,
                "--contract-sha256", args.contract_sha256,
                "--proof", directory / "proof.json",
@@ -249,6 +277,9 @@ def stage_pack(advisory, ledger, args):
 def stage_replay(advisory, ledger, args, record):
     """Offline replay with the independent trust file."""
     row = ledger.by_advisory[advisory]
+    if not record or record.get("status") != "ok" or not record.get("epatch"):
+        return {"blocked": True,
+                "missing": ["packed release.epatch (waiting on an earlier stage)"]}
     trust = Path(args.replay_trust_dir) / advisory / "trust.json"
     if not trust.is_file():
         return {"blocked": True, "missing": [str(trust)]}
@@ -334,7 +365,8 @@ def finalize(advisory, ledger, args, publish=False):
     stages = {}
     order = ("source", "proofs", "artifact", "inputs", "pack", "replay")
     runners = {"source": stage_source, "proofs": stage_proofs, "artifact": stage_artifact,
-               "inputs": stage_inputs, "pack": stage_pack,
+               "inputs": stage_inputs,
+               "pack": lambda a, l, s: stage_pack(a, l, s, stages.get("inputs", {})),
                "replay": lambda a, l, s: stage_replay(a, l, s, stages.get("pack", {}))}
     for stage in order:
         try:
