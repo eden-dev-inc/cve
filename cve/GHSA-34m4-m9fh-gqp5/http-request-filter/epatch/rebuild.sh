@@ -25,11 +25,11 @@ check_pin() {
 compiler=$(rustup which --toolchain 1.93.1 rustc)
 toolchain=$(dirname -- "$(dirname -- "$compiler")")
 check_pin dd28ea1a8065e3a477997e16b16abacfd2e166b2b57da2c1fca69b89e576e713 "$sdk_archive"
-check_pin 4d660e5d32c15086ae2cb44600f2605fc5ee743c16c877cd615f744e93bade0e \
-    "$source_dir/proof/ruby2shell_guard_v1.rs"
+check_pin ea04e2a1d8aedc234854933da6aecf58940bbf2e39f5dc31c9c62d5b91afb5bd \
+    "$source_dir/proof/ghsa_guard_v1.rs"
 check_pin bd1875234c27f9f0c9f9c700ade69f7e83d25e368f38407d32b4b0e2cbc2426d "$compiler"
 
-scratch=$(mktemp -d "${TMPDIR:-/tmp}/eden-ruby2shell-proof-v1.XXXXXXXX")
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/eden-ghsa-proof-v1.XXXXXXXX")
 staged_artifact=
 cleanup() {
     rm -rf -- "$scratch"
@@ -44,7 +44,7 @@ env -u TMPDIR bash --noprofile --norc "$sdk/build-pinned-sdk.sh"
 check_pin "$(cat -- "$source_dir/proof/abi-sdk-v1.sha256")" \
     "$sdk/libeden_gateway_remediation.rlib"
 
-cp -- "$source_dir/proof/ruby2shell_guard_v1.rs" "$scratch/guard.rs"
+cp -- "$source_dir/proof/ghsa_guard_v1.rs" "$scratch/guard.rs"
 bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL \
     --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 \
     --ro-bind-try /etc/alternatives /etc/alternatives \
@@ -53,13 +53,13 @@ bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL \
     --dev /dev --proc /proc --tmpfs /tmp --clearenv --setenv PATH /usr/bin \
     --setenv LC_ALL C --setenv TMPDIR /tmp \
     /tools/rust/bin/rustc --edition=2024 --target=x86_64-unknown-linux-gnu \
-      --crate-type=cdylib --crate-name=ruby2shell_case_conversion_overflow_guard \
+      --crate-type=cdylib --crate-name=ghsa_34m4_m9fh_gqp5 \
       -C opt-level=3 -C panic=abort -C strip=symbols -C lto=fat -C codegen-units=1 \
       -C force-unwind-tables=no -C link-arg=-nostartfiles \
       --extern eden_gateway_remediation=libeden_gateway_remediation.rlib guard.rs -o patch.bin
 
 check_pin 89c4dd73ca80b5c229e72e7ce3d6b7f31bd706b7a2a7c9694dc986691dd808e1 "$scratch/patch.bin"
-staged_artifact=$(mktemp "$output_dir/.eden-ruby2shell-artifact.XXXXXXXX")
+staged_artifact=$(mktemp "$output_dir/.eden-ghsa-artifact.XXXXXXXX")
 cp -- "$scratch/patch.bin" "$staged_artifact"
 ln -T -- "$staged_artifact" "$artifact"
 sha256sum -- "$artifact"
