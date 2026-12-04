@@ -36,18 +36,21 @@ advisory. The manifest identifies the original authoring inputs and retains
 each ledger status. SDK, proof and release identities come from the signed
 qualification described below.
 
-Use a Runtime TAR already qualified for the exact V1 ABI and ELF, its signed
-`proof.json`, and the corresponding Lean solution export. For Sphinx 0.10.0
-and 0.10.2, select Patch API 1.0.0 and HTTP/1.1. Pin the signed Patch Contract,
-CLI and replay kit for the exact Sphinx release before qualifying a package.
-The signed member inventory covers the raw `proof/solution-leanexport-v3.1.0.ndjson`
-or the compressed pair `proof/solution-leanexport-v3.1.0.ndjson.gz` and
-`proof/solution-leanexport-v3.1.0.gzip.json`. It also covers
-`proof/abi-sdk-v1.sha256` in `build-inputs`. The SDK pin contains exactly 64
-lowercase hexadecimal characters followed by one line feed. Use the digest
-from the independent kit for the release's ABI and theorem profile. Use the
-canonical build-input layout supplied with the qualification handoff, with
-only redistributable patch sources, Lean inputs and build files.
+Use a Runtime TAR already qualified for the exact V1 ABI and ELF and its
+signed `proof.json`. For Sphinx 0.10.0 and 0.10.2, select Patch API 1.0.0 and
+HTTP/1.1. Pin the signed Patch Contract, CLI and replay kit for the exact
+Sphinx release. Use the build-input layout for the signed proof profile.
+
+- The fixed Tomcat profile uses the approved source closure, Lean solution
+  export, `proof/abi-sdk-v1.sha256` and build files. The signed member
+  inventory covers the raw `proof/solution-leanexport-v3.1.0.ndjson` or the
+  compressed pair `proof/solution-leanexport-v3.1.0.ndjson.gz` and
+  `proof/solution-leanexport-v3.1.0.gzip.json`. The SDK pin contains exactly
+  64 lowercase hexadecimal characters followed by one line feed.
+- The authored HTTP/1.1 profile takes a canonical `build-inputs.tar` with
+  exactly one file, `proof/authored-http1.frame`. Use the receiving verifier's
+  exact framed Rust source and paired native and I/O proof terms. Keep the
+  approved publisher source archive and its statement as detached attachments.
 
 The Runtime manifest, proof and bundle statement must agree on the release
 version and `org/<organization UUID>` namespace. For this public catalogue the
@@ -180,10 +183,12 @@ Replay and qualify the resulting packages before Registry publication.
 
 ## 3. Publish as Eden Development Inc.
 
-Eden CLI 2.10.2 supports `--contract-sha256` on both `eden patch publish`
-and `eden patch pull`. Check both commands with `--help` and verify that the
-Registry accepts the same signed Patch Contract before enrolling a terminal
-or publishing.
+Use the CLI version pinned by the release. Check that the Registry accepts
+the signed Patch Contract and proof profile before publishing. In CLI 2.10.6,
+the multipart upload check applies the legacy archive layout above 2 MiB.
+An authored build-input TAR above that size can pass local packing and fail
+publication. Keep the verified package and its exact proof bytes for a
+publisher path that supports the authored upload size.
 
 Approve the terminal in your browser and select **Eden Development Inc.**
 Confirm the expected organization UUID and namespace. You can reuse this
@@ -197,10 +202,11 @@ eden patch whoami --public
 
 Set `SOURCE_COMMIT_URL` to the full GitHub commit URL for the exact
 redistributable patch source. Set `PACKAGE_NAME` to the Runtime manifest's
-name. Use the approved public archive as `publisher-source.tar`. Its SHA-256
-and the source commit must match `proof/source-closure.json` in the build
-inputs. Create the detached publisher statement with the CLI if a matching
-statement was not supplied.
+name. Use the approved public archive as `publisher-source.tar` and bind it
+to the Runtime and commit in the detached publisher statement. For the fixed
+Tomcat profile, the archive digest and commit must also match
+`proof/source-closure.json` in the build inputs. Create the detached publisher
+statement with the CLI if a matching statement was not supplied.
 
 ```sh
 eden patch sign runtime.tar --source publisher-source.tar \
