@@ -6,6 +6,12 @@ binds the exact bytes. The patch-only profile uses a separately distributed
 compiled ABI SDK. Replay needs only the patch bundle and the trusted kit.
 Eden implementation source and protected application source stay private.
 
+Build, assemble and replay a patch on a Linux x86-64 GNU host with the released
+Eden CLI and the matching standalone proof tools. Those steps need no running
+Sphinx instance. The release signer remains the authority for the proof and
+bundle statement. Installed activation is a separate catalogue qualification
+step for the image that will run the patch.
+
 ## 1. Select a patch and pin the release contract
 
 The [catalogue Lean proofs](../proof/README.md) explain how to replay the
@@ -17,13 +23,18 @@ For Sphinx 0.10.2, pin the signed Eden CLI 2.10.6 release and its matching
 signed Patch Contract when qualifying a new catalogue bundle. Keep Patch API
 1.0.0 and the Native HTTP Proof V1 profile.
 
-Rebuild the reviewed catalogue ELF with [`proof/check-abi.sh`](../proof/check-abi.sh)
-and the advisory's [recorded pins](../proof/abi-candidates.json). The CLI's
-`eden patch build --compile` command checks source compilation with the public
-SDK's unsigned producer. That producer uses its own source path, crate name,
-and symbol settings, so its ELF can have a different digest. Use the exact ELF
-bound by the signed proof and Runtime TAR when preparing and replaying the
-release bundle.
+Use the CLI and public SDK to compile an SDK project. For a new project,
+`eden patch init ./my-patch` initializes the pinned SDK and a starter.
+
+```sh
+eden patch build ./my-patch --compile
+```
+
+This produces an unsigned ELF using the SDK producer's source path, crate
+name and symbol settings. Rebuild an existing pinned catalogue artifact
+with [`proof/check-abi.sh`](../proof/check-abi.sh) and its
+[recorded pins](../proof/abi-candidates.json). Use the exact ELF bound by
+the signed proof and Runtime TAR for release.
 
 Choose an advisory from the [migration inventory](epatch-migration.csv). Each
 row identifies the original source directory by Git commit and tree SHA. Record
@@ -36,10 +47,12 @@ advisory. The manifest identifies the original authoring inputs and retains
 each ledger status. SDK, proof and release identities come from the signed
 qualification described below.
 
-Use a Runtime TAR already qualified for the exact V1 ABI and ELF and its
-signed `proof.json`. For Sphinx 0.10.0 and 0.10.2, select Patch API 1.0.0 and
-HTTP/1.1. Pin the signed Patch Contract, CLI and replay kit for the exact
-Sphinx release. Use the build-input layout for the signed proof profile.
+Obtain the canonical Runtime TAR and signed `proof.json` from the authorized
+proof issuer for the exact V1 ABI, ELF and Patch Contract. The compile
+command produces an ELF. The issuer must still check its proof and sign the
+release evidence. For Sphinx 0.10.0 and 0.10.2, select Patch API 1.0.0 and
+HTTP/1.1. Pin the signed Patch Contract, CLI and replay kit for the intended
+release and use the build-input layout for the proof profile.
 
 - The fixed Tomcat profile uses the approved source closure, Lean solution
   export, `proof/abi-sdk-v1.sha256` and build files. The signed member
@@ -89,7 +102,7 @@ supports schema 1 descriptors and refuses the supervisor descriptor. Local
 replay uses the selected proof kit and needs no Registry login or running
 Eden Service.
 
-## 2. Assemble and replay the release
+## 2. Assemble and replay signed inputs locally
 
 Use the exact `build-inputs.tar` and signed `bundle.json` supplied by the
 proof authority. If you received a build-input directory, use the CLI to
@@ -146,40 +159,42 @@ The capture stays on the machine. Use a new output directory. The receipt
 at `verified-capture/receipt.json` records proof and ABI results and the
 observed decisions for that capture.
 
-### Record installed admission for release
+### Run the catalogue in batches
 
-Sphinx applies its own Runtime admission checks to the original Runtime TAR.
-On the installed image, verify the package, import it, record operator
-approval and activate it on a compatible route. Record the effective revision
-and the unchanged image and process identities with that activation receipt.
-
-Set the inventory row to `qualified` once the exact signed bundle has passed
-replay and installed admission. Record the release source commit, package
-name and version, publisher namespace, Patch API, Patch Contract, Sphinx
-version, image digest and transport. Record the SHA-256 digests of the
-Runtime TAR, ELF, proof, build inputs, SDK, `.epatch` and activation receipt.
-The Registry version and its two receipt digests can be filled in after publication.
-
-### Assemble a batch with the catalogue packer
-
-For a group of signed inputs, put `runtime.tar`, `proof.json`,
-`build-inputs.tar` and `bundle.json` under `qualified/<ADVISORY>/`.
-Run the catalogue packer with the independently trusted proof key and
-Contract pin shared by that group.
+Put `runtime.tar`, `proof.json`, `build-inputs.tar` and `bundle.json` under
+`signed-inputs/<ADVISORY>/`.
+Provision the independent verifier configuration at
+`replay-trust/<ADVISORY>/trust.json`. Relative tool paths in a trust file
+are relative to that file, so keep the verifier configuration beside its
+approved tool and policy files. Use a separate run for each Contract and
+proof-authority key.
 
 ```sh
-python3 scripts/pack-epatch-catalogue.py --inputs qualified --output packages \
+python3 scripts/pack-epatch-catalogue.py --inputs signed-inputs --output packages \
   --proof-public-key proof-public-key.der \
-  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256"
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
+  --replay-trust-dir replay-trust --advisory CVE-2025-24813
 ```
 
-Use `--advisory` repeatedly to process a reviewed group in that order.
-The packer uses the released CLI to verify signatures, checks the signed
-Runtime advisory against the inventory, and writes one local `.epatch`
-per accepted entry. Repeating the command preserves identical outputs and
-refuses different bytes at an existing path. Its JSON report identifies
-missing or refused entries and its exit status is nonzero if any remain.
-Replay and qualify the resulting packages before Registry publication.
+Repeat `--advisory` for a reviewed group, or omit it to attempt every
+catalogue entry. Omit `--replay-trust-dir` for signature-checked packing
+alone. The script checks each signed Runtime advisory against the inventory,
+preserves identical packages on reruns and refuses different bytes at an
+existing path. Each replay run creates a new receipt directory. The JSON
+report records missing or refused inputs, verified package digests, receipt
+locations and replay times. A nonzero exit indicates at least one entry
+needs attention. Successful local replay leaves the inventory unchanged.
+
+### Record installed qualification before catalogue publication
+
+For the catalogue's `qualified` state, import the independently verified
+Runtime TAR on the intended Sphinx release, record operator approval and
+activate it on a compatible route. Record the effective revision and the
+image and process identities with the activation receipt. Capture the exact
+release source, package and namespace, Patch API, Patch Contract, Sphinx
+version, image digest and transport in the inventory. Record the digests of
+the Runtime TAR, ELF, proof, build inputs, SDK, `.epatch` and activation
+receipt. The Registry fields are filled in after publication.
 
 ## 3. Publish as Eden Development Inc.
 
@@ -226,18 +241,42 @@ release is absent, retry with the same inputs and arguments. Stop on a digest
 conflict. Changed package bytes or source require a new version and matching
 qualification.
 
+To use the script for a reviewed public batch, add `targets.json`,
+`publisher-statement.json` and `publisher-source.tar` to each signed-input
+directory and verify each selected inventory row is `qualified`. Review the
+source and coverage files and complete browser approval for Eden Development Inc.
+
+```sh
+python3 scripts/pack-epatch-catalogue.py --inputs signed-inputs --output packages \
+  --proof-public-key proof-public-key.der \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
+  --replay-trust-dir replay-trust --publish --advisory CVE-2025-24813
+```
+
+Repeat `--advisory` for each approved release. The script publishes
+sequentially, stops on the first refusal, and keeps each upload response
+before reading back its immutable version.
+After an interruption, retry with the same inputs and options. Check a saved
+upload response before deciding whether any earlier advisory needs another
+attempt.
+
 ## 4. Verify the Registry copy and record the release
 
 Set `REGISTRY_VERSION_UUID` to `release.version_id` in the publication response.
-The CLI downloads the exact signed bundle, checks its proof and rebuilds the
-ELF in one operation.
+Pull the signed bundle by its immutable UUID, compare it to the original,
+then replay the downloaded bytes using the appropriate standalone verifier.
+The batch publication command does these steps and records the elapsed time.
 
 ```sh
 eden patch pull "$REGISTRY_VERSION_UUID" --bundle \
   --proof-public-key proof-public-key.der \
   --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
-  --verify replay-kit/trust.json --output verified-registry
-cmp release.epatch verified-registry/release.epatch
+  --output registry.epatch
+cmp release.epatch registry.epatch
+eden patch bundle replay registry.epatch \
+  --proof-public-key proof-public-key.der \
+  --contract-sha256 "$EDEN_PATCH_CONTRACT_SHA256" \
+  --trust replay-kit/trust.json --output verified-registry
 ```
 
 Check the publication response's organization attribution and countersignature
