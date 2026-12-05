@@ -16,3 +16,8 @@ jobs:
           persist-credentials: false
       - name: Check changed bundles
         run: python3 scripts/check-bundles.py --base HEAD^1
+      - name: Check signed patch migration inventory
+        run: |
+          source_commit=$(python3 scripts/check-epatch-inventory.py --source-commit)
+          git fetch --no-tags --depth=1 origin "$source_commit"
+          python3 scripts/check-epatch-inventory.py
