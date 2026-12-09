@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""Exercise catalogue publication bookkeeping without invoking the CLI or Registry."""
+
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from csv import DictWriter
+from hashlib import sha256
+import importlib.util
+from io import BytesIO, StringIO
+import json
+from pathlib import Path
+import tarfile
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from epatch_inventory_identity import inventory_row_sha256
+
+
+def load_script(name):
+    """Load an existing script entry point without running its main routine."""
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+FINALIZER = load_script("finalize-epatch-catalogue")
+PACKER = load_script("pack-epatch-catalogue")
+
+ADVISORY = "CVE-2099-1000"
+OTHER = "CVE-2099-1001"
+VERSION = "2035400f-c70f-4756-b36f-dffc8bbb46d3"
+ARCHIVE = b"inert defensive catalogue package stand-in\n"
+
+
+class CataloguePublicationTest(unittest.TestCase):
+    def setUp(self):
+        scratch = self.enterContext(TemporaryDirectory())
+        self.output = Path(scratch)
+        self.destination = self.output / "replay-current" / ADVISORY
+        self.receipt = self.destination / "registry-publish.json"
+        self.registry_replay = self.destination / "registry-replay"
+        self.registry_replay.mkdir(parents=True)
+
+        self.archive_digest = sha256(ARCHIVE).hexdigest()
+        self.archive = self.output / f"{ADVISORY}.epatch"
+        self.archive.write_bytes(ARCHIVE)
+        (self.destination / "registry.epatch").write_bytes(ARCHIVE)
+        (self.registry_replay / "release.epatch").write_bytes(ARCHIVE)
+        self.receipt.write_text(json.dumps({"release": {"version_id": VERSION}}), encoding="utf-8")
+        (self.registry_replay / "receipt.json").write_text('{}\n', encoding="utf-8")
+        self.fields = {
+            "registry_version_uuid": VERSION,
+            "registry_publish_receipt_sha256": FINALIZER.sha256_file(self.receipt),
+            "registry_replay_receipt_sha256": FINALIZER.sha256_file(self.registry_replay / "receipt.json"),
+        }
+        self.provenance = {
+            "status": "registry_replayed", "receipts": str(self.destination),
+            "sha256": self.archive_digest, "size_bytes": len(ARCHIVE), **self.fields,
+        }
+        self.report = {
+            "counts": {"registry_replayed": 1}, "advisories": {ADVISORY: self.provenance},
+            "unprocessed": [],
+        }
+
+        self.identity = {
+            "release_source_commit": "1" * 40, "patch_contract_sha256": "2" * 64,
+            "patch_api_version": "1.0.0", "sphinx_version": "0.11.0",
+            "sphinx_image_digest": "sha256:" + "3" * 64, "transport": "http1",
+        }
+        self.row = {
+            "advisory": ADVISORY, "qualification_status": "qualified", "qualification_note": "",
+            "package_name": "fixture", "package_version": "1.0.0", "publisher_namespace": "fixture",
+            "epatch_sha256": self.archive_digest, "artifact_sha256": "4" * 64,
+            "runtime_archive_sha256": "5" * 64, "proof_sha256": "6" * 64,
+            "build_inputs_sha256": "7" * 64, "abi_sdk_sha256": "8" * 64,
+            "runtime_activation_receipt_sha256": "9" * 64,
+            **self.identity, **dict.fromkeys(self.fields, ""),
+        }
+        self.expected_row = dict(self.row)
+        with patch.object(FINALIZER, "load_inventory", return_value=[self.row]):
+            self.ledger = FINALIZER.Ledger()
+        args = self.identity | {"release_commit": self.identity["release_source_commit"],
+                                "contract_sha256": self.identity["patch_contract_sha256"]}
+        self.args = SimpleNamespace(**args, output=self.output, signed_inputs=self.output / "blank",
+                                    eden="unused", proof_public_key=self.output / "proof.der",
+                                    replay_trust_dir=self.output / "trust")
+        for stage in ("source", "proofs", "artifact", "inputs", "pack", "replay"):
+            self.enterContext(patch.object(FINALIZER, f"stage_{stage}", return_value={"status": "ok"}))
+
+    def run_finalizer(self, report=None, *, state=None, exit_code=0):
+        if state is None:
+            state = Path(self.enterContext(TemporaryDirectory(dir=self.output))) / "state"
+        current = [dict(self.expected_row)]
+        with (patch.object(FINALIZER, "reconciliation_directory", return_value=state),
+              patch.object(FINALIZER, "load_inventory", return_value=current),
+              patch.object(FINALIZER, "run", return_value=(exit_code, json.dumps(
+                  self.report if report is None else report))) as packer):
+            result = FINALIZER.finalize(ADVISORY, self.ledger, self.args, publish=True)
+        return result, packer
+
+    def test_preserves_registry_readback_without_recording_unverified_publication(self):
+        stale = self.output / "publishes" / ADVISORY
+        stale.mkdir(parents=True)
+        (stale / "registry-publish.json").write_text("stale", encoding="utf-8")
+
+        result, packer = self.run_finalizer()
+
+        self.assertEqual(result["status"], "awaiting_organization_receipt_verification")
+        packer.assert_called_once()
+        self.assertEqual(packer.call_args.args[0][-5:], ["--expected-inventory-row-sha256",
+                         inventory_row_sha256(self.expected_row), "--publish", "--advisory", ADVISORY])
+        receipt_path = Path(result["reconciliation_receipt"])
+        receipt = json.loads(receipt_path.read_bytes())
+        self.assertEqual(receipt["advisory"], ADVISORY)
+        self.assertEqual(receipt["packer_receipts"], str(self.destination))
+        self.assertEqual({key: receipt[key] for key in self.fields}, self.fields)
+        self.assertEqual(receipt["status"], result["status"])
+        self.assertEqual(receipt_path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.row, self.expected_row)
+
+    def test_refuses_to_retry_an_unresolved_upload_in_a_second_output_directory(self):
+        state = self.output / "checkout-state"
+        failed, packer = self.run_finalizer(state=state, exit_code=1)
+        self.assertEqual(failed["status"], "refused")
+        packer.assert_called_once()
+        receipt = json.loads(Path(failed["reconciliation_receipt"]).read_bytes())
+        self.assertEqual(receipt["status"], "registry_result_unresolved")
+        self.args.output = self.output / "different-output"
+
+        retried, packer = self.run_finalizer(state=state)
+
+        self.assertEqual(retried["status"], "refused")
+        self.assertIn("reconcile the existing Registry attempt", retried["stages"]["publish"]["error"])
+        packer.assert_not_called()
+
+    def test_refuses_to_retry_a_verified_readback_waiting_for_independent_review(self):
+        state = self.output / "checkout-state"
+        first, _ = self.run_finalizer(state=state)
+        self.assertEqual(first["status"], "awaiting_organization_receipt_verification")
+        second, packer = self.run_finalizer(state=state)
+        self.assertEqual(second["status"], "refused")
+        packer.assert_not_called()
+
+    def test_refuses_wrong_advisory_and_incomplete_report(self):
+        for replacement in ({"advisories": {OTHER: self.provenance}}, {"unprocessed": [OTHER]}):
+            with self.subTest(replacement=replacement):
+                result, _ = self.run_finalizer(self.report | replacement)
+                self.assertEqual(result["status"], "refused")
+                self.assertEqual(self.row, self.expected_row)
+
+    def test_refuses_unverified_or_mismatched_provenance(self):
+        for key, wrong in {
+            "status": "replayed", "receipts": str(self.output), "sha256": "0" * 64,
+            "size_bytes": len(ARCHIVE) - 1, "registry_version_uuid": "0" * 32,
+            "registry_publish_receipt_sha256": "0" * 64,
+            "registry_replay_receipt_sha256": "0" * 64,
+        }.items():
+            with self.subTest(field=key):
+                report = deepcopy(self.report)
+                report["advisories"][ADVISORY][key] = wrong
+                result, _ = self.run_finalizer(report)
+                self.assertEqual(result["status"], "refused")
+                self.assertEqual(self.row, self.expected_row)
+
+    def test_refuses_same_size_readback_with_different_bytes(self):
+        (self.destination / "registry.epatch").write_bytes(b"x" * len(ARCHIVE))
+        result, _ = self.run_finalizer()
+        self.assertEqual(result["status"], "refused")
+        self.assertEqual(self.row, self.expected_row)
+
+    def test_refuses_release_drift_before_running_packer(self):
+        self.args.sphinx_version = "0.11.1"
+        result, packer = self.run_finalizer()
+        self.assertEqual(result["status"], "refused")
+        packer.assert_not_called()
+        self.assertEqual(self.row, self.expected_row)
+        local = FINALIZER.finalize(ADVISORY, self.ledger, self.args)
+        self.assertEqual(local["status"], "refused")
+        self.assertIn("selected release differs", local["stages"]["qualify"]["error"])
+
+    def test_keeps_unqualified_advisory_out_of_publication(self):
+        self.row["qualification_status"] = "pending"
+        result, packer = self.run_finalizer()
+        self.assertEqual(result["status"], "blocked")
+        FINALIZER.stage_source.assert_not_called()
+        packer.assert_not_called()
+
+    def test_keeps_already_published_advisory_out_of_publication(self):
+        self.row["qualification_status"] = "published"
+        result, packer = self.run_finalizer()
+        self.assertEqual(result["status"], "skipped")
+        FINALIZER.stage_source.assert_not_called()
+        packer.assert_not_called()
+
+    def test_offline_replay_cannot_supply_missing_recorded_qualification(self):
+        self.row["qualification_status"] = "pending"
+        self.row["runtime_activation_receipt_sha256"] = ""
+        FINALIZER.stage_replay.return_value = {"status": "ok", "offline_replay_receipt_sha256": "a" * 64}
+        result = FINALIZER.finalize(ADVISORY, self.ledger, self.args)
+        self.assertEqual(result["status"], "refused")
+        self.assertIn("record independent qualification", result["stages"]["qualify"]["error"])
+        self.assertEqual(self.row["runtime_activation_receipt_sha256"], "")
+        self.assertEqual(self.row["qualification_status"], "pending")
+
+    def test_failed_local_check_preserves_existing_installed_evidence(self):
+        self.row["qualification_note"] = "installed activation proof from independent owner"
+        self.expected_row = dict(self.row)
+        FINALIZER.stage_pack.return_value = {"status": "error", "error": "fixture refuses"}
+        result = FINALIZER.finalize(ADVISORY, self.ledger, self.args)
+        self.assertEqual(result["status"], "refused")
+        self.assertEqual(self.row, self.expected_row)
+
+    def test_rejects_dry_run_with_publication_before_looking_up_inventory(self):
+        args = ["finalize-epatch-catalogue.py", "--all", "--signed-inputs", "unused",
+                "--output", "unused", "--proof-public-key", "unused",
+                "--contract-sha256", "a" * 64,
+                "--sphinx-image-digest", "sha256:" + "b" * 64, "--publish", "--dry-run"]
+        diagnostic = StringIO()
+        with patch("sys.argv", args), redirect_stderr(diagnostic):
+            with patch.object(FINALIZER, "advisory_identifiers") as inventory:
+                with self.assertRaises(SystemExit) as error:
+                    FINALIZER.main()
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("--dry-run cannot be combined with --publish", diagnostic.getvalue())
+        inventory.assert_not_called()
+
+
+class RuntimeMetadataTest(unittest.TestCase):
+    def test_distinguishes_raw_runtime_and_packaged_runtime(self):
+        """The signed publisher input is a raw manifest-first Runtime TAR."""
+        manifest = {"namespace": "fixture", "name": "defensive-fixture", "version": "1.0.0"}
+        contents = json.dumps(manifest).encode()
+        with TemporaryDirectory() as scratch:
+            runtime_path = Path(scratch) / "runtime.tar"
+            package_path = Path(scratch) / "fixture.epatch"
+            with tarfile.open(runtime_path, "w:") as runtime:
+                member = tarfile.TarInfo("manifest.json")
+                member.size = len(contents)
+                runtime.addfile(member, BytesIO(contents))
+            with tarfile.open(package_path, "w:") as package:
+                package.add(runtime_path, arcname="runtime.tar")
+
+            self.assertEqual(FINALIZER.read_manifest(runtime_path), manifest)
+            self.assertEqual(FINALIZER.read_manifest(package_path, packed=True), manifest)
+
+    def test_normalizes_invalid_empty_and_non_object_runtime_archives(self):
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "malformed.tar"
+            path.write_bytes(b"malformed")
+            with self.assertRaisesRegex(ValueError, "invalid Runtime manifest"):
+                FINALIZER.read_manifest(path)
+            with tarfile.open(path, "w:"):
+                pass
+            with self.assertRaisesRegex(ValueError, "must start with a regular manifest file"):
+                FINALIZER.read_manifest(path)
+            with self.assertRaisesRegex(ValueError, "invalid Runtime manifest"):
+                FINALIZER.read_manifest(path, packed=True)
+            with tarfile.open(path, "w:") as runtime:
+                member = tarfile.TarInfo("manifest.json")
+                member.size = 2
+                runtime.addfile(member, BytesIO(b"[]"))
+            with self.assertRaisesRegex(ValueError, "must contain a JSON object"):
+                FINALIZER.read_manifest(path)
+
+
+class InventorySnapshotTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = Path(self.enterContext(TemporaryDirectory()))
+        (self.directory / "docs").mkdir()
+        self.inventory = self.directory / "docs" / "epatch-migration.csv"
+        self.proof = self.directory / "placeholder.der"
+        self.proof.touch()
+        self.row = {"advisory": ADVISORY, "qualification_status": "qualified",
+                    "qualification_note": "existing qualification", "publisher_namespace": "fixture",
+                    "patch_contract_sha256": "a" * 64}
+        self.enterContext(patch.object(PACKER, "ROOT", self.directory))
+        self.enterContext(patch.object(PACKER, "catalogue_ids", return_value=[ADVISORY]))
+        self.write_inventory(self.row)
+
+    def write_inventory(self, row):
+        with self.inventory.open("w", encoding="utf-8", newline="") as handle:
+            writer = DictWriter(handle, fieldnames=list(row))
+            writer.writeheader()
+            writer.writerow(row)
+
+    def packer_args(self):
+        return ["pack-epatch-catalogue.py", "--inputs", str(self.directory),
+                "--output", str(self.directory / "output"), "--proof-public-key", str(self.proof),
+                "--contract-sha256", self.row["patch_contract_sha256"],
+                "--replay-trust-dir", str(self.directory), "--publish", "--advisory", ADVISORY,
+                "--expected-inventory-row-sha256", inventory_row_sha256(self.row)]
+
+    def test_packer_refuses_inventory_drift_before_whoami(self):
+        self.write_inventory(self.row | {"qualification_note": "concurrent change"})
+        diagnostic = StringIO()
+        with (patch("sys.argv", self.packer_args()), redirect_stderr(diagnostic),
+              patch.object(PACKER, "run_cli") as cli):
+            with self.assertRaises(SystemExit) as refusal:
+                PACKER.main()
+        self.assertEqual(refusal.exception.code, 2)
+        self.assertIn("inventory row changed before publication", diagnostic.getvalue())
+        cli.assert_not_called()
+
+    def test_packer_uses_the_pinned_snapshot_after_whoami(self):
+        def whoami(*args):
+            self.assertEqual(args[1:], ("whoami", "--public"))
+            self.write_inventory(self.row | {"qualification_note": "change after snapshot"})
+            return '{"namespace":"fixture"}'
+
+        with (patch("sys.argv", self.packer_args()), redirect_stdout(StringIO()),
+              patch.object(PACKER, "run_cli", side_effect=whoami),
+              patch.object(PACKER, "pack_advisory", return_value={"status": "packed"}),
+              patch.object(PACKER, "replay_bundle", return_value="inert"),
+              patch.object(PACKER, "publish_bundle", return_value={}) as publish):
+            self.assertEqual(PACKER.main(), 0)
+        self.assertEqual(publish.call_args.args[-2], self.row)
+
+    def test_finalizer_reports_errors_without_rewriting_inventory(self):
+        self.write_inventory(self.row | {"qualification_status": "blocked", "qualification_note": "original"})
+        original = self.inventory.read_bytes()
+        args = ["finalize-epatch-catalogue.py", "--advisory", ADVISORY,
+                "--signed-inputs", str(self.directory), "--output", str(self.directory),
+                "--proof-public-key", str(self.proof), "--contract-sha256", "a" * 64,
+                "--sphinx-image-digest", "sha256:" + "b" * 64]
+        with (patch("sys.argv", args), redirect_stdout(StringIO()),
+              patch.object(FINALIZER, "INVENTORY", self.inventory),
+              patch.object(FINALIZER, "advisory_identifiers", return_value=[ADVISORY]),
+              patch.object(FINALIZER, "stage_source", return_value={"status": "error", "error": "refused"})):
+            self.assertEqual(FINALIZER.main(), 1)
+        self.assertEqual(self.inventory.read_bytes(), original)
+
+
+if __name__ == "__main__":
+    unittest.main()
