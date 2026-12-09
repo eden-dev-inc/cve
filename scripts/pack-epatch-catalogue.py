@@ -16,6 +16,8 @@ from tempfile import TemporaryDirectory, mkdtemp
 from time import monotonic
 from uuid import UUID
 
+from epatch_inventory_identity import inventory_row_sha256
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ATTACHMENTS = {
@@ -151,11 +153,14 @@ def main():
     parser.add_argument("--inputs", type=Path, required=True, help="Directory with signed inputs grouped by advisory")
     parser.add_argument("--output", type=Path, required=True, help="Local directory for verified .epatch files")
     parser.add_argument("--eden", default="eden", help="Released Eden CLI executable")
-    parser.add_argument("--proof-public-key", type=Path, required=True, help="Independently trusted P-256 proof public key")
+    parser.add_argument("--proof-public-key", type=Path, required=True,
+                        help="Independently trusted proof key for the selected CLI and Contract")
     parser.add_argument("--contract-sha256", required=True, help="Independently selected Patch Contract digest")
     parser.add_argument("--advisory", action="append", help="Select an advisory in the supplied order. Repeat for a group.")
     parser.add_argument("--replay-trust-dir", type=Path, help="Independent verifier inputs at <directory>/<advisory>/trust.json")
     parser.add_argument("--publish", action="store_true", help="Publish explicitly selected qualified rows after successful replay")
+    parser.add_argument("--expected-inventory-row-sha256",
+                        help="Pin the exact inventory row for one selected publication")
     args = parser.parse_args()
     pin = args.contract_sha256
     if len(pin) != 64 or any(c not in "0123456789abcdef" for c in pin) or pin == "0" * 64:
@@ -166,6 +171,12 @@ def main():
         parser.error("--replay-trust-dir must be a directory")
     if args.publish and not (args.replay_trust_dir and args.advisory):
         parser.error("--publish requires --replay-trust-dir and explicit --advisory selections")
+    expected_row = args.expected_inventory_row_sha256
+    if expected_row is not None:
+        if not args.publish or len(args.advisory) != 1:
+            parser.error("--expected-inventory-row-sha256 requires one --publish advisory")
+        if len(expected_row) != 64 or any(c not in "0123456789abcdef" for c in expected_row):
+            parser.error("--expected-inventory-row-sha256 must be a lowercase SHA-256")
 
     try:
         valid = catalogue_ids()
@@ -179,6 +190,8 @@ def main():
                 rows = {row["advisory"]: row for row in csv.DictReader(inventory)}
             for advisory in selected:
                 row = rows[advisory]
+                if expected_row is not None and inventory_row_sha256(row) != expected_row:
+                    parser.error(f"{advisory} inventory row changed before publication")
                 if row["qualification_status"] != "qualified" or row["patch_contract_sha256"] != pin:
                     parser.error(f"{advisory} must be qualified under the selected Patch Contract to publish")
             namespace = json.loads(run_cli(args.eden, "whoami", "--public"))["namespace"]

@@ -22,6 +22,8 @@ rebuild the exact defensive ELF from the public SDK.
 For Sphinx 0.10.2, pin the signed Eden CLI 2.10.6 release and its matching
 signed Patch Contract when qualifying a new catalogue bundle. Keep Patch API
 1.0.0 and the Native HTTP Proof V1 profile.
+These examples use that legacy proof key format. For another release, use its
+matched signed CLI, Patch Contract and proof verifier key.
 
 Use the CLI and public SDK to compile an SDK project. For a new project,
 `eden patch init ./my-patch` initializes the pinned SDK and a starter.
@@ -267,6 +269,21 @@ before reading back its immutable version.
 After an interruption, retry with the same inputs and options. Check a saved
 upload response before deciding whether any earlier advisory needs another
 attempt.
+
+The catalogue finalizer's `--publish` mode requires qualification already
+recorded in the inventory. It checks release pins during local verification
+and binds one upload to the exact CSV row the packer uses. Use `--dry-run` by
+itself for local verification without publication. The finalizer reports
+findings separately and preserves recorded qualification and blocked reasons.
+Record any independently verified installed activation as described above.
+
+The finalizer reserves an attempt record in the publisher checkout's shared
+Git directory before upload. It reports that receipt's path and stops after
+the first upload needing independent organization receipt verification. Apply
+the inventory update only after the verification below. Existing attempt
+records prevent a second upload, even when a previous process was interrupted.
+Use the same publisher checkout and retain its receipt. Reconcile the exact
+Registry version and saved response before clearing a genuinely absent attempt.
 
 ## 4. Verify the Registry copy and record the release
 
