@@ -52,6 +52,8 @@ approval, session expiry, and the post-publish receipt.
 
 - [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) — the
   five-minute path: install, enroll once, start, test.
+- [Eden patch offline](skills/eden-patch-offline/SKILL.md) — author,
+  compile, verify, and replay entirely offline with only the CLI.
 - [Eden patch publish](skills/eden-patch-publish/SKILL.md) — package and
   publish, the custody pause, sessions, receipts.
 - [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) — the

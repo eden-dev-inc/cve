@@ -75,8 +75,3 @@ real image) and Tier 3 (a signed reproduction pack tested against the real
 software) are upgrades you choose to supply later; they change your
 catalogue entry's disclosed evidence, never its publishability.
 
-## Worked example
-
-The [NemesIIS breakout guard bundle](../cve/CVE-2026-142748/README.md)
-(CVE-2026-142748) shows a complete refusal-only guard, its deployment
-declaration, and its case study — the minimal complete bundle shape.
