@@ -43,6 +43,12 @@ Use the [CVE case study and bundle template](../docs/case-studies/TEMPLATE.md) f
 | [CVE-2025-24016](CVE-2025-24016/README.md) | `1.0.0` | Lab comparison recorded |
 | [CVE-2026-0300](CVE-2026-0300/README.md) | `1.0.0` | Lab comparison recorded |
 | [CVE-2026-0322](CVE-2026-0322/README.md) | `1.0.0` | Lab comparison recorded |
+| [CVE-2026-130807](CVE-2026-130807/README.md) | `1.0.0` | Recorded fixture comparison |
+| [CVE-2026-136280](CVE-2026-136280/README.md) | `1.0.0` | Recorded fixture comparison |
+| [CVE-2026-137827](CVE-2026-137827/README.md) | `1.0.0` | Recorded fixture comparison |
+| [CVE-2026-137884](CVE-2026-137884/README.md) | `1.0.0` | Recorded fixture comparison |
+| [CVE-2026-138782](CVE-2026-138782/README.md) | `1.0.0` | Recorded fixture comparison |
+| [CVE-2026-138785](CVE-2026-138785/README.md) | `1.0.0` | Recorded fixture comparison |
 | [CVE-2026-142748](CVE-2026-142748/README.md) | `1.0.0` | Lab comparison recorded |
 | [CVE-2026-5765](CVE-2026-5765/README.md) | `1.0.0` | Lab comparison recorded |
 | [CVE-2026-41084](CVE-2026-41084/README.md) | `1.0.0` | Lab comparison recorded |

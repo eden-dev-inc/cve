@@ -389,3 +389,9 @@ are dispositioned in [Enforcement scope and recorded dispositions](SCOPE-AND-DIS
 - [GHSA-34m4-m9fh-gqp5](GHSA_34m4_m9fh_gqp5.md) — Ruby2Shell: one-byte heap overflow in Ruby case conversion (GHSA-34m4-m9fh-gqp5; CVE pending)
 - [CVE-2026-133476](CVE_2026_133476.md) — Dolibarr USF SQL filters injection (CVE-2026-133476)
 - [CVE-2026-142748](CVE_2026_142748.md) — IIS/ASP.NET Framework: NemesIIS pre-auth RCE request-line breakout guard
+- [CVE-2026-137827](CVE_2026_137827.md) — Apache HTTP Server: Apache mod_http2 Concurrent Host Lookup Guard
+- [CVE-2026-138782](CVE_2026_138782.md) — Apache HTTP Server: Apache mod_http2 Method Pseudo-header Guard
+- [CVE-2026-130807](CVE_2026_130807.md) — Apache HTTP Server: Apache mod_ssl HTTP/2 Shutdown Guard
+- [CVE-2026-136280](CVE_2026_136280.md) — Apache HTTP Server: Apache Event MPM Keep-alive Churn Guard
+- [CVE-2026-137884](CVE_2026_137884.md) — Apache HTTP Server: Apache mod_http2 Mmap State Guard
+- [CVE-2026-138785](CVE_2026_138785.md) — Apache HTTP Server: Apache mod_http2 Request Burst Guard
