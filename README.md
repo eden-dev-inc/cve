@@ -1,36 +1,77 @@
 # Eden Sphinx CVE patches
 
-Browse virtual patches for published CVEs, with Rust module source, deployment
-configuration, API examples and case studies that explain the observed
-behavior and where coverage ends.
+Defense-in-depth virtual patches for published CVEs: each is an auditable
+`no_std` Rust guard module, a signed `.epatch` bundle, a declarative
+deployment policy, and a case study that records exactly what was observed
+and where coverage ends. Patches publish through the Eden Registry with
+post-quantum signatures (ML-DSA-65) and machine-verified Lean proofs.
 
-- [CVE patch bundles](cve/README.md)
-- [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
-- [Registry migration inventory](docs/epatch-migration.csv)
-- [Case study catalogue](docs/case-studies/README.md)
-- [Additional case-study module sources](docs/case-studies/modules/README.md)
-- [Contribute a patch or improvement](CONTRIBUTING.md)
-- [Implement, test and apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
+## Get started (five minutes)
 
-Get started with the [NemesIIS Breakout Path Guard](cve/CVE-2026-142748/README.md)
-for CVE-2026-142748 — the freshest minimal bundle — or the
-[Log4j JNDI Lookup Guard](cve/CVE-2021-44228/README.md). Each bundle links the
-implementation, deployment declaration, API example and the evidence for its
-test scope.
+1. Install the released Eden CLI and verify its checksum.
+2. Start a project and test it entirely offline:
+
+```sh
+eden patch init ./my-patch
+cd my-patch
+# edit src/lib.rs — the only file you touch
+eden patch test          # offline: contract, proof, artifact — pre-signing
+```
+
+Then read the [quickstart skill](skills/eden-patch-quickstart/SKILL.md).
+
+## Publish a patch
+
+Three commands, one browser approval, one receipt:
+
+```sh
+eden patch test          # verify offline
+eden patch package       # compile + sign (pauses once for browser custody)
+eden patch publish       # register through the Registry
+```
+
+The [publish skill](skills/eden-patch-publish/SKILL.md) covers the browser
+approval, session expiry, and the post-publish receipt.
+
+## Browse the catalogue
+
+- [CVE patch bundles](cve/README.md) — every advisory in the catalogue.
+- [Case study catalogue](docs/case-studies/README.md) — observed behavior,
+  limits, and coverage disclosures per advisory.
+
+## Contribute
+
+- [Contribute a bundle](CONTRIBUTING.md) — fork, branch, the naming rules,
+  the reservation, and the checker.
+- [Contributor skill](skills/eden-cve-contributor/SKILL.md) — the layout,
+  naming rules, checklist, and what CI enforces.
+- The [contributor check](CONTRIBUTING.md#run-the-public-check)
+  (`scripts/check-bundles.py`) runs in CI on every pull request.
 
 ## Skills
 
-- [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) is the
-  five-minute path: install, start a project, test offline.
-- [Eden patch publish](skills/eden-patch-publish/SKILL.md) packages and
-  publishes: three commands, one browser approval, one receipt.
-- [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) covers the
-  catalogue layout, naming rules, the checker, and the pull request
-  checklist.
-- [CVE packaging](skills/cve-packaging/SKILL.md) explains the repository layout,
-  patch titles, versions and what belongs in a bundle.
-- [Eden Sphinx remediation](skills/eden-sphinx-remediation/SKILL.md) covers
-  authoring, testing, packaging and applying a virtual patch.
+- [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) — the
+  five-minute path: install, enroll once, start, test.
+- [Eden patch publish](skills/eden-patch-publish/SKILL.md) — package and
+  publish, the custody pause, sessions, receipts.
+- [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) — the
+  catalogue layout, checker, and pull-request checklist.
+- [CVE packaging](skills/cve-packaging/SKILL.md) — repository layout, titles,
+  versions, what belongs in a bundle.
+- [Eden Sphinx remediation](skills/eden-sphinx-remediation/SKILL.md) —
+  authoring, testing, packaging, applying a virtual patch.
 
-The [contributor check](CONTRIBUTING.md#run-the-public-check) runs in a fresh
-fork. Native builds require the compatible Eden SDK identified in the bundle.
+## Reference
+
+- [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
+- [Apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
+- [Batch releases](docs/epatch-batch-release.md)
+- [Registry migration inventory](docs/epatch-migration.csv) — the ledger of
+  the 300 advisory migration rows.
+- [Additional case-study module sources](docs/case-studies/modules/README.md)
+
+## SDK snapshots
+
+The pinned Eden SDK sources for each release are tagged, not branched. Native
+builds always use the compatible SDK identified by the bundle; the pinned
+toolchain is selected by the CLI producer.
