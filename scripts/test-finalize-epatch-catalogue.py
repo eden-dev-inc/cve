@@ -33,6 +33,7 @@ ADVISORY = "CVE-2099-1000"
 OTHER = "CVE-2099-1001"
 VERSION = "2035400f-c70f-4756-b36f-dffc8bbb46d3"
 ARCHIVE = b"inert defensive catalogue package stand-in\n"
+ORGANIZATION = "11111111-1111-4111-8111-111111111111"
 
 
 class CataloguePublicationTest(unittest.TestCase):
@@ -86,7 +87,7 @@ class CataloguePublicationTest(unittest.TestCase):
                                 "contract_sha256": self.identity["patch_contract_sha256"]}
         self.args = SimpleNamespace(**args, output=self.output, signed_inputs=self.output / "blank",
                                     eden="unused", proof_public_key=self.output / "proof.der",
-                                    replay_trust_dir=self.output / "trust")
+                                    replay_trust_dir=self.output / "trust", receipt_trust=None)
         for stage in ("source", "proofs", "artifact", "inputs", "pack", "replay"):
             self.enterContext(patch.object(FINALIZER, f"stage_{stage}", return_value={"status": "ok"}))
 
@@ -226,6 +227,79 @@ class CataloguePublicationTest(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
         self.assertIn("--dry-run cannot be combined with --publish", diagnostic.getvalue())
         inventory.assert_not_called()
+
+    def enable_batch(self):
+        self.row["publisher_namespace"] = f"org/{ORGANIZATION}"
+        self.expected_row = dict(self.row)
+        self.args.receipt_trust = self.output / "receipt-trust.json"
+        self.args.registry_metadata_dir = self.output / "metadata"
+        self.args.receipt_organization_id = ORGANIZATION
+        directory = self.args.signed_inputs / ADVISORY
+        directory.mkdir(parents=True)
+        for name in (*FINALIZER.SIGNED_INPUTS, *FINALIZER.PUBLISHER_INPUTS):
+            (directory / name).write_bytes(b"inert input")
+        trust = self.args.replay_trust_dir / ADVISORY
+        trust.mkdir(parents=True)
+        (trust / "trust.json").write_bytes(b"{}")
+
+    def test_batch_plan_reports_all_inputs_holds_and_ready_groups(self):
+        self.enable_batch()
+        held = self.row | {"advisory": OTHER, "qualification_status": "blocked",
+                           "qualification_note": "fixture hold"}
+        pending = self.row | {"advisory": "CVE-2099-1002", "qualification_status": "pending"}
+        fixture = SimpleNamespace(by_advisory={ADVISORY: self.row, OTHER: held, pending["advisory"]: pending})
+        with patch.object(FINALIZER, "reconciliation_directory", return_value=self.output / "state"):
+            result = FINALIZER.batch_plan(list(fixture.by_advisory), fixture,
+                                          self.args.signed_inputs, self.args.replay_trust_dir)
+        self.assertEqual(result["counts"], {"ready_for_verification": 1, "held": 1, "awaiting_qualification": 1})
+        self.assertEqual(result["groups"][0]["advisories"], [ADVISORY])
+        self.assertEqual(result["advisories"][OTHER]["qualification_note"], "fixture hold")
+        self.assertEqual(result["advisories"][pending["advisory"]]["missing_inputs"],
+                         [*FINALIZER.SIGNED_INPUTS, *FINALIZER.PUBLISHER_INPUTS, "trust.json"])
+        self.assertEqual(result["published_this_run"], 0)
+        self.assertFalse((self.output / "state").exists())
+        FINALIZER.stage_proofs.assert_not_called()
+
+    def test_batch_plan_keeps_empty_inputs_out_of_ready_group(self):
+        self.enable_batch()
+        (self.args.signed_inputs / ADVISORY / "proof.json").write_bytes(b"")
+        with patch.object(FINALIZER, "reconciliation_directory", return_value=self.output / "state"):
+            result = FINALIZER.batch_plan([ADVISORY], self.ledger, self.args.signed_inputs, self.args.replay_trust_dir)
+        self.assertEqual(result["advisories"][ADVISORY]["missing_inputs"], ["proof.json"])
+        self.assertEqual(result["groups"], [])
+
+    def test_batch_reconciles_verified_readback_without_uploading_twice(self):
+        self.enable_batch()
+        state = self.output / "checkout-state"
+        verification = {"organization_receipt_sha256": "a" * 64}
+        with patch.object(FINALIZER, "verify_organization_receipt", side_effect=[None, verification]):
+            first, initial_upload = self.run_finalizer(state=state)
+            second, resumed_upload = self.run_finalizer(state=state)
+        self.assertEqual(first["status"], "awaiting_organization_receipt_verification")
+        self.assertEqual(second["status"], "registry_publication_verified")
+        self.assertEqual(second["ledger_update"], {"expected_inventory_row_sha256": inventory_row_sha256(self.row),
+                                                   "qualification_status": "published", **self.fields})
+        self.assertEqual(json.loads(Path(second["reconciliation_receipt"]).read_bytes())
+                         ["organization_verification"], verification)
+        initial_upload.assert_called_once()
+        resumed_upload.assert_not_called()
+        FINALIZER.stage_proofs.assert_called_once()
+        self.assertEqual(self.row, self.expected_row)
+
+    def test_batch_keeps_ambiguous_attempt_out_of_upload_and_plan(self):
+        self.enable_batch()
+        state = self.output / "checkout-state"
+        first, initial_upload = self.run_finalizer(state=state, exit_code=1)
+        second, resumed_upload = self.run_finalizer(state=state)
+        self.assertEqual(first["status"], "refused")
+        self.assertEqual(second["status"], "refused")
+        self.assertEqual(first["reconciliation_receipt"], second["reconciliation_receipt"])
+        initial_upload.assert_called_once()
+        resumed_upload.assert_not_called()
+        with patch.object(FINALIZER, "reconciliation_directory", return_value=state):
+            plan = FINALIZER.batch_plan([ADVISORY], self.ledger, self.args.signed_inputs, self.args.replay_trust_dir)
+        self.assertEqual(plan["counts"], {"reconciliation_required": 1})
+        self.assertEqual(plan["groups"], [])
 
 
 class RuntimeMetadataTest(unittest.TestCase):

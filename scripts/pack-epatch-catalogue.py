@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory, mkdtemp
 from time import monotonic
 from uuid import UUID
 
-from epatch_inventory_identity import inventory_row_sha256
+from epatch_inventory_identity import PUBLISHER_INPUTS, inventory_row_sha256
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,6 @@ ATTACHMENTS = {
     "build-inputs.tar": "--build-inputs",
     "bundle.json": "--bundle-signature",
 }
-PUBLISHER_INPUTS = ("targets.json", "publisher-statement.json", "publisher-source.tar")
 
 
 def catalogue_ids():

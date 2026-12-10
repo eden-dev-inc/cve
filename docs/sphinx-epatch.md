@@ -9,8 +9,9 @@ Eden implementation source and protected application source stay private.
 Build, assemble and replay a patch on a Linux x86-64 GNU host with the released
 Eden CLI and the matching standalone proof tools. Those steps need no running
 Sphinx instance. The release signer remains the authority for the proof and
-bundle statement. Installed activation is a separate catalogue qualification
-step for the image that will run the patch.
+bundle statement. Tier 1 uses offline CLI replay. Installed activation is
+separate Tier 2 evidence. Use the [batch guide](epatch-batch-release.md) to
+check all advisories together and release qualified groups.
 
 ## 1. Select a patch and pin the release contract
 

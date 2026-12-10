@@ -1,7 +1,10 @@
-"""Canonical identity for an exact CSV catalogue row."""
+"""Shared inputs and canonical identity for a catalogue release."""
 
 from hashlib import sha256
 import json
+
+SIGNED_INPUTS = ("runtime.tar", "proof.json", "build-inputs.tar", "bundle.json")
+PUBLISHER_INPUTS = ("targets.json", "publisher-statement.json", "publisher-source.tar")
 
 
 def inventory_row_sha256(row):
