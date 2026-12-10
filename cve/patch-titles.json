@@ -170,6 +170,7 @@
   "n-central-admin-authentication-guard": "CVE-2026-18556",
   "n8n-public-form-file-provenance-guard": "CVE-2026-21858",
   "nd-shortcodes-xss-via-uploader-guard": "CVE-2024-5220",
+  "nemesiis-breakout-path-guard": "CVE-2026-142748",
   "netscaler-console-authentication-bypass-guard": "CVE-2026-120869",
   "netscaler-email-otp-request-guard": "CVE-2026-107415",
   "netscaler-endpoint-analysis-request-guard": "CVE-2026-111334",
