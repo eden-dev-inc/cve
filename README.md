@@ -65,6 +65,8 @@ approval, session expiry, and the post-publish receipt.
 
 ## Reference
 
+- [The .epatch bundle standard](docs/epatch-standard.md) — what a release
+  bundle contains, its member layout, and how every member is bound.
 - [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
 - [Apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
 - [Batch releases](docs/epatch-batch-release.md)

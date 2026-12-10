@@ -2,7 +2,8 @@
 
 A Registry release contains the original Runtime TAR, a signed Lean proof,
 the patch's source and reproducible build inputs, and a signed manifest that
-binds the exact bytes. The patch-only profile uses a separately distributed
+binds the exact bytes. The full member layout and data rules are specified
+in [the .epatch bundle standard](epatch-standard.md). The patch-only profile uses a separately distributed
 compiled ABI SDK. Replay needs only the patch bundle and the trusted kit.
 Eden implementation source and protected application source stay private.
 
