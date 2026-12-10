@@ -25,11 +25,13 @@ a differing digest and refuses to publish anything the inventory validator rejec
 """
 
 import argparse
+from collections import Counter
 from contextlib import ExitStack
 from csv import DictReader
 from hashlib import sha256
 import json
 import os
+import stat
 import subprocess
 import sys
 import tarfile
@@ -37,7 +39,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, mkdtemp
 from uuid import UUID
 
-from epatch_inventory_identity import inventory_row_sha256
+from epatch_catalogue_receipt import read_receipt_trust, verify_organization_receipt
+from epatch_inventory_identity import PUBLISHER_INPUTS, SIGNED_INPUTS, inventory_row_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "docs/epatch-migration.csv"
@@ -45,8 +48,11 @@ PACKER = ROOT / "scripts/pack-epatch-catalogue.py"
 PROOFS = ROOT / "scripts/check-lean-proofs.py"
 INVENTORY_CHECK = ROOT / "scripts/check-epatch-inventory.py"
 
-SIGNED_INPUTS = ("runtime.tar", "proof.json", "build-inputs.tar", "bundle.json")
 EPATCH_LAYOUT = "http-request-filter/epatch"
+RELEASE_PROFILE = ("patch_contract_sha256", "patch_api_version", "sphinx_version",
+                   "sphinx_image_digest", "transport", "publisher_namespace")
+REGISTRY_FIELDS = ("registry_version_uuid", "registry_publish_receipt_sha256",
+                   "registry_replay_receipt_sha256")
 
 
 def sha256_file(path):
@@ -112,6 +118,65 @@ class Ledger:
 
     def __init__(self):
         self.by_advisory = {row["advisory"]: row for row in load_inventory()}
+
+
+def populated_file(path):
+    """Treat an absent, empty or non-regular input as missing."""
+    if path is None:
+        return False
+    try:
+        entry = path.stat(follow_symlinks=False)
+    except OSError:
+        return False
+    return stat.S_ISREG(entry.st_mode) and entry.st_size > 0
+
+
+def missing_release_inputs(advisory, signed_inputs, replay_trust_dir):
+    """List missing package, publisher and replay inputs without opening them."""
+    directory = signed_inputs / advisory if signed_inputs else None
+    trust = replay_trust_dir / advisory / "trust.json" if replay_trust_dir else None
+    missing = [name for name in (*SIGNED_INPUTS, *PUBLISHER_INPUTS)
+               if directory is None or not populated_file(directory / name)]
+    if not populated_file(trust):
+        missing.append("trust.json")
+    return missing
+
+
+def batch_plan(selected, ledger, signed_inputs, replay_trust_dir):
+    """Inventory complete inputs and compatible groups without running release stages."""
+    attempts = reconciliation_directory()
+    entries, groups = {}, {}
+    for advisory in selected:
+        row = ledger.by_advisory[advisory]
+        qualification = row["qualification_status"]
+        missing = missing_release_inputs(advisory, signed_inputs, replay_trust_dir)
+        if qualification == "published":
+            status = "already_published"
+        elif qualification == "blocked":
+            status = "held"
+        elif qualification != "qualified":
+            status = "awaiting_qualification"
+        elif any(row[field] for field in REGISTRY_FIELDS) or os.path.lexists(
+                publication_attempt_path(attempts, row)):
+            status = "reconciliation_required"
+        elif missing:
+            status = "missing_inputs"
+        else:
+            status = "ready_for_verification"
+            profile = tuple(row[field] for field in RELEASE_PROFILE)
+            groups.setdefault(profile, []).append(advisory)
+        entries[advisory] = {
+            "status": status,
+            "qualification_status": qualification,
+            "qualification_note": row["qualification_note"],
+            "inventory_row_sha256": inventory_row_sha256(row),
+            "missing_inputs": missing,
+        }
+    return {"advisories": entries,
+            "counts": dict(Counter(item["status"] for item in entries.values())),
+            "groups": [{"profile": dict(zip(RELEASE_PROFILE, profile)), "advisories": members}
+                       for profile, members in groups.items()],
+            "published_this_run": 0}
 
 
 def stage_source(advisory, ledger, args):
@@ -185,6 +250,8 @@ def stage_inputs(advisory, ledger, args):
         "build_inputs_sha256": sha256_file(directory / "build-inputs.tar"),
     }
     manifest = read_manifest(directory / "runtime.tar")
+    if args.receipt_trust and manifest.get("evidence_tier", "t1_replay") != "t1_replay":
+        return {"status": "error", "error": "batch publication requires Tier 1 Runtime evidence"}
     fields.update({
         "package_name": manifest["name"],
         "package_version": manifest["version"],
@@ -213,6 +280,7 @@ def stage_pack(advisory, ledger, args, inputs=None):
             return {"blocked": True, "missing": [f"--eden <released Eden CLI 2.10.6> ({eden} not found)"]}
         eden = Path(resolved)
     output = Path(args.output) / f"{advisory}.epatch"
+    output.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     command = [eden, "patch", "bundle", "pack", directory / "runtime.tar",
                "--proof-public-key", args.proof_public_key,
                "--contract-sha256", args.contract_sha256,
@@ -270,16 +338,10 @@ def stage_qualify(advisory, ledger, args, reports):
                       or reports.get("replay", {}).get("blocked"))
     if missing_inputs:
         return {"blocked": True, "missing": missing_inputs}
+    # This legacy inventory column records the approved offline replay receipt.
     if row["qualification_status"] not in {"qualified", "published"} or not row["runtime_activation_receipt_sha256"]:
         return {"status": "error", "error": "record independent qualification in the inventory first"}
-    fields = {
-        "release_source_commit": args.release_commit or row["release_source_commit"],
-        "patch_contract_sha256": args.contract_sha256,
-        "patch_api_version": args.patch_api_version,
-        "sphinx_version": args.sphinx_version,
-        "sphinx_image_digest": args.sphinx_image_digest,
-        "transport": args.transport,
-    }
+    fields = selected_release(row, args)
     if any(row[key] != value for key, value in fields.items()):
         return {"status": "error", "error": "selected release differs from the qualified inventory"}
     release = row | fields
@@ -292,6 +354,14 @@ def stage_qualify(advisory, ledger, args, reports):
                 "missing": [f"unfilled release field: {f}" for f in empty]}
     return {"status": "qualified", "fields": fields,
             "note": "offline replay verified against recorded qualification"}
+
+
+def selected_release(row, args):
+    """Resolve the selected release identity for this advisory and profile."""
+    return {"release_source_commit": args.release_commit or row["release_source_commit"],
+            "patch_contract_sha256": args.contract_sha256, "patch_api_version": args.patch_api_version,
+            "sphinx_version": args.sphinx_version, "sphinx_image_digest": args.sphinx_image_digest,
+            "transport": args.transport}
 
 
 def publication_fields(advisory, report, output, archive_digest):
@@ -350,14 +420,20 @@ def sync_directory(path):
         os.close(directory)
 
 
+def publication_attempt_path(directory, row):
+    """Find the shared attempt record for one immutable Registry release."""
+    coordinates = {key: row[key] for key in ("publisher_namespace", "package_name", "package_version")}
+    key = sha256(json.dumps(coordinates, sort_keys=True).encode()).hexdigest()
+    return directory / f"{key}.json"
+
+
 def start_publication(row, output):
     """Create an exclusive, durable attempt record before invoking the packer."""
     directory = reconciliation_directory()
     directory.mkdir(mode=0o700, exist_ok=True)
     sync_directory(directory.parent)
     coordinates = {key: row[key] for key in ("publisher_namespace", "package_name", "package_version")}
-    key = sha256(json.dumps(coordinates, sort_keys=True).encode()).hexdigest()
-    path = directory / f"{key}.json"
+    path = publication_attempt_path(directory, row)
     record = {
         "status": "registry_result_unresolved",
         **coordinates,
@@ -378,12 +454,8 @@ def start_publication(row, output):
     return path, record
 
 
-def save_readback(path, record, fields, destination):
-    """Atomically retain verified readback while independent countersignature review is pending."""
-    record = record | fields | {
-        "status": "awaiting_organization_receipt_verification",
-        "packer_receipts": str(destination),
-    }
+def save_attempt(path, record):
+    """Atomically retain a publication or verification result in the guarded journal."""
     temporary = None
     try:
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
@@ -398,11 +470,49 @@ def save_readback(path, record, fields, destination):
             temporary.unlink(missing_ok=True)
 
 
+def settle_publication(path, record, row, args):
+    """Advance a completed readback only after independent organization verification."""
+    result = {"status": "awaiting_organization_receipt_verification", "reconciliation_receipt": str(path)}
+    if not args.receipt_trust:
+        return result
+    if record["inventory_row_sha256"] != inventory_row_sha256(row):
+        raise ValueError("publication attempt does not match the exact current inventory row")
+    destination = Path(record["packer_receipts"]).resolve(strict=True)
+    output = Path(record["packer_output"]).resolve(strict=True)
+    if (destination.parent.parent != output or not destination.parent.name.startswith("replay-")
+            or destination.name != row["advisory"]):
+        raise ValueError("publication attempt has an invalid receipt directory")
+    verified = verify_organization_receipt(record, row, destination, args.signed_inputs,
+                                           args.receipt_trust, args.registry_metadata_dir)
+    if verified is None:
+        if record["status"] == "registry_publication_verified":
+            raise ValueError("metadata for a previously verified publication is missing")
+        return result
+    record = record | {"status": "registry_publication_verified", "organization_verification": verified}
+    save_attempt(path, record)
+    return result | {"status": record["status"], "ledger_update": {
+        "expected_inventory_row_sha256": record["inventory_row_sha256"],
+        "qualification_status": "published", **{field: record[field] for field in REGISTRY_FIELDS},
+    }}
+
+
+def resume_publication(path, row, args):
+    """Reconcile a completed attempt without submitting the package again."""
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("publication attempt is not a regular journal file")
+        record = json.loads(path.read_bytes())
+        if record["status"] not in {"awaiting_organization_receipt_verification", "registry_publication_verified"}:
+            raise ValueError("Registry result is unresolved and requires authoritative reconciliation")
+        return settle_publication(path, record, row, args)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {"status": "error", "error": str(error), "reconciliation_receipt": str(path)}
+
+
 def stage_publish(advisory, ledger, args):
     """Publish one qualified release, leaving its ledger row for independent receipt review."""
     row = ledger.by_advisory[advisory]
-    if any(row.get(key) for key in ("registry_version_uuid", "registry_publish_receipt_sha256",
-                                    "registry_replay_receipt_sha256")):
+    if any(row.get(key) for key in REGISTRY_FIELDS):
         return {"status": "error", "error": "reconcile the recorded Registry evidence before publishing again"}
     try:
         if row not in load_inventory():
@@ -423,23 +533,35 @@ def stage_publish(advisory, ledger, args):
         if code:
             raise ValueError(f"packer publish refused: {output}")
         fields, destination = publication_fields(advisory, json.loads(output), Path(args.output), row["epatch_sha256"])
-        save_readback(path, attempt, fields, destination)
+        record = attempt | fields | {"status": "awaiting_organization_receipt_verification",
+                                     "packer_receipts": str(destination)}
+        save_attempt(path, record)
+        return settle_publication(path, record, row, args)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         return {"status": "error", "error": f"Registry attempt requires reconciliation: {error}",
                 "reconciliation_receipt": str(path)}
-    return {"status": "awaiting_organization_receipt_verification",
-            "reconciliation_receipt": str(path)}
 
 
 def finalize(advisory, ledger, args, publish=False):
     """Run the local stages. Publication requires an already qualified inventory row."""
     if publish:
-        recorded_status = ledger.by_advisory[advisory]["qualification_status"]
+        row = ledger.by_advisory[advisory]
+        recorded_status = row["qualification_status"]
         if recorded_status == "published":
             return {"status": "skipped", "note": "already published", "stages": {}}
         if recorded_status != "qualified":
             return {"status": "blocked", "missing": ["qualification recorded in the inventory"],
                     "stages": {}}
+        if args.receipt_trust:
+            if (row["publisher_namespace"] != f"org/{args.receipt_organization_id}"
+                    or any(row[key] != value for key, value in selected_release(row, args).items())):
+                return {"status": "blocked", "missing": ["matching release profile"], "stages": {}}
+            path = publication_attempt_path(reconciliation_directory(), row)
+            if os.path.lexists(path):
+                return publication_result({}, resume_publication(path, row, args))
+            missing = missing_release_inputs(advisory, args.signed_inputs, args.replay_trust_dir)
+            if missing:
+                return {"status": "blocked", "missing": missing, "stages": {}}
     stages = {}
     order = ("source", "proofs", "artifact", "inputs", "pack", "replay")
     runners = {"source": stage_source, "proofs": stage_proofs, "artifact": stage_artifact,
@@ -473,13 +595,15 @@ def finalize(advisory, ledger, args, publish=False):
     stages["qualify"] = qualification
     if not publish:
         return {"status": "finalized", "stages": stages}
-    publication = stage_publish(advisory, ledger, args)
+    return publication_result(stages, stage_publish(advisory, ledger, args))
+
+
+def publication_result(stages, publication):
+    """Report the exact guarded publication or reconciliation result."""
     stages["publish"] = publication
     status = "refused" if publication["status"] == "error" else publication["status"]
-    result = {"status": status, "stages": stages}
-    if publication.get("reconciliation_receipt"):
-        result["reconciliation_receipt"] = publication["reconciliation_receipt"]
-    return result
+    return {"status": status, "stages": stages,
+            **{key: publication[key] for key in ("reconciliation_receipt", "ledger_update") if key in publication}}
 
 
 def main():
@@ -490,14 +614,14 @@ def main():
                         help="Select one advisory in the supplied order. Repeat for a group.")
     parser.add_argument("--all", action="store_true",
                         help="Process every inventoried catalogue entry.")
-    parser.add_argument("--signed-inputs", type=Path, required=True,
+    parser.add_argument("--signed-inputs", type=Path,
                         help="Directory with issuer inputs grouped by advisory")
-    parser.add_argument("--output", type=Path, required=True,
+    parser.add_argument("--output", type=Path,
                         help="Directory for packed .epatch files and receipts")
     parser.add_argument("--eden", default="eden", help="Released Eden CLI executable")
-    parser.add_argument("--proof-public-key", type=Path, required=True,
+    parser.add_argument("--proof-public-key", type=Path,
                         help="Independently trusted proof key for the selected CLI and Contract")
-    parser.add_argument("--contract-sha256", required=True,
+    parser.add_argument("--contract-sha256",
                         help="Independently selected Patch Contract digest")
     parser.add_argument("--replay-trust-dir", type=Path,
                         help="Independent verifier inputs at <directory>/<advisory>/trust.json")
@@ -507,25 +631,45 @@ def main():
     parser.add_argument("--release-commit", help="Release source commit recorded in the ledger")
     parser.add_argument("--patch-api-version", default="1.0.0")
     parser.add_argument("--sphinx-version", default="0.10.2")
-    parser.add_argument("--sphinx-image-digest", required=True,
+    parser.add_argument("--sphinx-image-digest",
                         help="Qualified Sphinx image digest, sha256:<64 lowercase hex>")
     parser.add_argument("--transport", default="http1", choices=["http1", "http2", "http3"])
     parser.add_argument("--publish", action="store_true",
                         help="Publish rows already qualified in the inventory after successful replay")
     parser.add_argument("--dry-run", action="store_true",
                         help="Run local verification without publishing")
+    parser.add_argument("--plan", action="store_true",
+                        help="Report all missing inputs and release groups without verification or publication")
+    parser.add_argument("--receipt-trust", type=Path,
+                        help="Private pinned organization verifier and public key configuration for batch publication")
+    parser.add_argument("--registry-metadata-dir", type=Path,
+                        help="Private directory with independently fetched <Registry version UUID>.json responses")
     parser.add_argument("--report", type=Path, help="Write the full stage report as JSON")
     args = parser.parse_args()
 
     if args.dry_run and args.publish:
         parser.error("--dry-run cannot be combined with --publish")
-    pin = args.contract_sha256
-    if len(pin) != 64 or any(c not in "0123456789abcdef" for c in pin) or pin == "0" * 64:
-        parser.error("--contract-sha256 must be a nonzero lowercase SHA-256")
-    if not args.signed_inputs.is_dir() or not args.proof_public_key.is_file():
-        parser.error("--signed-inputs must be a directory and --proof-public-key a file")
-    if args.publish and not (args.replay_trust_dir and args.replay_trust_dir.is_dir()):
-        parser.error("--publish requires --replay-trust-dir")
+    if args.plan and (args.dry_run or args.publish):
+        parser.error("--plan cannot be combined with --dry-run or --publish")
+    if args.receipt_trust or args.registry_metadata_dir:
+        if not (args.publish and args.receipt_trust and args.registry_metadata_dir
+                and args.registry_metadata_dir.is_dir()):
+            parser.error("batch receipt verification requires --publish, --receipt-trust and --registry-metadata-dir")
+        try:
+            args.receipt_organization_id = read_receipt_trust(args.receipt_trust)["organization_id"]
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    if not args.plan:
+        for arg in ("signed_inputs", "output", "proof_public_key", "contract_sha256", "sphinx_image_digest"):
+            if getattr(args, arg) is None:
+                parser.error(f"--{arg.replace('_', '-')} is required outside --plan")
+        pin = args.contract_sha256
+        if len(pin) != 64 or any(c not in "0123456789abcdef" for c in pin) or pin == "0" * 64:
+            parser.error("--contract-sha256 must be a nonzero lowercase SHA-256")
+        if not args.signed_inputs.is_dir() or not args.proof_public_key.is_file():
+            parser.error("--signed-inputs must be a directory and --proof-public-key a file")
+        if args.publish and not (args.replay_trust_dir and args.replay_trust_dir.is_dir()):
+            parser.error("--publish requires --replay-trust-dir")
     if not args.advisory and not args.all:
         parser.error("select --advisory or --all")
     if args.advisory and args.all:
@@ -540,6 +684,17 @@ def main():
         parser.error("--advisory must name distinct entries from the checked inventory")
 
     ledger = Ledger()
+    if args.plan:
+        plan = batch_plan(selected, ledger, args.signed_inputs, args.replay_trust_dir)
+        report = json.dumps(plan, indent=2)
+        if args.report:
+            try:
+                with args.report.open("x", encoding="utf-8") as handle:
+                    handle.write(report + "\n")
+            except OSError as error:
+                parser.exit(1, f"cannot save batch plan: {error}\n")
+        print(report)
+        return 0
     if args.publish and args.advisory:
         unqualified = [a for a in selected
                        if ledger.by_advisory[a]["qualification_status"] not in {"qualified", "published"}]
@@ -554,7 +709,8 @@ def main():
             break
     summary = {status: sum(1 for r in results.values() if r["status"] == status)
                for status in {r["status"] for r in results.values()}}
-    report = {"counts": summary, "advisories": results,
+    verified = {a: r["ledger_update"] for a, r in results.items() if "ledger_update" in r}
+    report = {"counts": summary, "advisories": results, "verified_ledger_updates": verified,
               "dry_run": args.dry_run,
               "unprocessed": [a for a in selected if a not in results]}
     if args.report:
@@ -562,7 +718,7 @@ def main():
     failed = [a for a, r in results.items() if any(
         r["stages"].get(s, {}).get("status") == "error"
         for s in ("source", "proofs", "artifact", "inputs", "pack", "replay"))]
-    print(json.dumps({"counts": summary,
+    print(json.dumps({"counts": summary, "verified_publications": len(verified),
         "advisories": {a: {"status": r["status"],
                            **({"missing": r["missing"]} if r.get("missing") else {}),
                            **({"reconciliation_receipt": r["reconciliation_receipt"]}

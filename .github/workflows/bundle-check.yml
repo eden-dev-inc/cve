@@ -21,3 +21,5 @@ jobs:
           source_commit=$(python3 scripts/check-epatch-inventory.py --source-commit)
           git fetch --no-tags --depth=1 origin "$source_commit"
           python3 scripts/check-epatch-inventory.py
+      - name: Check catalogue finalization and receipt handling
+        run: python3 -B scripts/test-finalize-epatch-catalogue.py
