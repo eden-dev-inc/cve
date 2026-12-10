@@ -12,12 +12,21 @@ behavior and where coverage ends.
 - [Contribute a patch or improvement](CONTRIBUTING.md)
 - [Implement, test and apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
 
-Get started with the [Log4j JNDI Lookup Guard](cve/CVE-2021-44228/README.md).
-Its bundle links the implementation, deployment declaration, API example and
-the evidence for its test scope.
+Get started with the [NemesIIS Breakout Path Guard](cve/CVE-2026-142748/README.md)
+for CVE-2026-142748 — the freshest minimal bundle — or the
+[Log4j JNDI Lookup Guard](cve/CVE-2021-44228/README.md). Each bundle links the
+implementation, deployment declaration, API example and the evidence for its
+test scope.
 
 ## Skills
 
+- [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) is the
+  five-minute path: install, start a project, test offline.
+- [Eden patch publish](skills/eden-patch-publish/SKILL.md) packages and
+  publishes: three commands, one browser approval, one receipt.
+- [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) covers the
+  catalogue layout, naming rules, the checker, and the pull request
+  checklist.
 - [CVE packaging](skills/cve-packaging/SKILL.md) explains the repository layout,
   patch titles, versions and what belongs in a bundle.
 - [Eden Sphinx remediation](skills/eden-sphinx-remediation/SKILL.md) covers
