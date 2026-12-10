@@ -35,8 +35,9 @@ The starter pins its own SDK and build toolchain. You edit only
 ## Write the guard
 
 `src/lib.rs` is a `no_std` callback that inspects an original HTTP/1.1 frame
-and returns a decision: continue, refuse, or need more input. Copy the
-closest advisory layout from [cve/](../cve/README.md) as a starting point.
+and returns a decision: continue, refuse, or need more input. Find the
+closest advisory in the [bundle index](../cve/README.md) and copy its
+layout as a starting point.
 
 Keep these rules:
 
@@ -63,9 +64,8 @@ machine. A passing test means the bundle is ready to package.
 
 ## Next
 
+- [Work offline](eden-patch-offline/SKILL.md) — author, compile, verify,
+  and replay entirely offline with only the CLI.
 - [eden patch publish](eden-patch-publish/SKILL.md) — package and publish.
 - [Contributing a CVE bundle](eden-cve-contributor/SKILL.md) — the catalogue
   layout, required files, and the checker.
-- Worked example: the
-  [NemesIIS breakout guard](../cve/CVE-2026-142748/README.md) (CVE-2026-142748)
-  is the freshest minimal bundle in the repository.
