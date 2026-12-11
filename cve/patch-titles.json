@@ -198,6 +198,7 @@
   "page-builder-ck-executable-upload-guard": "CVE-2026-56290",
   "pan-os-globalprotect-captive-portal-guard": "CVE-2026-0300",
   "pan-os-management-interface-root-code-execution-guard": "CVE-2026-0322",
+  "pan-os-saml-signature-validation-guard": "CVE-2026-0342",
   "paperclip-rce-via-import-payload-guard": "CVE-2026-41679",
   "papercut-database-driver-guard": "CVE-2026-82078",
   "paymenter-livewire-confirmed-action-guard": "CVE-2026-103026",

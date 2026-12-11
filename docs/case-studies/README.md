@@ -395,3 +395,4 @@ are dispositioned in [Enforcement scope and recorded dispositions](SCOPE-AND-DIS
 - [CVE-2026-136280](CVE_2026_136280.md) — Apache HTTP Server: Apache Event MPM Keep-alive Churn Guard
 - [CVE-2026-137884](CVE_2026_137884.md) — Apache HTTP Server: Apache mod_http2 Mmap State Guard
 - [CVE-2026-138785](CVE_2026_138785.md) — Apache HTTP Server: Apache mod_http2 Request Burst Guard
+- [CVE-2026-0342](CVE_2026_0342.md) — PAN-OS: PAN-OS SAML Signature Validation Guard
