@@ -55,7 +55,7 @@ def changed_cves(base):
             continue
         paths.append(path)
         if status.startswith("A"):
-            bundle = re.match(rf"cve/({CVE})/", path)
+            bundle = re.fullmatch(rf"cve/({CVE})/README\.md", path)
             if bundle:
                 added.add(bundle[1])
     if SHARED_FILES.intersection(paths):
@@ -113,6 +113,31 @@ def bound_file(evidence, name, files):
     if sha256(data).hexdigest() != expected.get("sha256") or len(data) != expected.get("size_bytes"):
         return None
     return expected
+
+
+def check_proofs(adapter, cve):
+    """Validate source-bound Lean proof presence when the adapter publishes proofs."""
+    proof = adapter / "proof"
+    if not proof.is_dir():
+        return
+    readiness = proof / "RequestReadiness.lean"
+    decisions = sorted(path for path in proof.glob("*.lean") if path.name != "RequestReadiness.lean")
+    if not readiness.is_file():
+        yield "proof/RequestReadiness.lean is missing"
+    if not decisions:
+        yield "proof/ is missing a decision proof (.lean)"
+    for path in proof.glob("*.lean"):
+        if not path.read_text(encoding="utf-8").startswith("prelude\n"):
+            yield f"proof/{path.name} must use the prelude"
+    if readiness.is_file():
+        source_path = adapter / "src/lib.rs"
+        if source_path.is_file():
+            digest = sha256(source_path.read_bytes()).hexdigest()
+            text = readiness.read_text(encoding="utf-8")
+            if f'"{digest}"' not in text:
+                yield "proof/RequestReadiness.lean must bind the src/lib.rs sha256"
+            if "theorem requestReadiness" not in text:
+                yield "proof/RequestReadiness.lean must declare requestReadiness"
 
 
 def check_evidence(evidence, cve):
@@ -313,19 +338,32 @@ def main():
         if not adapters:
             errors.append(f"{cve}: no adapter bundle")
         evidence_dirs = []
+        proof_dirs = []
         for adapter in adapters:
             errors.extend(
                 f"{adapter.relative_to(ROOT)}: {error}"
                 for error in check_adapter(adapter, cve, reservations)
             )
+            errors.extend(
+                f"{adapter.relative_to(ROOT)}: {error}"
+                for error in check_proofs(adapter, cve)
+            )
             evidence = adapter / "evidence"
             if evidence.is_dir():
                 evidence_dirs.append(evidence)
+            if (adapter / "proof").is_dir():
+                proof_dirs.append(adapter / "proof")
         if not evidence_dirs:
             if cve in added:
                 errors.append(
                     f"{cve}: missing T3 reproduction evidence directory "
                     "(adapter/evidence/reproduction-pack.json and companions)"
+                )
+        if not proof_dirs:
+            if cve in added:
+                errors.append(
+                    f"{cve}: missing Lean proof sources "
+                    "(adapter/proof/RequestReadiness.lean and a decision proof)"
                 )
         for evidence in evidence_dirs:
             errors.extend(

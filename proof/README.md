@@ -186,6 +186,25 @@ The Proof V1 recipe for CVE-2020-36847 uses a local byte comparison for
 the route prefix. The build checks that the resulting ELF has no imports
 and tests prefix comparison against Rust's slice operation on neutral inputs.
 
+## Authored Proof V1 registrations
+
+Registered authored HTTP/1 Proof V1 bundles carry the same source-bound proof
+pair: `proof/RequestReadiness.lean` binds `src/lib.rs`, and
+`proof/<DecisionProof>.lean` models the reviewed evaluator and proves refusal,
+continuation, readiness, and no-edit decisions. The checker also pins each
+advisory source digest and audits each theorem's axiom report.
+
+| Advisory | Decision proof | Model namespace |
+| --- | --- | --- |
+| CVE-2026-102265 | `PyJwtHeaderGuard.lean` | `EdenPyJwtHeaderGuard` |
+| CVE-2026-53539 | `MultipartQueryGuard.lean` | `EdenMultipartQueryGuard` |
+| CVE-2026-114605 | `DnspythonPointerGuard.lean` | `EdenDnspythonPointerGuard` |
+| CVE-2026-48710 | `StarletteHostGuard.lean` | `EdenStarletteHostGuard` |
+
+`scripts/check-lean-proofs.py` checks these source bindings alongside the 300
+inventoried advisories and replays them with the same pinned Lean toolchain
+(`--lean-bin` for all proofs or `--advisory <CVE>` for one advisory).
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and

@@ -61,6 +61,48 @@ DEDICATED_DECISION_PROOFS = {
     JENKINS: ("JenkinsCliGuard", "EdenCompleteScan", JENKINS_MODEL),
     CHECK_POINT: ("QueryGuard", "EdenBodyScan", CHECK_POINT_MODEL),
     NEXT_JS: ("HeaderDeletion", "EdenHeaderScan", HEADER_DELETION),
+    "CVE-2026-102265": ("PyJwtHeaderGuard", SHARED, "EdenPyJwtHeaderGuard"),
+    "CVE-2026-53539": ("MultipartQueryGuard", SHARED, "EdenMultipartQueryGuard"),
+    "CVE-2026-114605": ("DnspythonPointerGuard", SHARED, "EdenDnspythonPointerGuard"),
+    "CVE-2026-48710": ("StarletteHostGuard", SHARED, "EdenStarletteHostGuard"),
+}
+AUTHORED_SOURCES = {
+    "CVE-2026-102265": "a0a23d325fac8132a1ac876a38ed4a5184293e80c0007a1ec438fa944452307e",
+    "CVE-2026-53539": "8001238fe54fca738af1ff5184680665c1da73ebf20ed6296249d5e3b6cb9952",
+    "CVE-2026-114605": "45db0bf66adf3910b4ce8733b9eb904409d34c87315f11823f350b28125f3e4e",
+    "CVE-2026-48710": "f76db8eb261e7a8f022760f1011041934c1ebdd1adcaf4361794c26f5ce80ded",
+}
+AUTHORED_THEOREM_AXIOMS = {
+    "EdenStarletteHostGuard.refusalExact": "",
+    "EdenStarletteHostGuard.continuationExact": "[propext]",
+    "EdenStarletteHostGuard.incompleteWaits": "",
+    "EdenStarletteHostGuard.unavailableFails": "",
+    "EdenStarletteHostGuard.neverEdits": "[propext]",
+    "EdenStarletteHostGuard.malformedHostRefuses": "[propext]",
+    "EdenStarletteHostGuard.duplicateHostRefuses": "[propext]",
+    "EdenPyJwtHeaderGuard.refusalExact": "[propext, Quot.sound]",
+    "EdenPyJwtHeaderGuard.continuationExact": "[propext, Quot.sound]",
+    "EdenPyJwtHeaderGuard.targetRefusesBeforeBody": "[propext]",
+    "EdenPyJwtHeaderGuard.bodyPendingWaits": "[propext]",
+    "EdenPyJwtHeaderGuard.incompleteWaits": "",
+    "EdenPyJwtHeaderGuard.unavailableFails": "",
+    "EdenPyJwtHeaderGuard.neverEdits": "[propext]",
+    "EdenMultipartQueryGuard.refusalExact": "[propext, Quot.sound]",
+    "EdenMultipartQueryGuard.continuationExact": "[propext, Quot.sound]",
+    "EdenMultipartQueryGuard.formBodyPendingWaits": "[propext]",
+    "EdenMultipartQueryGuard.incompleteWaits": "",
+    "EdenMultipartQueryGuard.unavailableFails": "",
+    "EdenMultipartQueryGuard.neverEdits": "[propext]",
+    "EdenMultipartQueryGuard.advisoryShapeThreshold": "",
+    "EdenMultipartQueryGuard.shortSemicolonThreshold": "",
+    "EdenDnspythonPointerGuard.refusalExact": "[propext, Quot.sound]",
+    "EdenDnspythonPointerGuard.continuationExact": "[propext, Quot.sound]",
+    "EdenDnspythonPointerGuard.dohBodyPendingWaits": "[propext]",
+    "EdenDnspythonPointerGuard.incompleteWaits": "",
+    "EdenDnspythonPointerGuard.unavailableFails": "",
+    "EdenDnspythonPointerGuard.neverEdits": "[propext]",
+    "EdenDnspythonPointerGuard.sixteenHopsAllowed": "",
+    "EdenDnspythonPointerGuard.seventeenHopsRefused": "",
 }
 TARGET_SCAN = "EdenTargetScan"
 TARGET_SCAN_SOURCES = {
@@ -1101,6 +1143,48 @@ REPLAY_MODELS = (
 )
 
 
+def authored_source_proofs(write, proofs, counts):
+    """Bind the authored Proof V1 registration proofs to their reviewed Rust sources."""
+    for advisory, expected_digest in AUTHORED_SOURCES.items():
+        try:
+            adapter = ROOT / "cve" / advisory / "http-request-filter"
+            source = (adapter / "src/lib.rs").read_bytes()
+            digest = sha256(source).hexdigest()
+            if digest != expected_digest:
+                raise ValueError("authored source differs from the pinned digest")
+            complete = bool(re.search(
+                r"let message = request\.message\(\);\s*if !message\.is_complete\(\)",
+                source.decode("utf-8"),
+            ))
+            namespace = advisory.replace("-", "_")
+            body = (
+                f"namespace {namespace}\n\n"
+                f"/-- Pinned authored evaluator {advisory} and its observed readiness checks. -/\n"
+                f'def source : {SHARED}.Source := ⟨"{digest}", {str(complete).lower()}⟩\n\n'
+                f"/-- Readiness contract for this patch's authored evaluator. -/\n"
+                f"theorem requestReadiness : {SHARED}.ReadinessHolds source :=\n"
+                f"  {SHARED}.readiness source\n\n"
+                f"end {namespace}\n"
+            )
+            proof = adapter / "proof/RequestReadiness.lean"
+            if write:
+                proof.parent.mkdir(exist_ok=True)
+                proof.write_text(IMPORT + "\n" + body, encoding="utf-8")
+            elif proof.read_text(encoding="utf-8") != IMPORT + "\n" + body:
+                raise ValueError("Lean proof differs from its source binding")
+            proofs.append((body, f"{namespace}.requestReadiness"))
+            counts[complete] += 1
+            stem, _, _ = DEDICATED_DECISION_PROOFS[advisory]
+            decision = proof.parent / f"{stem}.lean"
+            if not decision.is_file():
+                raise ValueError("authored decision proof is missing")
+            decision_text = decision.read_text(encoding="utf-8")
+            if not decision_text.startswith(IMPORT) or f'def sourceSha256 : String := "{digest}"' not in decision_text:
+                raise ValueError("authored decision proof differs from its source binding")
+        except (OSError, ValueError) as error:
+            raise ValueError(f"{advisory}: {error}") from error
+
+
 def source_proofs(write):
     """Bind each theorem's source identity and gate to its inventoried Rust blob."""
     inventory = json.loads(subprocess.check_output(
@@ -1210,6 +1294,7 @@ def source_proofs(write):
             counts[complete] += 1
         except (ValueError, OSError) as error:
             raise ValueError(f"{advisory}: {error}") from error
+    authored_source_proofs(write, proofs, counts)
     for model, (sources, _, _, label) in DECISION_MODELS.items():
         if len(decisions[model]) != len(sources):
             raise ValueError(f"reviewed {label} policy is missing from the inventory")
@@ -1224,6 +1309,7 @@ def audit_reports(proofs, decisions):
     classical = "[propext, Classical.choice, Quot.sound]"
     dependencies = dict.fromkeys((name for _, name in proofs), no_axioms)
     dependencies.update(dict.fromkeys((f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS), no_axioms))
+    dependencies.update(AUTHORED_THEOREM_AXIOMS)
     dependencies.update({
         f"{HEADER_DELETION}.fieldWidthPositive": quotient,
         f"{HEADER_DELETION}.planExact": extensionality,
@@ -1539,8 +1625,8 @@ def main():
         for model, group in decisions.items():
             label = DECISION_MODELS[model][3]
             print(f"Checked {len(group)} {label} decision proof bindings.")
-        print(f"Checked decision or effect proof coverage for all {len(proofs)} inventoried advisories.")
-        print(f"Checked source and Proof V1 ABI pins for all {len(proofs)} inventoried advisories.")
+        print(f"Checked decision or effect proof coverage for all {len(proofs)} catalogue advisories.")
+        print("Checked source and Proof V1 ABI pins for all 300 inventoried advisories plus authored registrations.")
         if args.lean_bin is not None:
             replay(args.lean_bin.resolve(), proofs, decisions, args.advisory, args.proof_sources)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
