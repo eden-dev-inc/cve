@@ -1,22 +1,22 @@
 # Eden Patch SDK 1.0.0
 
-Author native HTTP Proof V1 patches for Eden Sphinx on Linux x86-64 GNU. The
-source SDK pins Rust 1.93.1 and includes the Apache-2.0 license and benign
-examples.
+Use the authored HTTP/1 Proof V1 starter for Eden Sphinx on Linux x86-64 GNU.
+The source SDK includes the Apache-2.0 license and a benign request-head
+example.
 
 ## Initialize and compile with the Eden CLI
 
-Install [Eden CLI](https://eden.dev/eden/install.sh) 2.10.2 or later, Rust
-1.93.1 through Rustup, and a GNU-compatible C linker. The CLI uses Bash at
-`/usr/bin/bash`. You can initialize and compile without an Eden account.
+Use the Eden CLI build pinned to the archive digest below. Install
+`nightly-2026-09-17` through Rustup, Bash at `/usr/bin/bash`, GNU coreutils
+and a GNU-compatible C linker. Initialization and compilation require no
+Eden account.
 
 ~~~sh
-curl -fsSL https://eden.dev/eden/install.sh | sh
 eden patch init ./my-patch
 eden patch build ./my-patch --compile
 ~~~
 
-Follow the installer's PATH instruction if `eden` is unavailable. `init`
+The CLI
 checks the public SDK archive and release manifest before creating the project.
 After the first download, `eden patch init ./another-patch --offline` uses the
 verified SDK cache.
@@ -24,8 +24,7 @@ verified SDK cache.
 `build --compile` writes an unsigned ELF to `./my-patch/patches/patch.bin`.
 Use `--output` to choose a new file. Initialization and compilation refuse
 occupied destinations and preserve the existing files. Compilation works
-offline once the pinned toolchain is installed. With Lean 4.36.0-rc2, check the
-starter policy model with `lean ./my-patch/Example.lean`.
+offline once the pinned toolchain is installed.
 
 ## Prepare a package for the Registry
 
@@ -57,14 +56,14 @@ follow its proof and admission requirements. See the
 
 Download the [source archive](eden-epatch-sdk-1.0.0.tar.gz) and its
 [SHA-256 checksum](eden-epatch-sdk-1.0.0.tar.gz.sha256) to the same directory.
+The archive SHA-256 is
+`c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c`.
+The [release manifest](release.json) records its exact engine revision,
+compiler identity, and per-file digests.
 
 ~~~sh
 sha256sum --check eden-epatch-sdk-1.0.0.tar.gz.sha256
 tar -xzf eden-epatch-sdk-1.0.0.tar.gz
-cd eden-epatch-sdk-1.0.0
-cargo check --offline
 ~~~
 
-See the README in the extracted SDK for the pinned compiler recipe and the
-benign Rust and Lean examples. The embedded release manifest records the exact
-source revision and file digests.
+See the README in the extracted SDK for the pinned compiler recipe.
