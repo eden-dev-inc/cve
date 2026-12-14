@@ -21,7 +21,9 @@ T3 reproduction results under `cve/<CVE>/<adapter>/evidence/`: the canonical
 signed `reproduction-pack.json` and pack signature, exact affected artifact pin,
 boundary corpus and decision vectors, pre/post captures, admission and decision
 receipts, run observations, bindings, and a README summarizing the exact-artifact
-telemetry. Follow [docs/epatch-standard.md](docs/epatch-standard.md#published-reproduction-results). Use the advisory ID
+telemetry. Include source-bound Lean proofs under `cve/<CVE>/<adapter>/proof/`
+(`RequestReadiness.lean` plus a decision proof); follow
+[the catalogue Lean proofs](proof/README.md). Follow [docs/epatch-standard.md](docs/epatch-standard.md#published-reproduction-results). Use the advisory ID
 for the folder and a unique descriptive patch title for the package. Keep the
 title free of project branding and release numbers. Carry the release separately
 in the registry's SemVer field and the bundle metadata.
@@ -38,6 +40,13 @@ Omit the CVE ID to check every bundle. The check reads bundle files and verifies
 required files, title ownership, naming and version consistency, and catalogue
 links. GitHub Actions runs it for CVEs changed in a pull request, and checks
 the full catalogue when shared validation files change.
+
+Check the Lean proof source bindings and replay them with the pinned toolchain:
+
+```sh
+python3 scripts/check-lean-proofs.py
+python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin
+```
 
 For changes to patch behavior, include repeatable benign and advisory-shaped
 probes and their expected application effects. Use the
