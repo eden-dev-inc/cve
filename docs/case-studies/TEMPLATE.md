@@ -16,6 +16,22 @@ cve/CVE-<year>-<number>/
     deployment.json
     api.md
     src/lib.rs
+    evidence/
+      README.md
+      reproduction-pack.json
+      pack-signature.json
+      reproduction-pack.sig
+      public-key.spki.der
+      artifact-pin.json
+      boundary-corpus.jsonl
+      decision-vectors.json
+      pre-patch-capture.json
+      post-patch-capture.json
+      admission-receipt.json
+      module-decision-receipt.json
+      runs.json
+      bindings.json
+      observations/
 ```
 
 | File | What to include |
@@ -26,6 +42,7 @@ cve/CVE-<year>-<number>/
 | `patch.toml` | Patch title, registry package name, advisory, package SemVer, Eden compatibility, protocol and ABI, SDK revision, target, compiler, and build profile. Follow the [existing manifest](../../cve/CVE-2021-44228/http-request-filter/patch.toml). |
 | `deployment.json` | The applicable policy or native declaration, including route and software scope. Use placeholders for deployment-specific values. Label fixture settings. |
 | `api.md` | Prerequisites, parameterized API commands, effective-state readback, verification, revocation, and restore. Use [the Log4j API example](../../cve/CVE-2021-44228/http-request-filter/api.md) and [deployment prerequisites](../deployment.md). |
+| `evidence/` | Published T3 reproduction results for the exact vulnerable artifact: canonical signed `reproduction-pack.json`, ML-DSA-65 signature, artifact pin, boundary corpus and decision vectors, pre/post captures, admission and decision receipts, run observations, and bindings. See [Published reproduction results](../epatch-standard.md#published-reproduction-results). |
 
 For standalone Rust sources linked from a report, use `docs/case-studies/modules/CVE-YYYY-NNNN.rs`. List the file, case study, and source SHA-256 in the [module index](modules/README.md).
 
@@ -112,4 +129,5 @@ Open every case study with the practical consequences of exploitation and why th
 - Match the CVE, module version, scope, and linked source across the report and bundle. Label example declarations and observed results.
 - Confirm each coverage claim against the baseline, the protected result, and the legitimate-traffic probes. Record failed imports and bypasses with their observed outcomes.
 - Verify links and available digests. Keep credentials, customer data, private addresses, and internal lab paths out of public material.
+- Publish the T3 reproduction results under `cve/<CVE>/<adapter>/evidence/` and link them from the case study and bundle READMEs. Record the exact affected artifact digest, verification image digest, run IDs, evidence counts, and any pending release bindings; `scripts/check-bundles.py` validates the evidence set and requires it for newly added bundles.
 - Link new reports from the [case study index](README.md) and versioned bundles from the [bundle index](../../cve/README.md). For website publication, pin the public Git revision and record the first verified public timestamp in the catalog. Preserve that timestamp when editing the report.

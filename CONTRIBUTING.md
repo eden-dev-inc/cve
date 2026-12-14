@@ -16,7 +16,12 @@ historical evidence stays tied to its original commit and digests.
 
 For a new CVE, use the [case study and bundle template](docs/case-studies/TEMPLATE.md).
 Add the bundle, both catalogue links and a reservation in
-[`cve/patch-titles.json`](cve/patch-titles.json) in the same PR. Use the advisory ID
+[`cve/patch-titles.json`](cve/patch-titles.json) in the same PR. Publish the
+T3 reproduction results under `cve/<CVE>/<adapter>/evidence/`: the canonical
+signed `reproduction-pack.json` and pack signature, exact affected artifact pin,
+boundary corpus and decision vectors, pre/post captures, admission and decision
+receipts, run observations, bindings, and a README summarizing the exact-artifact
+telemetry. Follow [docs/epatch-standard.md](docs/epatch-standard.md#published-reproduction-results). Use the advisory ID
 for the folder and a unique descriptive patch title for the package. Keep the
 title free of project branding and release numbers. Carry the release separately
 in the registry's SemVer field and the bundle metadata.

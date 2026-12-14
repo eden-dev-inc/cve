@@ -187,6 +187,32 @@ The Registry displays tiers and counts side by side; it never ranks and
 never refuses publication on tier. Upgrades supply richer evidence for the
 same record.
 
+## Published reproduction results
+
+Each CVE bundle publishes its T3 reproduction results under
+`cve/<CVE>/<adapter>/evidence/` as part of registration. The directory is
+self-describing and digest-bound:
+
+| Member | Purpose |
+| --- | --- |
+| `reproduction-pack.json` | Canonical signed `eden.remediation.pack.v1` statement binding the affected artifact, boundary input, pre/post captures, admission and decision receipts |
+| `pack-signature.json`, `reproduction-pack.sig` | ML-DSA-65 detached signature over the canonical pack bytes; `public-key.spki.der` is the signer public key |
+| `artifact-pin.json` | Exact vulnerable release artifact identity and fixed-release control (PyPI wheel digest and size) |
+| `boundary-corpus.jsonl` | Exact raw probe request bytes (base64) for the advisory and negative-control probes |
+| `decision-vectors.json` | Recorded decision for each probe across the reproduction runs |
+| `pre-patch-capture.json`, `post-patch-capture.json` | Origin-effect telemetry on the unpatched exact artifact and the module decision/no-effect telemetry through the interlay or Sphinx |
+| `admission-receipt.json`, `module-decision-receipt.json` | Module ABI admission record and per-request decision/timing receipts |
+| `runs.json`, `observations/` | Runner identifiers, run IDs, and the full run observations bound by digest |
+| `bindings.json`, `README.md` | Pack-to-file binding map, pending release bindings, and the human-readable results summary |
+
+`python3 scripts/check-bundles.py` validates the evidence set (canonical pack,
+signature/key identity, artifact pin, bindings, evidence counts, run and
+observation digests) and requires it for newly added bundles. When a module is
+released, the signed `.epatch` bytes, qualified Sphinx image and Tier 2
+installed-activation receipt replace any pre-release bindings disclosed in
+`bindings.json`; Registry `t3_live_origin` admission is described in
+[PATCH_REGISTRY_API.md](PATCH_REGISTRY_API.md) in the product repository.
+
 ## Where bundles come from
 
 The [`eden patch publish`](skills/eden-patch-publish/SKILL.md) flow assembles
