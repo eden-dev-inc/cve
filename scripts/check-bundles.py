@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Check public CVE bundle metadata without the Eden SDK (Python 3.11+)."""
+"""Check public CVE bundle metadata and published T3 reproduction results (Python 3.11+)."""
 
 import argparse
+import base64
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -18,16 +20,46 @@ SHARED_FILES = {
     "scripts/check-bundles.py",
 }
 REQUIRED_FILES = ("api.md", "Cargo.toml", "patch.toml", "deployment.json", "src/lib.rs")
+REQUIRED_EVIDENCE_FILES = (
+    "README.md",
+    "reproduction-pack.json",
+    "pack-signature.json",
+    "reproduction-pack.sig",
+    "public-key.spki.der",
+    "artifact-pin.json",
+    "boundary-corpus.jsonl",
+    "decision-vectors.json",
+    "pre-patch-capture.json",
+    "post-patch-capture.json",
+    "admission-receipt.json",
+    "module-decision-receipt.json",
+    "runs.json",
+    "bindings.json",
+)
+ML_DSA_65_SIGNATURE_BYTES = 3309
 
 
 def changed_cves(base):
     output = subprocess.check_output(
-        ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD", "--"],
+        ["git", "diff", "--name-status", "--no-renames", "-z", base, "HEAD", "--"],
         cwd=ROOT,
     )
-    paths = output.decode().split("\0")
+    fields = output.decode().split("\0")
+    paths = []
+    added = set()
+    index = 0
+    while index + 1 < len(fields):
+        status, path = fields[index], fields[index + 1]
+        index += 2
+        if not path:
+            continue
+        paths.append(path)
+        if status.startswith("A"):
+            bundle = re.match(rf"cve/({CVE})/", path)
+            if bundle:
+                added.add(bundle[1])
     if SHARED_FILES.intersection(paths):
-        return None
+        return None, added
 
     cves = set()
     for path in paths:
@@ -37,7 +69,7 @@ def changed_cves(base):
             cves.add(bundle[1])
         if study:
             cves.add(study[1].replace("_", "-"))
-    return cves
+    return cves, added
 
 
 def check_adapter(adapter, cve, reservations):
@@ -69,6 +101,160 @@ def check_adapter(adapter, cve, reservations):
         yield f"invalid bundle metadata: {error}"
 
 
+def bound_file(evidence, name, files):
+    """Return a file's declared binding after confirming the listed bytes exist."""
+    if name not in files:
+        return None
+    path = evidence / name
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    expected = files[name]
+    if sha256(data).hexdigest() != expected.get("sha256") or len(data) != expected.get("size_bytes"):
+        return None
+    return expected
+
+
+def check_evidence(evidence, cve):
+    """Validate one adapter's published T3 reproduction results."""
+    for name in REQUIRED_EVIDENCE_FILES:
+        if not (evidence / name).is_file():
+            yield f"missing evidence/{name}"
+    observation_paths = sorted((evidence / "observations").glob("*.json")) if (evidence / "observations").is_dir() else []
+    if not observation_paths:
+        yield "missing evidence/observations/*.json"
+    try:
+        pack_raw = (evidence / "reproduction-pack.json").read_bytes()
+        pack = json.loads(pack_raw)
+        canonical = json.dumps(pack, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+        if canonical != pack_raw:
+            yield "evidence/reproduction-pack.json must be canonical JSON"
+        if pack.get("type") != "eden.remediation.pack.v1":
+            yield "evidence/reproduction-pack.json has an unsupported type"
+
+        signature = json.loads((evidence / "pack-signature.json").read_text())
+        key_bytes = (evidence / "public-key.spki.der").read_bytes()
+        fingerprint = "sha256:" + sha256(key_bytes).hexdigest()
+        if signature.get("algorithm") != "ML_DSA_65":
+            yield "evidence/pack-signature.json must declare ML_DSA_65"
+        if signature.get("key_id") != fingerprint:
+            yield "evidence/pack-signature.json key_id must match public-key.spki.der"
+        try:
+            sig_bytes = base64.b64decode(signature.get("signature", ""), validate=True)
+        except (ValueError, TypeError):
+            yield "evidence/pack-signature.json signature is not valid base64"
+            sig_bytes = b""
+        if sig_bytes and len(sig_bytes) != ML_DSA_65_SIGNATURE_BYTES:
+            yield "evidence/pack-signature.json ML-DSA-65 signature must be 3309 bytes"
+        if sig_bytes != (evidence / "reproduction-pack.sig").read_bytes():
+            yield "evidence/reproduction-pack.sig must match pack-signature.json"
+
+        artifact_pin = json.loads((evidence / "artifact-pin.json").read_text())
+        vulnerable = artifact_pin.get("vulnerable", {})
+        affected = pack.get("affected_artifact", {})
+        if vulnerable.get("sha256") != affected.get("sha256") or vulnerable.get("size_bytes") != affected.get("size_bytes"):
+            yield "evidence/artifact-pin.json vulnerable artifact differs from pack affected_artifact"
+
+        bindings = json.loads((evidence / "bindings.json").read_text())
+        files = bindings.get("files", {})
+        if not isinstance(files, dict):
+            yield "evidence/bindings.json files must be an object"
+            files = {}
+        for name, expected in files.items():
+            path = evidence / name
+            if not path.is_file():
+                yield f"evidence/bindings.json names missing file {name}"
+                continue
+            data = path.read_bytes()
+            if sha256(data).hexdigest() != expected.get("sha256") or len(data) != expected.get("size_bytes"):
+                yield f"evidence/{name} digest differs from bindings.json"
+
+        def nested(document, *keys):
+            value = document
+            for key in keys:
+                if not isinstance(value, dict):
+                    return None
+                value = value.get(key)
+            return value
+
+        comparisons = (
+            ("boundary-corpus.jsonl", nested(pack, "boundary_input")),
+            ("decision-vectors.json", nested(pack, "boundary_input", "decision_vectors")),
+            ("pre-patch-capture.json", nested(pack, "pre_patch_capture", "capture")),
+            ("post-patch-capture.json", nested(pack, "post_patch_capture", "capture")),
+            ("admission-receipt.json", nested(pack, "post_patch_capture", "admission_receipt")),
+            ("module-decision-receipt.json", nested(pack, "post_patch_capture", "module_decision_receipt")),
+        )
+        pack_bindings = bindings.get("pack_bindings", {})
+        expected_pairs = {
+            "boundary_input": "boundary-corpus.jsonl",
+            "boundary_input.decision_vectors": "decision-vectors.json",
+            "pre_patch_capture.capture": "pre-patch-capture.json",
+            "post_patch_capture.capture": "post-patch-capture.json",
+            "post_patch_capture.admission_receipt": "admission-receipt.json",
+            "post_patch_capture.module_decision_receipt": "module-decision-receipt.json",
+        }
+        if pack_bindings != expected_pairs:
+            yield "evidence/bindings.json pack_bindings must map the published pack fields"
+        for name, bound_file_binding in comparisons:
+            declared = bound_file(evidence, name, files)
+            if declared is None:
+                yield f"evidence/{name} is not validly bound in bindings.json"
+            elif not isinstance(bound_file_binding, dict) or bound_file_binding.get("sha256") != declared.get("sha256") or bound_file_binding.get("size_bytes") != declared.get("size_bytes"):
+                yield f"evidence/reproduction-pack.json binding differs from bindings.json for {name}"
+
+        admission = json.loads((evidence / "admission-receipt.json").read_text())
+        module_bundle = pack.get("module_bundle", {})
+        if (admission.get("module_elf_sha256") != module_bundle.get("sha256")
+                or admission.get("module_elf_size_bytes") != module_bundle.get("size_bytes")):
+            yield "evidence/admission-receipt.json module identity differs from pack module_bundle"
+
+        counts = pack.get("evidence_counts", {})
+        if (evidence / "boundary-corpus.jsonl").is_file():
+            corpus = [line for line in (evidence / "boundary-corpus.jsonl").read_text().splitlines() if line.strip()]
+            if len(corpus) != counts.get("corpus_size"):
+                yield "evidence/boundary-corpus.jsonl line count differs from pack corpus_size"
+        if (evidence / "decision-vectors.json").is_file():
+            vectors = json.loads((evidence / "decision-vectors.json").read_text()).get("vectors", [])
+            if len(vectors) != counts.get("decision_vector_coverage_count"):
+                yield "evidence/decision-vectors.json count differs from pack decision_vector_coverage_count"
+            if sum(1 for vector in vectors if vector.get("negative_control")) != counts.get("negative_control_count"):
+                yield "evidence/decision-vectors.json negative control count differs from pack negative_control_count"
+
+        runs_doc = json.loads((evidence / "runs.json").read_text())
+        run_entries = runs_doc.get("observations_files", [])
+        if len(run_entries) != counts.get("reproduction_run_count"):
+            yield "evidence/runs.json entry count differs from pack reproduction_run_count"
+        if len({entry.get("run_id") for entry in run_entries}) != len(run_entries):
+            yield "evidence/runs.json run_id values must be unique"
+        listed = set()
+        for entry in run_entries:
+            relative = entry.get("observations_file", "")
+            path = evidence / relative
+            if not path.is_file():
+                yield f"evidence/runs.json names missing observation file {relative}"
+                continue
+            listed.add(path.resolve())
+            if sha256(path.read_bytes()).hexdigest() != entry.get("observations_sha256"):
+                yield f"evidence/runs.json observations_sha256 differs for {relative}"
+        if {path.resolve() for path in observation_paths} - listed:
+            yield "evidence/observations contains files not listed in runs.json"
+        if run_entries:
+            first = json.loads((evidence / run_entries[0]["observations_file"]).read_text())
+            image = (first.get("environment", {}).get("verification_image_sha256") or "").removeprefix("sha256:")
+            if image != pack.get("sphinx_image_sha256"):
+                yield "evidence observations image digest differs from pack sphinx_image_sha256"
+        for capture_name in ("pre-patch-capture.json", "post-patch-capture.json"):
+            if (evidence / capture_name).is_file():
+                capture = json.loads((evidence / capture_name).read_text())
+                if len(capture.get("runs", [])) != len(run_entries):
+                    yield f"evidence/{capture_name} run count differs from runs.json"
+                if capture.get("advisory") != cve:
+                    yield f"evidence/{capture_name} advisory differs from the bundle"
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        yield f"invalid evidence set: {error}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cve", metavar="ADVISORY-ID", nargs="*")
@@ -89,11 +275,17 @@ def main():
     bundle_index = (bundle_root / "README.md").read_text()
     indexed_cves = set(re.findall(rf"\]\(({CVE})/README\.md\)", bundle_index))
     known_cves = bundles.keys() | indexed_cves
-    targets = changed_cves(args.base) if args.base else set(args.cve) or None
-    if targets is None:
-        targets = known_cves
-    elif args.base:
-        targets &= known_cves  # Ignore standalone studies, but catch dangling bundle links.
+    added = set()
+    if args.base:
+        changed, added = changed_cves(args.base)
+        if changed is None:
+            targets = known_cves
+        else:
+            targets = changed & known_cves  # Ignore standalone studies, but catch dangling bundle links.
+    else:
+        targets = set(args.cve) or None
+        if targets is None:
+            targets = known_cves
     if not targets:
         print("No CVE bundles selected.")
         return 0
@@ -120,10 +312,25 @@ def main():
         )
         if not adapters:
             errors.append(f"{cve}: no adapter bundle")
+        evidence_dirs = []
         for adapter in adapters:
             errors.extend(
                 f"{adapter.relative_to(ROOT)}: {error}"
                 for error in check_adapter(adapter, cve, reservations)
+            )
+            evidence = adapter / "evidence"
+            if evidence.is_dir():
+                evidence_dirs.append(evidence)
+        if not evidence_dirs:
+            if cve in added:
+                errors.append(
+                    f"{cve}: missing T3 reproduction evidence directory "
+                    "(adapter/evidence/reproduction-pack.json and companions)"
+                )
+        for evidence in evidence_dirs:
+            errors.extend(
+                f"{evidence.relative_to(ROOT)}: {error}"
+                for error in check_evidence(evidence, cve)
             )
 
     if errors:
