@@ -396,3 +396,7 @@ are dispositioned in [Enforcement scope and recorded dispositions](SCOPE-AND-DIS
 - [CVE-2026-137884](CVE_2026_137884.md) — Apache HTTP Server: Apache mod_http2 Mmap State Guard
 - [CVE-2026-138785](CVE_2026_138785.md) — Apache HTTP Server: Apache mod_http2 Request Burst Guard
 - [CVE-2026-0342](CVE_2026_0342.md) — PAN-OS: PAN-OS SAML Signature Validation Guard
+- [CVE-2026-102265](CVE_2026_102265.md) — PyJWT Deeply Nested Token Header Guard
+- [CVE-2026-53539](CVE_2026_53539.md) — Python-Multipart Semicolon Querystring Guard
+- [CVE-2026-114605](CVE_2026_114605.md) — dnspython Compression Pointer Chain Guard
+- [CVE-2026-48710](CVE_2026_48710.md) — Starlette Host Header Validation Guard

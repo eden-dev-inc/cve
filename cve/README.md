@@ -312,3 +312,7 @@ Use the [CVE case study and bundle template](../docs/case-studies/TEMPLATE.md) f
 | [CVE-2026-61511](CVE-2026-61511/README.md) | `1.0.0` | Lab comparison recorded |
 | [GHSA-34m4-m9fh-gqp5](GHSA-34m4-m9fh-gqp5/README.md) | `1.0.0` | Affected product observed |
 | [CVE-2026-133476](CVE-2026-133476/README.md) | `1.0.0` | Lab comparison recorded |
+| [CVE-2026-102265](CVE-2026-102265/README.md) | `1.0.0` | Affected product observed |
+| [CVE-2026-53539](CVE-2026-53539/README.md) | `1.0.0` | Affected product observed |
+| [CVE-2026-114605](CVE-2026-114605/README.md) | `1.0.0` | Affected product observed |
+| [CVE-2026-48710](CVE-2026-48710/README.md) | `1.0.0` | Affected product observed |
