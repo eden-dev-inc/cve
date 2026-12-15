@@ -28,10 +28,8 @@ def probe(row):
         return ["php", "-r", r"""
             foreach (['/var/www/html', '/usr/src/dolibarr', '/var/www/dolibarr'] as $base) {
                 foreach (['', '/htdocs'] as $dir) {
-                    $file = $base.$dir.'/filefunc.inc.php';
-                    if (is_readable($file) && preg_match(
-                        "~define\s*\(\s*['\"]DOL_VERSION['\"]\s*,\s*['\"]([0-9.]+)~",
-                        file_get_contents($file), $match)) { echo $match[1]; exit(0); }
+                    $file = $base.$dir.'/version.inc.php';
+                    if (is_readable($file)) { require $file; echo DOL_VERSION; exit(0); }
                 }
             }
             exit(1);
@@ -59,9 +57,10 @@ def measure(receipt, approved, pin, cases):
     image = sw.verify(receipt, approved, pin, cases)
     case = image["case"]
     command, expected = probe(cases[case])
+    user = {"Apache NiFi": "1000:1000", "Dolibarr": "33:33"}.get(image["product"], "65534:65534")
     process = subprocess.run([
         "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
-        "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        f"--user={user}", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--memory=512m", "--cpus=1", "--pids-limit=128", "--tmpfs=/tmp:size=32m,noexec",
         "--entrypoint", command[0], image["image_id"], *command[1:]],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, timeout=60, check=True)

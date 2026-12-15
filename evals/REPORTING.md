@@ -1,6 +1,6 @@
 # Reporting standard for Sphinx patch studies
 
-**Pi schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [Reference round](rounds/sphinx-001.json) · [Scoring](RUBRIC.md)
+**Pi schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [Reference round](rounds/sphinx-002.json) · [Scoring](RUBRIC.md)
 
 For official Pi submissions follow [the schema 2 data contract](PI.md#read-the-report). Record the observed Pi package name and exact version in your methods note. The runner checks them on every attempt. Use `python3 -IB bench.py read-report REPORT_DIR` to inspect either schema and check the files. Historical schema 1 results stay in their original comparisons.
 
@@ -28,10 +28,10 @@ Model comparisons require one harness, adapter, timing method and cache policy. 
 
 ### Copy this methods note
 
-- **Study** — round, research question, track, exact kit commit, plan digest and collection dates in UTC.
+- **Study** — round, research question, track, exact kit commit, study UUID, plan digest, primary or replication status, registration and collection times in UTC.
 - **Models** — provider and immutable snapshot per system, inference settings, context limit, seed policy, tokenizer and any provider instructions.
 - **Environment** — adapter and dependency revisions, host class, tool access, resource limits, cache scope and cancellation behavior.
-- **Design** — budget, repetitions, paired order randomization and seed, retry policy, prior exposure to public solutions and any deviations.
+- **Design** — public or withheld cohort, context and token limits, study spending limit, repetitions, paired order randomization and seed, retry policy, prior exposure to public solutions and any deviations.
 - **Measurements** — timer boundaries, counter sources, billing units, USD schedule and effective date, unavailable metrics and handling of retries.
 - **Verification** — builder and evaluator pins, installed image, independent control outcomes, review index digest, reviewer blinding and any untested application effects.
 

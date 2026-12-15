@@ -2,6 +2,8 @@
 
 ## Unreleased · 0.1.0
 
+[Round sphinx-002](PI.md) adds study registration, spending and token limits, prior exposure disclosure, separate withheld cohorts, checksummed HTML and head-to-head comparisons by CVE. Isolated CI checks the installed component version for every case. [EDEN-4622](https://linear.app/edendev/issue/EDEN-4622) · [PR #15](https://github.com/eden-dev-inc/cve/pull/15)
+
 [Pi 1.10.0](PI.md) is the reference harness. Schema 2 records the exact runtime, per-call accounting and shared round digest for one model per study. A separate reviewer reproduces the report before ranking. The generic schema 1 reader remains available. Offline CI exercises both protocols. [EDEN-4622](https://linear.app/edendev/issue/EDEN-4622) · [PR #15](https://github.com/eden-dev-inc/cve/pull/15)
 
 Added a researcher-only [reporting skill](skills/eden-eval-reporting/SKILL.md) and [reporting standard](REPORTING.md). The suite exports checksummed trial records and metric coverage. Model input still contains only the two authoring skills. This scorer revision changes the plan digest. Use the original revision to reproduce earlier rounds.

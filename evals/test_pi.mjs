@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Type } from "typebox";
-import { fileTools, measure } from "./pi_adapter.mjs";
+import { fileTools, measure, allowance, outputLimit } from "./pi_adapter.mjs";
 
 test("file tools can only read the supplied map and write the task's two outputs", async () => {
   const files = new Map([["task", "unchanged"], ["src", ""], ["note", ""]]);
@@ -31,4 +31,17 @@ test("stream updates and agent_end do not duplicate final counters or leak conte
   assert.equal(measure(event).billed, 0.8);
   message.usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
   assert.equal(measure(event).input, null);
+});
+
+test("context, tool content and remaining tokens bound the next request", () => {
+  const b = { context_tokens: 64, input_tokens: 100, output_tokens: 32 };
+  assert.equal(allowance(b, 10, 4, { text: "a" }), 28);
+  assert.equal(allowance(b, 10, 4, { text: "å".repeat(14) }), 0);
+  assert.equal(allowance(b, 99, 0, {}), 0);
+  assert.equal(allowance(b, 0, 32, {}), 0);
+  for (const payload of [{ max_tokens: 64 }, { max_completion_tokens: 64 },
+    { max_output_tokens: 64 }, { config: { maxOutputTokens: 64 } },
+    { generation_config: { max_output_tokens: 64 } }])
+    assert.equal(outputLimit(payload), 64);
+  assert.equal(outputLimit({}), undefined);
 });

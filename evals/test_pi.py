@@ -1,4 +1,6 @@
 """Data-only tests. No real model, signing, deployment or installed evidence."""
+import contextlib
+import io
 import copy
 import json
 import os
@@ -17,8 +19,9 @@ import pi_study as study
 import pi_reports as reports
 import test_bench
 
-SPEC = b.load(ROOT / "rounds/sphinx-001.json")
+SPEC = b.load(ROOT / "rounds/sphinx-002.json")
 SDK = os.environ.get("EVAL_TEST_SDK")
+PRICES = dict(source="sample", effective_date="2026-12-01", rates=[2, 0.2, 2.5, 4, 8])
 CALL = {"type": "call"}
 USAGE = dict(type="usage", input=100, output=60, reasoning=30, hits=20, writes=10,
              long_writes=2, billed=None, stop="stop")
@@ -44,6 +47,41 @@ class Accounting(unittest.TestCase):
         for bad in ([CALL, USAGE, USAGE], [CALL, dict(USAGE, reasoning=61)], [CALL]):
             with self.assertRaises(ValueError):
                 pi.reduce_events(bad, "submitted", 12, SPEC["budget"])
+
+    def test_cumulative_and_per_request_tokens(self):
+        for key, value, count in (("input_tokens", 259, 2), ("output_tokens", 119, 2),
+                                  ("context_tokens", 189, 1)):
+            limits = dict(SPEC["budget"], **{key: value})
+            with self.assertRaisesRegex(ValueError, "token cap"):
+                pi.reduce_events([CALL, USAGE] * count, "submitted", 10, limits)
+            capped = pi.reduce_events([CALL, USAGE] * count, "budget", 10, limits)
+            self.assertEqual(capped["input_tokens"], 130 * count)
+        with self.assertRaises(ValueError):
+            pi.reduce_events([CALL], "spend_limit", 0, SPEC["budget"])
+
+    def test_case_wins_and_failure_reasons(self):
+        cases = list(b.SUITE["cases"])
+        def system(a, c):
+            return {"metrics": {"matched_by_case": {
+                name: {"passes": n} for name, n in zip(cases, [a, c] + [1] * 10)}}}
+        pair, = reports.head_to_head({"B": system(0, 1), "A": system(3, 0)})
+        self.assertEqual((pair["left_wins"], pair["right_wins"], pair["ties"]), (1, 1, 10))
+        self.assertAlmostEqual(pair["difference"], 2 / 36)
+        self.assertLessEqual(pair["difference_95"][0], pair["difference"])
+        self.assertGreaterEqual(pair["difference_95"][1], pair["difference"])
+        self.assertEqual(reports.reasons(dict(stage="reported", matches={
+            "refuse": [1, 2], "continue": [2, 3], "edit": [0, 2], "need_more": [1, 1]})),
+            ["allowed_traffic_disrupted", "incorrect_edit", "missed_refusal"])
+        self.assertEqual(reports.reasons(dict(stage="infra", passed=None)), [])
+
+    def test_held_out_cohort_is_disjoint(self):
+        cases = [f"CVE-2099-{n:04d}" for n in range(12)]
+        private = dict(SPEC, id="held-example", cohort="withheld", cases=cases)
+        study.check_cohort(private, cases)
+        with self.assertRaisesRegex(ValueError, "disjoint"):
+            study.check_cohort(dict(SPEC, cohort="withheld"), SPEC["cases"])
+        with self.assertRaisesRegex(ValueError, "roster"):
+            study.check_cohort(private, SPEC["cases"])
 
     def test_bad_pin_refused_before_generation(self):
         for key in ("version", "lock_sha256", "installed_sha256", "adapter_sha256", "integrity"):
@@ -105,7 +143,8 @@ class Studies(unittest.TestCase):
 
     def submission(self, name):
         path = self.root / name
-        plan = study.plan_for(self.common, "openai/" + name, self.runtime, None)
+        plan = study.plan_for(self.common, "openai/" + name, self.runtime, PRICES,
+                              max_usd=50, exposure="unknown")
         b.materialize({"plan.json": b.encode(plan)}, path)
         rows = []
         with patch.object(pi, "execute", self.synthetic):
@@ -115,6 +154,51 @@ class Studies(unittest.TestCase):
                                           path / "attempts" / case / str(trial), "test"))
         b.materialize(reports.files(plan, rows), path / "report")
         return study.reproduce(path, self.common, self.cases)
+
+    def test_registration_and_spending_stop(self):
+        args = (self.common, "openai/sample", self.runtime, PRICES)
+        for extra in ({}, {"max_usd": 100}, {"exposure": "unknown", "max_usd": 0.01}):
+            with self.assertRaises(ValueError):
+                study.plan_for(*args, **extra)
+        def fresh():
+            return study.plan_for(*args, exposure="possible", max_usd=1.179648)
+        plan = fresh()
+        self.assertEqual(plan["reservation"]["study_microusd"], 42467328)
+        self.assertNotEqual(plan["study_id"], fresh()["study_id"])
+        path = self.root / "stopped"
+        b.materialize({"plan.json": b.encode(plan)}, path)
+        with patch.object(pi, "execute", side_effect=self.synthetic) as model, \
+                contextlib.redirect_stdout(io.StringIO()):
+            rows = study.collect(plan, self.cases, path, "test")
+        self.assertEqual(model.call_count, 1)
+        self.assertEqual([r["stage"] for r in rows[1:]], ["spend_limit"] * 35)
+        b.materialize(reports.files(plan, rows), path / "report")
+        _, _, bundle = study.reproduce(path, self.common, self.cases)
+        metrics = json.loads(bundle["summary.json"])["metrics"]
+        self.assertEqual(metrics["pending"], 36)
+        self.assertEqual(metrics["distribution"]["wall_ms"]["n"], 1)
+        self.assertEqual(metrics["coverage"]["cost_basis"]["unstarted"], 35)
+        with self.assertRaisesRegex(ValueError, "cannot rank"):
+            reports.attach(rows[1], dict(installed=None, evidence=None, scores=[],
+                                         build_failure_sha256=None), {})
+        plan["max_usd"] = 100
+        (path / "plan.json").write_bytes(b.encode(plan))
+        with self.assertRaises(ValueError):
+            study.reproduce(path, self.common, self.cases)
+
+    def test_registered_plan_is_single_use(self):
+        registration = self.root / "registered.json"
+        shared = ["--sdk", SDK, "--round", str(ROOT / "rounds/sphinx-002.json")]
+        with patch.object(pi, "execute") as run, contextlib.redirect_stdout(io.StringIO()):
+            study.main(["pi-plan", *shared, "--model", "offline/fixture-a", "--out", str(registration)])
+            run.assert_not_called()
+            run.return_value = (b"", b"", {"usage": {"status": "abstained", "tool_calls": 2}})
+            with patch.object(study, "collect", side_effect=RuntimeError("interrupted")):
+                for name, error in (("first", RuntimeError), ("again", ValueError)):
+                    with self.assertRaises(error):
+                        study.main(["pi", *shared, "--registration", str(registration),
+                                    "--out", str(self.root / name)])
+            self.assertEqual(registration.read_bytes(), (self.root / "first/plan.json").read_bytes())
 
     def test_reproduction_and_tamper(self):
         plan, rows, _ = self.submission("test-a")
@@ -147,7 +231,8 @@ class Studies(unittest.TestCase):
                 attempts[row["attempt_sha256"]] = dict(evidence=evidence, installed=installed,
                     scores=[score, dict(score, clarity=1)], build_failure_sha256=None)
             index["studies"][b.digest(b.encode(plan))] = dict(
-                trials_sha256=b.digest(raw["trials.jsonl"]), attempts=attempts)
+                trials_sha256=b.digest(raw["trials.jsonl"]), attempts=attempts,
+                registered_at="2025-12-31T23:59:59+00:00")
         args = SimpleNamespace(reviewed=self.root / "review.json", out=self.root / "ranked")
 
         def compare(items, review):
@@ -166,10 +251,25 @@ class Studies(unittest.TestCase):
         next(iter(first.values()))["installed"] = None
         with self.assertRaisesRegex(ValueError, "missing installed"):
             compare(studies, missing)
+        late = copy.deepcopy(index)
+        next(iter(late["studies"].values()))["registered_at"] = "2026-01-01T00:00:00+00:00"
+        with self.assertRaisesRegex(ValueError, "registration before"):
+            compare(studies, late)
         self.assertFalse(args.out.exists())
         compare(studies, index)
         output = b.load(args.out / "comparison.json")
         self.assertEqual(len(output["systems"]), 2)
+        self.assertEqual(output["head_to_head"][0]["ties"], 12)
+        self.assertEqual(output["head_to_head"][0]["difference_95"], [0, 0])
+        html = (args.out / "comparison.html").read_text()
+        self.assertIn("Head to head", html)
+        self.assertNotIn("<script", html)
+        self.assertNotIn("illustrative reviewer binding", html)
+        directory = self.root / "test-a/report"
+        self.assertEqual(reports.read_report(directory)["rows"], 36)
+        (directory / "report.html").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "checksums"):
+            reports.read_report(directory)
         for model in output["systems"].values():
             self.assertEqual(model["metrics"]["passes"], 36)
             self.assertEqual(model["metrics"]["case_bootstrap_95"], [1.0, 1.0])

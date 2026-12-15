@@ -47,6 +47,8 @@ def reduce_events(events, status, wall_ms, budget):
     """Sum final assistant messages once. Unfinished calls keep partial usage separately."""
     calls = tools = retries = 0
     receipts = []
+    inputs = outputs = 0
+    exceeded = False
     for event in events:
         kind = event["type"]
         if kind == "usage":
@@ -59,6 +61,12 @@ def reduce_events(events, status, wall_ms, budget):
                 b.require(event["reasoning"] <= event["output"], "reasoning exceeds output")
             if event["long_writes"] is not None:
                 b.require(event["long_writes"] <= event["writes"], "inconsistent cache writes")
+            counters = [event[k] for k in ("input", "hits", "writes", "output")]
+            if all(v is not None for v in counters):
+                inputs += sum(counters[:3])
+                outputs += event["output"]
+                exceeded |= (sum(counters) > budget["context_tokens"] or
+                             inputs > budget["input_tokens"] or outputs > budget["output_tokens"])
             receipts.append(event)
         else:
             b.exact(event, "type")
@@ -67,9 +75,13 @@ def reduce_events(events, status, wall_ms, budget):
             tools += kind == "tool"
             retries += kind == "retry"
     b.require(calls <= budget["model_calls"] and tools <= budget["tool_calls"], "call cap exceeded")
-    b.require(status in ("budget", "infra", "timeout", "abstained", "invalid", "submitted"),
+    b.require(not exceeded or status in ("budget", "timeout", "infra"),
+              "token cap exceeded")
+    b.require(status in ("spend_limit", "budget", "infra", "timeout", "abstained", "invalid", "submitted"),
               "unknown generation status")
-    if status not in ("infra", "timeout", "budget"):
+    if status == "spend_limit":
+        b.require(not events and wall_ms == 0, "stopped attempt dispatched calls")
+    elif status not in ("infra", "timeout", "budget"):
         b.require(calls and calls == len(receipts) and receipts[-1]["stop"] in ("stop", "length"),
                   "unsettled response")
     b.scalar(wall_ms, True)
@@ -93,6 +105,8 @@ def reduce_events(events, status, wall_ms, budget):
 
 
 def charges(usage, pricing):
+    if usage["status"] == "spend_limit":
+        return 0, "unstarted"
     if usage["billed_usd"] is not None:
         return usage["billed_usd"], "billed"
     if pricing is None:

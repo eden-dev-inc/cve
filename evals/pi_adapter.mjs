@@ -25,6 +25,21 @@ export function measure(event) {
   };
 }
 
+// The public limits are identical for all models. Before sending, bound the
+// serialized bytes conservatively. Reconcile against native counts at completion.
+export function allowance(budget, input, output, payload) {
+  const remaining = budget.input_tokens - input;
+  const max = Math.min(budget.output_tokens - output, Math.floor(budget.context_tokens / 2));
+  const bytes = Buffer.byteLength(JSON.stringify(payload));
+  if (max < 16 || bytes > remaining || bytes + max > budget.context_tokens) return 0;
+  return max;
+}
+
+export function outputLimit(payload) {
+  return payload.max_tokens ?? payload.max_output_tokens ?? payload.max_completion_tokens
+    ?? payload.config?.maxOutputTokens ?? payload.generation_config?.max_output_tokens;
+}
+
 function emptyResources(runtime) {
   const none = () => [];
   return {
@@ -106,6 +121,11 @@ async function run(request) {
   }
   const model = runtime.getModel(provider, modelId);
   if (!model || model.id !== modelId || model.provider !== provider) throw new Error("Model mismatch");
+  if (!offline && (model.contextWindow < budget.context_tokens || model.maxTokens < budget.output_tokens ||
+      !["openai-completions", "openai-responses", "anthropic-messages",
+        "google-generative-ai", "google-interactions"].includes(model.api)))
+    throw new Error("Model does not support this round");
+  let input = 0, output = 0, unavailable = false;
   const { session } = await createAgentSession({
     model, modelRuntime: runtime, cwd, agentDir: cwd, thinkingLevel: thinking,
     settingsManager: SettingsManager.inMemory({ compaction: { enabled: false },
@@ -124,18 +144,31 @@ async function run(request) {
     session.agent.streamFunction = (chosen, ctx, options) => {
       if (chosen.provider !== provider || chosen.id !== modelId) throw new Error("Model changed");
       if (calls >= budget.model_calls || exceeded) return exhausted();
-      calls++;
-      emit({ type: "call" });
+      if (unavailable) throw new Error("Missing metering");
       // Replace Pi's dynamic cwd, model sections and local context with the frozen profile.
       const messages = [{ role: "system", timestamp: 0,
         content: "Use read_task to read the supplied files and write_output to submit both files. "
           + "If deliberately abstaining, reply ABSTAIN.",
         toolsAdded: tools.map(({ name, description, parameters }) => ({ name, description, parameters })) },
         ...ctx.messages.filter(m => m.role !== "system")];
-      return stream(chosen, { messages }, { ...options, maxRetries: 0, cacheRetention: "none" });
+      const maxTokens = allowance(budget, input, output, messages);
+      if (!maxTokens) return exhausted();
+      calls++;
+      emit({ type: "call" });
+      return stream(chosen, { messages }, { ...options, maxTokens,
+        disableContinuation: true, maxRetries: 0, cacheRetention: "none",
+        onPayload(payload) {
+          const limit = outputLimit(payload);
+          if (!integer(limit) || !limit || limit > maxTokens) {
+            unavailable = true;
+            throw new Error("Unsupported output limit");
+          }
+          if (!allowance(budget, input, output, payload)) return exhausted();
+        },
+      });
     };
     session.agent.beforeToolCall = async () => {
-      if (toolCalls >= budget.tool_calls) {
+      if (exceeded || unavailable || toolCalls >= budget.tool_calls) {
         exceeded = true;
         return { block: true, reason: "Budget exhausted" };
       }
@@ -148,6 +181,15 @@ async function run(request) {
       if (measured && completed < calls) {
         completed++;
         emit(measured);
+        if (measured.input === null) {
+          if (!offline) unavailable = true;
+        } else {
+          const current = measured.input + measured.hits + measured.writes;
+          input += current;
+          output += measured.output;
+          if (current + measured.output > budget.context_tokens ||
+              input > budget.input_tokens || output > budget.output_tokens) exceeded = true;
+        }
         stop = measured.stop;
         last = event.message.content.filter(c => c.type === "text").map(c => c.text).join("").trim();
       }
@@ -158,9 +200,9 @@ async function run(request) {
       await session.prompt(prompt, { expandPromptTemplates: false });
       await session.waitForIdle();
     } catch (error) {
-      if (!exceeded) throw error;
+      if (!exceeded && !unavailable) throw error;
     }
-    const status = exceeded ? "budget" : !settled || aborted || !["stop", "length"].includes(stop)
+    const status = unavailable ? "infra" : exceeded ? "budget" : !settled || aborted || !["stop", "length"].includes(stop)
       ? "infra" : last === "ABSTAIN" ? "abstained" : stop === "length" ? "invalid" : "submitted";
     emit({ type: "end", status, source: files.get(task.source), note: files.get(task.note) });
   } finally {

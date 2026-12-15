@@ -39,7 +39,7 @@ jobs:
           python3 -IB test_controls.py
       - name: Run and reproduce the offline Pi study
         run: |
-          round=rounds/sphinx-001.json
+          round=rounds/sphinx-002.json
           python3 -IB bench.py pi --round "$round" --sdk "$EVAL_TEST_SDK" \
             --model offline/fixture-b --out "$RUNNER_TEMP/study"
           python3 -IB bench.py pi-report --round "$round" --sdk "$EVAL_TEST_SDK" \

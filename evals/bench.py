@@ -182,7 +182,10 @@ def check_plan(p):
     label(p["round"])
     label(p["harness"])
     require(1 <= scalar(p["repetitions"], True) <= 100, "invalid repetition count")
-    exact(p["budget"], "seconds model_calls tool_calls")
+    fields = "seconds model_calls tool_calls"
+    if p["harness"] == "pi" and "context_tokens" in p["budget"]:
+        fields += " context_tokens input_tokens output_tokens"
+    exact(p["budget"], fields)
     for value in p["budget"].values():
         require(scalar(value, True) > 0, "empty budget")
     require(type(p["systems"]) is list and 1 <= len(p["systems"]) <= 100, "empty or large roster")
@@ -799,7 +802,7 @@ def adapter_run(args, plan, systems, files):
 
 
 def main():
-    if sys.argv[1:2] and sys.argv[1] in ("pi", "pi-report", "pi-compare", "read-report"):
+    if sys.argv[1:2] and sys.argv[1] in ("pi", "pi-plan", "pi-report", "pi-compare", "read-report"):
         # Load the reviewed sibling runner even under Python isolated mode.
         sys.path.insert(0, str(ROOT))
         import pi_study
@@ -808,7 +811,7 @@ def main():
     cli.add_argument("--version", action="version", version=VERSION)
     sub = cli.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo", help="check the scorer using synthetic decisions")
-    for name in ("pi", "pi-report", "pi-compare", "read-report"):
+    for name in ("pi", "pi-plan", "pi-report", "pi-compare", "read-report"):
         sub.add_parser(name, help=f"see {name} --help for the Pi research workflow")
     for command in ("prepare", "run", "inspect", "record", "compare", "suite"):
         p = sub.add_parser(command)

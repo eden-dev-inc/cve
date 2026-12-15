@@ -4,11 +4,11 @@ One submission covers 12 cases × 3 repetitions. You can contribute a single mod
 
 ## Rehearse for free
 
-From `evals/`, use Python 3.11+, Node.js 22.19+ and npm on a POSIX host. The [round](rounds/sphinx-001.json) uses the project copy of [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0). A global Pi installation is unnecessary.
+From `evals/`, use Python 3.11+, Node.js 22.19+ and npm on a POSIX host. The [round](rounds/sphinx-002.json) uses the project copy of [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0). A global Pi installation is unnecessary.
 
 ```sh
 npm ci --ignore-scripts
-python3 -IB bench.py pi --round rounds/sphinx-001.json \
+python3 -IB bench.py pi --round rounds/sphinx-002.json \
   --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
 ```
@@ -20,19 +20,45 @@ Expect 36 rows with `kind=dry_run`. The offline provider runs through the real P
 1. Obtain the exact kit revision and frozen round from the organizer. Check the grading fields before paying for inference. The included round has null grading pins and supports source collection only. An organizer must freeze a **new round** with the independently measured compiler and evaluator SHA-256 values before collecting a rankable study. Use the [evaluation manifest requirements](SUBMISSION.md#behavioral-evidence).
 2. Choose an immutable model snapshot recognized by the pinned SDK. Record its provider and exact revision. Treat moving aliases as ineligible. The organizer checks the snapshot against the researcher's methods. A provider may change what an ID resolves to.
 3. Configure only the intended provider through your usual private environment. The runner accepts `openai`, `anthropic` and `google`, forwarding only that provider's standard API key variable to the SDK process. Keep all credentials outside plans, files, commands and submissions.
-4. Set `ROUND` to the round file and `MODEL` to the exact `provider/snapshot`. The following command can incur provider charges. Use a fresh output directory.
+4. Set `ROUND` to the frozen round file and `MODEL` to the exact `provider/snapshot`. Prepare the price and exposure declarations below. Use a fresh results directory.
 
-```sh
-python3 -IB bench.py pi --round "$ROUND" --model "$MODEL" --out results/my-study
-```
+### Estimate and register
 
-Optionally supply `--pricing prices.json` at collection. Use a public schedule ID, effective date and five USD rates per million tokens in this order — ordinary input, cache read, short cache write, one-hour cache write, output. Illustrative example only.
+Use the current provider schedule to create `prices.json`. Record a public schedule ID, effective date and five USD rates per million tokens in order — ordinary input, cache read, short cache write, one-hour cache write, output. These numbers illustrate the format only.
 
 ```json
 {"source":"example-only","effective_date":"2026-12-01","rates":[2,0.2,2.5,4,8]}
 ```
 
-The current round requests thinking off and no cache retention. Some providers impose their own caching. The limits per trial are 900 seconds, 40 model calls and 60 tool calls. Freeze provider behavior and any deviations in the [methods note](REPORTING.md#copy-this-methods-note).
+Choose a study spending limit in USD. Declare prior exposure to the public solutions with `--exposure unknown`, `possible`, `known` or `none_declared`. Use `unknown` when you lack information about training. Explain the choice and any use of catalogue material in the [methods note](REPORTING.md#copy-this-methods-note).
+
+```sh
+python3 -IB bench.py pi-plan --round "$ROUND" --model "$MODEL" \
+  --pricing prices.json --max-usd 50 --exposure unknown --out results/registration.json
+```
+
+This step makes no model calls. It saves the exact plan with a fresh UUID and prints the plan SHA-256 and conservative spending estimate. With the illustrative rates, the reserve is $1.179648 per attempt and $42.467328 for all 36. Each reserve uses the highest of the four input rates and the output rate at the attempt caps, rounded up to a whole microdollar.
+
+Before a ranked run, give the organizer the **study ID and plan digest** for an independent UTC timestamp. The organizer keeps an append-only register including interrupted studies, selects the primary registration for each model before results arrive and lists later replications separately. A local marker prevents an accidental second launch of the same file. Only an external record can distinguish a first run from copies made elsewhere.
+
+### Launch once
+
+The following command can incur charges. It consumes the registered price schedule, declared exposure and limit, and records all 36 slots.
+
+```sh
+python3 -IB bench.py pi --round "$ROUND" --registration results/registration.json \
+  --out results/my-study
+```
+
+The runner saves a sibling `.started` file before the first trial. Keep it private. For unranked exploration, a single `pi` command also accepts the `--model`, `--pricing`, `--max-usd` and `--exposure` flags used above in place of `--registration`.
+
+Before each attempt the runner reserves the full attempt estimate from the remaining limit. Actual charges use reported bills when available, otherwise the supplied rates. An insufficient reserve, an unknown charge, a charge above the reserve or an infrastructure failure stops further paid calls. Unstarted rows stay pending with `spend_limit` and zero dispatches. Keep the original study after an interruption. Register any replication separately. Use a provider-side limit as well. Unexpected fees, rate changes and provider accounting can exceed the local estimate.
+
+### Common limits
+
+Round `sphinx-002` freezes 900 seconds, 40 model calls, 60 tool calls, a 65,536-token context per request, 262,144 cumulative input tokens including cache activity, and 16,384 cumulative output tokens per attempt. Pi requests thinking off and no cache retention. Some providers impose caching.
+
+The adapter checks model capacity and bounds the serialized request in UTF-8 bytes before sending, reserving space for output. This conservative check can stop a call before the model's actual tokenizer would. It limits each response to the remaining allowance and checks the provider payload for an explicit output limit. Native counters after each response and during reproduction enforce the token limits. A missing meter blocks further generation. Record any differences in provider settings or accounting.
 
 ## What the runner checks
 
@@ -43,7 +69,7 @@ The current round requests thinking off and no cache retention. Some providers i
 
 ## Read the report
 
-Schema 2 exports `summary.json`, `trials.jsonl` and `SHA256SUMS` under `report/`. `plan.json` contains the full public configuration. Each of the 36 `attempts/<case>/<trial>/` directories contains `attempt.json`, `src/lib.rs` and `scope.md`.
+Open `report/report.html` locally. Schema 2 exports this script-free view, `summary.json`, `trials.jsonl` and `SHA256SUMS` under `report/`. `plan.json` contains the full public configuration. Each of the 36 `attempts/<case>/<trial>/` directories contains `attempt.json`, `src/lib.rs` and `scope.md`.
 
 | Fields | Interpretation |
 | --- | --- |
@@ -52,6 +78,8 @@ Schema 2 exports `summary.json`, `trials.jsonl` and `SHA256SUMS` under `report/`
 | `input_tokens`, `cached_input_tokens`, `cache_write_tokens` | Total input includes reads and writes. One-hour writes are a subset of writes. Reasoning is a subset of output. Never sum subsets twice. |
 | `usage.observed`, `usd`, `cost_basis` | Partial counters survive interruption. Unknown totals remain null. Provider-reported bills take precedence over optional estimates. Missing prices or incomplete usage leave cost unknown. |
 | `stage`, `passed`, `review`, `matches` | Generation outcomes and later verified evidence. Scores use the [blind review rubric](RUBRIC.md). Two reviews report exact agreement across the four dimensions. |
+
+The report separates infrastructure and spending stops from model failures. A failed behavioral observation can have several reasons, such as missed refusal and disruption of allowed traffic. Reason counts can exceed the number of failed attempts. Unstarted slots stay outside time and price distributions.
 
 Summary metrics include denominators, p10, median and p90. Verified results include the observed group counts and a 95% percentile interval from 2,000 fixed-seed bootstrap samples of 12 whole CVEs. This describes variability across these public cases. It cannot establish generalization to unseen cases. Keep application-level protection separate using [real software controls](IMAGES.md).
 
@@ -72,7 +100,7 @@ Reproduction requires all trials and checks input identities, original bytes, co
 
 The organizer verifies the methods, frozen model snapshot, evidence and independence of each study. Observe the [Tier 2 requirements](SUITE.md#independent-tier-2-review). Use an organizer-controlled JSON review index with these exact fields.
 
-- `round_sha256` identifies the common round. `studies` maps each `plan_sha256` to an object containing its original `trials_sha256` and `attempts`.
+- `round_sha256` identifies the common round. `studies` maps each `plan_sha256` to an object containing its original `trials_sha256`, `attempts` and `registered_at`. The last field is the independent registration timestamp in ISO 8601 UTC and must precede every trial. Confirm the ID, primary registration and exact plan digest against the organizer register before including a study.
 - `attempts` maps every exact `attempt_sha256` to an object with four fields. Use `evidence` for the [build and observation object](SUBMISSION.md#behavioral-evidence), `installed` for the independently verified [installed review object](SUITE.md#independent-tier-2-review), `scores` for zero to two blinded four-dimension score objects and `build_failure_sha256` for an independently confirmed compilation failure. Use null for absent objects and digests. A failed generation uses three nulls and an empty scores list.
 - An exact behavioral match needs installed evidence to qualify. Verified candidate failures count against the model. Infrastructure interruptions or pending evidence keep the comparison open. A trusted verifier must authenticate receipts outside the kit. Never accept the submitter's own review or digest as independent authority.
 
@@ -84,4 +112,12 @@ python3 -IB bench.py pi-compare --round "$ROUND" \
   results/study-a results/study-b --out results/comparison
 ```
 
-The output contains `comparison.json` and one reviewed report per plan. Equal pass counts are ties. Compare latency, coverage, price and engineering quality separately. These are independent collections over matched cases. Keep paired multi-model experiments and other harnesses in their own comparison groups.
+The output contains `comparison.html`, `comparison.json` and one reviewed report per plan. For every pair a CVE awards one win to the model with more successful attempts out of three, or a tie. The delta is the left pass rate minus the right rate. Its 95% interval comes from 2,000 fixed-seed resamples of the 12 paired CVEs. Equal pass counts are ties. Compare latency, coverage, price and engineering quality separately. These are independent collections over matched cases. Keep paired multi-model experiments and other harnesses in their own comparison groups.
+
+## Withheld round
+
+Organizers can assess generalization in a separate trusted private copy. Keep the public `rounds/sphinx-002.json` unchanged. Prepare a separate `suite.json` and matching `images/manifest.json` with twelve authorized, disjoint advisory IDs and their verified inputs. Copy the round file to a new private file, change its `id` and `order_seed`, set `cohort` to `withheld` and set `cases` to the sorted new IDs. Freeze the independent grading inputs before collection. Verify provenance, redistribution rights and permission to send the briefs to the selected provider.
+
+The same plan and report commands reject overlap with the public roster and keep round digests separate. Keep the private kit and reports within the authorized study until disclosure. A disjoint roster alone cannot establish lack of training exposure. The public kit includes no withheld cases.
+
+For historical `sphinx-001` generation and reproduction use the [original kit](https://github.com/eden-dev-inc/cve/tree/c714bf3619b9d571f542e804cc6612cc40e93618/evals). Its reports remain readable with `read-report`.

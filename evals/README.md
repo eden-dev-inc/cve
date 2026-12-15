@@ -6,11 +6,14 @@ The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent T
 
 ## Start with Pi
 
+[Estimate and register a study](PI.md#estimate-and-register) before spending money. The runner verifies the frozen setup and exports a self-contained `report/report.html`. Organizers can produce a [head-to-head comparison](PI.md#independent-review-and-comparison) with wins, losses, ties and uncertainty across CVEs. The included round collects source only.
+
+
 Use [Pi](PI.md) for the reference round. One researcher runs one model over 12 cases with three repetitions each. The runner records and verifies the harness version automatically. Use Python 3.11+, Node.js 22.19+ and npm on Linux or macOS. From `evals/`, try a **no-spend rehearsal** first.
 
 ```sh
 npm ci --ignore-scripts
-python3 -IB bench.py pi --round rounds/sphinx-001.json \
+python3 -IB bench.py pi --round rounds/sphinx-002.json \
   --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
 ```
