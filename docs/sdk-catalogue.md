@@ -7,7 +7,7 @@ network, credentials or running service.
 python3 -B scripts/prepare-sdk-catalogue.py
 ```
 
-The [source index](../proof/sdk-catalogue.csv) covers all 308 patch directories,
+The [source index](../proof/sdk-catalogue.csv) covers all 312 patch directories,
 including the GHSA. Each row binds the original Rust source to its prepared
 source digest, candidate version, schema, profile, export and capability mask.
 Preparation checks the entire index even when you request a single project.
@@ -15,7 +15,7 @@ Preparation checks the entire index even when you request a single project.
 | Inputs | Preparation | Remaining decision |
 | --- | --- | --- |
 | 300 historical HTTP/1 filters | Verify the reviewed port and move the callback into the SDK host | Preserve the 287 pending and 13 blocked entries and their individual reasons in the [migration ledger](epatch-migration.csv) |
-| One later HTTP/1 filter | Retain its authored callback | Review as a new entry |
+| Five later HTTP/1 filters | Retain each authored callback | Review each as a new entry |
 | Seven later HTTP/3 filters | Retain each complete-request HTTP/3 v1 adapter | Review the native producer and target independently |
 
 ## Build unsigned modules
@@ -76,7 +76,7 @@ for these sources. Check version availability when releasing.
 Keep the original release, proof and inspection records bound to their
 original bytes. Review the advisory-specific behavior on the new artifact
 and collect fresh evidence for any qualification claim. Resolve each hold
-before publishing the affected advisory. The eight unlisted entries need
+before publishing the affected advisory. The twelve unlisted entries need
 individual intake. The build generates no publisher assertion, signed
 manifest, proof, runtime receipt or Registry version ID.
 
