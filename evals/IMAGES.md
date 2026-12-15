@@ -65,3 +65,25 @@ For the application comparison, the reviewer records the running version and sho
 Bind the application report to the plan, attempt, submitted source, artifact, evaluated software image and the installed Sphinx receipt. A fixture-only result, missing observer, differing application versions, or baseline that already enforces the policy leaves the real-world mitigation claim open. The offline scorer cannot establish that claim. Share cleared digests and aggregate results. Keep private fixtures, logs and raw service data with the reviewer.
 
 Keep the selected images until the final replication completes. Remove only the exact study-owned tags and disposable data once their consumers are finished. Never prune a shared Docker cache.
+
+## Measure installed versions
+
+Run this optional command on a disposable Linux amd64 Docker host with Buildx.
+It downloads third-party images and dependencies. It requires no model account or
+Registry login. Omit `--case` to measure the complete inventory.
+
+```sh
+python3 -B controls.py --case CVE-2023-49606 --out results/versions
+```
+
+The command saves a preparation receipt and a separate version observation per
+case. It rechecks the exact local image, then runs a fixed version command or
+package metadata check as an unprivileged user with networking disabled and
+a read-only root. No service starts. A missing or different version fails the
+check. Other cases still run and keep their own results.
+
+The PR workflow splits the twelve checks across three disposable hosts. A
+version observation binds the software manifest, prepared image, probe and
+output digests. The log contains the same public JSON. Each observation leaves
+`application_effect` null. Use the separate application and Tier 2 review
+requirements before claiming that a model's patch worked.

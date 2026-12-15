@@ -36,6 +36,7 @@ jobs:
           node --test test_pi.mjs
           python3 -IB test_bench.py
           python3 -IB test_pi.py
+          python3 -IB test_controls.py
       - name: Run and reproduce the offline Pi study
         run: |
           round=rounds/sphinx-001.json
@@ -46,3 +47,32 @@ jobs:
           diff -r "$RUNNER_TEMP/study/report" "$RUNNER_TEMP/reproduction"
           cd "$RUNNER_TEMP/reproduction"
           sha256sum -c SHA256SUMS
+
+  component-versions:
+    # Use disposable hosted machines. Never run contributor code with repository secrets.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check installed component versions without starting services
+        working-directory: evals
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python3 -B - <<'PY'
+          import os
+          from pathlib import Path
+          import controls
+          import software
+          cases = list(software.inputs()[1])
+          controls.collect(cases[int(os.environ["SHARD"])::3], Path(os.environ["RUNNER_TEMP"]) / "controls")
+          PY
