@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent
 bench = SimpleNamespace(**runpy.run_path(str(ROOT / "bench.py")))
+software = SimpleNamespace(**runpy.run_path(str(ROOT / "software.py")))
 SDK = os.environ.get("EVAL_TEST_SDK")
 
 
@@ -87,6 +88,53 @@ class Pilot(unittest.TestCase):
         self.assertEqual(files[bench.source_path("CVE-2021-43798")], (ROOT / "starter.rs").read_bytes())
         self.assertTrue(any(k.endswith("/sdk/sdk/http1-authored-host.rs") for k in files))
         self.assertFalse(any("case-studies" in k or "expected" in k for k in files))
+
+    def test_control_inventory(self):
+        pin, cases, contexts = software.inputs()
+        self.assertEqual(pin, bench.digest((ROOT / "images/manifest.json").read_bytes()))
+        self.assertEqual(set(cases), set(bench.SUITE["cases"]))
+        self.assertEqual(len(contexts), 8)
+        self.assertEqual(sum("image" in row for row in cases.values()), 4)
+        self.assertFalse(any(k.startswith("images/") for k in self.files))
+
+    def test_only_reviewed_context_files_are_sent(self):
+        import io
+        import tarfile
+        _, _, contexts = software.inputs()
+        for files in contexts.values():
+            with tarfile.open(fileobj=io.BytesIO(software.context_tar(files))) as tar:
+                self.assertEqual(tar.getnames(), sorted(files))
+                for name in files:
+                    self.assertEqual(tar.extractfile(name).read(), files[name])
+
+    def test_modified_control_inputs_are_rejected(self):
+        import shutil
+        shutil.copy(ROOT / "suite.json", self.base)
+        shutil.copytree(ROOT / "images", self.base / "images")
+        path = self.base / "images" / "next" / "Dockerfile"
+        path.write_text(path.read_text() + "# change\n")
+        with self.assertRaisesRegex(ValueError, "recipe changed"):
+            software.inputs(self.base)
+
+    def test_prepared_receipt_is_bound_to_local_image(self):
+        from unittest.mock import patch
+        pin, cases, _ = software.inputs()
+        case = "CVE-2021-43798"
+        row = cases[case]
+        for identity in [row["config"], row["image"].split("@")[1]]:
+            with patch.dict(software.prepare.__globals__, docker=lambda *args: "linux/amd64 " + identity):
+                receipt = software.prepare(case, pin, row, None)
+                raw = bench.encode(receipt)
+                expected = bench.digest(raw)
+                self.assertEqual(software.verify(raw, expected, pin, cases)["status"], "prepared")
+                for changed in ("status", "image_id", "case", "software_manifest_sha256"):
+                    bad = bench.encode(dict(receipt, **{changed: "different"}))
+                    with self.assertRaises(ValueError):
+                        software.verify(bad, expected, pin, cases)
+            for wrong in ("linux/arm64 " + identity, "linux/amd64 sha256:" + "a" * 64):
+                with patch.dict(software.prepare.__globals__, docker=lambda *args: wrong):
+                    with self.assertRaises(ValueError):
+                        software.verify(raw, expected, pin, cases)
 
     def test_suite_demands_distinct_code_tasks(self):
         self.assertEqual(len(bench.SUITE["cases"]), 12)

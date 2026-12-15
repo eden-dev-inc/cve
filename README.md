@@ -39,6 +39,14 @@ approval, session expiry, and the post-publish receipt.
 - [Case study catalogue](docs/case-studies/README.md) — observed behavior,
   limits, and coverage disclosures per advisory.
 
+## Compare patch generation across models
+
+The [researcher guide](evals/README.md) explains how to give each model the
+same prompt, SDK and twelve defensive patch tasks. A passing trial requires
+a working Rust callback and independent Tier 2 installed evidence.
+The [software image guide](evals/IMAGES.md) covers application controls,
+repeatable input selection and the evidence needed to claim a real effect.
+
 ## Contribute
 
 - [Contribute a bundle](CONTRIBUTING.md) — fork, branch, the naming rules,

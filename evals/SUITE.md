@@ -27,6 +27,8 @@ Sources are pinned to the [public catalogue snapshot](https://github.com/eden-de
 
 ## Run a study
 
+See [real software controls](IMAGES.md) before freezing the evaluator. The study digest covers the image input manifest. Its file hashes bind the local recipes. Record actual built image identities separately. Report application behavior separately from Tier 2 admission.
+
 1. Prepare [the twelve templates](README.md#prepare-the-complete-study). Use an identical prompt, skills, budget and SDK across systems. Keep the grader and reference checkout outside the workspace. Include only the assigned template. A repository published before the study can appear in training data. Disclose that limitation.
 2. The agent writes the Rust implementation at the path assigned in `case/task.json` and a short scope note. Freeze each original response. Use [the submission protocol](SUBMISSION.md) to attach separate build and observation evidence. Keep only the final collected copy of each attempt in the comparison directory.
 3. Before a graded round, independently freeze the fixture data, resource limits, expected bytes and effects, CLI, engine, installed Sphinx image and evaluator. Hash the evaluator manifest in the plan. The public group IDs are coverage requirements. They contain no traffic samples. Studies with different fixture inventories are separate comparisons. Verify that the baseline and an independently reviewed positive control demonstrate the required distinctions before scoring.

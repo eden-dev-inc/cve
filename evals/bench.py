@@ -236,6 +236,7 @@ def identity(files):
 def plan_id(plan):
     # Separate the public score key from everything the model sees.
     return digest(encode({"version": VERSION, "plan": plan, "oracle": ORACLES, "suite": SUITE,
+                          "software_manifest_sha256": digest(read(ROOT / "images/manifest.json")),
                           "rubric_sha256": digest(read(ROOT / "RUBRIC.md")),
                           "scorer_sha256": digest(read(Path(__file__)))}))
 
@@ -629,6 +630,7 @@ def suite_report(args, plan, systems):
             rows.append(dict(row, trial=(len(reports) * plan["repetitions"] + row["trial"])))
         reports[case] = report
     result = {"plan_sha256": plan_id(plan), "cases": inputs,
+              "software_manifest_sha256": digest(read(ROOT / "images/manifest.json")),
               "required_tier": SUITE["required_tier"],
               "attempts_per_system": len(inputs) * plan["repetitions"]}
     if args.results is None:

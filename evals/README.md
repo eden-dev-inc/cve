@@ -2,7 +2,7 @@
 
 Can an agent produce a precise defensive patch for a known CVE while preserving ordinary operations? This research pilot uses the Eden catalogue's `cve/<id>/http-request-filter/src/lib.rs` layout, a [single prompt](PROMPT.md), an [authoring skill](skills/eden-patch-author/SKILL.md) and an [Eden CLI and Sphinx skill](skills/eden-cli-sphinx-offline/SKILL.md). It accepts results from any harness with a file adapter or manual export.
 
-The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The included smoke test uses synthetic decisions.
+The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
 
 **Start with a five-second check.** From the directory containing this file, use Python 3.11 or later. The standard library suffices for the demo. No model account, Eden login or network is needed.
 
@@ -64,6 +64,8 @@ pilot prepare --out "$study/blue-work"
 Only the generated work directory goes to the participant. It includes a neutral callback, verified SDK files, task, references and skills. No model sees the catalogue checkout, grader, expected answers, study roster or another attempt. The raw archive SHA-256 is `c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c`. The profile is SDK 1.0.0, Linux amd64, authored HTTP/1 Proof V1 ABI, native manifest 3 and beta package schema 1. Pin the exact SDK archive even where two releases print the same version.
 
 ## Prepare the complete study
+
+Run `python3 -IB software.py check` to validate the application image inputs offline. Only the evaluator prepares software images. Freeze the exact control receipts and application configuration in the evaluator manifest for a real-software study. Use the same approved outputs for every model.
 
 Use [the study plan](examples/study.json) for three independent repetitions per case. Replace the example settings and fix your CLI and evaluator digests in a copy before collecting gradeable observations. Run this once to prepare the twelve task templates and input hashes.
 

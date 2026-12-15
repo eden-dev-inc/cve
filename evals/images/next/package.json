@@ -1,0 +1,7 @@
+{
+  "name": "study-next",
+  "private": true,
+  "dependencies": {
+    "next": "16.5.2"
+  }
+}
