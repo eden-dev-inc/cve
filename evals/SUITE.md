@@ -25,6 +25,22 @@ This set exercises twelve distinct implementation problems with one SDK and lang
 
 Sources are pinned to the [public catalogue snapshot](https://github.com/eden-dev-inc/cve/tree/659e1d43bf3e17df1bb0e6242a644eec0630c33e) and [SDK inventory](https://github.com/eden-dev-inc/cve/blob/216aa9b5342a6c6a11959076ccc57ae26c6cde5a/proof/sdk-catalogue.csv). The pilot excludes CVE-2025-24813 because the pinned SDK inventory marks that migration blocked. Eligibility here requires a matching native SDK source and a supported HTTP/1 profile. A historical comparison or unsigned build cannot qualify a generated patch. To audit both Git snapshots offline, run `python3 -IB check_catalogue.py /path/to/cve` in the kit with both commits already present in the catalogue clone.
 
+### Verify the frozen sources
+
+The benchmark reads both commits by ID. A checkout of `main` alone may lack
+the SDK inventory. From the repository root, fetch both snapshots once
+while online. This leaves your branch and working files unchanged.
+
+```sh
+git fetch --no-tags https://github.com/eden-dev-inc/cve.git \
+  659e1d43bf3e17df1bb0e6242a644eec0630c33e \
+  216aa9b5342a6c6a11959076ccc57ae26c6cde5a
+python3 -IB evals/check_catalogue.py .
+```
+
+The second command also works offline. Expect 12 matching references.
+Run this audit in the researcher's checkout, outside the model workspace.
+
 ## Run a study
 
 See [real software controls](IMAGES.md) before freezing the evaluator. The study digest covers the image input manifest. Its file hashes bind the local recipes. Record actual built image identities separately. Report application behavior separately from Tier 2 admission.

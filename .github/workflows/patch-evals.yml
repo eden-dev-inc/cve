@@ -23,6 +23,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.22.1'
+      - name: Verify all twelve catalogue and SDK references
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/eden-dev-inc/cve.git \
+            659e1d43bf3e17df1bb0e6242a644eec0630c33e \
+            216aa9b5342a6c6a11959076ccc57ae26c6cde5a
+          python3 -IB check_catalogue.py ..
       - name: Install locked dependencies and verify the SDK
         run: |
           npm ci --ignore-scripts --no-audit --no-fund

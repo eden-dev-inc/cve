@@ -1,10 +1,10 @@
 # Eden Sphinx CVE patches
 
-Browse defensive Rust patches, their deployment examples and the observed
-coverage for each advisory. The [offline SDK catalogue](docs/sdk-catalogue.md)
-prepares unsigned HTTP/1 and HTTP/3 projects for the beta package format.
-The [publication ledger](docs/epatch-migration.csv) records the original
-migration separately. Check the Registry receipt for a published version.
+Defense-in-depth virtual patches for published CVEs: each is an auditable
+`no_std` Rust guard module, a signed `.epatch` bundle, a declarative
+deployment policy, and a case study that records exactly what was observed
+and where coverage ends. Patches publish through the Eden Registry with
+post-quantum signatures (ML-DSA-65) and machine-verified Lean proofs.
 
 ## Get started (five minutes)
 
