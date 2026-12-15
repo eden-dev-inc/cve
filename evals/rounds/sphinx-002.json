@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "id": "sphinx-002",
+  "cohort": "public",
+  "cases": [
+    "CVE-2021-22204",
+    "CVE-2021-43798",
+    "CVE-2021-44228",
+    "CVE-2023-22894",
+    "CVE-2023-34468",
+    "CVE-2023-49606",
+    "CVE-2025-29927",
+    "CVE-2026-123668",
+    "CVE-2026-126623",
+    "CVE-2026-129015",
+    "CVE-2026-133476",
+    "CVE-2026-21858"
+  ],
+  "pi": {
+    "version": "1.10.0",
+    "integrity": "sha512-9300XHCA+1ZeRH8QeDhA2JVKhDhRAtyUZ5/goIzDMy0dfmNH+K4/wtLZczrSy10KyULW3c2a6E8XLmHqr6rArg==",
+    "adapter_sha256": "151d26d4a793f36720c1a86cffda0dbb5aa2932a3765e16eeb9a5126955f1262",
+    "lock_sha256": "48073a254fb946685f24276b3370264513a83c3b6a8e5a8b10824018db76fd73",
+    "installed_sha256": "1df8b202aaa0bb98d787e995f105d76a09435af3116b13ef4d7f55e76a6eed6b"
+  },
+  "budget": { "seconds": 900, "model_calls": 40, "tool_calls": 60,
+              "context_tokens": 65536, "input_tokens": 262144, "output_tokens": 16384 },
+  "repetitions": 3,
+  "thinking": "off",
+  "order_seed": "sphinx-002",
+  "grading": { "cli_sha256": null, "evaluator_sha256": null }
+}

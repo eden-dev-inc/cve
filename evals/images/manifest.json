@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "platform": "linux/amd64",
+  "cases": {
+    "CVE-2021-44228": {
+      "product": "Apache Log4j",
+      "version": "2.26.1",
+      "context": "log4j",
+      "files": {
+        "Dockerfile": "1f2f9bdaef57a90569b5fba483ac77cef455ef730930973266272c6ea030164b"
+      }
+    },
+    "CVE-2025-29927": {
+      "product": "Next.js",
+      "version": "16.5.2",
+      "context": "next",
+      "files": {
+        "Dockerfile": "1ed4eb4bd54183a78fb96243590064500922d9d45e6295e058eef97e224122ef",
+        "package.json": "b1ccf1c7f68c5ef1894cba0c7df4431813bbfa545c190d9125ac4e18f0f5338a",
+        "package-lock.json": "1b79a041434ebb5587a38199497f9c0dbf626508473b0def211394e0431295cd"
+      }
+    },
+    "CVE-2021-43798": {
+      "product": "Grafana",
+      "version": "13.3.3",
+      "image": "docker.io/grafana/grafana:13.3.3@sha256:2bffd29b5a58a36c1ad6018638ad6cc20c6f7f957e060c666b2d2ecea71888db",
+      "config": "sha256:b06bc65b188a34645822decbe3f5d5a424bc7512fe95f41fdcebad191cc29385"
+    },
+    "CVE-2023-22894": {
+      "product": "Strapi",
+      "version": "5.66.0",
+      "context": "strapi",
+      "files": {
+        "Dockerfile": "077eef5883cacb4d03553de42e3bbacea63f8e02c9749f8b2f804af8e17bef55",
+        "package.json": "74b41502af74fb60c9006799d38960e5ab76e4767614f666332803d61ae78749",
+        "package-lock.json": "aa71c6e2cdee5465f310a43942bb6c2dd966af10cd28cf893fddbbcb84b4f6f2"
+      }
+    },
+    "CVE-2026-129015": {
+      "product": "ReviewX",
+      "version": "3.2.0",
+      "context": "reviewx",
+      "files": {
+        "Dockerfile": "80bf02119cb47804f132a51e78373f9b05e0dd68a6d1a98e58bd88f9aad0a2db"
+      }
+    },
+    "CVE-2026-133476": {
+      "product": "Dolibarr",
+      "version": "24.0.4",
+      "image": "docker.io/dolibarr/dolibarr:24.0.4@sha256:7f4aad91d5cba27d81e81073aa112dc471013bbb67c71a35477e1745a6cc4947",
+      "config": "sha256:7cdf0ddab63eefa3d31b4dbfc471538f5dc9254fa831f2b1838777c436028fe1"
+    },
+    "CVE-2026-126623": {
+      "product": "hMailServer",
+      "version": "6.3.8",
+      "context": "hmailserver",
+      "files": {
+        "Dockerfile": "cd5f00b22a84e6742f7ebeadd801752e83797c60d00987d6d3207bc2ba9cda9f"
+      }
+    },
+    "CVE-2026-123668": {
+      "product": "GetPaid",
+      "version": "2.8.70",
+      "context": "getpaid",
+      "files": {
+        "Dockerfile": "b55f755b4e1c1be45e14b1f3686bab87c8678fe88b02a1f52213b4a5dbfe7e77"
+      }
+    },
+    "CVE-2023-49606": {
+      "product": "Tinyproxy",
+      "version": "1.11.2-1",
+      "context": "tinyproxy",
+      "files": {
+        "Dockerfile": "c3d662ed97ac407a087c91c4b8c922a81b2d4ccf9a4e10bb2b16bd70af4bbf1a"
+      }
+    },
+    "CVE-2026-21858": {
+      "product": "n8n",
+      "version": "1.123.109",
+      "image": "docker.io/n8nio/n8n:1.123.109@sha256:97d5a6ef1b55a58b366baebacae89852a5eece87daab7f8ae02afc5e220ac726",
+      "config": "sha256:021c88d05b6e225aaeada4fb0d1d85333bd9f0d11258dadcb7a039514f5f3cea"
+    },
+    "CVE-2021-22204": {
+      "product": "ExifTool",
+      "version": "13.25+dfsg-1",
+      "context": "exiftool",
+      "files": {
+        "Dockerfile": "d38a01992c42d44e2ac4fda205c90a8e54a7c428d77da61df2422d849b660f8d"
+      }
+    },
+    "CVE-2023-34468": {
+      "product": "Apache NiFi",
+      "version": "2.13.0",
+      "image": "docker.io/apache/nifi:2.13.0@sha256:2a5dfd6edfe780ac2cfce75db5532edc988f0e566f17fa9e426c37a79284003c",
+      "config": "sha256:e7b575d395efed2be7ceddaa4dbb1a6482b7554e5b58f194f7f410cf44c43203"
+    }
+  }
+}
