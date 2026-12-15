@@ -1,0 +1,7 @@
+{
+  "name": "study-strapi",
+  "private": true,
+  "dependencies": {
+    "@strapi/strapi": "5.66.0"
+  }
+}

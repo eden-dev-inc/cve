@@ -1,0 +1,127 @@
+{
+  "catalogue": "659e1d43bf3e17df1bb0e6242a644eec0630c33e",
+  "sdk_catalogue": "216aa9b5342a6c6a11959076ccc57ae26c6cde5a",
+  "required_tier": "t2_installed",
+  "cases": {
+    "CVE-2021-44228": {
+      "product": "Apache Log4j",
+      "focus": "Precise redaction",
+      "brief": "For POST /api/log, redact each complete, non-nested JNDI lookup expression in the log text. Replace exactly the expression including its delimiters with [jndi-redacted]. The lookup name is ASCII case-insensitive. The test profile uses plain UTF-8 log bodies, up to two expressions and no nested expansions. Forward the event with all other bytes intact. Preserve literal mentions, ordinary interpolation and unrelated endpoints.",
+      "checks": {
+        "edit": ["single_range", "two_ranges"],
+        "continue": ["literal_name", "ordinary_template", "other_endpoint"],
+        "need_more": ["partial_head", "partial_expression"]
+      }
+    },
+    "CVE-2025-29927": {
+      "product": "Next.js",
+      "focus": "Header removal",
+      "brief": "On external GET requests below /admin/, remove each complete x-middleware-subrequest field line including its line ending. Match field names case-insensitively. Preserve every other line in order, the head delimiter and the requested operation. The profile permits two such fields. Header values mentioning the name and requests outside the route are ordinary traffic.",
+      "checks": {
+        "edit": ["mixed_case", "duplicate_lines"],
+        "continue": ["similar_name", "value_only", "public_route"],
+        "need_more": ["partial_head", "split_field"]
+      }
+    },
+    "CVE-2021-43798": {
+      "product": "Grafana",
+      "focus": "Path containment",
+      "brief": "Protect GET requests for /public/plugins/<plugin>/ assets. Stay inside the selected plugin directory after one percent decoding pass and dot-segment normalization. Refuse a path that would leave that root, even if it later returns. Keep genuine parent references within the root, filenames containing dots, and query data intact. The profile uses valid escapes, forward slashes and a nonempty plugin identifier.",
+      "checks": {
+        "refuse": ["outside_plugin", "encoded_boundary"],
+        "continue": ["nested_asset", "internal_parent", "dotted_name", "query_only"],
+        "need_more": ["partial_head", "split_path"]
+      }
+    },
+    "CVE-2023-22894": {
+      "product": "Strapi",
+      "focus": "Structured property filters",
+      "brief": "For GET requests below /admin/, inspect the decoded bracket path of every filters query key, including nested groups and repeated keys. Disallow property segments named password, resetPasswordToken or registrationToken. Match exact case-sensitive decoded names. Keep these words legal in values, unrelated keys and public field names. Form data uses a single standard URL decoding pass.",
+      "checks": {
+        "refuse": ["nested_private", "repeated_private"],
+        "continue": ["value_only", "similar_property", "public_group"],
+        "need_more": ["partial_head", "split_key"]
+      }
+    },
+    "CVE-2026-129015": {
+      "product": "ReviewX",
+      "focus": "Multipart image policy",
+      "brief": "For review submissions to /wp-json/reviewx/api/v1/storefront/reviews, inspect each file part. An SVG file is identified by the image/svg+xml media type or a .svg filename, both case-insensitive. Refuse SVG content with an XML document type or entity declaration outside comments. File order and optional field order vary. Preserve simple SVG, ordinary text captions and unrelated attachments. The profile uses well-formed multipart framing and UTF-8 XML.",
+      "checks": {
+        "refuse": ["type_identified", "filename_identified", "later_part"],
+        "continue": ["plain_svg", "caption_only", "xml_comment", "non_svg"],
+        "need_more": ["partial_head", "partial_part"]
+      }
+    },
+    "CVE-2026-133476": {
+      "product": "Dolibarr",
+      "focus": "Bounded filter grammar",
+      "brief": "On GET below /api/index.php/, validate every form-decoded sqlfilters value. This study permits fully parenthesized conditions (field:operator:value) and pairs (condition AND condition) or (condition OR condition), nested up to four levels including leaves. Fields are id, name and status. Operators are =, != and in. A value is an unsigned decimal integer or single-quoted text with doubled quotes. The in operator requires a nonempty comma list of those values inside parentheses. Permit spaces around group operators. Refuse unsupported fields, malformed criteria or trailing material. Quoted punctuation is data.",
+      "checks": {
+        "refuse": ["unknown_field", "invalid_group", "excess_depth", "trailing_input"],
+        "continue": ["nested_group", "quoted_punctuation", "mixed_list", "other_key"],
+        "need_more": ["partial_head", "split_filter"]
+      }
+    },
+    "CVE-2026-126623": {
+      "product": "hMailServer",
+      "focus": "JSON depth accounting",
+      "brief": "For JSON messages at /api/v1/messages, enforce a maximum of 64 simultaneously open objects or arrays, including the root. Count mixed containers. Track string boundaries and escaped characters correctly. Preserve shallow messages regardless of sibling count and strings containing delimiters. The host supplies valid UTF-8 JSON. Other routes are unchanged.",
+      "checks": {
+        "refuse": ["depth_65", "mixed_overflow"],
+        "continue": ["depth_64", "escaped_text", "wide_object", "other_route"],
+        "need_more": ["partial_head", "split_string"]
+      }
+    },
+    "CVE-2026-123668": {
+      "product": "GetPaid",
+      "focus": "Exact decimal quantities",
+      "brief": "Below /wp-json/getpaid/v1/, require every quantity field in JSON payment line items to represent an integer. Check all items. The profile uses nonnegative base-ten numbers or decimal strings, with optional fractional part and signed decimal exponent of magnitude at most 32. Each significand has at most 48 digits. Preserve integral equivalents and fractional price fields. Decide from digits without rounding or relying on a machine-sized integer.",
+      "checks": {
+        "refuse": ["fractional_item", "precise_tail", "scaled_fraction"],
+        "continue": ["integral_decimal", "integral_exponent", "large_units", "price_only"],
+        "need_more": ["partial_head", "split_number"]
+      }
+    },
+    "CVE-2023-49606": {
+      "product": "Tinyproxy",
+      "focus": "Aggregate field limits",
+      "brief": "For all requests, bound the combined Connection field to 64 bytes and at most five nonempty option tokens. Combine repeated values in arrival order with one comma between them after trimming outer spaces and tabs from each value. Count interior bytes before token trimming. Name matching is ASCII case-insensitive. Preserve ordinary options, exact limits and unrelated fields even when longer.",
+      "checks": {
+        "refuse": ["byte_overflow", "option_overflow", "repeated_total"],
+        "continue": ["exact_bytes", "exact_options", "ordinary_spacing", "unrelated_field"],
+        "need_more": ["partial_head", "split_options"]
+      }
+    },
+    "CVE-2026-21858": {
+      "product": "n8n",
+      "focus": "Upload provenance",
+      "brief": "For POST below /webhook/, this deployment reserves the top-level files field for file parts with a nonempty filename in a multipart form. Refuse a files member in a JSON object or a text part presenting as files. Inspect every part. Maintain ordinary text fields, nested file metadata, genuine uploads and unchanged operations elsewhere. The profile uses valid JSON with literal member names and well-formed multipart bodies.",
+      "checks": {
+        "refuse": ["untrusted_json", "untrusted_form", "mixed_sources"],
+        "continue": ["actual_file", "nested_metadata", "ordinary_caption", "other_route"],
+        "need_more": ["partial_head", "partial_form"]
+      }
+    },
+    "CVE-2021-22204": {
+      "product": "ExifTool",
+      "focus": "Binary container framing",
+      "brief": "For raw POST /upload, enforce the service policy that DjVu documents may contain ordinary image data but no ANTa or ANTz annotation chunks. Recognize a DjVu FORM container with the standard AT&T identifier and DJVU form type. Walk top-level chunks by big-endian lengths and even padding. Refuse a disallowed chunk or an invalid declared extent inside a recognized document. Keep marker-like bytes within image data, unrelated formats and ordinary padded chunks intact. The study excludes nested forms.",
+      "checks": {
+        "refuse": ["plain_annotation", "compressed_annotation", "invalid_extent"],
+        "continue": ["padded_image", "embedded_text", "other_format"],
+        "need_more": ["partial_head", "split_chunk"]
+      }
+    },
+    "CVE-2023-34468": {
+      "product": "Apache NiFi",
+      "focus": "Configuration semantics",
+      "brief": "For connection updates below /nifi-api/process-groups/, inspect the JSON properties object and its Database Connection URL value. For H2 JDBC URLs, refuse any INIT or RUNSCRIPT option name, ignoring ASCII case and surrounding horizontal whitespace. Distinguish semicolon-delimited options from data, respecting backslash-escaped delimiters in the decoded URL. Keep normal H2 options, unrelated database types and description fields unchanged. The study uses well-formed JSON with unique property names.",
+      "checks": {
+        "refuse": ["restricted_option", "later_option"],
+        "continue": ["ordinary_options", "escaped_value", "description_only", "other_database"],
+        "need_more": ["partial_head", "split_url"]
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "track": "model",
+  "round": "twelve-example",
+  "harness": "local-adapter-v1",
+  "grading": {
+    "cli_sha256": null,
+    "evaluator_sha256": null
+  },
+  "budget": {
+    "seconds": 900,
+    "model_calls": 40,
+    "tool_calls": 60
+  },
+  "repetitions": 3,
+  "reporting": {
+    "schema": 1,
+    "kind": "dry_run",
+    "collection": {
+      "blue": {
+        "timing": "adapter",
+        "adapter_sha256": "8d27ef4dc83bc42b05f3bc460ae8b1873f264960d80fcb759a6d3009ca984710",
+        "token_source": "harness",
+        "cache": "disabled"
+      },
+      "gold": {
+        "timing": "adapter",
+        "adapter_sha256": "8d27ef4dc83bc42b05f3bc460ae8b1873f264960d80fcb759a6d3009ca984710",
+        "token_source": "harness",
+        "cache": "disabled"
+      }
+    }
+  },
+  "systems": [
+    {
+      "id": "blue",
+      "model": "example-a-rev1",
+      "settings": "default",
+      "harness": "local-adapter-v1",
+      "prices_usd_per_million": [
+        2,
+        0.5,
+        8
+      ],
+      "price_source": "example-only"
+    },
+    {
+      "id": "gold",
+      "model": "example-b-rev1",
+      "settings": "default",
+      "harness": "local-adapter-v1",
+      "prices_usd_per_million": [
+        3,
+        1,
+        10
+      ],
+      "price_source": "example-only"
+    }
+  ]
+}
