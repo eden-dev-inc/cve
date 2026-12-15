@@ -13,6 +13,24 @@
     "tool_calls": 60
   },
   "repetitions": 3,
+  "reporting": {
+    "schema": 1,
+    "kind": "dry_run",
+    "collection": {
+      "blue": {
+        "timing": "adapter",
+        "adapter_sha256": "8d27ef4dc83bc42b05f3bc460ae8b1873f264960d80fcb759a6d3009ca984710",
+        "token_source": "harness",
+        "cache": "disabled"
+      },
+      "gold": {
+        "timing": "adapter",
+        "adapter_sha256": "8d27ef4dc83bc42b05f3bc460ae8b1873f264960d80fcb759a6d3009ca984710",
+        "token_source": "harness",
+        "cache": "disabled"
+      }
+    }
+  },
   "systems": [
     {
       "id": "blue",

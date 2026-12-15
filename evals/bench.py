@@ -141,8 +141,35 @@ def save(path, data):
         handle.write(data)
 
 
+def check_collection(reporting, systems, track):
+    """Freeze researcher declarations separately from the model-visible task."""
+    exact(reporting, "schema kind collection")
+    require(type(reporting["schema"]) is int and reporting["schema"] == 1,
+            "unsupported reporting schema")
+    require(reporting["kind"] in ("dry_run", "research"), "unknown study kind")
+    collection = reporting["collection"]
+    require(isinstance(collection, dict) and collection.keys() == systems.keys(),
+            "declare collection for every planned system")
+    designs = set()
+    for spec in collection.values():
+        exact(spec, "timing adapter_sha256 token_source cache")
+        require(spec["timing"] in ("adapter", "manual"), "unknown timing method")
+        if spec["timing"] == "adapter":
+            sha(spec["adapter_sha256"])
+        else:
+            require(spec["adapter_sha256"] is None, "manual timing has no adapter")
+        require(spec["token_source"] in ("provider", "harness", "unavailable"),
+                "unknown token source")
+        require(spec["cache"] in ("disabled", "isolated", "shared", "provider", "unknown"),
+                "unknown cache policy")
+        designs.add((spec["timing"], spec["adapter_sha256"], spec["cache"]))
+    require(track == "system" or len(designs) == 1,
+            "a model comparison requires the same timing, adapter and cache policy")
+
+
 def check_plan(p):
-    exact(p, "schema track round harness budget repetitions systems grading")
+    fields = "schema track round harness budget repetitions systems grading"
+    exact(p, fields + (" reporting" if isinstance(p, dict) and "reporting" in p else ""))
     exact(p["grading"], "cli_sha256 evaluator_sha256")
     for pin in p["grading"].values():
         if pin is not None:
@@ -172,6 +199,8 @@ def check_plan(p):
             require(isinstance(rates, list) and len(rates) == 3, "expected three prices")
             for rate in rates:
                 scalar(rate)
+    if "reporting" in p:
+        check_collection(p["reporting"], seen, p["track"])
     return seen
 
 
@@ -399,6 +428,13 @@ def evaluate(plan, systems, case, files, entry, source, note):
     usage = entry["usage"]
     price, basis = cost(usage, systems[system], plan["budget"])
     status = usage["status"]
+    if "reporting" in plan:
+        reporting = plan["reporting"]
+        if reporting["collection"][system]["token_source"] == "unavailable":
+            require(usage["input_tokens"] is None and usage["output_tokens"] is None,
+                    "token counts require a declared source")
+        if reporting["kind"] == "research" and status in ("submitted", "abstained", "build_failed"):
+            require(usage["model_calls"] > 0, "research outcome without a model call")
     if status == "submitted":
         require(source.strip() and source != files[source_path(case)] and note.strip(),
                 "missing candidate")
@@ -461,12 +497,13 @@ def summary(rows):
 
 def pairs(systems, rows):
     """Give every matched trial one outcome. Pending trials never break a tie."""
-    outcomes = {(r["system"], r["trial"]): r["passed"] for r in rows}
+    outcomes = {(r["system"], r.get("case"), r["trial"]): r["passed"] for r in rows}
+    trials = {(case, trial) for _, case, trial in outcomes}
     result = []
     for left, right in itertools.combinations(sorted(systems), 2):
         tally = dict(left_wins=0, right_wins=0, both_pass=0, both_fail=0, pending=0)
-        for trial in range(1, len(rows) // len(systems) + 1):
-            a, b = outcomes[left, trial], outcomes[right, trial]
+        for case, trial in trials:
+            a, b = outcomes[left, case, trial], outcomes[right, case, trial]
             if a is None or b is None:
                 key = "pending"
             elif a == b:
@@ -591,10 +628,58 @@ def require_layout(root, names):
             "unexpected or missing study entries")
 
 
+def coverage(rows):
+    """Report the denominator for each metric even when the overall total is unknown."""
+    fields = ("wall_ms", "model_calls", "tool_calls", "input_tokens", "cached_input_tokens",
+              "output_tokens", "reasoning_tokens")
+    measured = {k: sum(r["usage"][k] is not None for r in rows) for k in fields}
+    measured.update(source_bytes=sum(r["usage"]["status"] == "submitted" for r in rows),
+                    artifact_bytes=sum(r["build"] is not None for r in rows),
+                    observations=sum("matches" in r for r in rows),
+                    blinded_scores_on_pass=sum(r["passed"] is True and r["review_total"] is not None
+                                               for r in rows))
+    return {"attempts": len(rows), "measured": measured,
+            "status": {s: sum(r["usage"]["status"] == s for r in rows) for s in OUTCOMES},
+            "cost_basis": {s: sum(r["cost_basis"] == s for r in rows)
+                           for s in ("billed", "estimated", "unknown")}}
+
+
+def trial_record(row, plan_sha256, kind):
+    """Export validated measurements only. Never treat starter bytes as patch size."""
+    keys = ("case", "system", "trial", "input_sha256", "attempt_sha256", "stage", "passed",
+            "matches", "image_sha256", "installed_activation_sha256", "build", "usage",
+            "usd", "cost_basis", "review_total")
+    record = {k: row.get(k) for k in keys}
+    submitted = row["usage"]["status"] == "submitted"
+    for key in ("source_bytes", "lines", "source_sha256", "scope_sha256"):
+        record[key] = row[key] if submitted else None
+    return dict(record, schema=1, kind=kind, plan_sha256=plan_sha256)
+
+
+def export_report(dest, plan, result, rows):
+    """Serialize the same in-memory comparison that passed the roster and receipt checks."""
+    kind = plan["reporting"]["kind"]
+    data = b"".join(encode(trial_record(r, result["plan_sha256"], kind)) for r in rows)
+    header = dict(result, schema=1, kind=kind, protocol=VERSION, plan=plan, sdk_sha256=PROFILE["sdk_sha256"],
+                  scorer_sha256=digest(read(Path(__file__))), trials_sha256=digest(data),
+                  coverage={s: coverage([r for r in rows if r["system"] == s])
+                            for s in result["systems"]})
+    files = {"summary.json": encode(header), "trials.jsonl": data}
+    files["SHA256SUMS"] = "".join(f"{digest(v)}  {k}\n" for k, v in files.items()).encode()
+    materialize(files, dest)
+
+
 def suite_report(args, plan, systems):
     """Use identical case and trial weights. A comparison needs the entire fixed roster."""
     reviews = checked_reviews(args, plan)
     output = getattr(args, "out", None)
+    dest = getattr(args, "report_dir", None)
+    if dest is not None:
+        require(args.results is not None and "reporting" in plan,
+                "export requires results and a plan with frozen reporting settings")
+        require(not dest.resolve().is_relative_to(args.results.resolve()),
+                "write the report outside the attempt directory")
+        require(not dest.exists() and not dest.is_symlink(), "report directory already exists")
     if output is not None:
         require(args.results is None and not reviews, "prepare templates separately from grading")
         require(args.sdk is not None, "supply the approved SDK archive")
@@ -626,8 +711,7 @@ def suite_report(args, plan, systems):
                                 for i in (0, 1)]
                      for decision in sorted(set(ORACLES[case].values()))}
             for system in systems}
-        for row in report.pop("attempts"):
-            rows.append(dict(row, trial=(len(reports) * plan["repetitions"] + row["trial"])))
+        rows.extend(report.pop("attempts"))
         reports[case] = report
     result = {"plan_sha256": plan_id(plan), "cases": inputs,
               "software_manifest_sha256": digest(read(ROOT / "images/manifest.json")),
@@ -638,10 +722,13 @@ def suite_report(args, plan, systems):
         return result
     require(set(reviews) <= {r["attempt_sha256"] for r in rows}, "unmatched reviewed attempt")
     require(len({r["image_sha256"] for r in rows if r["passed"]}) <= 1, "mixed installed images")
-    return dict(result, reports=reports, paired_trials=pairs(systems, rows),
-                systems={s: summary([r for r in rows if r["system"] == s]) for s in systems},
-                complete=all(r["passed"] is not None for r in rows),
-                review_index_sha256=getattr(args, "reviewed_sha256", None))
+    result.update(reports=reports, paired_trials=pairs(systems, rows),
+                  systems={s: summary([r for r in rows if r["system"] == s]) for s in systems},
+                  complete=all(r["passed"] is not None for r in rows),
+                  review_index_sha256=getattr(args, "reviewed_sha256", None))
+    if dest is not None:
+        export_report(dest, plan, result, rows)
+    return result
 
 
 def demo():
@@ -668,6 +755,9 @@ def adapter_run(args, plan, systems, files):
         command = command[1:]
     require(command and Path(command[0]).is_absolute(), "use an absolute path to a trusted adapter")
     require(args.system in systems and 1 <= args.trial <= plan["repetitions"], "unknown trial")
+    if "reporting" in plan:
+        require(plan["reporting"]["collection"][args.system]["timing"] == "adapter",
+                "manual timing requires record")
     require(not args.out.exists() and not args.out.is_symlink(), "output already exists")
     # Inline the two skill bodies once. No scoreboard, reference or case answer is sent.
     prompt = b"\n".join([files["PROMPT.md"]] +
@@ -718,6 +808,7 @@ def main():
             mode = p.add_mutually_exclusive_group()
             mode.add_argument("--results", type=Path)
             mode.add_argument("--out", type=Path, help="fresh directory for all twelve templates")
+            p.add_argument("--report-dir", type=Path, help="export summary, trials and checksums")
         else:
             p.add_argument("--case", required=True, choices=CASES)
         if command in ("compare", "suite"):

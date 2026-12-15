@@ -67,6 +67,8 @@ A perfect observation set still reports `awaiting_t2`. See [the independent revi
 
 ## Contribution checklist
 
+For twelve-case comparisons, include the [schema 1 report](REPORTING.md) alongside the reviewable study. Check that a trusted second export reproduces the checksums. Provide the frozen methods and all attempt directories to the reviewer. Keep private traces separate.
+
 1. Include the frozen plan, case ID, protocol version, methods note, public price schedule reference, calibration status, redacted evaluation manifest if applicable and all scheduled attempt directories. For each attempt include exactly `attempt.json`, `result.json`, `src/lib.rs` and `scope.md`. The stable key is the plan digest, input digest, system ID and repetition. Keep raw build logs, transcripts, credentials, original captures, machine paths, private cases and binaries out.
 2. Review every source and note for privacy, licensing and publication rights. The tool limits filenames and machine fields. It cannot sanitize arbitrary contributor text. Share only redistributable data. Use a public handle and a contact channel of your choice.
 3. Ask another researcher to use an independently obtained, trusted copy of this kit to run `compare` with every attempt directory for that case. Never run code or adapters from a submitted study. The report should reproduce exactly. Across several cases list exclusions and aggregate according to the rubric.

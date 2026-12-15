@@ -234,6 +234,7 @@ class Pilot(unittest.TestCase):
 
     @unittest.skipUnless(SDK, "set EVAL_TEST_SDK for the suite report")
     def test_full_matrix_needs_independent_binding_and_all_trials(self):
+        self.plan["reporting"] = bench.load(ROOT / "examples/study.json")["reporting"]
         root = self.base / "study"
         args = SimpleNamespace(results=root, sdk=Path(SDK), reviewed=None, reviewed_sha256=None)
         reviews = {}
@@ -259,8 +260,12 @@ class Pilot(unittest.TestCase):
         def report():
             return bench.suite_report(args, self.plan, self.systems)
 
+        args.report_dir = self.base / "pending"
         summary = report()
         self.assertFalse(summary["complete"])
+        self.assertTrue(all(json.loads(line)["passed"] is None
+                            for line in (args.report_dir / "trials.jsonl").read_bytes().splitlines()))
+        args.report_dir = self.base / "final"
         self.assertEqual(summary["paired_trials"][0]["pending"], 12)
         self.assertIsNone(summary["systems"]["gold"]["pass_rate"])
         args.reviewed = self.base / "index.json"
@@ -274,6 +279,21 @@ class Pilot(unittest.TestCase):
         args.reviewed_sha256 = bench.digest(args.reviewed.read_bytes())
         summary = report()
         self.assertTrue(summary["complete"])
+        header = bench.load(args.report_dir / "summary.json")
+        data = (args.report_dir / "trials.jsonl").read_bytes()
+        self.assertEqual(header["trials_sha256"], bench.digest(data))
+        self.assertEqual(header["review_index_sha256"], args.reviewed_sha256)
+        self.assertNotIn(b"Synthetic scoring test", data)
+        self.assertNotIn(b"Decision::NeedMore", data)
+        entries = [json.loads(line) for line in data.splitlines()]
+        self.assertEqual(len(entries), 24)
+        self.assertEqual({(r["case"], r["system"], r["trial"]) for r in entries},
+                         {(c, s, 1) for c in bench.SUITE["cases"] for s in self.systems})
+        self.assertTrue(all(r["stage"] == "reviewed_t2" and r["passed"] for r in entries))
+        self.assertEqual(header["coverage"]["blue"]["measured"]["observations"], 12)
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            report()
+        args.report_dir = self.base / "incomplete"
         self.assertEqual(summary["paired_trials"][0]["both_pass"], 12)
         self.assertEqual(summary["reports"]["CVE-2021-44228"]["groups"]["gold"]["edit"], [2, 2])
         extra = root / "extra"
@@ -284,6 +304,61 @@ class Pilot(unittest.TestCase):
         out.rename(self.base / "removed")
         with self.assertRaises(ValueError):
             report()
+        self.assertFalse(args.report_dir.exists())
+
+    def test_reporting_separate_from_model_and_bound_to_plan(self):
+        plan = bench.load(ROOT / "examples/study.json")
+        old = bench.plan_id(plan)
+        files = bench.task("neutral", plan, None)
+        self.assertFalse(any("reporting" in key for key in files))
+        self.assertEqual(plan["reporting"]["collection"]["blue"]["adapter_sha256"],
+                         bench.digest((ROOT / "examples/offline_adapter.py").read_bytes()))
+        plan["reporting"]["kind"] = "research"
+        self.assertNotEqual(old, bench.plan_id(plan))
+        self.assertEqual(files, bench.task("neutral", plan, None))
+        plan["reporting"]["collection"]["gold"]["cache"] = "shared"
+        with self.assertRaisesRegex(ValueError, "cache policy"):
+            bench.check_plan(plan)
+        plan["track"] = "system"
+        bench.check_plan(plan)
+        plan["reporting"]["collection"].pop("blue")
+        with self.assertRaisesRegex(ValueError, "every planned system"):
+            bench.check_plan(plan)
+
+    def test_reporting_rejects_inconsistent_measurements(self):
+        self.plan["reporting"] = bench.load(ROOT / "examples/study.json")["reporting"]
+        self.plan["reporting"]["kind"] = "research"
+        self.usage["model_calls"] = 0
+        with self.assertRaisesRegex(ValueError, "without a model call"):
+            self.record()
+        self.usage["model_calls"] = 1
+        self.plan["reporting"]["collection"]["blue"]["token_source"] = "unavailable"
+        with self.assertRaisesRegex(ValueError, "token counts"):
+            self.record()
+
+    def test_coverage_missing_costs_and_starter_sizes(self):
+        first = self.record(observed=False)
+        self.usage = dict(self.usage, status="abstained", billed_usd=0)
+        second = self.record("gold", observed=False)
+        outage = dict(second["usage"], status="infra", billed_usd=None, input_tokens=None,
+                      cached_input_tokens=None)
+        rows = [first, second, dict(second, usage=outage, cost_basis="unknown", usd=None, passed=None)]
+        counts = bench.coverage(rows)
+        self.assertEqual(counts["measured"]["input_tokens"], 2)
+        self.assertEqual(counts["measured"]["source_bytes"], 1)
+        self.assertEqual(counts["cost_basis"], dict(billed=1, estimated=1, unknown=1))
+        self.assertIsNone(bench.summary(rows)["total_usd"])
+        record = bench.trial_record(second, bench.plan_id(self.plan), "dry_run")
+        self.assertIsNone(record["source_bytes"])
+        self.assertEqual(record["kind"], "dry_run")
+
+    def test_report_destination_and_plan_required(self):
+        args = SimpleNamespace(results=self.work, report_dir=self.work / "new")
+        with self.assertRaisesRegex(ValueError, "frozen reporting"):
+            bench.suite_report(args, self.plan, self.systems)
+        self.plan["reporting"] = bench.load(ROOT / "examples/study.json")["reporting"]
+        with self.assertRaisesRegex(ValueError, "outside"):
+            bench.suite_report(args, self.plan, self.systems)
 
     def test_cost_overlap_and_unknown(self):
         cost = lambda: bench.cost(self.usage, self.systems["blue"], self.plan["budget"])
