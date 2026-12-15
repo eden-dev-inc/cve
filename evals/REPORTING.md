@@ -1,6 +1,10 @@
 # Reporting standard for Sphinx patch studies
 
-**Schema 1** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [Study plan](examples/study.json) · [Attempt format](SUBMISSION.md) · [Scoring](RUBRIC.md)
+**Pi schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [Reference round](rounds/sphinx-001.json) · [Scoring](RUBRIC.md)
+
+For official Pi submissions follow [the schema 2 data contract](PI.md#read-the-report). Record the observed Pi package name and exact version in your methods note. The runner checks them on every attempt. Use `python3 -IB bench.py read-report REPORT_DIR` to inspect either schema and check the files. Historical schema 1 results stay in their original comparisons.
+
+The generic protocol below uses [schema 1](examples/study.json) and [its own attempt format](SUBMISSION.md). For other harnesses include the exact version in the public harness label and methods note.
 
 A result should let a second researcher answer three questions. Which trials were scheduled? What was actually measured? Which effects did an independent reviewer confirm?
 

@@ -11,6 +11,7 @@ import re
 import signal
 import statistics
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -798,10 +799,17 @@ def adapter_run(args, plan, systems, files):
 
 
 def main():
+    if sys.argv[1:2] and sys.argv[1] in ("pi", "pi-report", "pi-compare", "read-report"):
+        # Load the reviewed sibling runner even under Python isolated mode.
+        sys.path.insert(0, str(ROOT))
+        import pi_study
+        return pi_study.main(sys.argv[1:])
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--version", action="version", version=VERSION)
     sub = cli.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo", help="check the scorer using synthetic decisions")
+    for name in ("pi", "pi-report", "pi-compare", "read-report"):
+        sub.add_parser(name, help=f"see {name} --help for the Pi research workflow")
     for command in ("prepare", "run", "inspect", "record", "compare", "suite"):
         p = sub.add_parser(command)
         if command == "suite":

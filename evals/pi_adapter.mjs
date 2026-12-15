@@ -1,0 +1,181 @@
+// One SDK session per process. Only structured counters and the two allowed outputs leave it.
+import { readFileSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const hash = data => createHash("sha256").update(data).digest("hex");
+const emit = record => process.stdout.write(JSON.stringify(record) + "\n");
+const integer = n => Number.isSafeInteger(n) && n >= 0;
+
+export function measure(event) {
+  if (event.type !== "message_end" || event.message.role !== "assistant") return;
+  const { usage: u, stopReason } = event.message;
+  const valid = u && [u.input, u.cacheRead, u.cacheWrite, u.output].every(integer)
+    && u.input + u.cacheRead + u.cacheWrite + u.output > 0;
+  const bill = u?.cost?.totalFromProvider === true ? u.cost.total : null;
+  return {
+    type: "usage", stop: stopReason,
+    input: valid ? u.input : null, hits: valid ? u.cacheRead : null,
+    writes: valid ? u.cacheWrite : null, output: valid ? u.output : null,
+    long_writes: valid ? u.cacheWrite1h ?? 0 : null,
+    reasoning: valid ? u.reasoning ?? null : null,
+    billed: Number.isFinite(bill) && bill >= 0 ? bill : null,
+  };
+}
+
+function emptyResources(runtime) {
+  const none = () => [];
+  return {
+    getExtensions: () => ({ extensions: [], errors: [], runtime }),
+    getSkills: () => ({ skills: [], diagnostics: [] }),
+    getPrompts: () => ({ prompts: [], diagnostics: [] }),
+    getThemes: () => ({ themes: [], diagnostics: [] }),
+    getAgentsFiles: () => ({ agentsFiles: [] }),
+    getSystemPrompt: () => "Use only the provided study files.",
+    getSystemPromptSource: () => undefined, getAppendSystemPrompt: none,
+    getAppendSystemPromptSources: none, extendResources() {}, async reload() {},
+  };
+}
+
+export function fileTools(Type, files, task) {
+  const text = value => ({ content: [{ type: "text", text: value }], details: {} });
+  return [
+    {
+      name: "read_task", label: "Read task file",
+      description: "Read an exact relative task path. An empty path lists the supplied files.",
+      parameters: Type.Object({ path: Type.String() }),
+      async execute(_, { path }) {
+        if (path === "") return text([...files.keys()].sort().join("\n"));
+        if (!files.has(path)) throw new Error("Unknown task file");
+        return text(files.get(path));
+      },
+    },
+    {
+      name: "write_output", label: "Submit a file",
+      description: "Replace the complete source or scope file named in case/task.json.",
+      parameters: Type.Object({ path: Type.String(), content: Type.String() }),
+      async execute(_, { path, content }) {
+        if (![task.source, task.note].includes(path)) throw new Error("Unexpected output path");
+        if (Buffer.byteLength(content) > (path === task.note ? 8192 : 262144)
+            || !content.isWellFormed()) throw new Error("Invalid output");
+        files.set(path, content);
+        return text("Saved");
+      },
+    },
+  ];
+}
+
+async function run(request) {
+  const { provider, modelId, version, budget, thinking, prompt } = request;
+  const manifest = JSON.parse(readFileSync(join(here, "node_modules/@earendil-works/pi-coding-agent/package.json")));
+  if (manifest.version !== version || manifest.name !== "@earendil-works/pi-coding-agent"
+      || hash(readFileSync(import.meta.filename)) !== request.adapter_sha256
+      || hash(readFileSync(join(here, "package-lock.json"))) !== request.lock_sha256)
+    throw new Error("Unpinned runner");
+  const { createAgentSession, createExtensionRuntime, ModelRuntime, SessionManager,
+          SettingsManager } = await import("@earendil-works/pi-coding-agent");
+  const { Type } = await import("typebox");
+  const cwd = process.cwd();
+  const runtime = await ModelRuntime.create({
+    authPath: join(cwd, "unused.json"), modelsPath: null, refreshOnCreate: false,
+    allowModelNetwork: false,
+  });
+  const files = new Map(Object.entries(request.files));
+  const task = JSON.parse(files.get("case/task.json"));
+  const tools = fileTools(Type, files, task);
+  const offline = provider === "offline";
+  if (offline) {
+    const { createFauxCore, fauxAssistantMessage, fauxToolCall } =
+      await import("@earendil-works/pi-ai/providers/faux");
+    const faux = createFauxCore({ provider, api: "offline-study", models: [{ id: modelId }],
+      tokensPerSecond: 100000, tokenSize: { min: 100, max: 100 } });
+    const call = (name, args) => fauxAssistantMessage(fauxToolCall(name, args, { id: name }),
+      { stopReason: "toolUse" });
+    const submitted = modelId === "fixture-b";
+    faux.setResponses([
+      call("read_task", { path: "case/task.json" }),
+      ...(submitted ? [call("write_output", { path: task.source,
+        content: "// Offline protocol fixture. No mitigation claimed.\n" + files.get(task.source) })] : []),
+      call("write_output", { path: task.note, content: "Offline calibration only." }),
+      fauxAssistantMessage(submitted ? "Fixture saved." : "ABSTAIN"),
+    ]);
+    runtime.registerProvider(provider, { api: faux.api, baseUrl: "https://offline.invalid",
+      apiKey: "inert", models: faux.models, streamSimple: faux.streamSimple });
+  }
+  const model = runtime.getModel(provider, modelId);
+  if (!model || model.id !== modelId || model.provider !== provider) throw new Error("Model mismatch");
+  const { session } = await createAgentSession({
+    model, modelRuntime: runtime, cwd, agentDir: cwd, thinkingLevel: thinking,
+    settingsManager: SettingsManager.inMemory({ compaction: { enabled: false },
+      cacheWarming: "off", retry: { enabled: false } }),
+    sessionManager: SessionManager.inMemory(cwd),
+    resourceLoader: emptyResources(createExtensionRuntime()),
+    tools: tools.map(t => t.name), customTools: tools,
+  });
+  let calls = 0, toolCalls = 0, settled = false, aborted = false, exceeded = false;
+  const exhausted = () => { exceeded = true; throw new Error("Budget exhausted"); };
+  try {
+    if (session.getActiveToolNames().sort().join(",") !== "read_task,write_output"
+        || session.thinkingLevel !== thinking) throw new Error("Different tool or thinking profile");
+    emit({ type: "ready", version: manifest.version, node: process.versions.node, provider, modelId });
+    const stream = session.agent.streamFunction;
+    session.agent.streamFunction = (chosen, ctx, options) => {
+      if (chosen.provider !== provider || chosen.id !== modelId) throw new Error("Model changed");
+      if (calls >= budget.model_calls || exceeded) return exhausted();
+      calls++;
+      emit({ type: "call" });
+      // Replace Pi's dynamic cwd, model sections and local context with the frozen profile.
+      const messages = [{ role: "system", timestamp: 0,
+        content: "Use read_task to read the supplied files and write_output to submit both files. "
+          + "If deliberately abstaining, reply ABSTAIN.",
+        toolsAdded: tools.map(({ name, description, parameters }) => ({ name, description, parameters })) },
+        ...ctx.messages.filter(m => m.role !== "system")];
+      return stream(chosen, { messages }, { ...options, maxRetries: 0, cacheRetention: "none" });
+    };
+    session.agent.beforeToolCall = async () => {
+      if (toolCalls >= budget.tool_calls) {
+        exceeded = true;
+        return { block: true, reason: "Budget exhausted" };
+      }
+      toolCalls++;
+      emit({ type: "tool" });
+    };
+    let last = "", stop = "", completed = 0;
+    session.subscribe(event => {
+      const measured = measure(event);
+      if (measured && completed < calls) {
+        completed++;
+        emit(measured);
+        stop = measured.stop;
+        last = event.message.content.filter(c => c.type === "text").map(c => c.text).join("").trim();
+      }
+      if (event.type === "auto_retry_start") emit({ type: "retry" });
+      if (event.type === "agent_settled") { settled = true; aborted = event.aborted; }
+    });
+    try {
+      await session.prompt(prompt, { expandPromptTemplates: false });
+      await session.waitForIdle();
+    } catch (error) {
+      if (!exceeded) throw error;
+    }
+    const status = exceeded ? "budget" : !settled || aborted || !["stop", "length"].includes(stop)
+      ? "infra" : last === "ABSTAIN" ? "abstained" : stop === "length" ? "invalid" : "submitted";
+    emit({ type: "end", status, source: files.get(task.source), note: files.get(task.note) });
+  } finally {
+    session.dispose();
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const chunks = [];
+    for await (const data of process.stdin) chunks.push(data);
+    await run(JSON.parse(Buffer.concat(chunks)));
+  } catch {
+    // Never forward provider exceptions, request payloads or local path details.
+    emit({ type: "error" });
+    process.exitCode = 1;
+  }
+}

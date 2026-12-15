@@ -4,7 +4,22 @@ Can an agent produce a precise defensive patch for a known CVE while preserving 
 
 The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
 
-**Start with a five-second check.** From the directory containing this file, use Python 3.11 or later. The standard library suffices for the demo. No model account, Eden login or network is needed.
+## Start with Pi
+
+Use [Pi](PI.md) for the reference round. One researcher runs one model over 12 cases with three repetitions each. The runner records and verifies the harness version automatically. Use Python 3.11+, Node.js 22.19+ and npm on Linux or macOS. From `evals/`, try a **no-spend rehearsal** first.
+
+```sh
+npm ci --ignore-scripts
+python3 -IB bench.py pi --round rounds/sphinx-001.json \
+  --model offline/fixture-b --out results/rehearsal
+python3 -IB bench.py read-report results/rehearsal/report
+```
+
+This fetches the pinned SDK. For disconnected runs supply `--sdk` with a local archive after installing the dependencies. The example writes 36 ungraded fixture submissions. For a real study use a frozen model snapshot and the [researcher instructions](PI.md#collect-one-model). The supplied round is open for generation. Ranking requires an independently prepared round with pinned grading inputs.
+
+## Check the scorer
+
+The standard library suffices for this demo. No model account, Eden login or network is needed.
 
 ```sh
 python3 -IB bench.py demo
@@ -12,7 +27,7 @@ python3 -IB bench.py demo
 
 The synthetic precise control passes. `allow_all` misses required protection and `refuse_all` disrupts legitimate operations. This checks the scoring logic. No patch has been run by this demo.
 
-## Try the whole exchange locally
+## Try the generic adapter locally
 
 These commands use two labels and a deliberate abstention adapter so you can check input equality, timing, failed-attempt accounting and comparison without paying a provider. Use a POSIX system for `run`. Each invocation needs fresh work and output directories.
 
@@ -32,9 +47,9 @@ Expect one attempt per label with zero passes. The two input digests match and n
 
 ## Collect comparable results
 
-Use the [reporting standard](REPORTING.md) and [researcher skill](skills/eden-eval-reporting/SKILL.md) to freeze the methods and export one row per scheduled trial. Keep that skill outside the agent workspace. The [full study example](examples/study.json) is a dry run. For real data, set `reporting.kind` to `research` and replace the collection settings before starting.
+Use the [reporting standard](REPORTING.md) and [researcher skill](skills/eden-eval-reporting/SKILL.md) to freeze the methods and export one row per scheduled trial. Keep that skill outside the agent workspace. The remaining generic adapter examples use schema 1. Keep those studies in separate comparisons and record the exact harness version in each harness label and methods note.
 
-## Plan a real comparison
+## Plan a generic harness comparison
 
 1. Copy [examples/study.json](examples/study.json) to a study directory outside the checkout. Replace illustrative model IDs, settings, adapter, prices and pricing sources. Freeze the complete plan before starting. Publish the plan and a methods note. Use the same model context cap, tool access, cache state and budgets across systems. Use different settings IDs when any provider setting differs. Record the settings in the methods note. Never include account identifiers or credentials.
 2. Use `track=model` to change the model under a fixed harness. Use `track=system` for a joint comparison of complete agent systems. Report these separately. Use versioned identifiers for every model, harness and settings file. Include the adapter hash, host class, language settings, disclosure snapshot, SDK and tool versions, exact resource policy, repetitions, order and any exclusions in the methods note. Model calls and tokens include retries. Set prices to null if unknown. See [scoring and cost](RUBRIC.md).

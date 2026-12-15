@@ -1,0 +1,48 @@
+name: Sphinx patch evaluations
+
+on:
+  pull_request:
+    paths:
+      - 'evals/**'
+      - '.github/workflows/patch-evals.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: evals
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.22.1'
+      - name: Install locked dependencies and verify the SDK
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://raw.githubusercontent.com/eden-dev-inc/cve/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz \
+            -o "$RUNNER_TEMP/sdk.tar.gz"
+          echo "c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c  $RUNNER_TEMP/sdk.tar.gz" | sha256sum -c -
+          echo "EVAL_TEST_SDK=$RUNNER_TEMP/sdk.tar.gz" >> "$GITHUB_ENV"
+      - name: Check collection, isolation and independent review
+        run: |
+          node --test test_pi.mjs
+          python3 -IB test_bench.py
+          python3 -IB test_pi.py
+      - name: Run and reproduce the offline Pi study
+        run: |
+          round=rounds/sphinx-001.json
+          python3 -IB bench.py pi --round "$round" --sdk "$EVAL_TEST_SDK" \
+            --model offline/fixture-b --out "$RUNNER_TEMP/study"
+          python3 -IB bench.py pi-report --round "$round" --sdk "$EVAL_TEST_SDK" \
+            "$RUNNER_TEMP/study" --out "$RUNNER_TEMP/reproduction"
+          diff -r "$RUNNER_TEMP/study/report" "$RUNNER_TEMP/reproduction"
+          cd "$RUNNER_TEMP/reproduction"
+          sha256sum -c SHA256SUMS

@@ -41,6 +41,10 @@ approval, session expiry, and the post-publish receipt.
 
 ## Compare patch generation across models
 
+Start with the [Pi reference workflow](evals/PI.md). Run one model across
+36 scheduled attempts and submit its reproducible report. Pi version checks
+run automatically. Other harnesses have separate comparisons.
+
 The [researcher guide](evals/README.md) explains how to give each model the
 same prompt, SDK and twelve defensive patch tasks. A passing trial requires
 a working Rust callback and independent Tier 2 installed evidence.

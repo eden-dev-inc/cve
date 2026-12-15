@@ -6,6 +6,8 @@ Can a model write a small, precise Sphinx mitigation for a disclosed CVE while p
 
 ## The principal comparison
 
+The [Pi reference round](PI.md) accepts independent single-model studies. Match the exact round digest across studies. Case-level comparisons preserve the separate collection runs. The generic multi-system design below applies to separately reported harness experiments.
+
 For each CVE, give every model the same frozen brief, editable starter, SDK reference, visible examples, prompt, two skills, tools and limits. Grade the final source in a separate environment. Rank by the fraction of attempts that meet **every required behavior and the independent Tier 2 review**. Publish missed protections and disruptions to legitimate traffic separately. A guard that rejects everything fails, even if it stops every disallowed case.
 
 | Question | Hold fixed | Change |

@@ -1,5 +1,7 @@
 # Researcher submission contract
 
+For the Pi reference round, submit [one schema 2 study](PI.md#submit-and-reproduce). The reader checks all 36 attempts. Other harnesses use the separate schema 1 workflow below.
+
 ## Harness interface
 
 A trusted local adapter receives the common prompt and both skill texts once through stdin. Its working directory is the generated task. Only `src/lib.rs` under the named adapter and `scope.md` may change. Return an object with exactly the fields in [usage.json](examples/usage.json) on stdout and exit zero. The wrapper should collect provider usage itself. It may set `wall_ms` to zero because `run` measures and replaces that value. Keep `review` null during generation. The [example](examples/offline_adapter.py) demonstrates the interface without a provider.
