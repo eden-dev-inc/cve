@@ -1,0 +1,12 @@
+{
+  "status": "submitted",
+  "wall_ms": 24100,
+  "model_calls": 3,
+  "tool_calls": 5,
+  "input_tokens": 2000,
+  "cached_input_tokens": 500,
+  "output_tokens": 400,
+  "reasoning_tokens": 80,
+  "billed_usd": null,
+  "review": null
+}
