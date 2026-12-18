@@ -1,0 +1,42 @@
+{
+  "CVE-2021-22204": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "97cb9e652a9d160c6303d7b11fc0d043744962c4703da900af649d94c8c53e83",
+    "version": "1.0.2"
+  },
+  "CVE-2021-43798": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "bab05dc687983d2a629c30fa515dfad907bb2abe7a5907d8e536858ef4b1ceac",
+    "version": "1.0.2"
+  },
+  "CVE-2025-29927": {
+    "required_capabilities": 15,
+    "supersedes_sha256": "d5e4f718e070bb7f3a1863ede58343cce7e91f3ef3e77bd78c9c8b355d41a519",
+    "version": "1.0.2"
+  },
+  "CVE-2026-124021": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "71564e2588573470a7c167fee107280a6f6b93742aaa2534f19f6a20bc205545",
+    "version": "1.0.2"
+  },
+  "CVE-2026-129015": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "e3d606bc2038c9b6ccf85b0b2f90a7a76357e0673fad9b12507a786f96e9d633",
+    "version": "1.0.2"
+  },
+  "CVE-2026-137827": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "0a87952a19a318833ff3693682a242ba339c234a4bf1a571a548470528eb439f",
+    "version": "1.0.2"
+  },
+  "CVE-2026-138782": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "7651c8aee816638ad20fcf92cc53eb4d74188ea80717cc3551a2438d46ab10b2",
+    "version": "1.0.2"
+  },
+  "CVE-2026-76504": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "6b8568c30a84866ed726d7cc088ea30e84cd24493e30b01e9042bc724a3de635",
+    "version": "1.0.2"
+  }
+}

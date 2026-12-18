@@ -20,6 +20,13 @@ python3 -B scripts/check-patches.py
 See [the offline report](../../docs/patch-readiness.md) for per-advisory
 selection, Git history and PR comparison requirements.
 
+For revised guards, check `guard_hold` and the adapter's `epatch/guard.md`.
+With a trusted checkout and the pinned archive, run
+`python3 -B scripts/test-sdk-controls.py --sdk "$sdk"` on an isolated Linux
+host with Bubblewrap. Compare the source and ELF digests to the build under
+review. Keep the [limits of this check](../../docs/sdk-catalogue.md#exercise-a-revised-guard)
+with the results.
+
 To prepare one project, set `sdk` to the checked archive and `advisory` to
 the selected ID. Use a new directory outside the checkout.
 

@@ -45,6 +45,12 @@ GHSA. The check reads the same SDK index, generated layouts, ledger,
 bundle and Lean source bindings used in CI. It never executes submitted
 patches or benchmarks.
 
+`guard_source` identifies an explicit SDK replacement or a source prepared
+from the original adapter. Check `guard_hold` before interpreting intake.
+A nonempty reason rules out deployment even when an offline build succeeds.
+A null reason still requires target checks, proof admission and readback.
+The `intake` value describes the historical ledger separately.
+
 | Intake | Next step |
 | --- | --- |
 | `needs_intake` | Request separate intake. The historical planner cannot select this ID. |

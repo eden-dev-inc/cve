@@ -14,6 +14,12 @@ from the repository root. Check [the intake status](../../docs/patch-readiness.m
 and choose an eligible path before signing. Keep unlisted entries out of the
 historical batch. Reconcile an interrupted upload before retrying.
 
+Read `guard_hold` in `epatch/candidate.json` before requesting a signature.
+Stop on an outstanding hold. For a revised guard, use the prepared
+`source_sha256` and verify the exact binary under the intended producer.
+Historical proof files, SDK test results for different bytes and a successful
+compatibility compile cannot establish release admission.
+
 ## Package the Runtime
 
 Use the [manifest guide](../../docs/sdk-catalogue.md#complete-a-runtime-package)

@@ -78,7 +78,7 @@ class CatalogueTests(unittest.TestCase):
         files = {"examples/authored-http1/Cargo.toml": b'[package]\nname = "eden-authored-http1-example"\n',
                  "rust-toolchain.toml": b'[toolchain]\n'}
         with tempfile.TemporaryDirectory() as temp:
-            for name in ("CVE-2026-102265", "CVE-2026-0342"):
+            for name in ("CVE-2026-102265", "CVE-2026-0342", "CVE-2025-29927", "CVE-2026-137827"):
                 row, source = self.records[name]
                 project = PREPARE["materialize"](Path(temp), row, source, files)
                 package = ROOT / "cve" / name / "http-request-filter/epatch"
@@ -87,6 +87,60 @@ class CatalogueTests(unittest.TestCase):
                 self.assertFalse((project / "epatch.toml").exists())
                 self.assertEqual((project / "src/lib.rs").read_bytes(), source)
                 self.assertIn(name, (project / "README.md").read_text())
+                self.assertEqual("Do not deploy" in (project / "README.md").read_text(),
+                                 name in PREPARE["GUARD_HOLDS"])
+                if (package / "guard.md").exists():
+                    notes = (project / "README.md").read_text()
+                    self.assertIn("#" + (package / "guard.md").read_text().splitlines()[0], notes)
+                    self.assertNotIn("](guard.rs)", notes)
+                    self.assertNotIn("](../src/lib.rs)", notes)
+
+    def test_revised_guard_bytes_and_rights_are_pinned(self):
+        revisions = json.loads((ROOT / "proof/sdk-revisions.json").read_text())
+        pins = json.loads((ROOT / "proof/abi-candidates.json").read_text())
+        for name, revision in revisions.items():
+            with self.subTest(name=name):
+                path = ROOT / "cve" / name / "http-request-filter"
+                row, source = self.records[name]
+                self.assertEqual(source, (path / "epatch/guard.rs").read_bytes())
+                self.assertNotEqual(row["source_sha256"], revision["supersedes_sha256"])
+                self.assertEqual(row["candidate_version"], revision["version"])
+                self.assertEqual(row["required_capabilities"], revision["required_capabilities"])
+                self.assertEqual(row["required_capabilities"], 15 if pins.get(name, {}).get("edit") else 11)
+                for override in ({"supersedes_sha256": "0" * 64}, {"version": "1.0.1"},
+                                 {"path": "../lib.rs"}, {"required_capabilities": True},
+                                 {"required_capabilities": 11 if row["required_capabilities"] == 15 else 15}):
+                    with self.assertRaises(ValueError):
+                        PREPARE["candidate"](path, pins.get(name), row["migration"], revision | override)
+                with self.assertRaisesRegex(ValueError, "unregistered SDK guard"):
+                    PREPARE["candidate"](path, pins.get(name), row["migration"])
+
+    def test_missing_or_aliased_guard_cannot_replace_reviewed_code(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp).resolve()
+            (path / "epatch").mkdir()
+            guard = path / "epatch/guard.rs"
+            old = b"old"
+            update = dict(supersedes_sha256=PREPARE["digest"](old), version="1.0.2",
+                          required_capabilities=11)
+            args = path, old, 11, "1.0.1", PREPARE["PROOF"], update
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                PREPARE["revised_guard"](*args)
+            (path / "other").write_bytes(b"new")
+            guard.symlink_to(path / "other")
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                PREPARE["revised_guard"](*args)
+            guard.unlink()
+            guard.write_bytes(old)
+            with self.assertRaisesRegex(ValueError, "unchanged"):
+                PREPARE["revised_guard"](*args)
+
+    def test_materialization_rejects_unbound_source(self):
+        row, source = self.records["CVE-2025-29927"]
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "source digest"):
+                PREPARE["materialize"](Path(temp), row, source + b" ", {})
+            self.assertFalse(list(Path(temp).iterdir()))
 
     def test_repair_is_idempotent_and_preserves_handwritten_notes(self):
         name = "CVE-2025-24813"

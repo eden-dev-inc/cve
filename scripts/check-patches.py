@@ -60,6 +60,9 @@ def describe(row, previous, added):
     history = timings(adapter, row, study.read_text(encoding="utf-8"))
     status = previous["status"] if previous else "needs_intake"
     action = ACTIONS[status]
+    hold = SDK["GUARD_HOLDS"].get(name)
+    if hold:
+        action = f"Do not deploy. {hold} Review the guard limits before requalification."
     if row["profile"] == SDK["HTTP3"]:
         action += " Use the HTTP/3 producer for release. SDK compatibility alone is insufficient."
     return {
@@ -69,6 +72,8 @@ def describe(row, previous, added):
         "module": row["module"],
         "candidate_version": row["candidate_version"],
         "source_sha256": row["source_sha256"],
+        "guard_source": "epatch/guard.rs" if (adapter / "epatch/guard.rs").exists() else "derived",
+        "guard_hold": hold,
         "sdk": compatibility["sdk_requirement"],
         "target": compatibility["native_manifest"]["target"],
         "profile": row["profile"],
@@ -154,6 +159,9 @@ def main():
     else:
         rows = report["advisories"]
         print("Checked unsigned sources across the catalogue.")
+        held = sum(row["guard_hold"] is not None for row in rows.values())
+        if held:
+            print(f"Deployment holds on current guards: {held}. Inspect guard_hold in --json.")
         print("  ".join(f"{count} {state}" for state, count in sorted(report["counts"].items())))
         if report["base"] is None:
             print("No comparison base. Supply --base for new-entry evidence requirements.")

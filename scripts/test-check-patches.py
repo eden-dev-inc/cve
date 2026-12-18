@@ -47,6 +47,13 @@ class ReadinessTests(unittest.TestCase):
                 self.assertEqual(row["target"], "x86_64-unknown-linux-gnu")
                 if sdk[name]["profile"] == SDK["HTTP3"]:
                     self.assertIn("HTTP/3 producer", row["next_action"])
+                if name in SDK["GUARD_HOLDS"]:
+                    self.assertIn("Do not deploy", row["next_action"])
+                    self.assertIn(row["guard_hold"], row["next_action"])
+                else:
+                    self.assertIsNone(row["guard_hold"])
+                if sdk[name]["candidate_version"] == "1.0.2":
+                    self.assertEqual(row["guard_source"], "epatch/guard.rs")
                 if name not in history:
                     self.assertEqual(row["intake"], "needs_intake")
                     self.assertIsNone(row["note"])
@@ -56,6 +63,17 @@ class ReadinessTests(unittest.TestCase):
                 elif history[name]["qualification_status"] == "pending":
                     self.assertEqual(row["intake"], "awaiting_qualification")
         self.assertEqual(ledger.read_bytes(), original)
+
+    def test_native_inputs_are_not_structural_requirements(self):
+        check = CHECK["BUNDLES"]["check_deployment"]
+        self.assertEqual(list(check({"status": "native_inputs_only"})), [])
+        self.assertTrue(list(check({"status": "native_inputs_only", "tier2": {}})))
+        self.assertTrue(list(check({})))
+        for kind in ("module", "unknown", "deny", "header_absent", "json_members_absent", "media_type"):
+            example = {"tier1": {"profile": "http-structure-v1",
+                                 "policy": {"rules": [{"require": {"kind": kind}}]}}}
+            self.assertEqual(bool(list(check(example))), kind in ("module", "unknown"))
+            self.assertTrue(list(check(dict(example, status="native_inputs_only"))))
 
     def test_single_later_advisory_is_visible_without_a_base(self):
         name = "CVE-2026-102265"
