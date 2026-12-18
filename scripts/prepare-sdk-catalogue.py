@@ -17,6 +17,8 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
+from catalogue_layouts import layouts
+
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "proof/sdk-catalogue.csv"
 SDK_ARCHIVE = "c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c"
@@ -211,13 +213,27 @@ def sdk_files(archive):
     return files
 
 
+def candidate_bytes(row):
+    """Serialize the unsigned build plan shared by the advisory and SDK project."""
+    plan = dict(row, sdk_archive_sha256=SDK_ARCHIVE, sdk_manifest_sha256=SDK_MANIFEST,
+                stage="request", required_inputs=0, state_bytes=0, signed=False)
+    return (json.dumps(plan, indent=2, sort_keys=True) + "\n").encode()
+
+
 def materialize(root, row, source, files):
     """Write a build project. Publisher and package authority remain outside this tree."""
     project = root / row["advisory"]
     (project / "src").mkdir(parents=True)
     (project / "patches").mkdir()
     (project / "src/lib.rs").write_bytes(source)
-    (project / "README.md").write_bytes(read_file(ROOT / "cve" / row["advisory"] / "README.md"))
+    advisory = ROOT / "cve" / row["advisory"]
+    template = read_file(advisory / "http-request-filter/epatch/epatch.toml.in")
+    (project / "epatch.toml.in").write_bytes(template)
+    metadata = tomllib.loads(template.decode())
+    (project / "README.md").write_text(
+        f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n",
+        encoding="utf-8",
+    )
     for filename, data in files.items():
         target = project / "sdk" / filename
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -232,9 +248,7 @@ def materialize(root, row, source, files):
     if row["profile"] == HTTP3:
         cargo += '\n[lib]\ncrate-type = ["cdylib"]\n\n[profile.release]\npanic = "abort"\n'
     (project / "Cargo.toml").write_text(cargo)
-    plan = dict(row, sdk_archive_sha256=SDK_ARCHIVE, sdk_manifest_sha256=SDK_MANIFEST,
-                stage="request", required_inputs=0, state_bytes=0, signed=False)
-    (project / "candidate.json").write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n")
+    (project / "candidate.json").write_bytes(candidate_bytes(row))
     return project
 
 
@@ -319,6 +333,8 @@ def compile_all(root, records, release):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emit-index", action="store_true", help="write proposed CSV to stdout for review")
+    parser.add_argument("--write-layouts", action="store_true",
+                        help="regenerate unsigned plans, Runtime templates and marked adapter sections")
     parser.add_argument("--output", type=Path, help="new directory outside this checkout")
     parser.add_argument("--sdk", type=Path, help="local copy of the pinned SDK archive")
     parser.add_argument("--advisory", help="materialize only this advisory after verifying all inputs")
@@ -326,6 +342,8 @@ def main():
     args = parser.parse_args()
     if bool(args.output) != bool(args.sdk) or ((args.compile or args.advisory) and not args.output):
         parser.error("materialization requires both --sdk and --output")
+    if args.write_layouts and (args.output or args.emit_index):
+        parser.error("regenerate layouts separately from indexing and materialization")
     if args.emit_index and args.output:
         parser.error("review the index separately before materializing projects")
     try:
@@ -334,6 +352,9 @@ def main():
             sys.stdout.buffer.write(index_bytes(records))
             return
         verify_index(records)
+        changed = layouts(ROOT, records, candidate_bytes, HTTP3, write=args.write_layouts)
+        if changed:
+            print(f"Updated {changed} catalogue files.")
         counts = Counter(row["profile"] for row, _ in records.values())
         print(f"Verified {len(records)} SDK inputs ({counts[PROOF]} HTTP/1, {counts[HTTP3]} HTTP/3).")
         if not args.output:

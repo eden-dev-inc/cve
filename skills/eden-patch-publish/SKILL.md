@@ -1,77 +1,54 @@
-# Eden patch publish
+---
+name: eden-patch-publish
+description: Choose a Registry publication path, check signed release inputs and reconcile the returned version using the Eden CLI.
+---
 
-Package and publish a verified patch with the Eden CLI. Three commands, one
-browser approval, one receipt. The trust boundaries are designed so you never
-hold raw key material and nothing publishes unverified.
+# Prepare a Registry release with Eden CLI 2.22.6
 
-## The three commands
+Start with [offline compilation](../eden-patch-offline/SKILL.md). Resolve the
+advisory's recorded holds before release. Review the exact public source
+revision, redistribution rights, scope, limitations, attribution and targets.
 
-```sh
-eden patch test      # offline verify: contract, proof, artifact — pre-signing
-eden patch package   # compile and sign — pauses once for key custody
-eden patch publish   # register through the Registry — one command
-```
+## Package the Runtime
 
-Run them in order. Each refuses before doing anything if the previous stage
-did not pass.
-
-## package — the one browser pause
-
-`eden patch package` compiles the release bundle, verifies it, and pauses at
-the signature:
-
-1. The CLI prints a statement digest and opens a device approval URL.
-2. Your browser opens (or you paste the URL). Sign in as your organization
-   and complete fresh multi-factor authentication.
-3. Packaging resumes automatically with the enrolled publisher key.
-
-This pause is the trust model working: the proof authority, the publisher,
-and the operator are always separate identities. Approving in the browser is
-the only human step in the entire flow.
-
-Work from a private directory. The CLI defaults its output to `.eden-dist/`
-with the right permissions; a writable parent directory is refused.
-
-## publish — one command, one receipt
+Use the [manifest guide](../../docs/sdk-catalogue.md#complete-a-runtime-package)
+to complete `epatch.toml` from reviewed producer and publisher data.
+Include the exact README and `patches/patch.bin` in the project.
 
 ```sh
-eden patch publish
+eden patch build ./my-package --output runtime.tar
 ```
 
-Registers the signed bundle through the live Registry. On success the CLI
-prints:
+Keep the resulting TAR unchanged. A publisher signs its digest with the
+exact source attachment and source commit. Use the approved enrolled key
+and authorized publisher context. An interactive publisher can check the
+selected identity with `eden patch whoami` after `eden patch login`. Keep
+approval codes, signing material and session files private.
 
-- the Registry URL of your published patch,
-- its immutable version ID,
-- and its ledger line in the catalogue.
+## Choose the publication path
 
-Copy that receipt into your records. Publication is immutable — identical
-retries return the same version.
+- For verified proof, use the matching signed proof, reviewed build inputs
+  and proof authority signature with `eden patch bundle prepare`, `seal`,
+  `pack` and `verify`. Follow the [release procedure](../../docs/sphinx-epatch.md)
+  for the exact arguments, signer separation and independent replay. Attach
+  optional [Criterion results](../../docs/epatch-standard.md#optional-criterion-measurements)
+  during preparation.
+- Where the publisher and profile permit proof later, use
+  `eden patch publish` with `--defer-proof`. Retain the submission ID and
+  supply it with `--pending-upload` when completing that exact submission.
+- Eligible publishers choosing a final release without Lean use
+  `--without-lean`. This is an immutable signed Runtime release. Only
+  verified proof releases have a downloadable proof bundle. Independent
+  researchers and research organizations require verified proof.
 
-## Session expiry
+Use `eden patch publish --help` for required target, visibility, source
+and publisher options. Obtain explicit authorization before publishing.
 
-Approved sessions expire. If `package` or `publish` returns an
-authentication error (`Registry device approval could not be verified` or an
-HTTP 401 from licensing), re-run:
+## Reconcile the receipt
 
-```sh
-eden patch login
-```
-
-Approve in the browser again and continue. Plan to run test through publish
-in one sitting.
-
-## Before you publish
-
-- `eden patch whoami` shows your approved publisher identity and its scope.
-- `eden patch test` passes offline. If it refuses, the bundle does not
-  publish — fix the source, never the verifier.
-
-## Evidence tiers
-
-Your patch is fully publishable at Tier 1: the complete proof replayed
-offline against your exact artifact. Tier 2 (installed activation on the
-real image) and Tier 3 (a signed reproduction pack tested against the real
-software) are upgrades you choose to supply later; they change your
-catalogue entry's disclosed evidence, never its publishability.
-
+Record the immutable version ID only after successful registration.
+Compare the Registry archive to the original Runtime bytes. For a signed
+bundle, also verify the download against the trusted key and Contract and
+compare it to the local bundle. Preserve the evidence for the
+[maintainer handoff](../../CONTRIBUTING.md#maintainer-handoff). A submission
+ID, local build or prior patch version cannot stand in for that receipt.

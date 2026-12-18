@@ -1,5 +1,9 @@
 # Ruby2Shell Case Conversion Overflow Guard
 
+A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The recorded tests established memory corruption only. Verify the exact Ruby release and advisory mapping before use.
+
+[Patch inputs and recorded results](http-request-filter/README.md)
+
 **Affected product observed — the one-byte out-of-bounds write reproduced on the real heap of every affected Ruby series, and the trigger refused at the boundary.** See the [case study](../../docs/case-studies/GHSA_34m4_m9fh_gqp5.md) for the observed results and limits.
 
 ## Advisory

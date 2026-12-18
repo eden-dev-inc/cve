@@ -66,10 +66,92 @@ build. Its Registry profile is http3-native-incremental-v1. The editor-facing
 protocol name is native-http3-semantic-v1. Never feed this module to the
 HTTP/1 compiler or use the compatibility build as production provenance.
 
+## Read an advisory
+
+Open the advisory's README in the [catalogue](../cve/README.md) and follow
+**Patch inputs and recorded results**. Each adapter has two generated inputs
+under `epatch/`.
+
+| File | Use |
+| --- | --- |
+| `candidate.json` | Check version, migration status, SDK pins, ABI, capabilities and both Rust source digests. `source_sha256` covers the prepared source. |
+| `epatch.toml.in` | Start the schema 1 Runtime manifest with that advisory's summary, module, profile, native ABI and source identity. |
+
+The original `patch.toml`, deployment example and any historical rebuild
+instructions refer to earlier bytes. The per-advisory proof links and latency
+figures also describe those earlier tests. A client clock includes the network
+hop. Gateway measurements and individual module evaluations measure different
+parts of the request. Keep their units, sample counts and test conditions
+together. None of those figures supplies a Criterion report for a new build.
+
+## Complete a Runtime package
+
+The preparer copies both inputs into the new project and writes a standalone
+README from the advisory title and summary. Use the release producer's actual
+`patches/patch.bin`. Keep the following release-specific values out of the
+public templates.
+
+- The approved publisher supplies `namespace`, `publisher`, `visibility`, applicable
+  `tenant_id`, consenting `researchers`, `license`, `affected_component`,
+  `affected_versions`, `runtime_requirement` and `limitations`. Check the advisory
+  and release status before selecting versions. Lab fixture versions describe
+  the experiment only.
+- The native producer supplies the remaining `compatibility.native_manifest`
+  fields including the binary `sha256`, `toolchain`, `build_profile_sha256`,
+  `reclamation` and `engine_headroom_bytes`. Check its source, target, ABI and
+  mask against the prepared project. Use the producer's reviewed policy.
+- Authored HTTP/1 needs the measured `safety_descriptor_sha256` in that
+  declaration and the independent `remediation.patch_contract` with
+  `patch_api_version` set to `1.0.0` and `patch_contract_sha256` set to the
+  approved digest. Its `remediation.policy.sha256` binds the typed native
+  declaration. The public compiler alone cannot attest the safety descriptor.
+- These HTTP/3 v1 candidates need a closed producer 1 build with toolchain
+  `1.93`. Their `remediation.policy.sha256` binds the ELF. Never label the
+  nightly SDK compatibility build as that producer.
+
+In a private release workspace, put the additional metadata in a reviewed
+TOML fragment. Use root keys and dotted keys such as
+`compatibility.native_manifest.sha256` before any new table headers. Omit
+CLI-generated sizes and hashes. The template already supplies the immutable
+source fields. Duplicate definitions fail TOML parsing.
+
+With `project` pointing to the prepared advisory directory and
+`release_fields` pointing to that fragment, use a new manifest and output
+path. The CLI validates the completed project and writes the Runtime TAR.
+
+```sh
+(
+  set -eC
+  cat "$project/epatch.toml.in" "$release_fields" > "$project/epatch.toml"
+  eden patch build "$project" --architecture linux-amd64 --output "$work/runtime.tar"
+)
+```
+
+Never place credentials, signing keys or approval codes in either file.
+For a proof-backed release follow the [four-member bundle standard](epatch-standard.md).
+An eligible publisher can instead submit a signed Runtime package without
+Lean. That path has no signed `.epatch` download.
+
+## Refresh the public layouts
+
+The opening paragraph of each advisory README holds the editable description.
+Use a single plain-text line followed by a blank line, then the link
+`[Patch inputs and recorded results](http-request-filter/README.md)`.
+Keep custom notes outside the adapter README's `sdk-catalogue` markers.
+Edit measurements at their source in the case study or receipt.
+
+After verifying the source index, regenerate the package pages, templates,
+candidate files and marked sections. The ordinary check only reads files.
+
+```sh
+python3 -B scripts/prepare-sdk-catalogue.py --write-layouts
+python3 -B scripts/prepare-sdk-catalogue.py
+python3 -B scripts/test-prepare-sdk-catalogue.py
+```
+
 ## Review and handoff
 
-The generated candidate.json contains build inputs for the complete beta
-package schema 1. The authored SDK's native manifest version 3 and ABI
+The generated candidate.json records SDK inputs for beta package schema 1. The authored SDK's native manifest version 3 and ABI
 revision 1 are independent of the package schema. Version 1.0.1 is proposed
 for these sources. Check version availability when releasing.
 
@@ -87,10 +169,9 @@ only after the Registry accepts it and the downloaded bytes match.
 
 For an intentional source change, regenerate the proposed index outside
 the checkout and review the affected rows before replacing the tracked CSV.
-Then run the offline regressions.
+Then refresh the layouts and run the offline regressions.
 
 ```sh
 python3 -B scripts/prepare-sdk-catalogue.py --emit-index > "$work/proposed.csv"
 diff -u proof/sdk-catalogue.csv "$work/proposed.csv"
-python3 -B scripts/test-prepare-sdk-catalogue.py
 ```

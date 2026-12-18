@@ -1,109 +1,56 @@
 ---
 name: eden-patch-offline
-description: Author, compile, verify, and replay an Eden patch entirely offline with only the released CLI and its vendored SDK — no network, no running service, no repository checkout beyond the starter.
+description: Prepare and compile local catalogue inputs or verify an existing signed Sphinx patch using independent trust inputs.
 ---
 
-# Author an Eden patch offline
+# Work offline with Eden CLI 2.22.6
 
-Everything up to the signature runs with the network disconnected. The only
-step that needs a browser is the one that signs.
+Start with the [pinned SDK, compiler and linker](../../docs/sdk-catalogue.md).
+Cache the SDK first if you plan to use `eden patch init --offline`. Keep the
+project, SDK cache and release outputs in separate private directories.
 
-## What the CLI carries
+## Check the catalogue
 
-The released CLI vendors its own SDK, build toolchain, and verifier kit:
-
-- `eden patch init` stages the pinned SDK and the starter project.
-- `eden patch build --compile` compiles the guarded source with the SDK
-  producer's pinned toolchain.
-- `eden patch test` verifies the bundle offline: the signed Patch Contract,
-  the Lean proof replay, and the exact compiled artifact.
-
-None of these steps contact a service. Install once, then work disconnected.
-
-## Start offline
+From the repository root, verify the source index, plans and public layouts.
 
 ```sh
-eden patch init ./my-patch
-cd my-patch
+python3 -B scripts/prepare-sdk-catalogue.py
+python3 -B scripts/test-prepare-sdk-catalogue.py
 ```
 
-The starter carries the SDK. You edit only `src/lib.rs`.
-
-## Write the guard
-
-`src/lib.rs` is a `no_std` callback over the original HTTP/1.1 frame:
-
-- Declare `STATE_BYTES`, `DECISIONS`, and `REQUIRED_INPUTS`.
-- Refusal-only guards use `CONTINUE | REFUSE | NEED_MORE` and submit no
-  edits.
-- Read bytes with bounded scans; never allocate, never panic.
-
-Find the closest advisory shape in the
-[bundle index](../cve/README.md) if you are modeling a published CVE;
-otherwise start from the generated example.
-
-## Compile offline
+To prepare one project, set `sdk` to the checked archive and `advisory` to
+the selected ID. Use a new directory outside the checkout.
 
 ```sh
-eden patch build --compile --output .eden-dist/package.tar .
+work=$(mktemp -d)
+python3 -B scripts/prepare-sdk-catalogue.py --sdk "$sdk" \
+  --advisory "$advisory" --output "$work/projects"
 ```
 
-The CLI producer selects the pinned toolchain. Never build with system
-`rust` — a compiler outside the producer's pin produces an artifact the
-verifier refuses. The output directory must be private; the CLI defaults to
-`.eden-dist/` with the correct permissions.
+For HTTP/1, compile the reviewed source with
+`eden patch build "$work/projects/$advisory" --compile`. For HTTP/3, use
+the preparer's `--compile` option with a fresh output path for the compatibility
+build. Neither command asserts a proof, performance result or installed tier.
 
-## Verify offline
+## Verify existing release bytes
+
+Obtain the proof public key and Patch Contract digest independently.
+For an ordinary signed HTTP/1 bundle, run
 
 ```sh
-eden patch test
+eden patch bundle verify release.epatch --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256"
 ```
 
-This replays the full evidence chain on your machine: the contract identity,
-the proof, the artifact bytes. Nothing transmits. A passing test is the
-complete pre-signature qualification — it is exactly what the Registry later
-verifies again at publication.
-
-## Stage the signing inputs offline
+For incremental HTTP/3, use the [profile-specific inputs](../../docs/epatch-standard.md#verification).
+For a portable release with an approved replay kit, use a new output directory.
 
 ```sh
-eden patch bundle prepare .eden-dist/package.tar \
-  --proof .eden-dist/proof.json \
-  --build-inputs ./build-inputs \
-  --output .eden-dist/prepare-out
+eden patch bundle replay release.epatch --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256" --trust replay-kit/trust.json \
+  --output verified-local
 ```
 
-This writes the build-input archive and the exact canonical statement
-digest — the bytes the signer signs — all offline. Reconnect only when you
-are ready to sign.
-
-## Replay a published bundle offline
-
-A signed bundle from the Registry replays the same way, with no account and
-no running service:
-
-```sh
-eden patch bundle replay <bundle>.epatch --trust <kit>
-```
-
-Verification compares the bundle's proof and artifact bytes against the
-trusted kit. The Registry's record and your local replay agree byte for
-byte or the replay refuses.
-
-## Where the network returns
-
-Only two steps use the network, and only one is yours:
-
-1. `eden patch key enroll` — the one-time browser approval with fresh MFA
-   that enrolls your publisher key. You never hold raw key material.
-2. `eden patch publish` — registers the signed bundle through the Registry.
-
-Everything else — authoring, compiling, testing, staging, replaying — stays
-on your machine.
-
-## Next
-
-- [Eden patch publish](../eden-patch-publish/SKILL.md) — the signing pause
-  and the publication receipt.
-- [Eden patch quickstart](../eden-patch-quickstart/SKILL.md) — the
-  five-minute path with first-run setup.
+Verification authenticates the archive. Replay also checks the theorem and
+reproduces the artifact. Preserve the exact inputs and receipt. Follow
+[the release workflow](../../docs/sphinx-epatch.md) for proof preparation.

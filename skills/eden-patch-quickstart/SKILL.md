@@ -1,71 +1,39 @@
-# Eden patch quickstart
+---
+name: eden-patch-quickstart
+description: Start a defensive HTTP/1 callback with the verified Eden SDK or prepare an existing advisory for offline compilation.
+---
 
-Publish a verified defensive patch with the Eden CLI in three commands. This
-skill is the five-minute path: install, start a project, test it offline.
+# Start a patch with Eden CLI 2.22.6
 
-## Install
+Use a checksum-verified release and the [Linux build prerequisites](../../docs/sdk-catalogue.md#build-unsigned-modules).
+For an existing advisory, use its [catalogue entry](../../cve/README.md) and
+prepare the selected project with the pinned SDK. Use the separate HTTP/3
+compatibility recipe for HTTP/3 entries.
 
-Download the released Eden CLI for your platform and verify its archive
-checksum against the published release digest before use.
+For a new HTTP/1 project, download the pinned public SDK once.
 
 ```sh
 eden --version
-```
-
-First run needs a one-time browser approval that enrolls your publisher key:
-
-```sh
-eden patch key enroll
-```
-
-Your browser opens a device approval. Sign in as your organization, complete
-multi-factor authentication, and approve the enrollment. You never hold raw
-key material — the enrolled key is invoked through your approved session.
-
-## Start a project
-
-```sh
 eden patch init ./my-patch
-cd my-patch
 ```
 
-The starter pins its own SDK and build toolchain. You edit only
-`src/lib.rs`. You touch nothing else.
+Use `eden patch init ./another-patch --offline` with a populated SDK cache.
+Initialization and compilation require no publisher account.
 
-## Write the guard
+## Write the callback
 
-`src/lib.rs` is a `no_std` callback that inspects an original HTTP/1.1 frame
-and returns a decision: continue, refuse, or need more input. Find the
-closest advisory in the [bundle index](../cve/README.md) and copy its
-layout as a starting point.
-
-Keep these rules:
-
-- Declare `STATE_BYTES`, `DECISIONS`, and `REQUIRED_INPUTS` constants.
-- Refuse-only guards use `CONTINUE | REFUSE | NEED_MORE` and submit no edits.
-- Read bytes with bounded scans; never allocate, never panic.
-
-## Test offline
+Edit `src/lib.rs` in the starter. Keep the SDK host responsible for the
+export and ABI. Declare the actual `STATE_BYTES`, `DECISIONS` and
+`REQUIRED_INPUTS`. A refusal-only streaming guard uses
+`CONTINUE | REFUSE | NEED_MORE` and submits no edits. Bound every read and
+handle incomplete input explicitly. Check ordinary traffic as well as the
+intended refusal and document any coverage limits.
 
 ```sh
-eden patch test
+eden patch build ./my-patch --compile
 ```
 
-This verifies your patch entirely offline: the signed Patch Contract, the
-Lean proof replay, and the exact compiled artifact. Nothing leaves your
-machine. A passing test means the bundle is ready to package.
-
-## What success prints
-
-- Toolchain: the pinned compiler the CLI producer selects. Never build with
-  system `rust`; the wrong toolchain produces an artifact the verifier
-  refuses.
-- Contract digest, proof digests, and the artifact identity, all matching.
-
-## Next
-
-- [Work offline](eden-patch-offline/SKILL.md) — author, compile, verify,
-  and replay entirely offline with only the CLI.
-- [eden patch publish](eden-patch-publish/SKILL.md) — package and publish.
-- [Contributing a CVE bundle](eden-cve-contributor/SKILL.md) — the catalogue
-  layout, required files, and the checker.
+This writes an unsigned `patches/patch.bin`. Record its digest with the
+source and SDK pins. See [offline checks](../eden-patch-offline/SKILL.md),
+[release choices](../eden-patch-publish/SKILL.md) and the
+[contributor checklist](../eden-cve-contributor/SKILL.md).

@@ -1,223 +1,162 @@
 # The .epatch bundle standard
 
-This page specifies the `.epatch` artifact itself: what a release bundle
-contains, how it is laid out, and how every member is bound. The workflow
-pages show how to produce and publish a bundle; this page defines the
-result.
+This guide covers Proof V1 releases with Eden CLI 2.22.6. See the
+[previous specification](https://github.com/eden-dev-inc/cve/blob/f31e3a7bad9a0e3990289555c49396c527c7721c/docs/epatch-standard.md)
+for historical context.
 
-## Overview
+## From source to release
 
-A `.epatch` is a signed Registry release bundle. One bundle carries one
-advisory's complete remediation: the original runtime, the signed proof
-evidence, the source and reproducible build inputs, and the manifest that
-binds the exact bytes of each member. Replay needs only the bundle and the
-trusted verifier kit — no Eden account, no running service, and no access
-to Eden's implementation source.
+1. Set `schema_version = 1`, namespace, remediation profile and compatibility
+   in `epatch.toml`. Write the package `README.md`. Package schema, release,
+   ABI and Patch Contract API versions are independent.
+2. For the HTTP/1 starter, `eden patch build ./my-patch --compile` writes
+   an unsigned ELF to `patches/patch.bin`. Supply its producer declaration
+   in `compatibility.native_manifest`. With a complete project, run
+   `eden patch build ./my-patch --output runtime.tar`. The CLI computes
+   artifact size and digests.
+3. Obtain the qualified Runtime TAR, signed `proof.json` and matching replay
+   inputs. Use `eden patch bundle prepare` to assemble the build inputs and
+   statement. The proof authority signs the statement. Use
+   `eden patch bundle seal` to verify the signature and
+   `eden patch bundle pack` to assemble the release.
 
-The trust model has three separated authorities by design:
-
-- the **proof authority** signs the proof and bundle statements,
-- the **publisher** owns the release identity and its Registry record,
-- the **operator** installs and activates on the protected origin.
-
-No single identity holds more than one of these roles, and no bundle
-member is trusted without a digest binding.
+See [catalogue preparation](sdk-catalogue.md) for local builds. Historical
+proofs and measurements cover only the original artifact.
 
 ## Bundle members
 
-An `.epatch` archive contains exactly these members:
+The Registry serves `<name>-<version>.epatch` as `application/vnd.eden.epatch`.
+The uncompressed canonical USTAR contains exactly four files in this order.
 
-| Member | Kind | Purpose |
-| --- | --- | --- |
-| `runtime.tar` | canonical tar | The exact Runtime TAR from the qualified producer — the original runtime the patch remediates |
-| `proof.json` | signed JSON | The standalone signed proof envelope in canonical JSON — the Lean proof terms bound to the artifact identity |
-| `build-inputs.tar` | tar | The build, source, and replay inputs to share — exactly the inputs the proof expects |
-| `bundle.json` | signed JSON | The independent signer's detached bundle-signature envelope |
-| `manifest` | signed JSON | The signed manifest binding every member's exact bytes |
-| `targets.json` | JSON | The reviewed software registration document — the Registry software identity and matching records |
-| `publisher-statement.json` | JSON | The publisher statement binding the release identity to the source commit |
-| `publisher-source.tar` | tar | The authorized redistribution source archive |
+| Root member | Contents |
+| --- | --- |
+| `bundle.json` | Signed release statement binding the three payloads |
+| `runtime.tar` | Schema 1 Runtime package with compiled patch |
+| `proof.json` | Signed proof for that Runtime package |
+| `build-inputs.tar` | Build and replay inputs and optional benchmark |
 
-The manifest is the index of record: every member appears in it with its
-byte count and its SHA-256, and the manifest's own signature binds the
-whole set. A member whose digest differs from the manifest entry refuses
-before evaluation.
+The four `runtime.tar` files in order under `<name>-<version>/` are
+`manifest.json`, `README.md`, `LICENSE` and `patches/patch.bin`. The generated
+manifest has `signatures: []`. The license file holds its license string
+plus one newline.
 
-## The manifest
+Use regular files, mode `0644`, zero UID, GID and mtime, zero padding to
+512-byte boundaries and two final zero blocks. Reject alternate encodings,
+links, extra members and trailing data.
 
-```json
-{
-  "schema_version": 1,
-  "type": "eden-patch-bundle-manifest",
-  "advisory": "CVE-<year>-<number>",
-  "package": {
-    "name": "<module-slug>",
-    "version": "<semver>",
-    "namespace": "org/<organization UUID>"
-  },
-  "patch_api_version": "1.0.0",
-  "patch_contract_sha256": "<64 hex>",
-  "identity": {
-    "schema_version": 1,
-    "namespace": "...",
-    "release_version": "...",
-    "package_sha256": "...",
-    "manifest_sha256": "...",
-    "artifact_sha256": "...",
-    "native_manifest_sha256": "..."
-  },
-  "native_policy": {
-    "rust_module": "<underscored slug>",
-    "sdk_requirement": "...",
-    "stage": "...",
-    "capabilities": <decision mask>,
-    "required_inputs": <mask>,
-    "entrypoint": "eden_http_proof_remediation_v1",
-    "native_manifest": "..."
-  },
-  "publisher": {
-    "kind": "organization",
-    "researcher_id": "..."
-  },
-  "compatibility": {
-    "schema_version": 1,
-    "version": "...",
-    "title": "...",
-    "summary": "...",
-    "visibility": "public",
-    "tenant_id": null,
-    "researchers": [],
-    "affected_component": "...",
-    "affected_versions": "...",
-    "runtime_requirement": "...",
-    "permissions": [],
-    "limitations": [],
-    "license": "..."
-  },
-  "members": {
-    "runtime.tar": { "sha256": "...", "size_bytes": N },
-    "proof.json": { "sha256": "...", "size_bytes": N },
-    "build-inputs.tar": { "sha256": "...", "size_bytes": N },
-    "bundle.json": { "sha256": "...", "size_bytes": N },
-    "targets.json": { "sha256": "...", "size_bytes": N },
-    "publisher-statement.json": { "sha256": "...", "size_bytes": N },
-    "publisher-source.tar": { "sha256": "...", "size_bytes": N }
-  }
-}
-```
+## Signatures and identities
 
-The `identity` block carries nine fields that fix the release in place.
-The `native_policy` block carries the module's declared behavior:
-`capabilities` is the decision mask (a refusal-only guard declares
-`CONTINUE | REFUSE | NEED_MORE` = `11` and submits no edits), and
-`required_inputs` is the optional-input mask. The `members` block lists
-every member with its size and SHA-256.
+The proof authority signs each envelope's canonical UTF-8 `statement` with
+ML-DSA-65 (`ML_DSA_65`). Both use the same `key_id`, formed from `sha256:` and the lowercase
+SHA-256 of the trusted public key in SPKI DER format. Sort keys recursively,
+preserve array order and omit insignificant whitespace, BOM and trailing LF.
 
-## Data layout rules
-
-1. **One advisory per bundle.** The `advisory`, `package.name`, and source
-   commit bind one CVE identity. A catalogue release publishes many bundles
-   as many records.
-2. **Digest-bound members.** Every byte range a member carries is either
-   covered by the manifest digest or it does not exist. There are no
-   unmanifested members and no trailing data.
-3. **Canonical JSON.** Every JSON member is canonical: sorted keys, no
-   insignificant whitespace, one trailing line feed. The digest of the
-   canonical bytes is the digest of record.
-4. **The signature binds the manifest, the manifest binds the members.**
-   A signature verifies against exactly one manifest; a manifest verifies
-   against exactly one member set.
-5. **Algorithms are pinned.** Proof signatures use ML-DSA-65
-   (`ML_DSA_SHAKE_256`, pure, empty context). The signature algorithm and
-   key fingerprint appear in the envelope so replay selection never
-   guesses.
-6. **The entrypoint is fixed.** The native export is
-   `eden_http_proof_remediation_v1` returning the proof-carrying ABI
-   table. The table version, sizes, decision bits, and required-input bits
-   are fixed by the manifest's `native_policy`.
-
-## The Patch Contract
-
-A bundle carries its `patch_contract_sha256`: the digest of the signed
-Patch Contract that declares the API version (`1.0.0`), the native ABI
-identity (`native-http-proof-v1`, version 1), and the pinned artifact
-roles (SDK, Lean obligations, proof schema, proof toolchain, emulator).
-The Contract is signed independently. The CLI at test time verifies the
-bundle against the Contract before evaluating anything.
+The `eden.patch-registry.release-bundle.v1` statement binds namespace, name,
+full SemVer, artifact digest, Patch API `1.0.0` and Patch Contract digest.
+The envelope contains `algorithm`, `key_id`, `signature` and `statement`.
+The statement’s `files` map records `size_bytes` and `sha256` for each raw payload,
+including nested TAR padding. The proof binds the Runtime archive, manifest,
+artifact and profile claims. The download checksum covers the entire bundle.
 
 ## Profile variants
 
-Two build-input shapes are supported:
+Match the signed Contract, ABI, export and producer to the profile and
+platform. In `build-inputs.tar`, sort up to 64 nonempty files by full
+relative path in ASCII order.
 
-- **Fixed table profile** — the pinned ABI SDK build. `build-inputs.tar`
-  carries the approved source closure, Lean solution export, and the
-  recorded `abi-sdk-v1.sha256` pin (64 lowercase hex + one line feed).
-- **Authored HTTP/1.1 profile** — `build-inputs.tar` carries exactly one
-  file, `proof/authored-http1.frame`: the receiving verifier's exact framed
-  Rust source with paired native and I/O proof terms. The publisher source
-  archive and statement ride as detached attachments.
+- **Authored HTTP/1** uses `native-http-proof-v1` and the
+  `eden_http_proof_remediation_v1` export. Its single replay file,
+  `proof/authored-http1.frame`, carries Rust source and both I/O and
+  native execution proof terms.
+- **Incremental HTTP/3** uses three replay files for the reference source,
+  Lean instance and worker receipt. The catalogue selects
+  `http3-native-incremental-v1` for requests. V2 adds responses and V3
+  adds lifecycle callbacks. Each revision has its own ABI and Contract.
+  Signed verification currently covers only the approved reference sources.
+  Registry publication and activation require amd64.
+- **General builds** include `README.md`, `build.sh`, `replay.sh`,
+  `build-environment.json`, `runtime-config.json` and a `Cargo.lock` or
+  `dependencies.lock` at the root. Use the qualified producer's exact
+  `dependencies.lock`, proof and SDK inputs for Runtime-qualified builds.
+  The patch-only variant pins the compiled SDK with
+  `proof/abi-sdk-v1.sha256` instead of bundling SDK sources. Preserve the
+  signed solution export in its original raw or paired gzip form.
 
-## Replay
+## Optional Criterion measurements
+
+Run `eden patch bench ./my-patch --runtime runtime.tar` only with trusted
+benchmark code and the exact qualified TAR. Pass `--benchmark ./my-patch`
+to `eden patch bundle prepare`. This adds `Cargo.toml`, `Cargo.lock`,
+`bench.rs` and `result.json` under `benchmarks/criterion/` in
+`build-inputs.tar`. The report binds the case, target, Runtime and input
+digests and records wall-clock mean and median in picoseconds.
+
+The bundle signature authenticates these author-reported measurements.
+The proof inventory and Runtime package stay unchanged. Verification never
+runs Criterion. Installed performance requires separate measurements.
+
+## Verification
+
+On Linux amd64, obtain the proof authority key and Contract digest from
+independent trusted sources. For an ordinary HTTP/1 release, run
 
 ```sh
-eden patch bundle replay <bundle>.epatch --trust <kit>
+eden patch bundle verify release.epatch --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256"
 ```
 
-Replay verifies, in order: the manifest signature, each member digest
-against the manifest, the proof signature against the trusted key, the
-proof terms against the Contract pin, and the artifact bytes against the
-recorded identity. Any disagreement refuses before evaluation runs. Replay
-needs no account and no network — the bundle plus the trusted kit is the
-complete input set.
+For an incremental HTTP/3 V1 release, use that profile's signed Contract,
+digest and independently approved worker environment.
 
-## Evidence tiers
+```sh
+eden patch bundle verify release.epatch --proof-public-key trusted-proof-key.der \
+  --contract-profile http3-native-incremental-v1 --signed-contract patch-contract.json \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256" \
+  --worker-environment-sha256 "$WORKER_ENVIRONMENT_SHA256"
+```
 
-A bundle publishes at Tier 1 with the offline replay above as its complete
-qualification. The tier is disclosure, not a gate:
+Verification authenticates bytes. Proof replay, ELF reproduction and
+activation approval are separate steps.
 
-- **Tier 1 `t1_replay`** — the offline bundle replay: theorem and
-  exact-artifact checks. The bundle you hold.
-- **Tier 2 `t2_installed`** — adds installed activation on the pinned
-  image: wrong-ABI, altered-byte, unauthorized-package and resource-bound
-  controls, incarnation consistency, emulator parity.
-- **Tier 3 `t3_live_origin`** — adds a signed, digest-bound reproduction
-  pack from testing against the real software artifact.
+## Publication and evidence tiers
 
-The Registry displays tiers and counts side by side; it never ranks and
-never refuses publication on tier. Upgrades supply richer evidence for the
-same record.
+Upload the Runtime TAR, build inputs and proof companion with the bundle
+envelope attached. Supply target records where required. The publisher
+statement, full commit URL and source attachment travel separately. The
+publisher signature binds the Runtime digest, commit URL and source bytes.
+
+Eligible publishers can use `--without-lean` for a publisher-signed Runtime
+archive. The receipt reports `lean_verification: "absent"` with no evidence
+tier. Independent researchers and research organizations require verified
+proof. To request proof later where supported, choose `--defer-proof` and
+keep the submission ID for `--pending-upload`. A pending submission has no
+published version. Proof-backed releases default to Tier 1. Installation
+has its own independent admission checks.
+
+| Tier | Required evidence |
+| --- | --- |
+| `t1_replay` | Proof and exact-artifact replay evidence |
+| `t2_installed` | A signed activation receipt tying the pinned image, effective activation, negative controls and emulator parity to one installed process |
+| `t3_live_origin` | The Tier 2 receipt plus a signed reproduction pack and attestation binding the exact bundle, affected artifact and observed runs |
 
 ## Published reproduction results
 
-Each CVE bundle publishes its T3 reproduction results under
-`cve/<CVE>/<adapter>/evidence/` as part of registration. The directory is
-self-describing and digest-bound:
+For [new contributions](../CONTRIBUTING.md), put these records in
+`cve/<advisory>/<adapter>/evidence/`, outside the release archive.
 
-| Member | Purpose |
+| Files | Purpose |
 | --- | --- |
-| `reproduction-pack.json` | Canonical signed `eden.remediation.pack.v1` statement binding the affected artifact, boundary input, pre/post captures, admission and decision receipts |
-| `pack-signature.json`, `reproduction-pack.sig` | ML-DSA-65 detached signature over the canonical pack bytes; `public-key.spki.der` is the signer public key |
-| `artifact-pin.json` | Exact vulnerable release artifact identity and fixed-release control (PyPI wheel digest and size) |
-| `boundary-corpus.jsonl` | Exact raw probe request bytes (base64) for the advisory and negative-control probes |
-| `decision-vectors.json` | Recorded decision for each probe across the reproduction runs |
-| `pre-patch-capture.json`, `post-patch-capture.json` | Origin-effect telemetry on the unpatched exact artifact and the module decision/no-effect telemetry through the interlay or Sphinx |
-| `admission-receipt.json`, `module-decision-receipt.json` | Module ABI admission record and per-request decision/timing receipts |
-| `runs.json`, `observations/` | Runner identifiers, run IDs, and the full run observations bound by digest |
-| `bindings.json`, `README.md` | Pack-to-file binding map, pending release bindings, and the human-readable results summary |
+| `reproduction-pack.json` | Canonical `eden.remediation.pack.v1` statement |
+| `pack-signature.json`, `reproduction-pack.sig`, `public-key.spki.der` | Detached ML-DSA-65 signature, raw signature bytes and signer public key |
+| `artifact-pin.json` | Affected artifact identity and fixed-release control |
+| `boundary-corpus.jsonl`, `decision-vectors.json` | Boundary and control inputs with recorded decisions |
+| `pre-patch-capture.json`, `post-patch-capture.json` | Observed application effects before and after remediation |
+| `admission-receipt.json`, `module-decision-receipt.json` | ABI admission and per-request decisions and timings |
+| `runs.json`, `observations/` | Run identifiers and digest-bound observations |
+| `bindings.json`, `README.md` | File bindings, pending release identities and results summary |
 
-`python3 scripts/check-bundles.py` validates the evidence set (canonical pack,
-signature/key identity, artifact pin, bindings, evidence counts, run and
-observation digests) and requires it for newly added bundles. When a module is
-released, the signed `.epatch` bytes, qualified Sphinx image and Tier 2
-installed-activation receipt replace any pre-release bindings disclosed in
-`bindings.json`; Registry `t3_live_origin` admission is described in
-[PATCH_REGISTRY_API.md](PATCH_REGISTRY_API.md) in the product repository.
-
-## Where bundles come from
-
-The [`eden patch publish`](skills/eden-patch-publish/SKILL.md) flow assembles
-this standard from your project: `test` verifies, `package` compiles and
-signs, `publish` registers the exact bundle through the Registry. The
-[bundle index](cve/README.md) shows published examples, and the
-[catalogue inventory](docs/epatch-migration.csv) tracks the migration
-ledger.
+Run `python3 scripts/check-bundles.py` from the repository root.
+CI uses `--base` to require evidence for new bundles. The checker compares
+file digests, signature encoding, key identity and run records.
+Only claim Registry Tier 3 after verification against the final
+bundle, qualified image and signed installed receipt.

@@ -2,7 +2,7 @@
 
 For unsigned source preparation with the updated SDK, start with the [offline catalogue build](sdk-catalogue.md). The historical inputs below remain tied to their original toolchain.
 
-A Registry release contains the original Runtime TAR, a signed Lean proof,
+A proof-backed Registry release contains the original Runtime TAR, a signed Lean proof,
 the patch's source and reproducible build inputs, and a signed manifest that
 binds the exact bytes. The full member layout and data rules are specified
 in [the .epatch bundle standard](epatch-standard.md). The patch-only profile uses a separately distributed
