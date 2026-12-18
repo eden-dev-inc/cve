@@ -1,20 +1,77 @@
 # Publish a signed .epatch with the Eden CLI
 
-A Registry release contains the original Runtime TAR, a signed Lean proof,
-the patch's source and reproducible build inputs, and a signed manifest that
-binds the exact bytes. The full member layout and data rules are specified
-in [the .epatch bundle standard](epatch-standard.md). The patch-only profile uses a separately distributed
-compiled ABI SDK. Replay needs only the patch bundle and the trusted kit.
-Eden implementation source and protected application source stay private.
+## Current proof-backed release with CLI 2.22.6
 
-Build, assemble and replay a patch on a Linux x86-64 GNU host with the released
-Eden CLI and the matching standalone proof tools. Those steps need no running
-Sphinx instance. The release signer remains the authority for the proof and
-bundle statement. Tier 1 uses offline CLI replay. Installed activation is
-separate Tier 2 evidence. Use the [batch guide](epatch-batch-release.md) to
-check all advisories together and release qualified groups.
+Begin with the [unsigned catalogue project](sdk-catalogue.md) and its
+[reviewed Runtime manifest](sdk-catalogue.md#complete-a-runtime-package).
+Check the advisory's status, release coordinates, permitted redistribution,
+architecture and target records. Keep the provider's original qualified
+`runtime.tar`, signed `proof.json` and matching replay inputs unchanged.
+The [bundle standard](epatch-standard.md) covers the four archive members,
+optional Criterion inputs and the separate signed-only publication path.
 
-## 1. Select a patch and pin the release contract
+For ordinary Linux amd64 HTTP/1, work in a private release directory.
+Obtain the signed Patch Contract, its independent digest
+`PATCH_CONTRACT_SHA256` and the proof authority's trusted ML-DSA-65 public key
+in SPKI DER form. For HTTP/3, select the [matching profile, Contract and
+worker digest](epatch-standard.md#verification) throughout the workflow.
+The catalogue's HTTP/3 compatibility build alone cannot supply these inputs.
+
+Prepare the replay inputs and statement in a fresh directory.
+
+```sh
+eden patch bundle prepare runtime.tar --proof proof.json \
+  --build-inputs ./build-inputs --contract-sha256 "$PATCH_CONTRACT_SHA256" \
+  --output ./prepared
+```
+
+Have the proof authority review and sign the exact
+`prepared/bundle-statement.json`. Keep the returned raw ML-DSA-65 signature
+in `bundle.sig`. The DER file below contains the trusted public key.
+
+```sh
+eden patch bundle seal --statement prepared/bundle-statement.json \
+  --signature bundle.sig --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256" --output bundle.json
+eden patch bundle pack runtime.tar --proof proof.json \
+  --build-inputs prepared/build-inputs.tar --bundle-signature bundle.json \
+  --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256" --output release.epatch
+eden patch bundle verify release.epatch --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256"
+```
+
+Complete the [independent replay](../skills/eden-patch-offline/SKILL.md)
+and review before publication. Separately, the authorized publisher uses
+`eden patch sign` with the enrolled publisher key, exact Runtime and source
+TARs and full source commit URL. Preserve the resulting detached statement.
+Keep the publisher key under its owner's control.
+
+For an authorized public release through an interactive publisher session,
+verify the selected identity, package name, full commit URL and audience.
+Only then run the registration command.
+
+```sh
+eden patch publish runtime.tar --package "$PACKAGE_NAME" --public \
+  --targets targets.json --source-commit "$SOURCE_COMMIT_URL" \
+  --publisher-source publisher-source.tar --publisher-statement publisher-statement.json \
+  --proof proof.json --build-inputs prepared/build-inputs.tar --bundle-signature bundle.json \
+  --proof-public-key trusted-proof-key.der --contract-sha256 "$PATCH_CONTRACT_SHA256"
+```
+
+Use the immutable version ID from the receipt for `eden patch pull` and
+`eden patch pull --bundle`. Verify each download using the same trust inputs
+and compare the bytes against the original Runtime and signed bundle
+respectively. Record only the matching result in the
+[publication ledger](epatch-migration.csv).
+
+## Historical walkthrough for CLI 2.10.6
+
+The remaining examples document Sphinx 0.10.2, including its legacy proof
+key format. Keep these commands and pins with the original release. Use
+the current procedure above for CLI 2.22.6.
+
+### 1. Select a patch and pin the release contract
 
 The [catalogue Lean proofs](../proof/README.md) explain how to replay the
 source-level theorems before assembling release inputs.
@@ -106,7 +163,7 @@ supports schema 1 descriptors and refuses the supervisor descriptor. Local
 replay uses the selected proof kit and needs no Registry login or running
 Eden Service.
 
-## 2. Assemble and replay signed inputs locally
+### 2. Assemble and replay signed inputs locally
 
 Use the exact `build-inputs.tar` and signed `bundle.json` supplied by the
 proof authority. If you received a build-input directory, use the CLI to
@@ -143,7 +200,7 @@ Offline bundle replay checks the authorized theorem and rebuilds the exact
 ELF. The proof covers the patch's stated behavior within its declared ABI and
 model.
 
-### Test behavior with the standalone emulator
+#### Test behavior with the standalone emulator
 
 Use the Eden CLI emulator for local behavior tests of compatible HTTP/1.1
 packages. Supply the exact signed `.epatch`, a matching local capture, and
@@ -163,7 +220,7 @@ The capture stays on the machine. Use a new output directory. The receipt
 at `verified-capture/receipt.json` records proof and ABI results and the
 observed decisions for that capture.
 
-### Run the catalogue in batches
+#### Run the catalogue in batches
 
 Put `runtime.tar`, `proof.json`, `build-inputs.tar` and `bundle.json` under
 `signed-inputs/<ADVISORY>/`.
@@ -189,7 +246,7 @@ report records missing or refused inputs, verified package digests, receipt
 locations and replay times. A nonzero exit indicates at least one entry
 needs attention. Successful local replay leaves the inventory unchanged.
 
-### Record catalogue qualification before publication
+#### Record catalogue qualification before publication
 
 For the catalogue's `qualified` state, verify each signed release offline:
 the bundle replay under the independently approved trust configuration
@@ -208,7 +265,7 @@ record the activation receipt and image identity in the qualification
 note. Publication of a qualified row is not gated on installed
 activation.
 
-## 3. Publish as Eden Development Inc.
+### 3. Publish as Eden Development Inc.
 
 Use the CLI version pinned by the release. Check that the Registry accepts
 the signed Patch Contract and proof profile before publishing. In CLI 2.10.6,
@@ -287,7 +344,7 @@ records prevent a second upload, even when a previous process was interrupted.
 Use the same publisher checkout and retain its receipt. Reconcile the exact
 Registry version and saved response before clearing a genuinely absent attempt.
 
-## 4. Verify the Registry copy and record the release
+### 4. Verify the Registry copy and record the release
 
 Set `REGISTRY_VERSION_UUID` to `release.version_id` in the publication response.
 Pull the signed bundle by its immutable UUID, compare it to the original,

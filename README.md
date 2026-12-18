@@ -1,37 +1,37 @@
 # Eden Sphinx CVE patches
 
-Defense-in-depth virtual patches for published CVEs: each is an auditable
-`no_std` Rust guard module, a signed `.epatch` bundle, a declarative
-deployment policy, and a case study that records exactly what was observed
-and where coverage ends. Patches publish through the Eden Registry with
-post-quantum signatures (ML-DSA-65) and machine-verified Lean proofs.
+Browse defensive Rust patches, their deployment examples and the observed
+coverage for each advisory. The [offline SDK catalogue](docs/sdk-catalogue.md)
+prepares unsigned HTTP/1 and HTTP/3 projects for the beta package format.
+The [publication ledger](docs/epatch-migration.csv) records the original
+migration separately. Check the Registry receipt for a published version.
 
-## Get started (five minutes)
+## Get started with Eden CLI 2.22.6
 
-1. Install the released Eden CLI and verify its checksum.
-2. Start a project and test it entirely offline:
+To work on an existing advisory, open its **Patch inputs and recorded
+results** link. The [build guide](docs/sdk-catalogue.md) shows how to
+prepare one patch or all 312 projects. No account is needed to compile.
+
+For a new HTTP/1 callback, install the verified CLI and the
+[pinned compiler](docs/sdk-catalogue.md#build-unsigned-modules), then run
 
 ```sh
 eden patch init ./my-patch
-cd my-patch
-# edit src/lib.rs — the only file you touch
-eden patch test          # offline: contract, proof, artifact — pre-signing
+# Edit my-patch/src/lib.rs
+eden patch build ./my-patch --compile
 ```
 
-Then read the [quickstart skill](skills/eden-patch-quickstart/SKILL.md).
+The output is an unsigned ELF in `my-patch/patches/patch.bin`. Use the
+[quickstart](skills/eden-patch-quickstart/SKILL.md) for offline setup.
 
-## Publish a patch
+## Package a release
 
-Three commands, one browser approval, one receipt:
-
-```sh
-eden patch test          # verify offline
-eden patch package       # compile + sign (pauses once for browser custody)
-eden patch publish       # register through the Registry
-```
-
-The [publish skill](skills/eden-patch-publish/SKILL.md) covers the browser
-approval, session expiry, and the post-publish receipt.
+Complete the [Runtime manifest](docs/sdk-catalogue.md#complete-a-runtime-package)
+with reviewed publisher and producer data. Run `eden patch build` without
+`--compile` to package those bytes. The [bundle standard](docs/epatch-standard.md)
+explains the signed four-file format, optional benchmarks and the separate
+publisher attachments. See the [publishing guide](skills/eden-patch-publish/SKILL.md)
+for available publication paths and receipt checks.
 
 ## Browse the catalogue
 
@@ -63,11 +63,11 @@ repeatable input selection and the evidence needed to claim a real effect.
 ## Skills
 
 - [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) — the
-  five-minute path: install, enroll once, start, test.
+  HTTP/1 starter and unsigned build.
 - [Eden patch offline](skills/eden-patch-offline/SKILL.md) — author,
   compile, verify, and replay entirely offline with only the CLI.
-- [Eden patch publish](skills/eden-patch-publish/SKILL.md) — package and
-  publish, the custody pause, sessions, receipts.
+- [Eden patch publish](skills/eden-patch-publish/SKILL.md) — choose a release path
+  and check receipts.
 - [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) — the
   catalogue layout, checker, and pull-request checklist.
 - [CVE packaging](skills/cve-packaging/SKILL.md) — repository layout, titles,
@@ -79,7 +79,7 @@ repeatable input selection and the evidence needed to claim a real effect.
 
 - [The .epatch bundle standard](docs/epatch-standard.md) — what a release
   bundle contains, its member layout, and how every member is bound.
-- [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
+- [Build and publish signed .epatch releases](docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226)
 - [Apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
 - [Batch releases](docs/epatch-batch-release.md)
 - [Registry migration inventory](docs/epatch-migration.csv) — the ledger of

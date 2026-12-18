@@ -28,6 +28,16 @@ for the folder and a unique descriptive patch title for the package. Keep the
 title free of project branding and release numbers. Carry the release separately
 in the registry's SemVer field and the bundle metadata.
 
+## Keep the package inputs current
+
+Start the advisory README with its title, a concise plain-text summary and
+the patch link shown in the [layout guide](docs/sdk-catalogue.md#refresh-the-public-layouts).
+Review changes to the SDK index, then run
+`python3 -B scripts/prepare-sdk-catalogue.py --write-layouts`. Commit the generated
+pages, `epatch/candidate.json` and `epatch/epatch.toml.in` with their sources.
+Keep release-only metadata, compiled artifacts and signing material out of Git.
+The [bundle standard](docs/epatch-standard.md) explains the later handoff.
+
 ## Run the public check
 
 Run this from the repository root with Python 3.11 or later.

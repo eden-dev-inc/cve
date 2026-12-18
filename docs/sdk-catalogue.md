@@ -1,0 +1,177 @@
+# Prepare the patch catalogue offline
+
+Start at the repository root with Python 3.11 or later. This check needs no
+network, credentials or running service.
+
+```sh
+python3 -B scripts/prepare-sdk-catalogue.py
+```
+
+The [source index](../proof/sdk-catalogue.csv) covers all 312 patch directories,
+including the GHSA. Each row binds the original Rust source to its prepared
+source digest, candidate version, schema, profile, export and capability mask.
+Preparation checks the entire index even when you request a single project.
+
+| Inputs | Preparation | Remaining decision |
+| --- | --- | --- |
+| 300 historical HTTP/1 filters | Verify the reviewed port and move the callback into the SDK host | Preserve the 287 pending and 13 blocked entries and their individual reasons in the [migration ledger](epatch-migration.csv) |
+| Five later HTTP/1 filters | Retain each authored callback | Review each as a new entry |
+| Seven later HTTP/3 filters | Retain each complete-request HTTP/3 v1 adapter | Review the native producer and target independently |
+
+## Build unsigned modules
+
+Use Linux x86-64 GNU with Bash, GNU coreutils, binutils, a C linker and rustup
+with nightly-2026-09-17 for x86_64-unknown-linux-gnu already installed. Use a
+local copy of the [exact SDK 1.0.0 archive](https://raw.githubusercontent.com/eden-dev-inc/cve/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz).
+Earlier archives share the version number. The preparer verifies these SHA-256
+digests and every SDK member before writing a project.
+
+| File | SHA-256 |
+| --- | --- |
+| SDK archive | c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c |
+| release.json | d22268e356d52b6baf56b82c52b54a786a2a1b5d1dbbae592811e91a3a76d0bd |
+
+Use a new private output directory outside the checkout. With the archive in
+Downloads, this command prepares all sources, builds each unsigned ELF and
+checks its architecture, sole ABI export and zero imports without loading it.
+
+```sh
+work=$(mktemp -d)
+sdk="$HOME/Downloads/eden-epatch-sdk-1.0.0.tar.gz"
+python3 -B scripts/prepare-sdk-catalogue.py \
+  --sdk "$sdk" --output "$work/catalogue" --compile
+```
+
+Inspect the source and ELF digests in build-results.csv under the output
+directory. A failed build leaves a failed row and returns a nonzero status
+after the remaining builds. Use a fresh output directory for a retry.
+
+For a single HTTP/1 project with a CLI that pins the same SDK, let the CLI
+invoke the producer. This example reuses the shell variables above.
+
+```sh
+python3 -B scripts/prepare-sdk-catalogue.py \
+  --sdk "$sdk" --output "$work/single" --advisory CVE-2025-24813
+eden patch build "$work/single/CVE-2025-24813" --compile
+```
+
+HTTP/1 uses the SDK's safe callback host. The SDK owns the exported entry
+point, panic handler and ABI bridge. The adapter keeps reviewed helper
+functions, decision permissions and readiness checks. Immutable slice reads
+use safe indexing. A local comparison helper keeps byte comparisons inside
+the module without linking a system library.
+
+HTTP/3 uses the SDK's native HTTP/3 v1 types and a separate compatibility
+build. Its Registry profile is http3-native-incremental-v1. The editor-facing
+protocol name is native-http3-semantic-v1. Never feed this module to the
+HTTP/1 compiler or use the compatibility build as production provenance.
+
+## Read an advisory
+
+Open the advisory's README in the [catalogue](../cve/README.md) and follow
+**Patch inputs and recorded results**. Each adapter has two generated inputs
+under `epatch/`.
+
+| File | Use |
+| --- | --- |
+| `candidate.json` | Check version, migration status, SDK pins, ABI, capabilities and both Rust source digests. `source_sha256` covers the prepared source. |
+| `epatch.toml.in` | Start the schema 1 Runtime manifest with that advisory's summary, module, profile, native ABI and source identity. |
+
+The original `patch.toml`, deployment example and any historical rebuild
+instructions refer to earlier bytes. The per-advisory proof links and latency
+figures also describe those earlier tests. A client clock includes the network
+hop. Gateway measurements and individual module evaluations measure different
+parts of the request. Keep their units, sample counts and test conditions
+together. None of those figures supplies a Criterion report for a new build.
+
+## Complete a Runtime package
+
+The preparer copies both inputs into the new project and writes a standalone
+README from the advisory title and summary. Use the release producer's actual
+`patches/patch.bin`. Keep the following release-specific values out of the
+public templates.
+
+- The approved publisher supplies `namespace`, `publisher`, `visibility`, applicable
+  `tenant_id`, consenting `researchers`, `license`, `affected_component`,
+  `affected_versions`, `runtime_requirement` and `limitations`. Check the advisory
+  and release status before selecting versions. Lab fixture versions describe
+  the experiment only.
+- The native producer supplies the remaining `compatibility.native_manifest`
+  fields including the binary `sha256`, `toolchain`, `build_profile_sha256`,
+  `reclamation` and `engine_headroom_bytes`. Check its source, target, ABI and
+  mask against the prepared project. Use the producer's reviewed policy.
+- Authored HTTP/1 needs the measured `safety_descriptor_sha256` in that
+  declaration and the independent `remediation.patch_contract` with
+  `patch_api_version` set to `1.0.0` and `patch_contract_sha256` set to the
+  approved digest. Its `remediation.policy.sha256` binds the typed native
+  declaration. The public compiler alone cannot attest the safety descriptor.
+- These HTTP/3 v1 candidates need a closed producer 1 build with toolchain
+  `1.93`. Their `remediation.policy.sha256` binds the ELF. Never label the
+  nightly SDK compatibility build as that producer.
+
+In a private release workspace, put the additional metadata in a reviewed
+TOML fragment. Use root keys and dotted keys such as
+`compatibility.native_manifest.sha256` before any new table headers. Omit
+CLI-generated sizes and hashes. The template already supplies the immutable
+source fields. Duplicate definitions fail TOML parsing.
+
+With `project` pointing to the prepared advisory directory and
+`release_fields` pointing to that fragment, use a new manifest and output
+path. The CLI validates the completed project and writes the Runtime TAR.
+
+```sh
+(
+  set -eC
+  cat "$project/epatch.toml.in" "$release_fields" > "$project/epatch.toml"
+  eden patch build "$project" --architecture linux-amd64 --output "$work/runtime.tar"
+)
+```
+
+Never place credentials, signing keys or approval codes in either file.
+For a proof-backed release follow the [four-member bundle standard](epatch-standard.md).
+An eligible publisher can instead submit a signed Runtime package without
+Lean. That path has no signed `.epatch` download.
+
+## Refresh the public layouts
+
+The opening paragraph of each advisory README holds the editable description.
+Use a single plain-text line followed by a blank line, then the link
+`[Patch inputs and recorded results](http-request-filter/README.md)`.
+Keep custom notes outside the adapter README's `sdk-catalogue` markers.
+Edit measurements at their source in the case study or receipt.
+
+After verifying the source index, regenerate the package pages, templates,
+candidate files and marked sections. The ordinary check only reads files.
+
+```sh
+python3 -B scripts/prepare-sdk-catalogue.py --write-layouts
+python3 -B scripts/prepare-sdk-catalogue.py
+python3 -B scripts/test-prepare-sdk-catalogue.py
+```
+
+## Review and handoff
+
+The generated candidate.json records SDK inputs for beta package schema 1. The authored SDK's native manifest version 3 and ABI
+revision 1 are independent of the package schema. Version 1.0.1 is proposed
+for these sources. Check version availability when releasing.
+
+Keep the original release, proof and inspection records bound to their
+original bytes. Review the advisory-specific behavior on the new artifact
+and collect fresh evidence for any qualification claim. Resolve each hold
+before publishing the affected advisory. The twelve unlisted entries need
+individual intake. The build generates no publisher assertion, signed
+manifest, proof, runtime receipt or Registry version ID.
+
+Follow the [maintainer handoff](../CONTRIBUTING.md#maintainer-handoff) and
+[signed release process](sphinx-epatch.md#current-proof-backed-release-with-cli-2226) when the compatible CLI and
+Registry are available. Keep build outputs outside Git. Record a version
+only after the Registry accepts it and the downloaded bytes match.
+
+For an intentional source change, regenerate the proposed index outside
+the checkout and review the affected rows before replacing the tracked CSV.
+Then refresh the layouts and run the offline regressions.
+
+```sh
+python3 -B scripts/prepare-sdk-catalogue.py --emit-index > "$work/proposed.csv"
+diff -u proof/sdk-catalogue.csv "$work/proposed.csv"
+```

@@ -38,13 +38,14 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
+from catalogue_layouts import package_readme
+
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "docs/epatch-migration.csv"
 CANDIDATES = ROOT / "proof/abi-candidates.json"
 PROOF_DIR = ROOT / "proof"
 TEMPLATE_ADAPTER = ROOT / "cve/CVE-2025-24813/http-request-filter"
 TEMPLATE_REBUILD = (TEMPLATE_ADAPTER / "epatch/rebuild.sh").read_text()
-TEMPLATE_README = (TEMPLATE_ADAPTER / "epatch/README.md").read_text()
 TEMPLATE_SDK_PIN = (TEMPLATE_ADAPTER / "epatch/proof/abi-sdk-v1.sha256").read_bytes()
 
 TOMCAT_SOURCE_PIN = "7a3601c1c9fa4f64caf6f1b50bc24751a9f8c31db5a7a3e441372ea1a5856f9e"
@@ -143,12 +144,6 @@ def port_source(source, pin):
     return source, None
 
 
-def primary_lean(adapter):
-    proof = adapter / "proof"
-    others = [p.stem for p in sorted(proof.glob("*.lean")) if p.stem != "RequestReadiness"]
-    return others[0] if others else "RequestReadiness"
-
-
 def layout_files(advisory, adapter, pin):
     stem = pin["crate"].split("_")[0]
     guard_ref = stem + "_guard_v1.rs"
@@ -176,15 +171,9 @@ def layout_files(advisory, adapter, pin):
         "# Reproduce the exact Tomcat Proof V1 artifact from the public SDK.",
         "# Reproduce the exact Proof V1 artifact for " + advisory + " from the public SDK.")
 
-    readme = TEMPLATE_README
-    readme = readme.replace("TomcatGuard.lean", primary_lean(adapter) + ".lean")
-    readme = readme.replace("# Tomcat Proof V1 build inputs",
-                            "# " + advisory + " Proof V1 build inputs")
-    readme = readme.replace("tomcat_guard_v1", guard_ref)
-
     return {
         "rebuild.sh": rebuild.encode(),
-        "README.md": readme.encode(),
+        "README.md": package_readme(advisory, historical=True),
         "proof/" + guard_ref: ported,
         "proof/abi-sdk-v1.sha256": TEMPLATE_SDK_PIN,
     }, None
