@@ -298,8 +298,11 @@ def materialize(root, row, source, files):
     (project / "rust-toolchain.toml").write_bytes(files["rust-toolchain.toml"])
     cargo = files["examples/authored-http1/Cargo.toml"].decode()
     cargo = cargo.replace('path = "../.."', 'path = "sdk"')
-    # Keep the example's license declaration specific to the SDK.
+    # The vendored SDK is a path dependency with its own workspace root.
+    cargo = cargo.replace('[workspace]\n', '[workspace]\nexclude = ["sdk"]\n')
+    # Only the outer patch crate uses the catalogue's MIT license.
     cargo = cargo.replace('license = "Apache-2.0"\n', '')
+    cargo = cargo.replace('[package]\n', '[package]\nlicense = "MIT"\n')
     cargo = cargo.replace('"eden-authored-http1-example"', json.dumps(row["module"]))
     cargo = cargo.replace('"0.1.0"', json.dumps(row["candidate_version"]))
     if row["profile"] == HTTP3:
