@@ -1,6 +1,11 @@
 # CVE case study and bundle template
 
-Use this template to publish a Project Gabriel case study and its companion Eden remediation materials. [Log4j (CVE-2021-44228)](CVE_2021_44228.md) is the reference for the breadth of the case study and the [versioned bundle](../../cve/CVE-2021-44228/README.md).
+Use this template to publish a Project Gabriel case study and its companion Eden remediation materials. [Log4j (CVE-2021-44228)](CVE_2021_44228.md) illustrates the depth of a case study. Its legacy ABI requires a historical pin.
+
+For a new HTTP/1 advisory, follow the [authored HTTP/1 example](../../cve/CVE-2026-102265/README.md)
+and its [manifest](../../cve/CVE-2026-102265/http-request-filter/patch.toml).
+Use your own identifiers, declarations, source and evidence. Never copy another
+advisory's proof or measurements.
 
 Give each patch a unique descriptive title. Use its lowercase hyphenated form as the registry package name and Cargo package name. Use underscores for the Rust library target. Keep the CVE ID in advisory fields and paths. Store the release version in the registry's SemVer field and the bundle's version fields. Record historical package identities and digests with their original evidence.
 
@@ -67,11 +72,11 @@ cve/CVE-<year>-<number>/
 | Bundle `README.md` | CVE and vendor advisory, evidence status, supported product and Eden versions, links to the case study and bundle files, and the relevant artifact digests. |
 | `http-request-filter/README.md` and `epatch/` | Keep the generated section and unsigned inputs in sync. Preserve historical files and keep release-only values private. |
 | `Cargo.toml` and `src/lib.rs` | The module crate and exact source. Use the canonical package name and SemVer from `patch.toml` and the underscore form for the Rust library. |
-| `patch.toml` | Patch title, registry package name, advisory, package SemVer, Eden compatibility, protocol and ABI, SDK revision, target, compiler, and build profile. Follow the [existing manifest](../../cve/CVE-2021-44228/http-request-filter/patch.toml). |
+| `patch.toml` | Patch title, registry package name, advisory, package SemVer, Eden compatibility, protocol and ABI, SDK revision, target, compiler, and build profile. Follow the [native-http-proof-v1 manifest](../../cve/CVE-2026-102265/http-request-filter/patch.toml) for HTTP/1. |
 | `deployment.json` | The applicable policy or native declaration, including route and software scope. Use placeholders for deployment-specific values. Label fixture settings. |
-| `api.md` | Prerequisites, parameterized API commands, effective-state readback, verification, revocation, and restore. Use [the Log4j API example](../../cve/CVE-2021-44228/http-request-filter/api.md) and [deployment prerequisites](../deployment.md). |
+| `api.md` | Prerequisites, parameterized API commands, effective-state readback, verification, revocation, and restore. Use [the HTTP/1 API example](../../cve/CVE-2026-102265/http-request-filter/api.md) and [deployment prerequisites](../deployment.md). |
 | `evidence/` | Published T3 reproduction results for the exact vulnerable artifact: canonical signed `reproduction-pack.json`, ML-DSA-65 signature, artifact pin, boundary corpus and decision vectors, pre/post captures, admission and decision receipts, run observations, and bindings. See [Published reproduction results](../epatch-standard.md#published-reproduction-results). |
-| `proof/` | Source-bound Lean readiness and decision proofs for the authored evaluator: `RequestReadiness.lean` binds `src/lib.rs` and the decision proof models refusal, continuation, readiness, and no-edit decisions. `scripts/check-lean-proofs.py` audits axiom dependencies and replays the proofs with the pinned Lean toolchain. |
+| `proof/` | Source-bound Lean readiness and decision proofs for the authored evaluator: `RequestReadiness.lean` binds `src/lib.rs` and the decision proof models refusal, continuation, readiness, and no-edit decisions. `scripts/check-lean-proofs.py` checks source bindings. Pass `--lean-bin` for axiom checks and replay with the pinned Lean toolchain. |
 
 For standalone Rust sources linked from a report, use `docs/case-studies/modules/CVE-YYYY-NNNN.rs`. List the file, case study, and source SHA-256 in the [module index](modules/README.md).
 

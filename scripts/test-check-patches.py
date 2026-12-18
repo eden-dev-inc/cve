@@ -4,6 +4,7 @@
 import csv
 import json
 from pathlib import Path
+import re
 import runpy
 import subprocess
 import sys
@@ -101,6 +102,17 @@ class ReadinessTests(unittest.TestCase):
             with patch.dict(SDK["verify_index"].__globals__, read_file=lambda _: bad):
                 with self.assertRaisesRegex(ValueError, "stale SDK"):
                     SDK["verify_index"](records)
+
+    def test_contributor_template_uses_an_unpinned_authored_manifest(self):
+        template = ROOT / "docs/case-studies/TEMPLATE.md"
+        text = template.read_text()
+        link = re.search(r"\[native-http-proof-v1 manifest\]\(([^)]+)\)", text)
+        self.assertIsNotNone(link)
+        adapter = (template.parent / link[1]).resolve().parent
+        row, _ = SDK["candidate"](adapter, None, "unlisted")
+        self.assertEqual(row["profile"], SDK["PROOF"])
+        starter = text.split("```markdown\n", 1)[1].split("\n```", 1)[0]
+        self.assertEqual(starter.split("\n\n")[2], "[Patch inputs and recorded results](http-request-filter/README.md)")
 
     def test_version_follows_new_sources_without_rebinding_historical_rows(self):
         version = SDK["candidate_version"]

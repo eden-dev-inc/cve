@@ -143,13 +143,32 @@ Use a single plain-text line followed by a blank line, then the link
 Keep custom notes outside the adapter README's `sdk-catalogue` markers.
 Edit measurements at their source in the case study or receipt.
 
-After verifying the source index, regenerate the package pages, templates,
-candidate files and marked sections. The ordinary check only reads files.
+For a new entry or changed source, generate the proposed index first.
+Keep the temporary CSV outside the checkout. Review the diff. A difference
+returns status 1 from `diff`. Stop if generation fails, the file is empty
+or any unrelated row changes.
 
 ```sh
-python3 -B scripts/prepare-sdk-catalogue.py --write-layouts
-python3 -B scripts/prepare-sdk-catalogue.py
-python3 -B scripts/test-prepare-sdk-catalogue.py
+work=$(mktemp -d) &&
+python3 -B scripts/prepare-sdk-catalogue.py --emit-index > "$work/proposed.csv" &&
+diff -u proof/sdk-catalogue.csv "$work/proposed.csv"
+```
+
+Only after successful generation and review, replace the index in the same
+shell. Skip this step for a summary-only change with an unchanged index.
+
+```sh
+test -s "$work/proposed.csv" && cp "$work/proposed.csv" proof/sdk-catalogue.csv
+```
+
+Now refresh the package pages, templates, candidate files and marked sections.
+Review the changes and run the [base-aware check](patch-readiness.md#before-a-pull-request)
+against your PR target.
+
+```sh
+python3 -B scripts/prepare-sdk-catalogue.py --write-layouts &&
+git diff --stat &&
+python3 -B scripts/check-patches.py --base "$(git merge-base HEAD origin/main)"
 ```
 
 ## Review and handoff
@@ -170,12 +189,3 @@ Follow the [maintainer handoff](../CONTRIBUTING.md#maintainer-handoff) and
 [signed release process](sphinx-epatch.md#current-proof-backed-release-with-cli-2226) when the compatible CLI and
 Registry are available. Keep build outputs outside Git. Record a version
 only after the Registry accepts it and the downloaded bytes match.
-
-For an intentional source change, regenerate the proposed index outside
-the checkout and review the affected rows before replacing the tracked CSV.
-Then refresh the layouts and run the offline regressions.
-
-```sh
-python3 -B scripts/prepare-sdk-catalogue.py --emit-index > "$work/proposed.csv"
-diff -u proof/sdk-catalogue.csv "$work/proposed.csv"
-```

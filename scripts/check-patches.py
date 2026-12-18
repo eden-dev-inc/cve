@@ -44,6 +44,8 @@ def git(*args):
 
 def additions(base, records):
     """Compare actual working files, including additions before the first commit."""
+    if not base.strip():
+        raise ValueError("empty comparison base")
     commit = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}")
     paths = set(git("ls-tree", "-r", "--name-only", commit, "--", "cve").splitlines())
     return commit, {name for name in records if f"cve/{name}/README.md" not in paths}
