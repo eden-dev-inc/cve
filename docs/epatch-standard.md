@@ -44,6 +44,25 @@ Use regular files, mode `0644`, zero UID, GID and mtime, zero padding to
 512-byte boundaries and two final zero blocks. Reject alternate encodings,
 links, extra members and trailing data.
 
+## Packaging notices
+
+The .epatch standard and catalogue tools use [Apache-2.0](../LICENSE).
+Eden-authored CVE patch code uses [MIT](../PATCH-LICENSE). Follow these
+steps when packaging a new Eden-authored patch.
+
+1. Set the patch's Cargo package license and Runtime manifest `license` to
+   `MIT`. Copy the complete [MIT notice](../PATCH-LICENSE) into the patch
+   source archive as `LICENSE`.
+2. Include that notice in the Runtime `README.md`. The generated Runtime
+   `LICENSE` contains only the identifier and a newline. Keep the four
+   Runtime members and their order unchanged.
+3. Verify the vendored SDK against its pinned distribution, including its
+   own `LICENSE` and any notices. Keep dependencies and third-party material
+   under their original terms. Review the contents of both archives before
+   signing.
+
+Previously published artifacts retain their original terms and bytes.
+
 ## Signatures and identities
 
 The proof authority signs each envelope's canonical UTF-8 `statement` with
