@@ -2,6 +2,11 @@
 
 Use the [CVE case study and bundle template](../docs/case-studies/TEMPLATE.md) for new entries.
 
+These versions identify the recorded fixtures. Earlier bundle pages may call
+them Registry versions. Check the [SDK source index](../proof/sdk-catalogue.csv)
+for the proposed version and the [publication ledger](../docs/epatch-migration.csv)
+for verified releases. An entry here alone makes no claim of availability.
+
 | CVE | Module version | Evidence status |
 | --- | --- | --- |
 | [CVE-2015-5468](CVE-2015-5468/README.md) | `1.0.0` | Lab comparison recorded |

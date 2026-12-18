@@ -10,9 +10,10 @@ git switch -c improve-log4j-jndi-lookup-guard
 ```
 
 Start at the [bundle index](cve/README.md) or search for the CVE ID. A bundle's
-README links its code, deployment example, API and case study. Edit source in
-`cve/<CVE-ID>/<adapter>/src/lib.rs` when a bundle exists. Source linked as
-historical evidence stays tied to its original commit and digests.
+README links its code, deployment example, API and case study. For a new adapter, put the source
+in `cve/<CVE-ID>/<adapter>/src/lib.rs`. For an existing guard,
+follow the [revision guide](docs/sdk-catalogue.md#repair-a-guard) and keep
+historical sources tied to their original commits and digests.
 
 For a new CVE, use the [case study and bundle template](docs/case-studies/TEMPLATE.md).
 Add the bundle, both catalogue links and a reservation in
