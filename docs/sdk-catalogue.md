@@ -18,6 +18,9 @@ Preparation checks the entire index even when you request a single project.
 | Five later HTTP/1 filters | Retain each authored callback | Review each as a new entry |
 | Seven later HTTP/3 filters | Retain each complete-request HTTP/3 v1 adapter | Review the native producer and target independently |
 
+Use the [offline check](patch-readiness.md) to see intake and the next step for
+an advisory before preparing a build.
+
 ## Build unsigned modules
 
 Use Linux x86-64 GNU with Bash, GNU coreutils, binutils, a C linker and rustup
@@ -152,8 +155,9 @@ python3 -B scripts/test-prepare-sdk-catalogue.py
 ## Review and handoff
 
 The generated candidate.json records SDK inputs for beta package schema 1. The authored SDK's native manifest version 3 and ABI
-revision 1 are independent of the package schema. Version 1.0.1 is proposed
-for these sources. Check version availability when releasing.
+revision 1 are independent of the package schema. The preparer proposes the next patch
+number from the stable source SemVer. Historical inputs remain pinned to
+1.0.0 and propose 1.0.1. Check availability before releasing.
 
 Keep the original release, proof and inspection records bound to their
 original bytes. Review the advisory-specific behavior on the new artifact

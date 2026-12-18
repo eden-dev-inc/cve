@@ -67,6 +67,18 @@ def _evaluation(receipt: str, row: dict) -> list[str]:
             f"{len(times)} module evaluations ranging from {min(times)} to {max(times)} µs."]
 
 
+def timings(adapter, row, study):
+    """Separate reported latency from individual module measurements."""
+    reports = {}
+    latency = _latencies(study)
+    evaluations = _evaluation(_read(adapter / "evidence/module-decision-receipt.json"), row)
+    if latency:
+        reports["latency"] = latency
+    if evaluations:
+        reports["module"] = evaluations
+    return reports
+
+
 def evidence(adapter: Path, row: dict) -> list[str]:
     """Render historical evidence links relative to the adapter README."""
     name = adapter.parent.name.replace("-", "_")
@@ -84,8 +96,10 @@ def evidence(adapter: Path, row: dict) -> list[str]:
         lines.append("- No matching case study was readable.")
     if (adapter / "evidence/README.md").is_file():
         lines.append("- See the [evidence summary](evidence/README.md) for the recorded runs.")
-    timings = _latencies(study)
-    if same:
-        timings += _evaluation(_read(adapter / "evidence/module-decision-receipt.json"), row)
-    lines.extend(timings or ["- No usable Tier 2 latency table or module evaluation timings were found."])
+    reports = timings(adapter, row, study) if same else {}
+    if reports:
+        for measurements in reports.values():
+            lines.extend(measurements)
+    else:
+        lines.append("- No usable Tier 2 latency table or module evaluation timings were found.")
     return lines

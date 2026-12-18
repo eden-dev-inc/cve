@@ -106,13 +106,22 @@ def local_comparisons(source):
     return revised + tests + suffix + b"\n" + read_file(ROOT / "proof/local-byte-comparison.rs")
 
 
+def candidate_version(semver, *, historical):
+    """Propose the next patch number without changing a historical release."""
+    require(isinstance(semver, str) and re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", semver),
+            "expected a stable patch.semver")
+    require(not historical or semver == "1.0.0", "unexpected historical source version")
+    prefix, _, number = semver.rpartition(".")
+    return f"{prefix}.{int(number) + 1}"
+
+
 def candidate(adapter, pin, status):
     """Bind a build to the actual protocol and reviewed source, independent of release history."""
     advisory = adapter.parent.name
     metadata = tomllib.loads(read_file(adapter / "patch.toml").decode())
     patch, eden = metadata["patch"], metadata["eden"]
     cargo = tomllib.loads(read_file(adapter / "Cargo.toml").decode())["package"]
-    require(patch["advisory"] == advisory and patch["semver"] == cargo["version"] == "1.0.0"
+    require(patch["advisory"] == advisory and patch["semver"] == cargo["version"]
             and patch["module"] == cargo["name"], "unexpected identity")
     original = read_file(adapter / "src/lib.rs")
     source = original
@@ -149,15 +158,22 @@ def candidate(adapter, pin, status):
     # the one native adapter that uses the same window comparison.
     if pin is not None or advisory == "CVE-2026-0342":
         source = local_comparisons(source)
-    row = dict(advisory=advisory, module=patch["module"], candidate_version="1.0.1",
+    row = dict(advisory=advisory, module=patch["module"],
+               candidate_version=candidate_version(patch["semver"], historical=pin is not None),
                migration=status, schema_version=1, profile=profile, abi_version=1,
                entrypoint=SYMBOLS[profile], required_capabilities=mask,
                original_sha256=digest(original), source_sha256=digest(source))
     return row, source
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    require(len(fields) == len(pairs), "duplicate ABI input key")
+    return fields
+
+
 def catalogue():
-    pins = json.loads(read_file(ROOT / "proof/abi-candidates.json"))
+    pins = json.loads(read_file(ROOT / "proof/abi-candidates.json"), object_pairs_hook=unique_fields)
     ledger = list(csv.DictReader(io.StringIO(read_file(ROOT / "docs/epatch-migration.csv").decode())))
     statuses = {r["advisory"]: r["qualification_status"] for r in ledger}
     require(len(ledger) == len(statuses) and pins.keys() == statuses.keys(),

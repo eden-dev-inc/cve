@@ -1,0 +1,3 @@
+# Copy this table into the local authoring project only.
+[benchmark]
+name = "sample_method"

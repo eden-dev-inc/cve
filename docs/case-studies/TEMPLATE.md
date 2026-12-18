@@ -4,13 +4,37 @@ Use this template to publish a Project Gabriel case study and its companion Eden
 
 Give each patch a unique descriptive title. Use its lowercase hyphenated form as the registry package name and Cargo package name. Use underscores for the Rust library target. Keep the CVE ID in advisory fields and paths. Store the release version in the registry's SemVer field and the bundle's version fields. Record historical package identities and digests with their original evidence.
 
+## Advisory README starter
+
+Start `cve/<ID>/README.md` with these three paragraphs. Replace the title
+and summary, preserving the blank lines and exact link. Keep the summary
+on one plain-text line of 10 to 2,000 UTF-8 bytes.
+
+```markdown
+# <Patch title> (<Advisory ID>)
+
+<Describe the affected product, deployment conditions, protective behavior and limits.>
+
+[Patch inputs and recorded results](http-request-filter/README.md)
+```
+
+Add advisory and case study references below the link.
+[Generate the adapter pages and inputs](../sdk-catalogue.md#refresh-the-public-layouts).
+Use `python3 -B scripts/check-patches.py --base <comparison-commit> --advisory <ID>`
+to [check the result](../patch-readiness.md).
+
 ## File layout
 
 ```text
 docs/case-studies/CVE_<year>_<number>.md
 cve/CVE-<year>-<number>/
   README.md
-  <protocol-adapter>/
+  http-request-filter/
+    README.md
+    epatch/
+      README.md
+      candidate.json
+      epatch.toml.in
     Cargo.toml
     patch.toml
     deployment.json
@@ -41,6 +65,7 @@ cve/CVE-<year>-<number>/
 | --- | --- |
 | Case study | Vulnerability, enforcement decision, implementation steps, test method and results, coverage, and links to public evidence and source. Use the starter below. |
 | Bundle `README.md` | CVE and vendor advisory, evidence status, supported product and Eden versions, links to the case study and bundle files, and the relevant artifact digests. |
+| `http-request-filter/README.md` and `epatch/` | Keep the generated section and unsigned inputs in sync. Preserve historical files and keep release-only values private. |
 | `Cargo.toml` and `src/lib.rs` | The module crate and exact source. Use the canonical package name and SemVer from `patch.toml` and the underscore form for the Rust library. |
 | `patch.toml` | Patch title, registry package name, advisory, package SemVer, Eden compatibility, protocol and ABI, SDK revision, target, compiler, and build profile. Follow the [existing manifest](../../cve/CVE-2021-44228/http-request-filter/patch.toml). |
 | `deployment.json` | The applicable policy or native declaration, including route and software scope. Use placeholders for deployment-specific values. Label fixture settings. |
@@ -72,6 +97,9 @@ Open every case study with the practical consequences of exploitation and why th
 | Severity | <CVSS score and scoring source, when available> |
 | Test environment | <Synthetic fixture or affected product, exact build and configuration> |
 | Eden release and module version | <Release, SemVer and revision when applicable> |
+| Prepared source | <SDK archive digest, source digest, target and ABI> |
+| Evidence scope | <Historical, source checked, replayed or installed, with receipt links where available> |
+| Optional timing | <Function or request, host, case, repetitions, units and baseline, or unmeasured> |
 | Tested at | <UTC date or timestamp> |
 | First publicly published | <UTC timestamp from the verified publication record, once available> |
 

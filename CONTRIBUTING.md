@@ -40,21 +40,21 @@ The [bundle standard](docs/epatch-standard.md) explains the later handoff.
 
 ## Run the public check
 
-Run this from the repository root with Python 3.11 or later.
+From a full checkout, use Python 3.11+ and Git. Choose your PR target
+in place of `origin/main` when stacking a change.
 
 ```sh
-python3 scripts/check-bundles.py CVE-2021-44228
+base=$(git merge-base HEAD origin/main) &&
+python3 -B scripts/check-patches.py --base "$base"
 ```
 
-Omit the CVE ID to check every bundle. The check reads bundle files and verifies
-required files, title ownership, naming and version consistency, and catalogue
-links. GitHub Actions runs it for CVEs changed in a pull request, and checks
-the full catalogue when shared validation files change.
-
-Check the Lean proof source bindings and replay them with the pinned toolchain:
+[Read the result](docs/patch-readiness.md). Add `--advisory CVE-2021-44228`
+to see a single entry or `--json` for the machine-readable report. The
+command checks the whole catalogue and applies the new-entry requirements
+against the base. The same command runs in CI. A passing source check
+does not authorize publication. Lean replay is a separate operation.
 
 ```sh
-python3 scripts/check-lean-proofs.py
 python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin
 ```
 

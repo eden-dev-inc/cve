@@ -1,0 +1,87 @@
+# Check a patch before you build
+
+Use Git and Python 3.11 or later in a full checkout. No account, Eden
+installation, compiler or network connection is needed for the check.
+
+```sh
+python3 -B scripts/check-patches.py --advisory CVE-2026-102265
+```
+
+The source passes, but the release planner has no intake row for this
+advisory. Ask the release maintainer to review the advisory, target and
+prepared source digest. Do not copy another entry's evidence.
+
+## Before a pull request
+
+Use the commit where your branch diverged from its target. Replace
+`origin/main` if the PR targets another branch. The command compares
+the files on disk with that base, including uncommitted additions.
+
+```sh
+base=$(git merge-base HEAD origin/main) &&
+python3 -B scripts/check-patches.py --base "$base"
+```
+
+CI uses the first parent of GitHub's merge checkout as the comparison base.
+Omitting `--base` skips classification of new entries. New advisory READMEs
+trigger the [public contribution requirements](../CONTRIBUTING.md), including
+the Lean source pair and Tier 3 reproduction files. These requirements
+are separate from local compilation and Registry permissions.
+
+A full clone already has the historical source. In a shallow checkout, fetch
+the comparison base and the pinned source while online. CI performs this
+setup before the offline check.
+
+```sh
+source_commit=$(python3 -B scripts/check-epatch-inventory.py --source-commit) &&
+git fetch --no-tags --depth=1 origin "$source_commit"
+```
+
+## Read the result
+
+`--advisory` filters the report after the repository checks. Omitting it
+shows totals. Add `--json` to get every selected record, keyed by CVE or
+GHSA. The check reads the same SDK index, generated layouts, ledger,
+bundle and Lean source bindings used in CI. It never executes submitted
+patches or benchmarks.
+
+| Intake | Next step |
+| --- | --- |
+| `needs_intake` | Request separate intake. The historical planner cannot select this ID. |
+| `held` | Read `note` and resolve the specific hold. |
+| `awaiting_qualification` | Review target identity and qualify the exact candidate. |
+| `missing_inputs` | Use the [private planner](epatch-batch-release.md) to check signed inputs and trust. |
+| `reconciliation_required` | Reconcile the earlier attempt with the Registry before retrying. |
+| `already_published` | Compare version and digest. The record belongs to an earlier release. |
+
+`eden.catalogue.readiness.v1` reports `ok` for source consistency only.
+An exit code of 0 can include holds. A validation error returns 1 with
+`stage`, `error` and `next_action` instead of partial results. Bad command
+syntax returns 2. The report includes SDK and prepared source digests,
+package schema, target, ABI, profile and proposed version. A null base
+means new-entry checks were unavailable. Historical proof bindings and
+timings refer to earlier sources. An empty timing list means no supported
+record was found. No build, proof replay, installation or Registry request
+is implied.
+
+## What happens next
+
+1. Pick a [publication path](epatch-standard.md#publication-and-evidence-tiers)
+   before requesting a signature. An independent researcher or research
+   organization needs verified proof. Eligible publishers can defer proof or
+   publish a signed Runtime TAR without Lean. Only a verified proof bundle
+   has a downloadable `.epatch`.
+2. [Prepare one SDK project](sdk-catalogue.md#build-unsigned-modules).
+   Check `eden --version` and `eden patch --help`. The release examples use
+   CLI 2.22.6. Use `eden patch build PROJECT --compile` for the HTTP/1
+   callback. The seven HTTP/3 projects need their own release producer.
+3. Keep the verified SDK archive and pinned compiler locally. Reuse build
+   results only with matching prepared source, SDK, dependency lock,
+   compiler, target, flags and profile. Recheck artifact digests. Keep
+   publisher state and signatures out of shared caches.
+4. If useful, run the [benchmark example](examples/criterion/README.md).
+   Use [the Pi evaluation](../evals/README.md) for model comparisons only.
+   Normal contributions require no paid model runs.
+5. Use the [publisher checklist](../skills/eden-patch-publish/SKILL.md)
+   after independent review. Keep the immutable version receipt and verify
+   downloaded bytes before recording publication.

@@ -291,6 +291,16 @@ def main():
         if not re.fullmatch(CVE, cve):
             parser.error(f"invalid CVE ID: {cve}")
 
+    changed, added = changed_cves(args.base) if args.base else (None, set())
+    count, errors = check_bundles(added, changed=changed, selected=args.cve)
+    if errors:
+        parser.exit(1, "\n".join(errors) + "\n")
+    print(f"Checked {count} CVE bundle(s)." if count else "No CVE bundles selected.")
+    return 0
+
+
+def check_bundles(added, *, changed=None, selected=None):
+    """Apply the same evidence rules to all bundles or a requested subset."""
     bundle_root = ROOT / "cve"
     studies = ROOT / "docs/case-studies"
     bundles = {
@@ -300,20 +310,11 @@ def main():
     bundle_index = (bundle_root / "README.md").read_text()
     indexed_cves = set(re.findall(rf"\]\(({CVE})/README\.md\)", bundle_index))
     known_cves = bundles.keys() | indexed_cves
-    added = set()
-    if args.base:
-        changed, added = changed_cves(args.base)
-        if changed is None:
-            targets = known_cves
-        else:
-            targets = changed & known_cves  # Ignore standalone studies, but catch dangling bundle links.
-    else:
-        targets = set(args.cve) or None
-        if targets is None:
-            targets = known_cves
+    targets = set(selected) if selected else known_cves
+    if changed is not None:
+        targets = targets & changed
     if not targets:
-        print("No CVE bundles selected.")
-        return 0
+        return 0, []
 
     reservations = json.loads((bundle_root / "patch-titles.json").read_text())
     study_index = (studies / "README.md").read_text()
@@ -371,10 +372,7 @@ def main():
                 for error in check_evidence(evidence, cve)
             )
 
-    if errors:
-        parser.exit(1, "\n".join(errors) + "\n")
-    print(f"Checked {len(targets)} CVE bundle(s).")
-    return 0
+    return len(targets), errors
 
 
 if __name__ == "__main__":

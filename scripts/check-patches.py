@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Check unsigned catalogue inputs offline. Report release gaps without publishing."""
+
+import argparse
+from collections import Counter
+import csv
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tomllib
+
+sys.dont_write_bytecode = True
+
+from catalogue_evidence import timings
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+SDK = runpy.run_path(str(SCRIPTS / "prepare-sdk-catalogue.py"))
+BUNDLES = runpy.run_path(str(SCRIPTS / "check-bundles.py"))
+LEAN = runpy.run_path(str(SCRIPTS / "check-lean-proofs.py"))
+RELEASE = runpy.run_path(str(SCRIPTS / "finalize-epatch-catalogue.py"))
+SCHEMA = "eden.catalogue.readiness.v1"
+
+# These actions apply to the ledger entry only. A new SDK candidate never
+# inherits a previous version's qualification, receipt or proof.
+ACTIONS = {
+    "needs_intake": "Request separate release intake for this advisory and its SDK source digest.",
+    "held": "Resolve the recorded hold before preparing a release.",
+    "awaiting_qualification": "Review the target and qualify the exact release inputs.",
+    "missing_inputs": "Supply the missing signed inputs to the private release planner.",
+    "reconciliation_required": "Reconcile the existing attempt before another upload.",
+    "already_published": "Compare the recorded version and digest before proposing a new release.",
+}
+
+
+def git(*args):
+    return subprocess.check_output(
+        ["git", "--no-replace-objects", *args], cwd=ROOT, stderr=subprocess.PIPE, text=True
+    ).strip()
+
+
+def additions(base, records):
+    """Compare actual working files, including additions before the first commit."""
+    commit = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}")
+    paths = set(git("ls-tree", "-r", "--name-only", commit, "--", "cve").splitlines())
+    return commit, {name for name in records if f"cve/{name}/README.md" not in paths}
+
+
+def describe(row, previous, added):
+    name = row["advisory"]
+    adapter = ROOT / "cve" / name / "http-request-filter"
+    manifest = tomllib.loads((adapter / "epatch/epatch.toml.in").read_text(encoding="utf-8"))
+    compatibility = manifest["compatibility"]
+    study = ROOT / "docs/case-studies" / (name.replace("-", "_") + ".md")
+    history = timings(adapter, row, study.read_text(encoding="utf-8"))
+    status = previous["status"] if previous else "needs_intake"
+    action = ACTIONS[status]
+    if row["profile"] == SDK["HTTP3"]:
+        action += " Use the HTTP/3 producer for release. SDK compatibility alone is insufficient."
+    return {
+        "source": "checked",
+        "package_schema": row["schema_version"],
+        "new_since_base": name in added if added is not None else None,
+        "module": row["module"],
+        "candidate_version": row["candidate_version"],
+        "source_sha256": row["source_sha256"],
+        "sdk": compatibility["sdk_requirement"],
+        "target": compatibility["native_manifest"]["target"],
+        "profile": row["profile"],
+        "abi_version": row["abi_version"],
+        "evidence": {
+            "historical_lean_source_binding": name in LEAN["AUTHORED_SOURCES"] or previous is not None,
+            "historical_timings": list(history),
+            "reproduction_record_present": (adapter / "evidence/reproduction-pack.json").is_file(),
+        },
+        "intake": status,
+        "note": previous["qualification_note"] if previous else None,
+        "next_action": action,
+    }
+
+
+def check(args):
+    stage = "sdk"
+    try:
+        records = SDK["catalogue"]()
+        SDK["verify_index"](records)
+        if args.advisory is not None and args.advisory not in records:
+            raise ValueError("unknown advisory in proof/sdk-catalogue.csv")
+        stage = "layouts"
+        SDK["layouts"](ROOT, records, SDK["candidate_bytes"], SDK["HTTP3"])
+        stage = "base"
+        base, added = additions(args.base, records) if args.base is not None else (None, None)
+        stage = "bundles"
+        _, errors = BUNDLES["check_bundles"](added or set())
+        if errors:
+            raise ValueError("\n".join(errors))
+        stage = "inventory"
+        # source_proofs calls the pinned inventory validator before comparing
+        # legacy Git blobs, authored sources and Lean files. No replay here.
+        LEAN["source_proofs"](False)
+        stage = "intake"
+        ledger = RELEASE["Ledger"]()
+        plan = RELEASE["batch_plan"](sorted(ledger.by_advisory), ledger, None, None)
+        entries = plan["advisories"]
+        if entries.keys() - records.keys():
+            raise ValueError("migration entry missing from SDK catalogue")
+        rows = {}
+        for name, (row, _) in records.items():
+            previous = entries.get(name)
+            if row["migration"] != (previous["qualification_status"] if previous else "unlisted"):
+                raise ValueError(f"{name}: SDK and ledger status disagree")
+            if args.advisory is None or args.advisory == name:
+                rows[name] = describe(row, previous, added)
+        return {
+            "schema": SCHEMA, "ok": True, "base": base,
+            "sdk_archive_sha256": SDK["SDK_ARCHIVE"],
+            "scope": "unsigned_sources",
+            "counts": dict(Counter(entry["intake"] for entry in rows.values())),
+            "advisories": rows,
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error,
+            subprocess.CalledProcessError) as error:
+        hints = {
+            "sdk": "Review the SDK sources and regenerate the index with --emit-index.",
+            "layouts": "Check the advisory summary and link, then regenerate with --write-layouts.",
+            "base": "Choose an existing local base commit.",
+            "bundles": "Fix the indicated bundle metadata or evidence.",
+            "inventory": "Check the pinned Git history, ledger and source proof bindings.",
+            "intake": "Reconcile the SDK index and recorded migration entries.",
+        }
+        message = str(error).replace(str(ROOT) + "/", "")
+        return {"schema": SCHEMA, "ok": False, "stage": stage,
+                "error": message, "next_action": hints[stage]}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--base", help="local PR base commit for new-entry evidence rules")
+    parser.add_argument("--advisory", help="show a single CVE or GHSA after validating the whole catalogue")
+    parser.add_argument("--json", action="store_true", help="print a versioned JSON report")
+    args = parser.parse_args()
+    # A source check must never fetch missing Git objects or prompt for access.
+    os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
+    report = check(args)
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    elif not report["ok"]:
+        print(f'{report["stage"]} check failed. {report["error"]}\n{report["next_action"]}', file=sys.stderr)
+    else:
+        rows = report["advisories"]
+        print("Checked unsigned sources across the catalogue.")
+        print("  ".join(f"{count} {state}" for state, count in sorted(report["counts"].items())))
+        if report["base"] is None:
+            print("No comparison base. Supply --base for new-entry evidence requirements.")
+        if args.advisory:
+            row = rows[args.advisory]
+            print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
+            evidence = row["evidence"]
+            lean = "checked" if evidence["historical_lean_source_binding"] else "unavailable"
+            timings_found = ", ".join(evidence["historical_timings"]) or "none"
+            print(f'Historical Lean source binding {lean} · recorded timings {timings_found}')
+            if row["note"]:
+                print(row["note"])
+            print(row["next_action"])
+        else:
+            print("Use --advisory ID for the next step or --json for all records.")
+        print("No build, proof replay, signing or Registry check performed.")
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
