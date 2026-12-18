@@ -89,6 +89,11 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIn(name, (project / "README.md").read_text())
                 self.assertEqual("Do not deploy" in (project / "README.md").read_text(),
                                  name in PREPARE["GUARD_HOLDS"])
+                if (package / "guard.md").exists():
+                    notes = (project / "README.md").read_text()
+                    self.assertIn("#" + (package / "guard.md").read_text().splitlines()[0], notes)
+                    self.assertNotIn("](guard.rs)", notes)
+                    self.assertNotIn("](../src/lib.rs)", notes)
 
     def test_revised_guard_bytes_and_rights_are_pinned(self):
         revisions = json.loads((ROOT / "proof/sdk-revisions.json").read_text())

@@ -42,6 +42,8 @@ A `guard_hold` in `candidate.json` means **do not deploy**. You can build a
 held source to measure the gap. Each held advisory links to its scope and
 remaining work. A rejection on every input fails the preservation check.
 An HTTP/3 field limit cannot certify internal HTTP/2 connection behavior.
+The [terminal fixture](../cve/CVE-2026-39987/http-request-filter/epatch/guard.md)
+also remains on hold. Its HTTP write test does not exercise WebSocket authentication.
 
 Some historical examples deny a whole operation, including legitimate
 requests. Inspect the method and path before using one. A `deployment.json`
@@ -77,6 +79,29 @@ python3 -B scripts/prepare-sdk-catalogue.py \
 Inspect the source and ELF digests in build-results.csv under the output
 directory. A failed build leaves a failed row and returns a nonzero status
 after the remaining builds. Use a fresh output directory for a retry.
+
+### Exercise a revised guard
+
+On Linux x86-64, install Bubblewrap with support for private user namespaces.
+Run this command in a trusted checkout with the same pinned tools. The
+ordinary catalogue check and `--compile` leave the ELF inert. This separate
+command loads each freshly built replacement in a read-only namespace
+without network access, a home directory or a mounted project.
+
+```sh
+python3 -B scripts/test-sdk-controls.py --sdk "$sdk"
+```
+
+The [controls](../proof/sdk-controls.rs) exercise request preservation,
+policy boundaries, incomplete requests and exact header deletions. The sink
+also rejects the first and second edit to check for partial success. Add
+matching cases when adding a revision. Any missing case or isolation failure
+stops the check. Each passing line identifies the advisory, source SHA-256
+and unsigned ELF SHA-256. Compare both digests with the producer's record.
+The same source can produce different executable code under different
+compiler settings. Never transfer proof or coverage between binaries.
+
+### Build a single project
 
 For a single HTTP/1 project with a CLI that pins the same SDK, let the CLI
 invoke the producer. This example reuses the shell variables above.

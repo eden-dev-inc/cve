@@ -279,9 +279,16 @@ def materialize(root, row, source, files):
     (project / "epatch.toml.in").write_bytes(template)
     metadata = tomllib.loads(template.decode())
     hold = GUARD_HOLDS.get(row["advisory"])
+    limits = ""
+    if hold or (advisory / "http-request-filter/epatch/guard.rs").exists():
+        # Preserve the human-readable scope when a project leaves the repo.
+        notes = read_file(advisory / "http-request-filter/epatch/guard.md").decode()
+        limits = "\n#" + notes.replace("](guard.rs)", "](src/lib.rs)").replace(
+            "](../src/lib.rs)", "](src/lib.rs)")
     (project / "README.md").write_text(
         f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n"
-        + (f"\n**Offline compatibility only. Do not deploy.** {hold}\n" if hold else ""),
+        + (f"\n**Offline compatibility only. Do not deploy.** {hold}\n" if hold else "")
+        + limits,
         encoding="utf-8",
     )
     for filename, data in files.items():
@@ -345,13 +352,19 @@ def inspect_elf(artifact, entrypoint):
     return digest(data)
 
 
-def compile_all(root, records, release):
-    """Build with the verified HTTP/1 recipe or run the independent HTTP/3 compatibility check."""
+def sdk_compiler(release, root):
+    """Resolve the local compiler without installing a toolchain."""
     toolchain = release["rust_version"] + "-" + release["target"]
     compiler = Path(run(["rustup", "which", "--toolchain", toolchain, "rustc"], root).strip())
     require(compiler.is_absolute() and not compiler.is_symlink()
             and digest(compiler.read_bytes()) == release["rustc_sha256"],
             "compiler differs from the SDK pin")
+    return compiler
+
+
+def compile_all(root, records, release):
+    """Build with the verified HTTP/1 recipe or run the independent HTTP/3 compatibility check."""
+    compiler = sdk_compiler(release, root)
     failures = []
     with (root / "build-results.csv").open("x", newline="") as report:
         writer = csv.writer(report)

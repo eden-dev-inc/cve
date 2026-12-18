@@ -15,6 +15,7 @@ GUARD_HOLDS = {
     "CVE-2026-137884": "Every request is refused. Mapping lifetime requires server state.",
     "CVE-2026-138782": "A semantic method check cannot inspect the original HTTP/2 pseudo-headers.",
     "CVE-2026-138785": "Every request is refused. Worker pool safety requires server state.",
+    "CVE-2026-39987": "The HTTP write fixture cannot establish authentication of a terminal WebSocket.",
 }
 
 START = "<!-- sdk-catalogue -->"
