@@ -53,4 +53,4 @@ eden patch bundle replay release.epatch --proof-public-key trusted-proof-key.der
 
 Verification authenticates the archive. Replay also checks the theorem and
 reproduces the artifact. Preserve the exact inputs and receipt. Follow
-[the release workflow](../../docs/sphinx-epatch.md) for proof preparation.
+[the release workflow](../../docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226) for proof preparation.

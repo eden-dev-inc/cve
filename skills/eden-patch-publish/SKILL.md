@@ -29,7 +29,7 @@ approval codes, signing material and session files private.
 
 - For verified proof, use the matching signed proof, reviewed build inputs
   and proof authority signature with `eden patch bundle prepare`, `seal`,
-  `pack` and `verify`. Follow the [release procedure](../../docs/sphinx-epatch.md)
+  `pack` and `verify`. Follow the [release procedure](../../docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226)
   for the exact arguments, signer separation and independent replay. Attach
   optional [Criterion results](../../docs/epatch-standard.md#optional-criterion-measurements)
   during preparation.

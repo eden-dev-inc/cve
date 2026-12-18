@@ -163,7 +163,7 @@ individual intake. The build generates no publisher assertion, signed
 manifest, proof, runtime receipt or Registry version ID.
 
 Follow the [maintainer handoff](../CONTRIBUTING.md#maintainer-handoff) and
-[signed release process](sphinx-epatch.md) when the compatible CLI and
+[signed release process](sphinx-epatch.md#current-proof-backed-release-with-cli-2226) when the compatible CLI and
 Registry are available. Keep build outputs outside Git. Record a version
 only after the Registry accepts it and the downloaded bytes match.
 

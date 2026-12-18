@@ -79,7 +79,7 @@ repeatable input selection and the evidence needed to claim a real effect.
 
 - [The .epatch bundle standard](docs/epatch-standard.md) — what a release
   bundle contains, its member layout, and how every member is bound.
-- [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
+- [Build and publish signed .epatch releases](docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226)
 - [Apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
 - [Batch releases](docs/epatch-batch-release.md)
 - [Registry migration inventory](docs/epatch-migration.csv) — the ledger of
