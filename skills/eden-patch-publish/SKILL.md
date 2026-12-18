@@ -9,6 +9,11 @@ Start with [offline compilation](../eden-patch-offline/SKILL.md). Resolve the
 advisory's recorded holds before release. Review the exact public source
 revision, redistribution rights, scope, limitations, attribution and targets.
 
+For a catalogue release, run `python3 -B scripts/check-patches.py --advisory <ID>`
+from the repository root. Check [the intake status](../../docs/patch-readiness.md#read-the-result)
+and choose an eligible path before signing. Keep unlisted entries out of the
+historical batch. Reconcile an interrupted upload before retrying.
+
 ## Package the Runtime
 
 Use the [manifest guide](../../docs/sdk-catalogue.md#complete-a-runtime-package)

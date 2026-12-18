@@ -84,6 +84,7 @@ relative path in ASCII order.
 
 ## Optional Criterion measurements
 
+Start with the [locked smoke example](examples/criterion/README.md).
 Run `eden patch bench ./my-patch --runtime runtime.tar` only with trusted
 benchmark code and the exact qualified TAR. Pass `--benchmark ./my-patch`
 to `eden patch bundle prepare`. This adds `Cargo.toml`, `Cargo.lock`,

@@ -7,6 +7,12 @@ Tier 1 verifies the proof and exact artifact with offline CLI replay. Installed
 activation belongs to Tier 2. Legacy Registry schemas use the baseline path
 with the tier omitted.
 
+## Check coverage first
+
+Run `python3 -B scripts/check-patches.py --json` for a [read-only report](patch-readiness.md)
+covering all current SDK projects. The planner below works only on the original
+migration ledger. Keep new entries separate until reviewed for intake.
+
 ## Plan the catalogue
 
 ```sh

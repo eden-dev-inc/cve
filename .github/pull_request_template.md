@@ -1,11 +1,14 @@
-## CVE and change
+## Advisory and effect
 
-<!-- Link the advisory and describe the application effect this change prevents. -->
+<!-- Link the advisory. Describe protected behavior, traffic that must still work and remaining limitations. -->
 
-## Verification
+## Source checks
 
-<!-- Include commands, SDK/host version if used, and observed benign and advisory-shaped outcomes. -->
+<!-- Run python3 -B scripts/check-patches.py --base <comparison-commit> --advisory <ID> for each changed patch. -->
+<!-- Record the base, profile, target, source digest, intake status and next action. Identify any held or missing evidence. -->
 
-## Coverage and release
+## Evidence and release
 
-<!-- Note remaining limits, pending checks, and any changed package or deployment metadata. -->
+<!-- State what you observed, the CLI/SDK versions and which checks remain pending. Separate historical results from this build. -->
+<!-- For new bundles include proof sources and the reproduction record. Link optional measurements with units and scope. -->
+<!-- Keep private inputs, credentials, signed URLs and generated release artifacts outside this PR. -->

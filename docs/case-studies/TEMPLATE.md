@@ -1,8 +1,32 @@
 # CVE case study and bundle template
 
-Use this template to publish a Project Gabriel case study and its companion Eden remediation materials. [Log4j (CVE-2021-44228)](CVE_2021_44228.md) is the reference for the breadth of the case study and the [versioned bundle](../../cve/CVE-2021-44228/README.md).
+Use this template to publish a Project Gabriel case study and its companion Eden remediation materials. [Log4j (CVE-2021-44228)](CVE_2021_44228.md) illustrates the depth of a case study. Its legacy ABI requires a historical pin.
+
+For a new HTTP/1 advisory, follow the [authored HTTP/1 example](../../cve/CVE-2026-102265/README.md)
+and its [manifest](../../cve/CVE-2026-102265/http-request-filter/patch.toml).
+Use your own identifiers, declarations, source and evidence. Never copy another
+advisory's proof or measurements.
 
 Give each patch a unique descriptive title. Use its lowercase hyphenated form as the registry package name and Cargo package name. Use underscores for the Rust library target. Keep the CVE ID in advisory fields and paths. Store the release version in the registry's SemVer field and the bundle's version fields. Record historical package identities and digests with their original evidence.
+
+## Advisory README starter
+
+Start `cve/<ID>/README.md` with these three paragraphs. Replace the title
+and summary, preserving the blank lines and exact link. Keep the summary
+on one plain-text line of 10 to 2,000 UTF-8 bytes.
+
+```markdown
+# <Patch title> (<Advisory ID>)
+
+<Describe the affected product, deployment conditions, protective behavior and limits.>
+
+[Patch inputs and recorded results](http-request-filter/README.md)
+```
+
+Add advisory and case study references below the link.
+[Generate the adapter pages and inputs](../sdk-catalogue.md#refresh-the-public-layouts).
+Use `python3 -B scripts/check-patches.py --base <comparison-commit> --advisory <ID>`
+to [check the result](../patch-readiness.md).
 
 ## File layout
 
@@ -10,7 +34,12 @@ Give each patch a unique descriptive title. Use its lowercase hyphenated form as
 docs/case-studies/CVE_<year>_<number>.md
 cve/CVE-<year>-<number>/
   README.md
-  <protocol-adapter>/
+  http-request-filter/
+    README.md
+    epatch/
+      README.md
+      candidate.json
+      epatch.toml.in
     Cargo.toml
     patch.toml
     deployment.json
@@ -41,12 +70,13 @@ cve/CVE-<year>-<number>/
 | --- | --- |
 | Case study | Vulnerability, enforcement decision, implementation steps, test method and results, coverage, and links to public evidence and source. Use the starter below. |
 | Bundle `README.md` | CVE and vendor advisory, evidence status, supported product and Eden versions, links to the case study and bundle files, and the relevant artifact digests. |
+| `http-request-filter/README.md` and `epatch/` | Keep the generated section and unsigned inputs in sync. Preserve historical files and keep release-only values private. |
 | `Cargo.toml` and `src/lib.rs` | The module crate and exact source. Use the canonical package name and SemVer from `patch.toml` and the underscore form for the Rust library. |
-| `patch.toml` | Patch title, registry package name, advisory, package SemVer, Eden compatibility, protocol and ABI, SDK revision, target, compiler, and build profile. Follow the [existing manifest](../../cve/CVE-2021-44228/http-request-filter/patch.toml). |
+| `patch.toml` | Patch title, registry package name, advisory, package SemVer, Eden compatibility, protocol and ABI, SDK revision, target, compiler, and build profile. Follow the [native-http-proof-v1 manifest](../../cve/CVE-2026-102265/http-request-filter/patch.toml) for HTTP/1. |
 | `deployment.json` | The applicable policy or native declaration, including route and software scope. Use placeholders for deployment-specific values. Label fixture settings. |
-| `api.md` | Prerequisites, parameterized API commands, effective-state readback, verification, revocation, and restore. Use [the Log4j API example](../../cve/CVE-2021-44228/http-request-filter/api.md) and [deployment prerequisites](../deployment.md). |
+| `api.md` | Prerequisites, parameterized API commands, effective-state readback, verification, revocation, and restore. Use [the HTTP/1 API example](../../cve/CVE-2026-102265/http-request-filter/api.md) and [deployment prerequisites](../deployment.md). |
 | `evidence/` | Published T3 reproduction results for the exact vulnerable artifact: canonical signed `reproduction-pack.json`, ML-DSA-65 signature, artifact pin, boundary corpus and decision vectors, pre/post captures, admission and decision receipts, run observations, and bindings. See [Published reproduction results](../epatch-standard.md#published-reproduction-results). |
-| `proof/` | Source-bound Lean readiness and decision proofs for the authored evaluator: `RequestReadiness.lean` binds `src/lib.rs` and the decision proof models refusal, continuation, readiness, and no-edit decisions. `scripts/check-lean-proofs.py` audits axiom dependencies and replays the proofs with the pinned Lean toolchain. |
+| `proof/` | Source-bound Lean readiness and decision proofs for the authored evaluator: `RequestReadiness.lean` binds `src/lib.rs` and the decision proof models refusal, continuation, readiness, and no-edit decisions. `scripts/check-lean-proofs.py` checks source bindings. Pass `--lean-bin` for axiom checks and replay with the pinned Lean toolchain. |
 
 For standalone Rust sources linked from a report, use `docs/case-studies/modules/CVE-YYYY-NNNN.rs`. List the file, case study, and source SHA-256 in the [module index](modules/README.md).
 
@@ -72,6 +102,9 @@ Open every case study with the practical consequences of exploitation and why th
 | Severity | <CVSS score and scoring source, when available> |
 | Test environment | <Synthetic fixture or affected product, exact build and configuration> |
 | Eden release and module version | <Release, SemVer and revision when applicable> |
+| Prepared source | <SDK archive digest, source digest, target and ABI> |
+| Evidence scope | <Historical, source checked, replayed or installed, with receipt links where available> |
+| Optional timing | <Function or request, host, case, repetitions, units and baseline, or unmeasured> |
 | Tested at | <UTC date or timestamp> |
 | First publicly published | <UTC timestamp from the verified publication record, once available> |
 

@@ -6,6 +6,18 @@ prepares unsigned HTTP/1 and HTTP/3 projects for the beta package format.
 The [publication ledger](docs/epatch-migration.csv) records the original
 migration separately. Check the Registry receipt for a published version.
 
+## Check a catalogue entry
+
+Run this from a full checkout with Python 3.11+ and Git.
+
+```sh
+python3 -B scripts/check-patches.py --advisory CVE-2026-102265
+```
+
+Omit `--advisory` for totals. The [offline report](docs/patch-readiness.md)
+separates source checks from release intake and points to the next step.
+Use `--base` before opening a pull request.
+
 ## Get started with Eden CLI 2.22.6
 
 To work on an existing advisory, open its **Patch inputs and recorded
@@ -41,6 +53,8 @@ for available publication paths and receipt checks.
 
 ## Compare patch generation across models
 
+Model evaluation is optional. The current round collects source results.
+See the [measurement and scoring guidance](docs/examples/criterion/README.md#model-comparisons).
 Start with the [Pi reference workflow](evals/PI.md). Run one model across
 36 scheduled attempts and submit its reproducible report. Pi version checks
 run automatically. Other harnesses have separate comparisons.
@@ -58,7 +72,7 @@ repeatable input selection and the evidence needed to claim a real effect.
 - [Contributor skill](skills/eden-cve-contributor/SKILL.md) — the layout,
   naming rules, checklist, and what CI enforces.
 - The [contributor check](CONTRIBUTING.md#run-the-public-check)
-  (`scripts/check-bundles.py`) runs in CI on every pull request.
+  (`scripts/check-patches.py`) runs in CI on every pull request.
 
 ## Skills
 
