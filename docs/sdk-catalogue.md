@@ -14,12 +14,41 @@ Preparation checks the entire index even when you request a single project.
 
 | Inputs | Preparation | Remaining decision |
 | --- | --- | --- |
-| 300 historical HTTP/1 filters | Verify the reviewed port and move the callback into the SDK host | Preserve the 287 pending and 13 blocked entries and their individual reasons in the [migration ledger](epatch-migration.csv) |
+| 300 historical HTTP/1 filters | Verify the reviewed port, derive the SDK callback and apply six source revisions | Preserve the 287 pending and 13 blocked entries and their individual reasons in the [migration ledger](epatch-migration.csv) |
 | Five later HTTP/1 filters | Retain each authored callback | Review each as a new entry |
-| Seven later HTTP/3 filters | Retain each complete-request HTTP/3 v1 adapter | Review the native producer and target independently |
+| Seven later HTTP/3 filters | Check compatibility and correct two incomplete-input declarations | All seven have explicit coverage holds. Each needs a target-specific fix and the matching producer before release. |
 
 Use the [offline check](patch-readiness.md) to see intake and the next step for
 an advisory before preparing a build.
+
+## Repair a guard
+
+Keep the historical source, ABI pins and proof files intact. For a new SDK
+revision, copy the prepared callback to the adapter's `epatch/guard.rs` and
+edit that file. Add the advisory to [sdk-revisions.json](../proof/sdk-revisions.json)
+with the previous prepared source SHA-256, the next patch version and the
+decision mask. The preparer first reconstructs the old candidate, checks that
+digest and then copies the replacement byte for byte. The source index binds
+the new digest. An override cannot add editing rights. An HTTP/3 callback
+which returns `NeedMore` must include that right in its mask.
+
+Review the new index and [refresh the layouts](#refresh-the-public-layouts).
+For example, the header edit for CVE-2025-29927 now uses the
+[revised callback](../cve/CVE-2025-29927/http-request-filter/epatch/guard.rs).
+The original evidence still describes the previous source. Rebuild and
+test the exact new bytes and obtain matching admission evidence.
+
+A `guard_hold` in `candidate.json` means **do not deploy**. You can build a
+held source to measure the gap. Each held advisory links to its scope and
+remaining work. A rejection on every input fails the preservation check.
+An HTTP/3 field limit cannot certify internal HTTP/2 connection behavior.
+
+Some historical examples deny a whole operation, including legitimate
+requests. Inspect the method and path before using one. A `deployment.json`
+with `status` set to `native_inputs_only` records the original source identity.
+It has no declarative policy. The HTTP structure parser supports `deny`,
+`header_absent`, `json_members_absent` and `media_type`. For native code,
+use the [Runtime package path](#complete-a-runtime-package).
 
 ## Build unsigned modules
 

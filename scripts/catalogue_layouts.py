@@ -5,6 +5,18 @@ from pathlib import Path
 
 from catalogue_evidence import evidence
 
+# These holds describe the current source independently of the earlier
+# migration ledger. Compatibility compilation is still useful for regressions.
+GUARD_HOLDS = {
+    "CVE-2026-0342": "A body marker cannot verify the identity provider's signature.",
+    "CVE-2026-130807": "Every request is refused. TLS shutdown needs a transport fix.",
+    "CVE-2026-136280": "Every request is refused. Connection cleanup requires lifecycle state.",
+    "CVE-2026-137827": "Authority bounds cannot establish concurrency safety in the HTTP/2 host lookup.",
+    "CVE-2026-137884": "Every request is refused. Mapping lifetime requires server state.",
+    "CVE-2026-138782": "A semantic method check cannot inspect the original HTTP/2 pseudo-headers.",
+    "CVE-2026-138785": "Every request is refused. Worker pool safety requires server state.",
+}
+
 START = "<!-- sdk-catalogue -->"
 END = "<!-- /sdk-catalogue -->"
 LINK = "[Patch inputs and recorded results](http-request-filter/README.md)"
@@ -76,7 +88,7 @@ def authoring(row, title, summary, http3):
     return ("\n".join(lines) + "\n").encode()
 
 
-def package_readme(name, *, historical):
+def package_readme(name, *, historical, revised=False):
     page = f"""# {name} package inputs
 
 Use [candidate.json](candidate.json) for the SDK and source digests and
@@ -95,6 +107,10 @@ python3 -B scripts/prepare-sdk-catalogue.py --advisory {name} \\
 The [release format](../../../../docs/epatch-standard.md) defines the separate
 Runtime package and signed proof bundle.
 """
+    if revised:
+        page += "\nThe current SDK source is [guard.rs](guard.rs). Review it separately from the original source.\n"
+    if name in GUARD_HOLDS:
+        page += f"\n**Do not deploy.** {GUARD_HOLDS[name]} See [guard limits](guard.md).\n"
     if historical:
         page += """
 ## Historical Proof V1 rebuild
@@ -145,6 +161,15 @@ def adapter_page(adapter, row, title, http3):
     ]
     if http3:
         lines.append("- The SDK build checks compatibility only. A release needs the closed HTTP/3 producer.")
+    if (adapter / "epatch/guard.rs").exists():
+        read(adapter / "epatch/guard.md")
+        lines.append("- [Current SDK source](epatch/guard.rs) supersedes the earlier candidate. "
+                     "Collect fresh evidence for these bytes.")
+        if advisory not in GUARD_HOLDS:
+            lines.append("- [Request scope and limits](epatch/guard.md)")
+    if advisory in GUARD_HOLDS:
+        read(adapter / "epatch/guard.md")
+        lines.append(f"- **Do not deploy.** {GUARD_HOLDS[advisory]} See [guard limits](epatch/guard.md).")
     if row["migration"] == "blocked":
         lines.append(f"- Look up `{advisory}` in the [migration ledger](../../../docs/epatch-migration.csv).")
     lines += ["", "### Proofs and measurements", "", *evidence(adapter, row), END]
@@ -161,7 +186,8 @@ def layouts(root: Path, records, candidate_bytes, http3_profile, *, write=False)
             title = tomllib.loads(read(adapter / "patch.toml"))["patch"]["title"]
             http3 = row["profile"] == http3_profile
             expected = {
-                "epatch/README.md": package_readme(name, historical=row["migration"] != "unlisted"),
+                "epatch/README.md": package_readme(name, historical=row["migration"] != "unlisted",
+                                                   revised=(adapter / "epatch/guard.rs").exists()),
                 "epatch/candidate.json": candidate_bytes(row),
                 "epatch/epatch.toml.in": authoring(row, title, summary, http3),
                 "README.md": adapter_page(adapter, row, title, http3),

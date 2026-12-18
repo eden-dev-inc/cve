@@ -17,7 +17,7 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
-from catalogue_layouts import layouts
+from catalogue_layouts import GUARD_HOLDS, layouts
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "proof/sdk-catalogue.csv"
@@ -41,7 +41,7 @@ def digest(data):
 
 def read_file(path):
     require(path.is_file() and not path.is_symlink() and path.resolve() == path,
-            f"expected a regular file at {path.relative_to(ROOT)}")
+            f"expected a regular file at {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name}")
     return path.read_bytes()
 
 
@@ -115,7 +115,29 @@ def candidate_version(semver, *, historical):
     return f"{prefix}.{int(number) + 1}"
 
 
-def candidate(adapter, pin, status):
+def revised_guard(adapter, source, mask, version, profile, revision):
+    """Anchor a replacement to the exact derived SDK source it supersedes."""
+    path = adapter / "epatch/guard.rs"
+    if revision is None:
+        require(not (path.exists() or path.is_symlink()), "unregistered SDK guard")
+        return source, mask, version
+    require(isinstance(revision, dict) and set(revision) == {
+        "supersedes_sha256", "version", "required_capabilities"
+    }, "invalid SDK revision fields")
+    require(revision["supersedes_sha256"] == digest(source), "wrong superseded SDK source")
+    require(revision["version"] == candidate_version(version, historical=False),
+            "expected the next SDK candidate version")
+    # A semantic HTTP/3 adapter can add the missing incomplete-input
+    # declaration. A revision never grants new edit rights.
+    revised_mask = revision["required_capabilities"]
+    allowed = {mask, mask | 8} if profile == HTTP3 else {mask}
+    require(type(revised_mask) is int and revised_mask in allowed, "invalid capability change")
+    revised = read_file(path)
+    require(revised != source, "unchanged SDK revision")
+    return revised, revised_mask, revision["version"]
+
+
+def candidate(adapter, pin, status, revision=None):
     """Bind a build to the actual protocol and reviewed source, independent of release history."""
     advisory = adapter.parent.name
     metadata = tomllib.loads(read_file(adapter / "patch.toml").decode())
@@ -143,7 +165,13 @@ def candidate(adapter, pin, status):
         mask = eden["required-capabilities"]
         require(eden["entry-point"] == SYMBOLS[profile], "protocol and export disagree")
 
-    require(mask in (3, 11, 15), "unrecognized capability declaration")
+    require(type(mask) is int and mask in (3, 11, 15), "unrecognized capability declaration")
+    # Reproduce the original SDK port before consulting any replacement.
+    # Revised guards are already SDK sources. Never rewrite their bytes.
+    if pin is not None or advisory == "CVE-2026-0342":
+        source = local_comparisons(source)
+    version = candidate_version(patch["semver"], historical=pin is not None)
+    source, mask, version = revised_guard(adapter, source, mask, version, profile, revision)
     decisions = "CONTINUE | REFUSE" + (" | NEED_MORE" if mask & 8 else "") + (" | EDIT" if mask & 4 else "")
     for decl in ("STATE_BYTES: u32 = 0", "REQUIRED_INPUTS: u64 = 0", f"DECISIONS: u64 = {decisions}"):
         require(f"pub const {decl};".encode() in source, "callback requirements differ from manifest")
@@ -154,12 +182,8 @@ def candidate(adapter, pin, status):
         require(source.count(b'pub extern "C" fn eden_http3_remediation_v1()') == 1
                 and b"native_http3_v1::" in source and b"capabilities: DECISIONS," in source,
                 "expected the HTTP/3 semantic adapter")
-    # Apply catalogue-specific lowering only to the reviewed legacy inputs and
-    # the one native adapter that uses the same window comparison.
-    if pin is not None or advisory == "CVE-2026-0342":
-        source = local_comparisons(source)
     row = dict(advisory=advisory, module=patch["module"],
-               candidate_version=candidate_version(patch["semver"], historical=pin is not None),
+               candidate_version=version,
                migration=status, schema_version=1, profile=profile, abi_version=1,
                entrypoint=SYMBOLS[profile], required_capabilities=mask,
                original_sha256=digest(original), source_sha256=digest(source))
@@ -168,12 +192,15 @@ def candidate(adapter, pin, status):
 
 def unique_fields(pairs):
     fields = dict(pairs)
-    require(len(fields) == len(pairs), "duplicate ABI input key")
+    require(len(fields) == len(pairs), "duplicate input key")
     return fields
 
 
 def catalogue():
     pins = json.loads(read_file(ROOT / "proof/abi-candidates.json"), object_pairs_hook=unique_fields)
+    revisions = json.loads(read_file(ROOT / "proof/sdk-revisions.json"), object_pairs_hook=unique_fields)
+    require(isinstance(revisions, dict) and all(isinstance(r, dict) for r in revisions.values()),
+            "invalid SDK revision index")
     ledger = list(csv.DictReader(io.StringIO(read_file(ROOT / "docs/epatch-migration.csv").decode())))
     statuses = {r["advisory"]: r["qualification_status"] for r in ledger}
     require(len(ledger) == len(statuses) and pins.keys() == statuses.keys(),
@@ -188,10 +215,12 @@ def catalogue():
             require(ADVISORY.fullmatch(advisory) and not folder.is_symlink(), "unexpected catalogue directory")
             adapter = folder / "http-request-filter"
             require(list(folder.glob("*-filter")) == [adapter], "missing or unknown adapter")
-            records[advisory] = candidate(adapter, pins.get(advisory), statuses.get(advisory, "unlisted"))
+            records[advisory] = candidate(adapter, pins.get(advisory), statuses.get(advisory, "unlisted"),
+                                          revisions.get(advisory))
         except (OSError, ValueError, KeyError, TypeError) as exc:
             errors.append(f"{advisory}: {exc}")
-    errors.extend(f"{name}: missing directory" for name in sorted(pins.keys() - records.keys())
+    expected = pins.keys() | revisions.keys() | GUARD_HOLDS.keys()
+    errors.extend(f"{name}: missing directory" for name in sorted(expected - records.keys())
                   if not (ROOT / "cve" / name).is_dir())
     require(not errors, "\n".join(errors))
     require(bool(records), "empty catalogue")
@@ -233,11 +262,14 @@ def candidate_bytes(row):
     """Serialize the unsigned build plan shared by the advisory and SDK project."""
     plan = dict(row, sdk_archive_sha256=SDK_ARCHIVE, sdk_manifest_sha256=SDK_MANIFEST,
                 stage="request", required_inputs=0, state_bytes=0, signed=False)
+    if row["advisory"] in GUARD_HOLDS:
+        plan["guard_hold"] = GUARD_HOLDS[row["advisory"]]
     return (json.dumps(plan, indent=2, sort_keys=True) + "\n").encode()
 
 
 def materialize(root, row, source, files):
     """Write a build project. Publisher and package authority remain outside this tree."""
+    require(digest(source) == row["source_sha256"], "materialized SDK source digest mismatch")
     project = root / row["advisory"]
     (project / "src").mkdir(parents=True)
     (project / "patches").mkdir()
@@ -246,8 +278,10 @@ def materialize(root, row, source, files):
     template = read_file(advisory / "http-request-filter/epatch/epatch.toml.in")
     (project / "epatch.toml.in").write_bytes(template)
     metadata = tomllib.loads(template.decode())
+    hold = GUARD_HOLDS.get(row["advisory"])
     (project / "README.md").write_text(
-        f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n",
+        f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n"
+        + (f"\n**Offline compatibility only. Do not deploy.** {hold}\n" if hold else ""),
         encoding="utf-8",
     )
     for filename, data in files.items():
@@ -385,6 +419,9 @@ def main():
         output.mkdir(mode=0o700)
         for row, source in records.values():
             materialize(output, row, source, files)
+        held = records.keys() & GUARD_HOLDS.keys()
+        if held:
+            print(f"Offline checks only. Do not deploy these guards: {', '.join(sorted(held))}.")
         if args.compile:
             compile_all(output, records, json.loads(files["release.json"]))
         print(f"Prepared {len(records)} unsigned projects. No release was registered.")

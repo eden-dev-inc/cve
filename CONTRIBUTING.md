@@ -38,6 +38,12 @@ pages, `epatch/candidate.json` and `epatch/epatch.toml.in` with their sources.
 Keep release-only metadata, compiled artifacts and signing material out of Git.
 The [bundle standard](docs/epatch-standard.md) explains the later handoff.
 
+When repairing an existing guard, preserve the sources used by older proofs.
+Follow the [SDK revision guide](docs/sdk-catalogue.md#repair-a-guard).
+Include an ordinary request that must pass, a scoped policy boundary and an
+incomplete input. For edits, check the exact resulting bytes and the rejected
+edit path. Record unsupported cases explicitly before requesting publication.
+
 ## Check the license boundary
 
 Use [Apache-2.0](LICENSE) for catalogue tooling, documentation and the .epatch

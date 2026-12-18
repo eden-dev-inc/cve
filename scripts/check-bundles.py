@@ -72,6 +72,28 @@ def changed_cves(base):
     return cves, added
 
 
+def check_deployment(deployment):
+    """A native callback cannot be loaded by an HTTP structure rule."""
+    tier = deployment.get("tier1")
+    if tier is None:
+        if (deployment.get("status") != "native_inputs_only" or "tier1" in deployment
+                or "tier2" in deployment):
+            yield "missing example policy or explicit native_inputs_only status"
+        return
+    if "status" in deployment:
+        yield "a native input record cannot also specify a deployment"
+    if tier["profile"] == "http-structure-v1":
+        rules = tier["policy"]["rules"]
+        if not isinstance(rules, list) or not rules:
+            yield "expected HTTP structure rules"
+            return
+        for rule in rules:
+            if rule["require"]["kind"] not in {"deny", "header_absent", "json_members_absent", "media_type"}:
+                yield "unsupported HTTP structure requirement"
+    elif tier["profile"] != "http-header-presence-v1":
+        yield "unknown example HTTP policy"
+
+
 def check_adapter(adapter, cve, reservations):
     for name in REQUIRED_FILES:
         if not (adapter / name).is_file():
@@ -81,6 +103,7 @@ def check_adapter(adapter, cve, reservations):
         cargo = tomllib.loads((adapter / "Cargo.toml").read_text())
         patch = tomllib.loads((adapter / "patch.toml").read_text())["patch"]
         deployment = json.loads((adapter / "deployment.json").read_text())
+        yield from check_deployment(deployment)
         module, title, version = patch["module"], patch["title"], patch["semver"]
         slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         if not slug or module != slug:
