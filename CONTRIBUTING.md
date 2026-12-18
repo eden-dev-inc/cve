@@ -38,6 +38,18 @@ pages, `epatch/candidate.json` and `epatch/epatch.toml.in` with their sources.
 Keep release-only metadata, compiled artifacts and signing material out of Git.
 The [bundle standard](docs/epatch-standard.md) explains the later handoff.
 
+## Check the license boundary
+
+Use [Apache-2.0](LICENSE) for catalogue tooling, documentation and the .epatch
+standard. Eden-authored CVE patch code uses [MIT](PATCH-LICENSE). When you
+contribute code, identify its origin and confirm you can distribute it under
+the applicable terms. Preserve existing licenses and notices for SDK files,
+dependencies, examples and third-party material. Flag any uncertainty in your
+pull request before packaging.
+
+Follow the [packaging checklist](docs/epatch-standard.md#packaging-notices)
+for new releases. Leave historical release bytes and their terms intact.
+
 ## Run the public check
 
 From a full checkout, use Python 3.11+ and Git. Choose your PR target

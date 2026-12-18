@@ -74,6 +74,17 @@ repeatable input selection and the evidence needed to claim a real effect.
 - The [contributor check](CONTRIBUTING.md#run-the-public-check)
   (`scripts/check-patches.py`) runs in CI on every pull request.
 
+## Licenses
+
+The catalogue tools, documentation and [.epatch standard](docs/epatch-standard.md)
+use [Apache-2.0](LICENSE). Eden-authored CVE patch code uses [MIT](PATCH-LICENSE),
+including copies of that code in generated patch projects.
+
+Keep the SDK, dependency and third-party licenses and notices with their files.
+For a previously published release, use the terms distributed with that release.
+See [packaging notices](docs/epatch-standard.md#packaging-notices) for the
+source and Runtime requirements.
+
 ## Skills
 
 - [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) — the

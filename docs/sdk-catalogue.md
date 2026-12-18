@@ -112,6 +112,9 @@ public templates.
   `1.93`. Their `remediation.policy.sha256` binds the ELF. Never label the
   nightly SDK compatibility build as that producer.
 
+Check the [source and Runtime notices](epatch-standard.md#packaging-notices)
+before signing. Preserve the SDK's license when preparing the source archive.
+
 In a private release workspace, put the additional metadata in a reviewed
 TOML fragment. Use root keys and dotted keys such as
 `compatibility.native_manifest.sha256` before any new table headers. Omit
