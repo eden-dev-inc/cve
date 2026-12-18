@@ -5,6 +5,7 @@ import csv
 import json
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -94,6 +95,48 @@ class CatalogueTests(unittest.TestCase):
                     self.assertIn("#" + (package / "guard.md").read_text().splitlines()[0], notes)
                     self.assertNotIn("](guard.rs)", notes)
                     self.assertNotIn("](../src/lib.rs)", notes)
+
+    @unittest.skipUnless(shutil.which("cargo"), "offline workspace resolution needs Cargo")
+    def test_cargo_resolves_the_sdk_as_a_dependency_outside_the_workspace(self):
+        # The SDK and its example are both workspace roots in the pinned archive.
+        files = {
+            "examples/authored-http1/Cargo.toml": b"""[package]
+name = "eden-authored-http1-example"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
+""",
+            "Cargo.toml": b'[package]\nname = "eden-epatch-sdk"\nversion = "1.0.0"\n[workspace]\n',
+            "src/lib.rs": b"",
+            "rust-toolchain.toml": b"[toolchain]\n",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            for name in ("CVE-2026-102265", "CVE-2026-0342"):
+                with self.subTest(advisory=name):
+                    row, source = self.records[name]
+                    project = PREPARE["materialize"](Path(temp).resolve(), row, source, files)
+                    result = subprocess.run(
+                        ["cargo", "metadata", "--offline", "--format-version", "1",
+                         "--manifest-path", project / "Cargo.toml"],
+                        cwd=temp, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    metadata = json.loads(result.stdout)
+                    packages = {pkg["name"]: pkg for pkg in metadata["packages"]}
+                    patch = packages[row["module"]]
+                    sdk = packages["eden-epatch-sdk"]
+                    self.assertEqual(metadata["workspace_members"], [patch["id"]])
+                    self.assertEqual(patch["dependencies"][0]["rename"], "eden_gateway_remediation")
+                    self.assertEqual(patch["version"], row["candidate_version"])
+                    self.assertEqual(patch["license"], "MIT")
+                    self.assertEqual(sdk["manifest_path"], str(project / "sdk/Cargo.toml"))
+                    self.assertEqual((project / "sdk/Cargo.toml").read_bytes(), files["Cargo.toml"])
 
     def test_revised_guard_bytes_and_rights_are_pinned(self):
         revisions = json.loads((ROOT / "proof/sdk-revisions.json").read_text())

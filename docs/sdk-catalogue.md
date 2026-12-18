@@ -123,6 +123,31 @@ build. Its Registry profile is http3-native-incremental-v1. The editor-facing
 protocol name is native-http3-semantic-v1. Never feed this module to the
 HTTP/1 compiler or use the compatibility build as production provenance.
 
+### Check the Cargo workspace offline
+
+Use the pinned toolchain to inspect the dependency graph and type-check the
+library for either HTTP/1 or HTTP/3. This example uses the project above.
+
+```sh
+(
+  set -e
+  cd "$work/single/CVE-2025-24813"
+  cargo metadata --offline --format-version 1
+  cargo check --offline --release --lib
+)
+```
+
+The MIT-licensed patch is the only workspace member. Cargo resolves
+`eden_gateway_remediation` from the bundled `eden-epatch-sdk` in `sdk/`.
+That directory keeps its own workspace and Apache-2.0 license. The outer
+workspace excludes it to avoid treating both manifests as roots.
+
+Cargo writes a local `Cargo.lock` and build cache. These checks do not
+produce `patches/patch.bin`. For unsigned executable checks, use `--compile`
+above. The measured release producer must still supply the
+[Runtime inputs](#complete-a-runtime-package) for the exact executable.
+All guard holds remain in effect.
+
 ## Read an advisory
 
 Open the advisory's README in the [catalogue](../cve/README.md) and follow
