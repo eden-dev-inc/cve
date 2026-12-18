@@ -230,9 +230,16 @@ python3 -B scripts/check-patches.py --base "$(git merge-base HEAD origin/main)"
 
 ## Review and handoff
 
-The generated `candidate.json` records SDK inputs for beta package schema 1.
-The SDK's native manifest version 3 and ABI revision 1 are independent of
-the package schema. Original fixtures remain pinned to 1.0.0. Their initial
+The generated `candidate.json` records SDK inputs. The [template generator](../scripts/catalogue_layouts.py)
+selects the native manifest for each profile. These fields describe different
+interfaces. Preserve all three values when packaging a candidate.
+
+| Profile | Beta package schema | Native manifest | ABI revision |
+| --- | --- | --- | --- |
+| HTTP/1 (`native-http-proof-v1`) | 1 | 3 | 1 |
+| HTTP/3 (`http3-native-incremental-v1`) | 1 | 1 | 1 |
+
+Original fixtures remain pinned to 1.0.0. Their initial
 SDK candidates propose 1.0.1. The eight [reviewed replacements](../proof/sdk-revisions.json)
 propose 1.0.2. Check the proposed version against the live Registry
 before releasing.
