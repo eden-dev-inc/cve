@@ -29,6 +29,11 @@ for the folder and a unique descriptive patch title for the package. Keep the
 title free of project branding and release numbers. Carry the release separately
 in the registry's SemVer field and the bundle metadata.
 
+Include a [repeatable verification record](docs/tier-3-verification-record.md)
+for each Tier 3 release. The [PyJWT example](docs/verify-pyjwt.md) shows how
+to distinguish a signed lab comparison from an installed Sphinx result.
+Keep incomplete work in a draft until Sphinx can install the release.
+
 ## Keep the package inputs current
 
 Start the advisory README with its title, a concise plain-text summary and
