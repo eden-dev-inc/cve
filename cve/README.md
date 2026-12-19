@@ -55,7 +55,7 @@ for verified releases. An entry here alone makes no claim of availability.
 | [CVE-2026-137884](CVE-2026-137884/README.md) | `1.0.0` | Recorded fixture comparison |
 | [CVE-2026-138782](CVE-2026-138782/README.md) | `1.0.0` | Recorded fixture comparison |
 | [CVE-2026-138785](CVE-2026-138785/README.md) | `1.0.0` | Recorded fixture comparison |
-| [CVE-2026-142748](CVE-2026-142748/README.md) | `1.0.0` | Lab comparison recorded |
+| [CVE-2026-142748](CVE-2026-142748/README.md) | `1.0.0` | Original comparison disputed · SDK 1.0.2 tested offline |
 | [CVE-2026-5765](CVE-2026-5765/README.md) | `1.0.0` | Lab comparison recorded |
 | [CVE-2026-41084](CVE-2026-41084/README.md) | `1.0.0` | Lab comparison recorded |
 | [CVE-2026-42252](CVE-2026-42252/README.md) | `1.0.0` | Lab comparison recorded |

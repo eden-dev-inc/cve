@@ -34,6 +34,11 @@
     "supersedes_sha256": "7651c8aee816638ad20fcf92cc53eb4d74188ea80717cc3551a2438d46ab10b2",
     "version": "1.0.2"
   },
+  "CVE-2026-142748": {
+    "required_capabilities": 11,
+    "supersedes_sha256": "241bfb4bde8559b0ef151d9b84635aa6ce4e1f493aa5e81b37a5c9905d119ab5",
+    "version": "1.0.2"
+  },
   "CVE-2026-76504": {
     "required_capabilities": 11,
     "supersedes_sha256": "6b8568c30a84866ed726d7cc088ea30e84cd24493e30b01e9042bc724a3de635",

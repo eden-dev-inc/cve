@@ -205,6 +205,16 @@ advisory source digest and audits each theorem's axiom report.
 inventoried advisories and replays them with the same pinned Lean toolchain
 (`--lean-bin` for all proofs or `--advisory <CVE>` for one advisory).
 
+## Revised SDK models
+
+A versioned callback can have its own decision model in `epatch/GuardDecision.lean`.
+For [CVE-2026-142748](../cve/CVE-2026-142748/http-request-filter/epatch/GuardDecision.lean),
+the checker pins the reviewed theorem text and checks its declared source hash
+against `guard.rs` and the versioned candidate. This is separate from the 304
+original source bindings. The replay checks the ordering of classified tokens
+and the handling of fullwidth punctuation. Token observations are assumptions.
+The [SDK controls](sdk-controls.rs) exercise the compiled byte scanner separately.
+
 ## Replay
 
 From the repository root, pass the directory containing `lean` and

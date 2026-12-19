@@ -15,7 +15,7 @@ Preparation checks the entire index even when you request a single project.
 | Inputs | Preparation | Remaining decision |
 | --- | --- | --- |
 | 300 historical HTTP/1 filters | Verify the reviewed port, derive the SDK callback and apply six source revisions | Preserve the 287 pending and 13 blocked entries and their individual reasons in the [migration ledger](epatch-migration.csv) |
-| Five later HTTP/1 filters | Retain each authored callback | Review each as a new entry |
+| Five later HTTP/1 filters | Retain the originals and apply the [NemesIIS revision](../cve/CVE-2026-142748/http-request-filter/README.md) | Review each as a new entry |
 | Seven later HTTP/3 filters | Check compatibility and correct two incomplete-input declarations | All seven have explicit coverage holds. Each needs a target-specific fix and the matching producer before release. |
 
 Use the [offline check](patch-readiness.md) to see intake and the next step for
@@ -265,7 +265,7 @@ interfaces. Preserve all three values when packaging a candidate.
 | HTTP/3 (`http3-native-incremental-v1`) | 1 | 1 | 1 |
 
 Original fixtures remain pinned to 1.0.0. Their initial
-SDK candidates propose 1.0.1. The eight [reviewed replacements](../proof/sdk-revisions.json)
+SDK candidates propose 1.0.1. The nine [source revisions](../proof/sdk-revisions.json)
 propose 1.0.2. Check the proposed version against the live Registry
 before releasing.
 
