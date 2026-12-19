@@ -1185,6 +1185,58 @@ def authored_source_proofs(write, proofs, counts):
             raise ValueError(f"{advisory}: {error}") from error
 
 
+# A revision has its own callback and theorem body. Keep the original
+# source proofs and their historical counts independent of this evidence.
+SDK_DECISIONS = {
+    "CVE-2026-142748": (
+        "1.0.2", "NemesIisRevision",
+        "0ad4d608799f7afb80dc76df62230c6826391566812781626a6277e33cb47c25",
+        {
+            "requestReadiness": "",
+            "fullwidthExact": "[propext]",
+            "scanExact": "[propext, Quot.sound]",
+            "refusalExact": "[propext, Quot.sound]",
+            "noSeparator": "[propext]",
+        },
+    ),
+}
+
+
+def sdk_decision_body(advisory):
+    """Bind the reviewed Lean model to the exact staged SDK callback."""
+    version, _, model_sha, _ = SDK_DECISIONS[advisory]
+    directory = ROOT / "cve" / advisory / "http-request-filter/epatch"
+
+    def read(name):
+        path = directory / name
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"{advisory}: expected regular {name}")
+        return path.read_bytes()
+
+    model = read("GuardDecision.lean")
+    if sha256(model).hexdigest() != model_sha or not model.startswith(IMPORT.encode()):
+        raise ValueError(f"{advisory}: SDK decision proof differs from reviewed model")
+    candidate = json.loads(read("candidate.json"))
+    digest = sha256(read("guard.rs")).hexdigest()
+    binding = f'def source : Source := ⟨"{digest}", true⟩'
+    body = model.decode("utf-8")[len(IMPORT):]
+    if (not isinstance(candidate, dict) or candidate.get("advisory") != advisory
+            or candidate.get("candidate_version") != version or candidate.get("source_sha256") != digest
+            or body.splitlines().count(binding) != 1):
+        raise ValueError(f"{advisory}: stale SDK source or version binding")
+    return body
+
+
+def check_sdk_decisions():
+    """Every published SDK model must have a reviewed binding and replay entry."""
+    for advisory in SDK_DECISIONS:
+        sdk_decision_body(advisory)
+    for model in (ROOT / "cve").glob("*/http-request-filter/epatch/GuardDecision.lean"):
+        advisory = model.parents[2].name
+        if advisory not in SDK_DECISIONS:
+            raise ValueError(f"{advisory}: unregistered SDK decision proof")
+
+
 def source_proofs(write):
     """Bind each theorem's source identity and gate to its inventoried Rust blob."""
     inventory = json.loads(subprocess.check_output(
@@ -1295,6 +1347,7 @@ def source_proofs(write):
         except (ValueError, OSError) as error:
             raise ValueError(f"{advisory}: {error}") from error
     authored_source_proofs(write, proofs, counts)
+    check_sdk_decisions()
     for model, (sources, _, _, label) in DECISION_MODELS.items():
         if len(decisions[model]) != len(sources):
             raise ValueError(f"reviewed {label} policy is missing from the inventory")
@@ -1310,6 +1363,8 @@ def audit_reports(proofs, decisions):
     dependencies = dict.fromkeys((name for _, name in proofs), no_axioms)
     dependencies.update(dict.fromkeys((f"EdenTomcatGuard.{name}" for name in TOMCAT_THEOREMS), no_axioms))
     dependencies.update(AUTHORED_THEOREM_AXIOMS)
+    for _, namespace, _, theorems in SDK_DECISIONS.values():
+        dependencies.update({f"{namespace}.{name}": deps for name, deps in theorems.items()})
     dependencies.update({
         f"{HEADER_DELETION}.fieldWidthPositive": quotient,
         f"{HEADER_DELETION}.planExact": extensionality,
@@ -1499,7 +1554,7 @@ def replay_sources(proofs, decisions, advisory):
         namespace = advisory.replace("-", "_")
         readiness_name = f"{namespace}.requestReadiness"
         proofs = [(body, name) for body, name in proofs if name == readiness_name]
-        if not proofs:
+        if not proofs and advisory not in SDK_DECISIONS:
             raise ValueError(f"advisory is outside the checked inventory: {advisory}")
         decisions = {
             model: [(body, name) for body, name in group if name == namespace]
@@ -1511,6 +1566,10 @@ def replay_sources(proofs, decisions, advisory):
     inputs = {}
     namespaces = set()
     bodies = []
+    for identifier, (_, namespace, _, _) in SDK_DECISIONS.items():
+        if advisory is None or advisory == identifier:
+            namespaces.add(namespace)
+            bodies.append(sdk_decision_body(identifier))
     for identifier, (stem, model, namespace) in dedicated.items():
         path = ROOT / "cve" / identifier / "http-request-filter/proof" / f"{stem}.lean"
         source = path.read_text(encoding="utf-8")
@@ -1627,6 +1686,7 @@ def main():
             print(f"Checked {len(group)} {label} decision proof bindings.")
         print(f"Checked decision or effect proof coverage for all {len(proofs)} catalogue advisories.")
         print("Checked source and Proof V1 ABI pins for all 300 inventoried advisories plus authored registrations.")
+        print(f"Checked {len(SDK_DECISIONS)} separate SDK revision proof binding(s).")
         if args.lean_bin is not None:
             replay(args.lean_bin.resolve(), proofs, decisions, args.advisory, args.proof_sources)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:

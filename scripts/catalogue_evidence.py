@@ -88,8 +88,14 @@ def evidence(adapter: Path, row: dict) -> list[str]:
     lines = ["These records describe earlier work. They do not qualify or benchmark this candidate.", ""]
     sources = [f"[{p.stem}](proof/{p.name})" for p in sorted((adapter / "proof").glob("*.lean"))
                if p.is_file() and re.fullmatch(r"[A-Za-z0-9_]+", p.stem)]
-    lines.append("- Lean sources include " + " and ".join(sources) + "." if sources
-                 else "- This adapter has no local Lean proof sources.")
+    model = adapter / "epatch/GuardDecision.lean"
+    if model.is_file():
+        lines[:0] = ["[SDK decision model](epatch/GuardDecision.lean) for the current guard. "
+                     "Replay it separately from native admission.", ""]
+    if sources:
+        lines.append("- Lean sources include " + " and ".join(sources) + ".")
+    elif not model.is_file():
+        lines.append("- This adapter has no local Lean proof sources.")
     if study:
         lines.append(f"- The [case study]({study_path}) describes the original test scope and limits.")
     else:

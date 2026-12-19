@@ -235,6 +235,35 @@ fn svg_controls(api: &h1::Api) {
     run("<!DOCTYPE svg><svg/>", Refuse);
 }
 
+/// Exercise punctuation classes on inert labels. These controls use the
+/// compiled callback only, with no origin, interpreter or network.
+fn punctuation_controls(api: &h1::Api) {
+    let label = |path: &str, expected| check_http1(api, "GET", path, &[], b"", expected);
+    for (comma, digit, close) in [
+        (",", "4", ")"),
+        ("%2c", "%34", "%5d"),
+        ("\u{ff0c}", "4", "]"),
+        (",", "4", "\u{ff09}"),
+        (",", "\u{ff10}", ")"),
+        ("\u{ff0c}", "\u{ff19}", "\u{ff09}"),
+    ] {
+        let path = format!("/labels/'blue{comma}row{digit}{close}");
+        label(&path, Pass);
+        label(&format!("{path}next%0A"), Pass);
+        label(&format!("{path}%0A"), Refuse);
+    }
+    label("/labels/'blue,green%20room)%0A", Pass);
+    label("/labels/'blue\u{ff0c}green\u{ff09}%0A", Pass);
+    label("/labels/blue\u{ff0c}row4\u{ff09}%0A", Pass);
+    label("/labels/'blue%34\u{ff0c}green)%0A", Pass);
+    label("/labels/'blue\u{ff0c}row4\u{ff09}%0A", Wait);
+    label("/labels/'blue\u{ff0c}row4)note\u{ff09}%0A", Refuse);
+    label("/labels/'blue\u{ff0c}row4%", Pass);
+    label("/labels/'blue\u{ff0c}row4%u", Pass);
+    check_http1(api, "GET", "/labels/'blue", &[("x-label", ",row4)%0A")], b"", Pass);
+    check_http1(api, "POST", "/labels/'blue", &[], b",row4)%0A", Pass);
+}
+
 fn check_guard(api: &h1::Api, name: &str) {
     check_http1(api, "GET", "/health", &[], b"", Wait);
     check_http1(api, "GET", "/health", &[], b"", Pass);
@@ -252,6 +281,7 @@ fn check_guard(api: &h1::Api, name: &str) {
         "CVE-2025-29927" => edit_controls(api),
         "CVE-2026-124021" => binding_controls(api, "/api/v1/account", "x-cwp-key"),
         "CVE-2026-129015" => svg_controls(api),
+        "CVE-2026-142748" => punctuation_controls(api),
         "CVE-2026-76504" => binding_controls(api, "/api/devices/config", "x-cisco-session"),
         _ => panic!("no HTTP/1 regression cases for {name}"),
     }

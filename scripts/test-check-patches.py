@@ -8,6 +8,8 @@ import re
 import runpy
 import subprocess
 import sys
+from hashlib import sha256
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -26,6 +28,52 @@ def report(*args, expected=0):
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_sdk_decision_proof_is_bound_to_the_revision(self):
+        name = "CVE-2026-142748"
+        lean = CHECK["LEAN"]
+        self.assertNotIn(name, lean["AUTHORED_SOURCES"])
+        check = lean["sdk_decision_body"]
+        relative = Path("cve") / name / "http-request-filter/epatch"
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            project = root / relative
+            project.mkdir(parents=True)
+            for filename in ("guard.rs", "candidate.json", "GuardDecision.lean"):
+                (project / filename).write_bytes((ROOT / relative / filename).read_bytes())
+            manifest = project / "candidate.json"
+            original = json.loads(manifest.read_bytes())
+            with patch.dict(check.__globals__, ROOT=root):
+                self.assertIn("theorem refusalExact", check(name))
+                lean["check_sdk_decisions"]()
+                other = root / "cve/UNREVIEWED/http-request-filter/epatch/GuardDecision.lean"
+                other.parent.mkdir(parents=True)
+                other.write_bytes((project / other.name).read_bytes())
+                with self.assertRaisesRegex(ValueError, "unregistered SDK"):
+                    lean["check_sdk_decisions"]()
+                other.unlink()
+                manifest.write_text(json.dumps(original | {"candidate_version": "1.0.1"}))
+                with self.assertRaisesRegex(ValueError, "stale SDK"):
+                    check(name)
+                # Reindexing changed Rust does not update the proof's source identity.
+                guard = project / "guard.rs"
+                changed = guard.read_bytes() + b"\n"
+                guard.write_bytes(changed)
+                manifest.write_text(json.dumps(original | {"source_sha256": sha256(changed).hexdigest()}))
+                with self.assertRaisesRegex(ValueError, "stale SDK"):
+                    check(name)
+                guard.write_bytes((ROOT / relative / "guard.rs").read_bytes())
+                manifest.write_text(json.dumps(original))
+                model = project / "GuardDecision.lean"
+                model.write_bytes(model.read_bytes() + b"\n")
+                with self.assertRaisesRegex(ValueError, "differs from reviewed model"):
+                    check(name)
+                model.unlink()
+                with self.assertRaisesRegex(ValueError, "expected regular"):
+                    check(name)
+                model.symlink_to(ROOT / relative / model.name)
+                with self.assertRaisesRegex(ValueError, "expected regular"):
+                    check(name)
+
     def test_report_covers_the_sdk_without_moving_ledger_rows(self):
         ledger = ROOT / "docs/epatch-migration.csv"
         original = ledger.read_bytes()
