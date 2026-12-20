@@ -4,8 +4,8 @@
   "abi_version": 1,
   "files": {
     "CHANGELOG.md": {
-      "sha256": "7d8d88b80f5c8274251e901b9a25a05be1c55433b2f7bbd91de3fd5ff3f7aec4",
-      "size_bytes": 149
+      "sha256": "38f5f779ead09f565c3cd4972e09d0b0c800ff29a52e29c178c6cd86b50ef37e",
+      "size_bytes": 339
     },
     "Cargo.toml": {
       "sha256": "b3cebb3d8ed85b6db5d07a7805b53a9e81783cce5970073b2faa2a347eacd4eb",
@@ -16,12 +16,12 @@
       "size_bytes": 11358
     },
     "README.md": {
-      "sha256": "17e423f618e0abdd92aebcb8dc6ca2186837fd314802992cc7b201c13b9a8a52",
-      "size_bytes": 1217
+      "sha256": "5fba026841446006d3ff7511adffca46b6fa59f297f050edef5321d5289e6fd9",
+      "size_bytes": 1603
     },
     "build-pinned-sdk.sh": {
-      "sha256": "48bbedc560a43e8b376876b29753a36d5043bcf7dcdcf63e23e68e2632c37ff8",
-      "size_bytes": 1861
+      "sha256": "6c827c62a045bee4313cbf5296b8628f0373a5f8557f7dd91b4ce0ecd31f8dcf",
+      "size_bytes": 2034
     },
     "examples/authored-http1/Cargo.toml": {
       "sha256": "42d73dfa110fb0b1e5bd8baca1554891e97a4dd150aec28a4effea80d0d2c2bd",
