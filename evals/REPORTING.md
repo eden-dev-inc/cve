@@ -1,6 +1,8 @@
 # Reporting standard for Sphinx patch studies
 
-**Pi schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [Reference round](rounds/sphinx-002.json) · [Scoring](RUBRIC.md)
+**Pi report schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [0.13 round template](rounds/sphinx-013.json) · [Scoring](RUBRIC.md)
+
+For [Sphinx 0.13](SPHINX-013.md), the **round** uses schema 3. Record the SDK archive digest and the frozen Sphinx archive digest with the methods. Keep the CLI starter result, component versions, installed Tier 2 result and application effect separate. A version check or unsigned callback cannot establish protection.
 
 For official Pi submissions follow [the schema 2 data contract](PI.md#read-the-report). Record the observed Pi package name and exact version in your methods note. The runner checks them on every attempt. Use `python3 -IB bench.py read-report REPORT_DIR` to inspect either schema and check the files. Historical schema 1 results stay in their original comparisons.
 

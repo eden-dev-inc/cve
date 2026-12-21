@@ -37,12 +37,31 @@ jobs:
             -o "$RUNNER_TEMP/sdk.tar.gz"
           echo "c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c  $RUNNER_TEMP/sdk.tar.gz" | sha256sum -c -
           echo "EVAL_TEST_SDK=$RUNNER_TEMP/sdk.tar.gz" >> "$GITHUB_ENV"
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz \
+            -o "$RUNNER_TEMP/sdk-013.tar.gz"
+          echo "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb  $RUNNER_TEMP/sdk-013.tar.gz" | sha256sum -c -
+          echo "EVAL_013_SDK=$RUNNER_TEMP/sdk-013.tar.gz" >> "$GITHUB_ENV"
       - name: Check collection, isolation and independent review
         run: |
           node --test test_pi.mjs
           python3 -IB test_bench.py
           python3 -IB test_pi.py
           python3 -IB test_controls.py
+          python3 -IB test_sphinx.py
+      - name: Rehearse Sphinx 0.13 and restore one submitted trial without executing its source
+        run: |
+          study="$RUNNER_TEMP/study-013"
+          replay="$RUNNER_TEMP/replay-013"
+          python3 -IB bench.py pi --sdk "$EVAL_013_SDK" --model offline/fixture-b --out "$study"
+          python3 -IB bench.py pi-report --round rounds/sphinx-013.json --sdk "$EVAL_013_SDK" \
+            "$study" --out "$replay"
+          diff -r "$study/report" "$replay"
+          (cd "$replay" && sha256sum -c SHA256SUMS)
+          python3 -IB bench.py workspace --case CVE-2021-43798 --sdk "$EVAL_013_SDK" \
+            --study "$study" --trial 1 --out "$RUNNER_TEMP/workspace"
+          cmp "$study/attempts/CVE-2021-43798/1/src/lib.rs" "$RUNNER_TEMP/workspace/src/lib.rs"
+          cmp "$study/attempts/CVE-2021-43798/1/scope.md" "$RUNNER_TEMP/workspace/scope.md"
       - name: Run and reproduce the offline Pi study
         run: |
           round=rounds/sphinx-002.json
@@ -78,7 +97,19 @@ jobs:
           import os
           from pathlib import Path
           import controls
+          import preflight
           import software
-          cases = list(software.inputs()[1])
-          controls.collect(cases[int(os.environ["SHARD"])::3], Path(os.environ["RUNNER_TEMP"]) / "controls")
+          pin, cases, _ = software.inputs()
+          selected = list(cases)[int(os.environ["SHARD"])::3]
+          directory = Path(os.environ["RUNNER_TEMP"]) / "controls"
+          controls.collect(selected, directory)
+          for case in selected:
+              preflight.control(directory, case, pin, cases)
           PY
+      - name: Keep only the checked public component receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: component-receipts-${{ matrix.shard }}
+          path: ${{ runner.temp }}/controls/CVE-*.json
+          if-no-files-found: error
+          retention-days: 14

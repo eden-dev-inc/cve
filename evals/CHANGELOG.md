@@ -1,6 +1,10 @@
 # Sphinx patch evaluations
 
-## Unreleased · 0.1.0
+## Unreleased · 0.2.0
+
+[Sphinx 0.13](SPHINX-013.md) workspaces use the current SDK with `eden patch build` and `eden patch test`. Rehearse all 36 attempts for free, reproduce the report and recover one trial for isolated review. Organizers can preflight the CLI, image archive and 12 software controls together and freeze a separate round. Installed credit must match that exact archive. [EDEN-4773](https://linear.app/edendev/issue/EDEN-4773)
+
+## 0.1.0
 
 [Round sphinx-002](PI.md) adds study registration, spending and token limits, prior exposure disclosure, separate withheld cohorts, checksummed HTML and head-to-head comparisons by CVE. Isolated CI checks the installed component version for every case. [EDEN-4622](https://linear.app/edendev/issue/EDEN-4622) · [PR #15](https://github.com/eden-dev-inc/cve/pull/15)
 

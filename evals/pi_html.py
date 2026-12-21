@@ -61,6 +61,13 @@ def study(summary, rows):
              ("Median time (ms)", metrics["median_wall_ms"]), ("Total USD", money(metrics["total_usd"]))]
     body = f"""<p>{cell(plan["round"]["cohort"].title())} cohort · Pi {cell(summary['harness_version'])} · Node {cell(plan['runtime']['node'])} ·
 Prior exposure {cell(plan['exposure'])} · Study <code>{cell(plan['study_id'])}</code></p>"""
+    if "target" in plan["round"]:
+        target = plan["round"]["target"]
+        archive = plan["round"]["grading"]["image_archive_sha256"]
+        body += (f'<p>Sphinx {cell(target["version"])} · {cell(target["edition"])} · '
+                 f'{cell(target["platform"])} · {cell(target["workspace"])}<br>'
+                 f'Image archive <code>{cell(archive or "unassigned")}</code><br>'
+                 f'SDK <code>{cell(plan["sdk_sha256"])}</code></p>')
     if not ranked:
         body += "<p>Unranked. Generation outcomes alone cannot establish protection.</p>"
     body += "<h2>Measurements</h2>" + table(["Metric", "Measured", "p10", "Median", "p90"],

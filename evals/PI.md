@@ -4,12 +4,11 @@ One submission covers 12 cases × 3 repetitions. You can contribute a single mod
 
 ## Rehearse for free
 
-From `evals/`, use Python 3.11+, Node.js 22.19+ and npm on a POSIX host. The [round](rounds/sphinx-002.json) uses the project copy of [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0). A global Pi installation is unnecessary.
+From `evals/`, use Python 3.11+, Node.js 22.19+ and npm on a POSIX host. The [0.13 rehearsal](rounds/sphinx-013.json) uses the project copy of [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0). A global Pi installation is unnecessary.
 
 ```sh
 npm ci --ignore-scripts
-python3 -IB bench.py pi --round rounds/sphinx-002.json \
-  --model offline/fixture-b --out results/rehearsal
+python3 -IB bench.py pi --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
 ```
 
@@ -17,7 +16,7 @@ Expect 36 rows with `kind=dry_run`. The offline provider runs through the real P
 
 ## Collect one model
 
-1. Obtain the exact kit revision and frozen round from the organizer. Check the grading fields before paying for inference. The included round has null grading pins and supports source collection only. An organizer must freeze a **new round** with the independently measured compiler and evaluator SHA-256 values before collecting a rankable study. Use the [evaluation manifest requirements](SUBMISSION.md#behavioral-evidence).
+1. Obtain the exact kit revision and frozen round from the organizer. The public 0.13 rehearsal refuses paid providers. Before paying for inference, confirm the round digest and the CLI, evaluator and Sphinx image archive hashes with the organizer. See [freeze a round](SPHINX-013.md#freeze-a-round).
 2. Choose an immutable model snapshot recognized by the pinned SDK. Record its provider and exact revision. Treat moving aliases as ineligible. The organizer checks the snapshot against the researcher's methods. A provider may change what an ID resolves to.
 3. Configure only the intended provider through your usual private environment. The runner accepts `openai`, `anthropic` and `google`, forwarding only that provider's standard API key variable to the SDK process. Keep all credentials outside plans, files, commands and submissions.
 4. Set `ROUND` to the frozen round file and `MODEL` to the exact `provider/snapshot`. Prepare the price and exposure declarations below. Use a fresh results directory.
@@ -56,7 +55,7 @@ Before each attempt the runner reserves the full attempt estimate from the remai
 
 ### Common limits
 
-Round `sphinx-002` freezes 900 seconds, 40 model calls, 60 tool calls, a 65,536-token context per request, 262,144 cumulative input tokens including cache activity, and 16,384 cumulative output tokens per attempt. Pi requests thinking off and no cache retention. Some providers impose caching.
+The 0.13 round retains the limits of `sphinx-002`. Each attempt has 900 seconds, 40 model calls, 60 tool calls, a 65,536-token context per request, 262,144 cumulative input tokens including cache activity, and 16,384 cumulative output tokens. Pi requests thinking off and no cache retention. Some providers impose caching.
 
 The adapter checks model capacity and bounds the serialized request in UTF-8 bytes before sending, reserving space for output. This conservative check can stop a call before the model's actual tokenizer would. It limits each response to the remaining allowance and checks the provider payload for an explicit output limit. Native counters after each response and during reproduction enforce the token limits. A missing meter blocks further generation. Record any differences in provider settings or accounting.
 
@@ -104,10 +103,12 @@ The organizer verifies the methods, frozen model snapshot, evidence and independ
 - `attempts` maps every exact `attempt_sha256` to an object with four fields. Use `evidence` for the [build and observation object](SUBMISSION.md#behavioral-evidence), `installed` for the independently verified [installed review object](SUITE.md#independent-tier-2-review), `scores` for zero to two blinded four-dimension score objects and `build_failure_sha256` for an independently confirmed compilation failure. Use null for absent objects and digests. A failed generation uses three nulls and an empty scores list.
 - An exact behavioral match needs installed evidence to qualify. Verified candidate failures count against the model. Infrastructure interruptions or pending evidence keep the comparison open. A trusted verifier must authenticate receipts outside the kit. Never accept the submitter's own review or digest as independent authority.
 
-After independent review, set `INDEX` to the organizer's file and `DIGEST` to its independently obtained checksum. The command rechecks reproduction and review for each study before emitting the ranking.
+After independent review, set `INDEX` to the organizer's file and `DIGEST` to its independently obtained checksum. For 0.13, supply the same [operator inputs](SPHINX-013.md#freeze-a-round) to recheck the image and controls before reproducing and comparing the studies. The old schema 2 round only needs its own SDK and review arguments.
 
 ```sh
 python3 -IB bench.py pi-compare --round "$ROUND" \
+  --sdk "$SDK" --eden "$EDEN" --image "$IMAGE" --controls "$CONTROLS" \
+  --calibration "$CALIBRATION" --evaluator "$EVALUATOR" \
   --reviewed "$INDEX" --reviewed-sha256 "$DIGEST" \
   results/study-a results/study-b --out results/comparison
 ```

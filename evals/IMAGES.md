@@ -1,5 +1,7 @@
 # Real software in a Sphinx patch study
 
+The [0.13 organizer preflight](SPHINX-013.md#freeze-a-round) checks a separate Sphinx Full image archive plus the twelve control receipts below. Preparing these applications does not run Sphinx or generate installed evidence.
+
 The [twelve tasks](SUITE.md) all require a native Rust callback and independent Tier 2 review. This directory also supplies **real software controls** for measuring whether ordinary operations work with the patch installed. Four controls use published Linux amd64 image manifests. Eight use small build recipes around actual upstream components. The [manifest](images/manifest.json) records the immutable image references or hashes of the build inputs. Git stores the recipes, references and dependency locks. Researchers obtain third-party software from the upstream distributors.
 
 **What a control can prove.** A fixed or newer application can help establish compatibility. It may already prevent the problem without Sphinx. Where that happens, report the protective effect as unmeasured. The selected versions are study controls. None is certified here as an affected installation, a production recommendation or a reproduction of the CVE.
@@ -24,6 +26,8 @@ The [twelve tasks](SUITE.md) all require a native Rust callback and independent 
 These are evaluator inputs. Keep them outside the agent workspace. The default commands in the component recipes report metadata, inspect an installed file or print a version. Staging a plugin in the WordPress source tree does not activate it. Installing a framework does not create the study application. The hMailServer recipe extracts the vendor package without installing system services. Always confirm the component is in the application path before drawing conclusions.
 
 ## Prepare once and reuse
+
+For a successful same-repository [evaluation workflow](../.github/workflows/patch-evals.yml), download `component-receipts-0`, `component-receipts-1` and `component-receipts-2` from the **same** reviewed run within 14 days. Extract the three sets into one empty directory. Expect 24 JSON files, two per case. Pass that directory to `preflight --controls`. Each set records component identities and versions only. Preserve the run URL and digests with the study. An independent reviewer still needs to confirm the provenance and installed baseline.
 
 Work from `evals/` in a trusted checkout. Use Python 3.11 or later. The offline check validates all twelve mappings, the recipe bytes, the Node locks and the image reference format. It needs no Docker daemon or network.
 

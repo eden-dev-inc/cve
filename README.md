@@ -6,6 +6,9 @@ prepares unsigned HTTP/1 and HTTP/3 projects for the beta package format.
 The [publication ledger](docs/epatch-migration.csv) records the original
 migration separately. Check the Registry receipt for a published version.
 
+To compare model-generated patches, [run the Sphinx 0.13 evaluation](evals/README.md).
+You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.
+
 ## Check a catalogue entry
 
 Run this from a full checkout with Python 3.11+ and Git.

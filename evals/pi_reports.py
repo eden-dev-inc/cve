@@ -120,6 +120,26 @@ def read_report(folder):
     rows = [json.loads(line, object_pairs_hook=b.unique) for line in data.splitlines()]
     b.require(rows and all(r["schema"] == schema and r["plan_sha256"] == header["plan_sha256"]
                            for r in rows), "inconsistent trial reports")
+    if schema == 2 and isinstance(header["plan"].get("round"), dict) and header["plan"]["round"].get("schema") == 3:
+        plan = header["plan"]
+        expected = {(case, n) for case in plan["round"]["cases"] for n in (1, 2, 3)}
+        b.require(len(rows) == len(expected) == 36 and b.digest(b.encode(plan)) == header["plan_sha256"]
+                  and plan["round_sha256"] == header["round_sha256"]
+                  and {(r["case"], b.scalar(r["trial"], True)) for r in rows} == expected
+                  and all(r["kind"] == plan["kind"] == header["kind"]
+                          and r["round_sha256"] == header["round_sha256"]
+                          and r["input_sha256"] == plan["tasks"][r["case"]] for r in rows),
+                  "incomplete or inconsistent 0.13 report")
+        if header["state"] == "ranked":
+            image = b.sha(plan["round"]["grading"]["image_archive_sha256"])
+            b.require(plan["kind"] == "research" and b.sha(header["reviewed_sha256"])
+                      and all(type(r["passed"]) is bool and (not r["passed"] or
+                              (r["stage"] == "reviewed_t2" and r["image_sha256"] == image)) for r in rows),
+                      "invalid installed result")
+        else:
+            b.require(header["state"] == ("dry_run" if plan["kind"] == "dry_run" else "submitted")
+                      and header["reviewed_sha256"] is None and not any(r["passed"] for r in rows),
+                      "unreviewed report cannot claim passes")
     return dict(schema=schema, rows=len(rows), kind=header["kind"],
                 state=header["state"] if schema == 2 else "legacy", plan_sha256=header["plan_sha256"])
 
@@ -134,8 +154,9 @@ def attach(row, review, grading):
                    stage="build_failed", passed=False)
     else:
         evidence = review["evidence"]
+        profile = b.HTTP_013 if "image_archive_sha256" in grading else b.PROFILE
         row.update(b.assess(row["case"], evidence, {k: row[k] for k in
-                   ("case", "input_sha256", "source_sha256")}, status))
+                   ("case", "input_sha256", "source_sha256")}, status, profile=profile))
         if evidence is not None:
             row["build"] = evidence["build"]
             b.require(row["build"]["cli_sha256"] == grading["cli_sha256"], "unplanned compiler")
@@ -143,7 +164,7 @@ def attach(row, review, grading):
             if obs:
                 b.require(obs["evaluator_sha256"] == grading["evaluator_sha256"], "unplanned evaluator")
     if review["installed"] is not None:
-        b.apply_review(row, review["installed"])
+        b.apply_review(row, review["installed"], expected_image=grading.get("image_archive_sha256"))
     scores = review["scores"]
     b.require(isinstance(scores, list) and len(scores) <= 2 and (not scores or status == "submitted"),
               "unexpected blinded scores")

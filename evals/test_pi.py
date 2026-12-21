@@ -214,13 +214,24 @@ class Studies(unittest.TestCase):
             study.reproduce(self.root / "test-a", self.common, self.cases)
 
     def test_reviewed_independent_studies(self):
+        self.check_reviewed_pair()
+
+    @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "requires the Sphinx 0.13 SDK")
+    def test_reviewed_013_studies_on_one_frozen_image(self):
+        spec = b.load(ROOT / "rounds/sphinx-013.json")
+        spec.update(id="test-013", grading=dict(cli_sha256="b" * 64, evaluator_sha256="e" * 64,
+                                                 image_archive_sha256="5" * 64))
+        self.common, self.cases = study.pin_round(spec, Path(os.environ["EVAL_013_SDK"]))
+        self.check_reviewed_pair()
+
+    def check_reviewed_pair(self):
         studies = [self.submission("test-a"), self.submission("test-b")]
         index = dict(round_sha256=self.common["round_sha256"], studies={})
         for plan, rows, raw in studies:
             attempts = {}
             for row in rows:
                 build = dict(artifact_bytes=128, artifact_sha256="d" * 64, abi_pass=True,
-                             cli_sha256="b" * 64, sdk_sha256=b.PROFILE["sdk_sha256"])
+                             cli_sha256="b" * 64, sdk_sha256=self.common["sdk_sha256"])
                 outcomes = {k: {"decision": v, "exact_edit" if v == "edit" else "unchanged": True}
                             for k, v in b.ORACLES[row["case"]].items()}
                 observation = dict(evaluator_sha256="e" * 64, artifact_sha256="d" * 64, results=outcomes)
@@ -271,6 +282,8 @@ class Studies(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksums"):
             reports.read_report(directory)
         for model in output["systems"].values():
+            ranked = reports.read_report(args.out / model["plan_sha256"])
+            self.assertEqual((ranked["state"], ranked["rows"]), ("ranked", 36))
             self.assertEqual(model["metrics"]["passes"], 36)
             self.assertEqual(model["metrics"]["case_bootstrap_95"], [1.0, 1.0])
             self.assertEqual(model["metrics"]["median_review_on_pass"], 6.5)
