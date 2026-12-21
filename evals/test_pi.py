@@ -218,11 +218,32 @@ class Studies(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "requires the Sphinx 0.13 SDK")
     def test_reviewed_013_studies_on_one_frozen_image(self):
+        self.use_image_round()
+        self.check_reviewed_pair()
+
+    def use_image_round(self):
         spec = b.load(ROOT / "rounds/sphinx-013.json")
         spec.update(id="test-013", grading=dict(cli_sha256="b" * 64, evaluator_sha256="e" * 64,
                                                  image_archive_sha256="5" * 64))
         self.common, self.cases = study.pin_round(spec, Path(os.environ["EVAL_013_SDK"]))
-        self.check_reviewed_pair()
+
+    @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "requires the Sphinx 0.13 SDK")
+    def test_013_report_recomputes_totals_after_checksum_refresh(self):
+        self.use_image_round()
+        _, _, files = self.submission("sample")
+        folder = self.root / "sample/report"
+        self.assertEqual(reports.read_report(folder)["state"], "submitted")
+        summary = b.load(folder / "summary.json")
+        summary["metrics"]["passes"] = 36
+        for name, incorrect in (("summary.json", b.encode(summary)), ("report.html", b"obsolete")):
+            with self.subTest(name=name):
+                (folder / name).write_bytes(incorrect)
+                (folder / "SHA256SUMS").write_text("".join(
+                    f"{b.digest(b.read(folder / f))}  {f}\n"
+                    for f in ("summary.json", "trials.jsonl", "report.html")))
+                with self.assertRaisesRegex(ValueError, "differs from the 36 trial records"):
+                    reports.read_report(folder)
+                (folder / name).write_bytes(files[name])
 
     def check_reviewed_pair(self):
         studies = [self.submission("test-a"), self.submission("test-b")]
@@ -284,6 +305,13 @@ class Studies(unittest.TestCase):
         for model in output["systems"].values():
             ranked = reports.read_report(args.out / model["plan_sha256"])
             self.assertEqual((ranked["state"], ranked["rows"]), ("ranked", 36))
+            if self.common["round"]["schema"] == 3:
+                metrics = model["metrics"]
+                scheduled = {"continue": 132, "refuse": 81, "need_more": 72, "edit": 12}
+                self.assertEqual(metrics["scheduled_groups"], scheduled)
+                self.assertEqual(metrics["observation_groups"], {k: [n, n] for k, n in scheduled.items()})
+                report = (args.out / model["plan_sha256"] / "report.html").read_text()
+                self.assertIn("Wait for more input</td><td>72</td><td>72</td><td>72</td><td>0", report)
             self.assertEqual(model["metrics"]["passes"], 36)
             self.assertEqual(model["metrics"]["case_bootstrap_95"], [1.0, 1.0])
             self.assertEqual(model["metrics"]["median_review_on_pass"], 6.5)

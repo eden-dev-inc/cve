@@ -2,6 +2,8 @@
 
 ## Unreleased · 0.2.0
 
+CI retains an example offline report and all twelve component receipt pairs. The 0.13 report reader checks the derived totals and HTML against all 36 trial records. [PR #22](https://github.com/eden-dev-inc/cve/pull/22)
+
 [Sphinx 0.13](SPHINX-013.md) workspaces use the current SDK with `eden patch build` and `eden patch test`. Rehearse all 36 attempts for free, reproduce the report and recover one trial for isolated review. Organizers can preflight the CLI, image archive and 12 software controls together and freeze a separate round. Installed credit must match that exact archive. [EDEN-4773](https://linear.app/edendev/issue/EDEN-4773)
 
 ## 0.1.0

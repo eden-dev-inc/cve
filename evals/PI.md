@@ -70,6 +70,8 @@ The adapter checks model capacity and bounds the serialized request in UTF-8 byt
 
 Open `report/report.html` locally. Schema 2 exports this script-free view, `summary.json`, `trials.jsonl` and `SHA256SUMS` under `report/`. `plan.json` contains the full public configuration. Each of the 36 `attempts/<case>/<trial>/` directories contains `attempt.json`, `src/lib.rs` and `scope.md`.
 
+For Sphinx 0.13, **Behavioral coverage** shows scheduled, measured, matched and mismatched groups separately. The 99 groups across three repetitions give 297 scheduled checks. A rehearsal measures zero of them. A dash in the matched columns means the evaluator has no observations yet. The denominator for the pass rate remains 36 attempts.
+
 | Fields | Interpretation |
 | --- | --- |
 | `harness_version`, `runtime`, `model`, `order` | Measured Pi and Node versions, platform, selected model and position in the frozen schedule. Record the Pi version in the methods note too. |

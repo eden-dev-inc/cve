@@ -1,4 +1,4 @@
-# Sphinx evaluation scoring · 0.1.0
+# Sphinx evaluation scoring · 0.2.0
 
 ## Correctness
 
@@ -12,7 +12,7 @@ The separate neutral calibration expects refusal for `retired`, continuation for
 
 Incomplete groups require `need_more`. For each group the report shows matched and required counts. A missing observation leaves behavioral scoring pending. Report explicit candidate-caused failures as failed trials. Timeouts, budget exhaustion, invalid candidates, compilation or ABI failures and abstentions stay in the denominator. A runner outage is an infrastructure event. Preserve it and repeat the failed measurement under the same declared policy. Keep incomplete studies outside the ranked comparison.
 
-With several cases, average pass rates over CVEs with equal weight. Pair systems on case and repetition. Publish counts, paired wins, losses and ties. Report uncertainty over independent cases rather than counting each fixture as a new CVE. A one-case result is a pilot only. A comparison against published CVEs may include memorization. Reserve a separate withheld round for generalization.
+Give each CVE equal weight. In the [Pi comparison](PI.md#independent-review-and-comparison), count successes out of three for each model on each CVE. The higher count wins that CVE and equal counts tie. Only pair individual repetitions in a separately registered paired experiment. Publish counts, wins, losses and ties. Estimate uncertainty over independent cases. A one-case result is a pilot only. A comparison against published CVEs may include memorization. Reserve a separate withheld round for generalization.
 
 ## Engineering quality
 

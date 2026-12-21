@@ -18,6 +18,8 @@ Read `results/practice/README.md` for the task and `API.md` for the callback con
 
 ## Start with Pi
 
+To preview a report without installing Pi, download `sphinx-013-rehearsal` from a successful same-repository [evaluation run](https://github.com/eden-dev-inc/cve/actions/workflows/patch-evals.yml) within 14 days. Extract it, run `python3 -IB bench.py read-report PATH_TO_REPORT` from the matching checkout and open `report.html`. This sample contains only offline fixture data.
+
 [Estimate and register a study](PI.md#estimate-and-register) before spending money. The runner verifies the frozen setup and exports a self-contained `report/report.html`. Organizers can produce a [head-to-head comparison](PI.md#independent-review-and-comparison) with wins, losses, ties and uncertainty across CVEs.
 
 Use [Pi](PI.md) for the reference round. One researcher runs one model over 12 cases with three repetitions each. The runner records and verifies the harness version automatically. Use Python 3.11+, Node.js 22.19+ and npm on Linux or macOS. From `evals/`, try a **no-spend rehearsal** first.

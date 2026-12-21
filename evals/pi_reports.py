@@ -99,6 +99,9 @@ def files(plan, rows, reviewed_sha256=None):
                    harness_version=plan["round"]["pi"]["version"], round_sha256=plan["round_sha256"],
                    plan_sha256=b.digest(b.encode(plan)), trials_sha256=b.digest(data),
                    reviewed_sha256=reviewed_sha256, metrics=metrics(rows, state == "ranked"))
+    if plan["round"]["schema"] == 3:
+        summary["metrics"]["scheduled_groups"] = dict(Counter(
+            decision for row in rows for decision in b.ORACLES[row["case"]].values()))
     outputs = {"summary.json": b.encode(summary), "trials.jsonl": data,
                "report.html": pi_html.study(summary, rows)}
     outputs["SHA256SUMS"] = "".join(f"{b.digest(v)}  {k}\n" for k, v in outputs.items()).encode()
@@ -123,12 +126,16 @@ def read_report(folder):
     if schema == 2 and isinstance(header["plan"].get("round"), dict) and header["plan"]["round"].get("schema") == 3:
         plan = header["plan"]
         expected = {(case, n) for case in plan["round"]["cases"] for n in (1, 2, 3)}
-        b.require(len(rows) == len(expected) == 36 and b.digest(b.encode(plan)) == header["plan_sha256"]
+        b.require(plan["kind"] in ("dry_run", "research") and len(rows) == len(expected) == 36
+                  and b.digest(b.encode(plan)) == header["plan_sha256"]
                   and plan["round_sha256"] == header["round_sha256"]
                   and {(r["case"], b.scalar(r["trial"], True)) for r in rows} == expected
                   and all(r["kind"] == plan["kind"] == header["kind"]
+                          and r["harness"] == "pi" and r["harness_version"] == plan["round"]["pi"]["version"]
+                          and r["model"] == plan["model"] and r["runtime"] == plan["runtime"]
+                          and r["order"] == n
                           and r["round_sha256"] == header["round_sha256"]
-                          and r["input_sha256"] == plan["tasks"][r["case"]] for r in rows),
+                          and r["input_sha256"] == plan["tasks"][r["case"]] for n, r in enumerate(rows, 1)),
                   "incomplete or inconsistent 0.13 report")
         if header["state"] == "ranked":
             image = b.sha(plan["round"]["grading"]["image_archive_sha256"])
@@ -138,8 +145,13 @@ def read_report(folder):
                       "invalid installed result")
         else:
             b.require(header["state"] == ("dry_run" if plan["kind"] == "dry_run" else "submitted")
-                      and header["reviewed_sha256"] is None and not any(r["passed"] for r in rows),
+                      and header["reviewed_sha256"] is None
+                      and all(r["passed"] is None or r["passed"] is False for r in rows),
                       "unreviewed report cannot claim passes")
+        # Re-check derived data even when the supplied files have matching checksums.
+        regenerated = files(plan, rows, header["reviewed_sha256"])
+        b.require(regenerated["SHA256SUMS"] == checks.encode(),
+                  "report differs from the 36 trial records. Reproduce it with pi-report")
     return dict(schema=schema, rows=len(rows), kind=header["kind"],
                 state=header["state"] if schema == 2 else "legacy", plan_sha256=header["plan_sha256"])
 

@@ -58,10 +58,23 @@ jobs:
             "$study" --out "$replay"
           diff -r "$study/report" "$replay"
           (cd "$replay" && sha256sum -c SHA256SUMS)
+          python3 -IB bench.py read-report "$replay"
           python3 -IB bench.py workspace --case CVE-2021-43798 --sdk "$EVAL_013_SDK" \
             --study "$study" --trial 1 --out "$RUNNER_TEMP/workspace"
           cmp "$study/attempts/CVE-2021-43798/1/src/lib.rs" "$RUNNER_TEMP/workspace/src/lib.rs"
           cmp "$study/attempts/CVE-2021-43798/1/scope.md" "$RUNNER_TEMP/workspace/scope.md"
+      - name: Save the offline example report
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sphinx-013-rehearsal
+          path: |
+            ${{ runner.temp }}/replay-013/report.html
+            ${{ runner.temp }}/replay-013/summary.json
+            ${{ runner.temp }}/replay-013/trials.jsonl
+            ${{ runner.temp }}/replay-013/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
       - name: Run and reproduce the offline Pi study
         run: |
           round=rounds/sphinx-002.json
