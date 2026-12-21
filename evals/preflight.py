@@ -14,6 +14,10 @@ TEMPLATE = b.ROOT / "rounds/sphinx-013.json"
 REHEARSAL = "sphinx-013-rehearsal"
 TARGET = dict(version="0.13.0", edition="sphinx-full", platform=software.PLATFORM,
               **{key: b.HTTP_013[key] for key in ("workspace", "sdk_sha256", "sdk_manifest_sha256")})
+IMAGE_LABELS = {"dev.eden.product-family": "sphinx", "dev.eden.runtime-profile": TARGET["edition"]}
+IMAGE_GUIDANCE = ("Supply the original integrated Linux AMD64 archive built with " +
+                  " and ".join(k + "=" + v for k, v in IMAGE_LABELS.items()) +
+                  ". Keep the startup archive unchanged.")
 
 
 def check_target(spec):
@@ -120,11 +124,22 @@ def image_info(path):
         revision = labels["org.opencontainers.image.revision"]
         service = labels["org.opencontainers.image.version"]
         b.require((config["os"], config["architecture"]) == ("linux", "amd64")
-                  and labels["dev.eden.product-family"] == "sphinx"
-                  and labels["dev.eden.runtime-profile"] == TARGET["edition"]
+                  and labels.get("dev.eden.eval-edition", "full") == "full"
                   and re.fullmatch(r"[0-9a-f]{40}", revision)
                   and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", service),
                   "different Sphinx engine profile")
+        # Retain the measured identity of a private startup rehearsal for the
+        # operator. Its alternative labels confer no grading eligibility.
+        if IMAGE_LABELS.keys().isdisjoint(labels):
+            b.require(labels.get("dev.eden.eval-only") == "true"
+                      and labels.get("dev.eden.eval-profile") == "dev"
+                      and labels.get("dev.eden.eval-edition") == "full"
+                      and re.fullmatch(r"sha256:[0-9a-f]{64}", labels.get("dev.eden.eval-engine-sha256", ""))
+                      and "sphinx-full" in labels.get("dev.eden.build-arg.CARGO_FEATURES", "").split(","),
+                      IMAGE_GUIDANCE)
+            extra["startup_only"] = True
+        else:
+            b.require(all(labels.get(k) == v for k, v in IMAGE_LABELS.items()), IMAGE_GUIDANCE)
     return dict(image_archive_sha256=digest, image_config_sha256=config_id,
                 engine_revision=revision, service_version=service, **extra)
 
@@ -312,13 +327,18 @@ def run(args, spec):
                                      ("image_archive", "image", args.image, image)):
         key = name + "_sha256"
         expected = grading[key] or evaluator.get(key)
-        check(name, path, measure, f"Supply the approved --{flag} file.", expected, True)
+        remedy = IMAGE_GUIDANCE if flag == "image" else f"Supply the approved --{flag} file."
+        check(name, path, measure, remedy, expected, True)
         if grading[key] and evaluator and evaluator[key] != grading[key]:
             checks[-1].update(status="mismatch", next_step="Use the evaluator approved for this round.")
     image_fields = ("image_archive_sha256", "image_config_sha256", "image_manifest_sha256",
                     "engine_revision", "service_version")
     if evaluator and identity and any(evaluator.get(k) != identity.get(k) for k in image_fields):
         checks[-1].update(status="mismatch", next_step="Check the Service, engine, manifest, config and TAR pins.")
+    if identity.get("startup_only"):
+        if checks[-1]["status"] != "mismatch":
+            checks[-1]["status"] = "startup_only"
+        checks[-1]["next_step"] = IMAGE_GUIDANCE
 
     versions = {}
     for case in sorted(b.SUITE["cases"]):

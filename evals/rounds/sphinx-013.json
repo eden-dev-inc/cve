@@ -19,7 +19,7 @@
   "pi": {
     "version": "1.10.0",
     "integrity": "sha512-9300XHCA+1ZeRH8QeDhA2JVKhDhRAtyUZ5/goIzDMy0dfmNH+K4/wtLZczrSy10KyULW3c2a6E8XLmHqr6rArg==",
-    "adapter_sha256": "331e513a0de579476265711da861524c425018cbef75fedf4ece529687f7e216",
+    "adapter_sha256": "37842518291820e2a7865b4e880730ff9f039d19d041e75251c032edf0db5561",
     "lock_sha256": "48073a254fb946685f24276b3370264513a83c3b6a8e5a8b10824018db76fd73",
     "installed_sha256": "1df8b202aaa0bb98d787e995f105d76a09435af3116b13ef4d7f55e76a6eed6b"
   },

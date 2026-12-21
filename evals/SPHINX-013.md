@@ -81,6 +81,10 @@ python3 -IB bench.py preflight "${inputs[@]}" --prepare-manifest results/candida
 
 The JSON report lists missing, invalid, mismatched and unreviewed inputs together. A draft records the observed hashes, Service version and engine revision. It remains unapproved. For a partial inventory, omit `--prepare-manifest` and any unavailable paths. Exit status 1 means inputs are still outstanding. No score is awarded.
 
+**Image producers** should build the integrated Linux AMD64 image with both `--label dev.eden.product-family=sphinx` and `--label dev.eden.runtime-profile=sphinx-full`. Verify these labels on the packaged archive along with its exact OCI revision and Service version. Preflight reports a recognized private development archive without either label as `startup_only`. You can inspect its measured identity with `python3 -IB bench.py preflight --image "$IMAGE"`. It cannot produce a draft, freeze a round or qualify for scoring. Keep it unchanged. Obtain the integrated Full archive and repeat calibration with its matching CLI.
+
+Retain one snapshot of the 12 prepared images and both receipts for each. Keep that set fixed for every model and the installed baseline. A rebuild can change the image ID even at the same component version. Replacing a control requires new review and a new round.
+
 Match each image digest to the corresponding part of the original TAR. Docker can display a manifest ID or a configuration ID. Compare the full digest with the matching field.
 
 | Field | What the organizer checks |

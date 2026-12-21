@@ -29,13 +29,17 @@ Copy the example to `$WORK/models.json`. Keep one entry per study. Replace the e
 | `request_model` | Exact `accounts/OWNER/models/ID` or `accounts/OWNER/routers/ID` sent to the provider. |
 | `response_model` | Exact expected model resource in the response. The router and returned model may differ. |
 | `revision_sha256` | Digest of the immutable model revision or its canonical provider reference, consistent across aliases. Use a dated provider attestation linking the route to that revision for the entire study. |
-| `valid_until` | Last permitted dispatch boundary in UTC, formatted `YYYY-MM-DDTHH:MM:SSZ`. The runner rejects sends at or after this instant. |
+| `valid_until` | UTC expiry in `YYYY-MM-DDTHH:MM:SSZ`. Allow the entire study window and time for registration. The runner rejects sends at or after this instant. |
 | `context_tokens`, `output_tokens` | Verified capacities. At least 65,536 context and 16,384 output tokens. |
 | `pricing` | A neutral source label, effective date and five [Pi rates](PI.md#estimate-and-register) in USD per million tokens. Keep the original tariff privately. |
-| `max_usd` | Approved limit for this study only. Each trial requires enough remaining credit for its entire estimate. |
+| `max_usd` | Approved limit for this lane, covering all 36 attempts at the full reserved cost. The probe has its own cap. |
 | `exposure` | `unknown`, `possible`, `known` or `none_declared` for prior exposure to the public cases. |
 
 Run `python3 -IB bench.py fireworks estimate --config "$WORK/models.json"` after edits. The `missing` list identifies empty fields. An empty list alone cannot validate a mapping. A routing name or training base cannot establish which weights served a request. If a snapshot cannot be confirmed, keep the study in preparation. Have a second person check the dated mapping, prices, region and limits and record the SHA-256 of the exact configuration bytes as `CONFIG_PIN`.
+
+Check `cap_covers_study` for each lane. A null value means the operator has yet to set the cap. The kit checks each cap before the paid probe, at registration and at launch. Each lane requires more than nine hours of mapping validity at launch for 36 sequential attempts of up to 900 seconds. The neutral probe requires an additional 120 seconds. Lanes run in parallel. Leave extra time for registration and startup. If the mapping changes or the window expires, obtain a new reviewed configuration before collecting. Keep the old registration and journals.
+
+Assign blinded reviewers before launch. They must assess every submitted source, including those that fail to build or install. The [review format](PI.md#independent-review-and-comparison) covers the rating digest and confirmed installation failures. A missing receipt or grader outage keeps the comparison pending.
 
 The shared request uses [Chat Completions](https://docs.fireworks.ai/api-reference/post-chatcompletions), temperature 1, top-p 1, top-k 0 and low reasoning. The request specifies a [cache isolation key](https://docs.fireworks.ai/guides/prompt-caching#resetting-or-isolating-cache-state) unique to the study and trial, reused only within the trial. Verify effective provider behavior separately. Each trial retains the [Pi limits](PI.md#common-limits), including 16,384 total output tokens across all calls. Changing these settings requires a new round.
 

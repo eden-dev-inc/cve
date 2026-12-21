@@ -61,6 +61,8 @@ The 0.13 round retains the limits of `sphinx-002`. Each attempt has 900 seconds,
 
 The adapter checks model capacity and bounds the serialized request in UTF-8 bytes before sending, reserving space for output. This conservative check can stop a call before the model's actual tokenizer would. It limits each response to the remaining allowance and checks the provider payload for an explicit output limit. Native counters after each response and during reproduction enforce the token limits. A missing meter blocks further generation. Record any differences in provider settings or accounting.
 
+`read_task` returns at most 8,192 bytes of JSON-encoded text per call, including any continuation notice. The same limit applies to the directory listing at `path=""`. Start with `offset=0` or omit it. For a truncated result, pass the returned `next_offset` as the next `offset` on the same path. Offsets and the optional `limit` of 1 to 8,192 count UTF-8 bytes. A page can be shorter to accommodate escaped characters or avoid splitting a character. Each page consumes a tool call and remains in context. Read only the sections you need.
+
 ## What the runner checks
 
 - The runner verifies the lockfile, Pi package version and registry integrity declaration, installed JavaScript for Pi's coding, agent-core and AI packages, and the adapter before each session. Use a trusted checkout and a clean locked install. These checks do not authenticate an investigator's machine.
@@ -106,8 +108,23 @@ Reproduction requires all trials and checks input identities, original bytes, co
 The organizer verifies the methods, frozen model snapshot, evidence and independence of each study. Observe the [Tier 2 requirements](SUITE.md#independent-tier-2-review). Use an organizer-controlled JSON review index with these exact fields.
 
 - `round_sha256` identifies the common round. `studies` maps each `plan_sha256` to an object containing its original `trials_sha256`, `attempts` and `registered_at`. The last field is the independent registration timestamp in ISO 8601 UTC and must precede every trial. Confirm the ID, primary registration and exact plan digest against the organizer register before including a study.
-- `attempts` maps every exact `attempt_sha256` to an object with four fields. Use `evidence` for the [build and observation object](SUBMISSION.md#behavioral-evidence), `installed` for the independently verified [installed review object](SUITE.md#independent-tier-2-review), `scores` for zero to two blinded four-dimension score objects and `build_failure_sha256` for an independently confirmed compilation failure. Use null for absent objects and digests. A failed generation uses three nulls and an empty scores list.
+- `attempts` maps each `attempt_sha256` to four common fields. Use `evidence` for the [build and observation object](SUBMISSION.md#behavioral-evidence), `installed` for the independently verified [installed review object](SUITE.md#independent-tier-2-review), `scores` for up to two blinded [rubric scores](RUBRIC.md#engineering-quality) and `build_failure_sha256` for an independently confirmed compilation failure. Use null for absent objects and digests. A failed generation uses three nulls and an empty scores list.
 - An exact behavioral match needs installed evidence to qualify. Verified candidate failures count against the model. Infrastructure interruptions or pending evidence keep the comparison open. A trusted verifier must authenticate receipts outside the kit. Never accept the submitter's own review or digest as independent authority.
+
+**Confirmed installation failure on 0.13.** When the reviewer has independently established that the candidate caused the failure, keep `installed` and `build_failure_sha256` null. Retain the ABI-passing build in `evidence`. Add an `install_failure` object with the following fields. Omit this object for any other result.
+
+| Field | Required value |
+| --- | --- |
+| `cause` | `candidate` |
+| `reason` | `admission_refused`, `activation_refused` or `parity_mismatch` |
+| `attempt_sha256` | Exact reviewed attempt |
+| `artifact_sha256` | Artifact from that attempt's build |
+| `image_archive_sha256`, `evaluator_sha256` | Both identities from the frozen grading inputs |
+| `receipt_sha256` | Digest of the original independently verified failure record bound to this attempt |
+
+If admission or activation failed before behavior could be measured, keep `observations` null. A parity failure requires the matching emulator observations. The result is `install_failed` and counts once in the denominator. A failed positive receipt, an infrastructure outage, a missing control or an unexplained rejection cannot establish candidate fault. Keep the study pending until reviewed.
+
+**Blinded quality for Fireworks.** For every submitted source, including failed builds, supply one or two score objects and `blind_review_sha256`. The digest identifies the independent review note with the rationale for all four scores, retained privately. Remove model, operator, time, cost and outcome information from review materials. Keep a separate mapping to the original attempt. Leave the digest absent for attempts without a submission. A missing review keeps the comparison unranked. Quality never changes installed credit.
 
 After independent review, set `INDEX` to the organizer's file and `DIGEST` to its independently obtained checksum. For 0.13, supply the same [operator inputs](SPHINX-013.md#freeze-a-round) to recheck the image and controls before reproducing and comparing the studies. The old schema 2 round only needs its own SDK and review arguments.
 

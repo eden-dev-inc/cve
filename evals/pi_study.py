@@ -124,6 +124,14 @@ def quote(budget, prices, count):
     return {"attempt_microusd": micros, "study_microusd": count * micros}
 
 
+def require_reservation(max_usd, reservation, *, full_study):
+    limit = Decimal(str(b.scalar(max_usd))) * 10**6
+    if full_study:
+        b.require(limit >= reservation["study_microusd"], "USD limit cannot reserve all 36 Fireworks attempts")
+    else:
+        b.require(limit >= reservation["attempt_microusd"], "USD limit cannot reserve one full attempt")
+
+
 def check_prices(pricing):
     b.exact(pricing, "source effective_date rates")
     b.label(pricing["source"])
@@ -172,8 +180,7 @@ def plan_for(common, model, runtime, pricing, *, study_id=None, exposure=None, m
         check_prices(pricing)
     reservation = quote(common["round"]["budget"], pricing, len(roster(common["round"]))) if pricing else None
     if reservation:
-        b.require(Decimal(str(max_usd)) * 10**6 >= reservation["attempt_microusd"],
-                  "USD limit cannot reserve one full attempt")
+        require_reservation(max_usd, reservation, full_study=fire)
     return dict(common, schema=2, study_id=study_id, exposure=exposure,
                 max_usd=max_usd, reservation=reservation, kind="dry_run" if dry else "research", runtime=runtime,
                 token_source="synthetic" if dry else "provider",

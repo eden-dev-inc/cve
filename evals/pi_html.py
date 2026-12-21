@@ -63,6 +63,9 @@ def study(summary, rows):
 Prior exposure {cell(plan['exposure'])} · Study <code>{cell(plan['study_id'])}</code></p>"""
     if "fireworks" in plan["round"]:
         body += "<p>Internal study · Keep this report private pending review. USD values are estimates.</p>"
+        quality = metrics["quality"]
+        body += (f'<p>Blinded engineering reviews cover {cell(quality["rated"])} of '
+                 f'{cell(quality["submitted"])} submitted sources. Ratings do not affect pass counts.</p>')
     if "target" in plan["round"]:
         target = plan["round"]["target"]
         archive = plan["round"]["grading"]["image_archive_sha256"]
@@ -80,7 +83,9 @@ Prior exposure {cell(plan['exposure'])} · Study <code>{cell(plan['study_id'])}<
             correct, count = metrics["observation_groups"][action]
             coverage.append((label, metrics["scheduled_groups"].get(action, 0), count,
                              correct if count else None, count - correct if count else None))
-        body += "<h2>Behavioral coverage</h2><p>Counts include all three repetitions. Unmeasured groups remain pending.</p>"
+        note = ("A confirmed installation failure can settle an attempt before every group is measured."
+                if "install_failed" in metrics["outcomes"] else "Unmeasured groups remain pending.")
+        body += f"<h2>Behavioral coverage</h2><p>Counts include all three repetitions. {note}</p>"
         body += table(["Expected behavior", "Scheduled", "Measured", "Matched", "Mismatched"], coverage)
     body += "<h2>Measurements</h2>" + table(["Metric", "Measured", "p10", "Median", "p90"],
         ((name.replace("_", " "), d["n"], d["p10"], d["median"], d["p90"])
@@ -112,6 +117,12 @@ def comparison(data):
                         m["median_review_on_pass"], systems[name]["exposure"]))
     body += table(["Model", "Rank", "Passes", "Rate", "95% interval", "Median ms", "USD/pass",
                    "Quality / 8", "Exposure"], results)
+    if data.get("visibility") == "internal":
+        body += "<h2>Blinded engineering reviews</h2><p>Median ratings use a scale of 0 to 8.</p>"
+        body += table(["Model", "Submitted", "Rated", "All sources", "Passing sources"],
+                      ((name, m["quality"]["submitted"], m["quality"]["rated"],
+                        m["distribution"]["engineering_on_submissions"]["median"], m["median_review_on_pass"])
+                       for name in order for m in [systems[name]["metrics"]]))
     body += """<h2>Head to head</h2><p>Each CVE awards one win to the model with more passes across
 three attempts. Differences use the left model minus the right. The 95% intervals resample whole
 CVEs together, keeping all repetitions. Results apply to this public round.</p>"""

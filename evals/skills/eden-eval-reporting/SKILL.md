@@ -24,6 +24,8 @@ Follow [the submission contract](../../SUBMISSION.md). Preserve the first result
 
 Keep the original usage record. Attach separately blinded scores only after review. Give installed credit only through an independently pinned review index. Never self-certify a patch or run code from an untrusted study.
 
+For Fireworks, check each lane's 36-attempt reserve and remaining routing window before a probe. Retain one frozen control set. Arrange blinded review of every submitted source and keep the rationale digest with its scores. Follow the [0.13 review format](../../PI.md#independent-review-and-comparison) for a verified candidate installation failure. Keep unexplained refusals and missing evidence pending.
+
 ## Recompute before sharing
 
 Use [pi-report](../../PI.md#submit-and-reproduce) with the independently frozen round and a fresh output directory. Stop on missing or extra attempts, changed pins or checksum differences. A successful reproduction confirms arithmetic. Rank only with an organizer-supplied independent review index and digest using `pi-compare`.

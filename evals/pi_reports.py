@@ -47,6 +47,8 @@ def head_to_head(models):
 
 
 def reasons(row):
+    if row["stage"] == "install_failed":
+        return [row["install_failure"]["reason"]]
     if row["stage"] == "reported":
         labels = {"continue": "allowed_traffic_disrupted", "refuse": "missed_refusal",
                   "edit": "incorrect_edit", "need_more": "incomplete_input"}
@@ -102,6 +104,11 @@ def files(plan, rows, reviewed_sha256=None):
     if plan["round"]["schema"] == 3:
         summary["metrics"]["scheduled_groups"] = dict(Counter(
             decision for row in rows for decision in b.ORACLES[row["case"]].values()))
+    if "fireworks" in plan["round"]:
+        submitted = [r for r in rows if r["usage"]["status"] == "submitted"]
+        quality = distribution(r["review_total"] for r in submitted)
+        summary["metrics"]["quality"] = dict(submitted=len(submitted), rated=quality["n"])
+        summary["metrics"]["distribution"]["engineering_on_submissions"] = quality
     outputs = {"summary.json": b.encode(summary), "trials.jsonl": data,
                "report.html": pi_html.study(summary, rows)}
     outputs["SHA256SUMS"] = "".join(f"{b.digest(v)}  {k}\n" for k, v in outputs.items()).encode()
@@ -138,15 +145,17 @@ def read_report(folder):
                           and r["input_sha256"] == plan["tasks"][r["case"]] for n, r in enumerate(rows, 1)),
                   "incomplete or inconsistent 0.13 report")
         if header["state"] == "ranked":
-            image = b.sha(plan["round"]["grading"]["image_archive_sha256"])
-            b.require(plan["kind"] == "research" and b.sha(header["reviewed_sha256"])
-                      and all(type(r["passed"]) is bool and (not r["passed"] or
-                              (r["stage"] == "reviewed_t2" and r["image_sha256"] == image)) for r in rows),
-                      "invalid installed result")
+            b.require(plan["kind"] == "research" and b.sha(header["reviewed_sha256"]) != "0" * 64,
+                      "missing independent review")
+            for row in rows:
+                check_ranked(row, plan["round"])
         else:
             b.require(header["state"] == ("dry_run" if plan["kind"] == "dry_run" else "submitted")
                       and header["reviewed_sha256"] is None
-                      and all(r["passed"] is None or r["passed"] is False for r in rows),
+                      and all((r["passed"] is None or r["passed"] is False)
+                              and "install_failure" not in r and r["stage"] != "install_failed"
+                              and r["review"] is None and r["review_total"] is None
+                              and "blind_review_sha256" not in r for r in rows),
                       "unreviewed report cannot claim passes")
         # Re-check derived data even when the supplied files have matching checksums.
         regenerated = files(plan, rows, header["reviewed_sha256"])
@@ -156,8 +165,82 @@ def read_report(folder):
                 state=header["state"] if schema == 2 else "legacy", plan_sha256=header["plan_sha256"])
 
 
-def attach(row, review, grading):
-    b.exact(review, "evidence installed scores build_failure_sha256")
+def check_ranked(row, spec):
+    """A pending row cannot become a loss simply by changing its passed flag."""
+    stage, status = row["stage"], row["usage"]["status"]
+    grading = spec["grading"]
+    image = b.sha(grading["image_archive_sha256"])
+    if status == "submitted":
+        b.require(stage in ("reviewed_t2", "install_failed", "build_failed", "abi_failed", "reported"),
+                  "unsettled submission")
+    else:
+        b.require(status in ("abstained", "invalid", "timeout", "budget") and status == stage,
+                  "unmeasured attempt cannot rank")
+    b.require(row["passed"] is (stage == "reviewed_t2"), "invalid installed result")
+    if stage == "reviewed_t2":
+        b.require(row["image_sha256"] == image and b.sha(row["installed_activation_sha256"]),
+                  "invalid installed result")
+    else:
+        b.require("installed_activation_sha256" not in row and "image_sha256" not in row,
+                  "unsuccessful attempt cannot claim installed credit")
+    if stage == "install_failed":
+        check_refusal(row, row.get("install_failure"), grading)
+    else:
+        b.require("install_failure" not in row, "unexpected installation refusal")
+    if "fireworks" in spec:
+        marks = ratings(status, [] if row["review"] is None else row["review"],
+                        row.get("blind_review_sha256"), True)
+        for name in ("review", "review_total", "review_agreement"):
+            b.require(b.encode(marks.get(name)) == b.encode(row.get(name)), "inconsistent ratings")
+
+
+def check_refusal(row, failure, grading):
+    """Check the binding of an independently authenticated candidate failure."""
+    b.exact(failure, "cause reason receipt_sha256 attempt_sha256 artifact_sha256 "
+                     "image_archive_sha256 evaluator_sha256")
+    b.require(row["usage"]["status"] == "submitted" and row.get("build")
+              and row["build"]["abi_pass"] is True and row["build"]["cli_sha256"] == grading["cli_sha256"]
+              and row["build"]["sdk_sha256"] == b.HTTP_013["sdk_sha256"]
+              and failure["cause"] == "candidate"
+              and failure["reason"] in ("admission_refused", "activation_refused", "parity_mismatch"),
+              "expected a verified candidate installation failure")
+    expected = dict(attempt_sha256=row["attempt_sha256"], artifact_sha256=row["build"]["artifact_sha256"],
+                    image_archive_sha256=grading["image_archive_sha256"], evaluator_sha256=grading["evaluator_sha256"])
+    b.require(all(b.sha(failure[k]) == v != "0" * 64 for k, v in expected.items())
+              and b.sha(failure["receipt_sha256"]) != "0" * 64, "wrong installation failure receipt")
+    if failure["reason"] == "parity_mismatch":
+        b.require(row.get("matches"), "parity needs emulator observations")
+
+
+def ratings(status, scores, blind_pin, require_blind):
+    b.require(isinstance(scores, list) and len(scores) <= 2 and (not scores or status == "submitted"),
+              "unexpected blinded scores")
+    marks = {}
+    if require_blind and status == "submitted":
+        b.require(scores and blind_pin and b.sha(blind_pin) != "0" * 64,
+                  "each Fireworks submission needs blinded ratings and a review digest")
+        marks["blind_review_sha256"] = blind_pin
+    else:
+        b.require(blind_pin is None, "unexpected blind review digest")
+    for score in scores:
+        b.exact(score, "scope boundaries economy clarity")
+        for value in score.values():
+            b.require(b.scalar(value, True) <= 2, "invalid blinded rating")
+    if scores:
+        marks.update(review=scores, review_total=statistics.mean(sum(s.values()) for s in scores))
+        if len(scores) == 2:
+            marks["review_agreement"] = sum(scores[0][k] == scores[1][k] for k in scores[0]) / 4
+    return marks
+
+
+def attach(original, review, grading, *, require_blind=False):
+    row = original.copy()
+    fields = "evidence installed scores build_failure_sha256"
+    if isinstance(review, dict) and "install_failure" in review and "image_archive_sha256" in grading:
+        fields += " install_failure"
+    if require_blind and isinstance(review, dict) and "blind_review_sha256" in review:
+        fields += " blind_review_sha256"
+    b.exact(review, fields)
     status = row["usage"]["status"]
     b.require(status not in ("spend_limit", "infra"), "unmeasured attempt cannot rank")
     if review["build_failure_sha256"] is not None:
@@ -175,20 +258,17 @@ def attach(row, review, grading):
             obs = evidence["observations"]
             if obs:
                 b.require(obs["evaluator_sha256"] == grading["evaluator_sha256"], "unplanned evaluator")
-    if review["installed"] is not None:
+    failure = review.get("install_failure")
+    if failure is not None:
+        b.require(review["installed"] is None and row["stage"] in ("built", "awaiting_t2"),
+                  "installation failure requires a compatible build and no competing verdict")
+        check_refusal(row, failure, grading)
+        row.update(install_failure=failure, stage="install_failed", passed=False)
+    elif review["installed"] is not None:
         b.apply_review(row, review["installed"], expected_image=grading.get("image_archive_sha256"))
-    scores = review["scores"]
-    b.require(isinstance(scores, list) and len(scores) <= 2 and (not scores or status == "submitted"),
-              "unexpected blinded scores")
-    for score in scores:
-        b.exact(score, "scope boundaries economy clarity")
-        for value in score.values():
-            b.require(b.scalar(value, True) <= 2, "invalid blinded rating")
-    if scores:
-        row.update(review=scores, review_total=statistics.mean(sum(s.values()) for s in scores))
-        if len(scores) == 2:
-            row["review_agreement"] = sum(scores[0][k] == scores[1][k] for k in scores[0]) / 4
     b.require(row["passed"] is not None, "incomplete outcome or missing installed evidence")
+    row.update(ratings(status, review["scores"], review.get("blind_review_sha256"), require_blind))
+    original.update(row)
 
 
 def check_first_requests(rows):
@@ -223,6 +303,7 @@ def compare(args, common, studies):
                   "different Fireworks runtime")
     models, images, outputs, registrations = {}, set(), {}, set()
     for plan, rows, original in studies:
+        rows = [row.copy() for row in rows]
         pid = b.digest(b.encode(plan))
         model = plan["model"]["provider"] + "/" + plan["model"]["snapshot"]
         b.require(plan["round_sha256"] == common["round_sha256"] and model not in models,
@@ -240,7 +321,8 @@ def compare(args, common, studies):
                   and set(review["attempts"]) == {r["attempt_sha256"] for r in rows},
                   "review does not cover this exact study")
         for row in rows:
-            attach(row, review["attempts"][row["attempt_sha256"]], grading)
+            attach(row, review["attempts"][row["attempt_sha256"]], grading,
+                   require_blind="fireworks" in common["round"])
             if row["passed"]:
                 images.add(row["image_sha256"])
         bundle = files(plan, rows, args.reviewed_sha256)

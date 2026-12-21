@@ -54,17 +54,45 @@ function emptyResources(runtime) {
   };
 }
 
+// Count escaped bytes as well as source bytes. A single large reference must
+// leave room in the same conversation for the model to submit both files.
+const pageBytes = 8192;
+function page(value, offset = 0, limit = pageBytes) {
+  const bytes = Buffer.from(value);
+  if (!integer(offset) || offset > bytes.length || (bytes[offset] & 0xc0) === 0x80)
+    throw new Error("Use a UTF-8 byte offset at a character boundary within the file");
+  if (!integer(limit) || limit < 1 || limit > pageBytes)
+    throw new Error("Use a byte limit between 1 and 8192");
+  let end = Math.min(bytes.length, offset + limit);
+  // The footer and JSON string delimiters also fit inside the response cap.
+  while (true) {
+    while (end > offset && (bytes[end] & 0xc0) === 0x80) end--;
+    if (end === offset && offset < bytes.length)
+      throw new Error("Increase the byte limit to fit the next UTF-8 character");
+    const more = end === bytes.length ? "" :
+      "\n[read_task truncated, next_offset=" + end + ", total_bytes=" + bytes.length + "]";
+    const result = bytes.toString("utf8", offset, end) + more;
+    const excess = Buffer.byteLength(JSON.stringify(result)) - pageBytes;
+    if (excess <= 0) return result;
+    end -= Math.min(excess, Math.ceil((end - offset) / 2));
+  }
+}
+
 export function fileTools(Type, files, task) {
   const text = value => ({ content: [{ type: "text", text: value }], details: {} });
   return [
     {
       name: "read_task", label: "Read task file",
-      description: "Read an exact relative task path. An empty path lists the supplied files.",
-      parameters: Type.Object({ path: Type.String() }),
-      async execute(_, { path }) {
-        if (path === "") return text([...files.keys()].sort().join("\n"));
-        if (!files.has(path)) throw new Error("Unknown task file");
-        return text(files.get(path));
+      description: "Read a task file or list paths with an empty path. Use zero-based UTF-8 byte offset and optional limit. For a truncated read, continue with offset=next_offset.",
+      parameters: Type.Object({
+        path: Type.String(),
+        offset: Type.Optional(Type.Integer({ minimum: 0 })),
+        limit: Type.Optional(Type.Integer({ minimum: 1, maximum: pageBytes })),
+      }),
+      async execute(_, { path, offset, limit }) {
+        if (path !== "" && !files.has(path)) throw new Error("Unknown task file");
+        const value = path === "" ? [...files.keys()].sort().join("\n") : files.get(path);
+        return text(page(value, offset, limit));
       },
     },
     {

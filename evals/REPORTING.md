@@ -51,6 +51,8 @@ Follow the [field definitions](SUBMISSION.md). Record missing values as JSON nul
 
 Keep the blinded engineering review separate from the model and the independent installed check. Use the [four anchored scores](RUBRIC.md#engineering-quality) and retain a rationale for each. An unsigned build or a self-reported match cannot earn installed credit.
 
+For Fireworks, check `metrics.quality.rated` against `metrics.quality.submitted`. A ranked comparison requires [blinded scores and the review digest](PI.md#independent-review-and-comparison) for every submission. Report the distribution across all submitted sources alongside quality on passes. Count `install_failed` only for independently confirmed candidate failures. Keep unobserved behavior groups visible even when the installation outcome is final.
+
 ## 3. Export and reproduce
 
 From `evals/`, use the same frozen plan, SDK and [full results tree](SUITE.md#run-a-study). Choose a fresh directory outside the results tree.

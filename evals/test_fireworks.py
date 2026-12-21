@@ -9,7 +9,9 @@ import tempfile
 import threading
 import time
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent
@@ -19,14 +21,44 @@ import fireworks as fw
 import pi_reports as reports
 import pi_study as study
 import preflight
+import test_bench
 
 
 def model(name):
     return dict(alias="lane-" + name, request_model="accounts/test/routers/" + name,
                 response_model="accounts/test/models/" + name,
                 revision_sha256=fw.digest("inert-" + name), valid_until="2099-01-01T00:00:00Z",
-                context_tokens=131072, output_tokens=65536, max_usd=0.090112, exposure="unknown",
+                context_tokens=131072, output_tokens=65536, max_usd=3.244032, exposure="unknown",
                 pricing=dict(source="fixture", effective_date="2026-01-02", rates=[.25, .05, .25, .25, 1.5]))
+
+
+def mock_review(row, pins):
+    """Exercise report arithmetic only. No submitted source or image runs."""
+    attempt = row["attempt_sha256"]
+    artifact = fw.digest("inert-artifact-" + attempt)
+    build = dict(artifact_bytes=128, artifact_sha256=artifact, abi_pass=True,
+                 cli_sha256=pins["cli_sha256"], sdk_sha256=b.HTTP_013["sdk_sha256"])
+    results = {k: {"decision": v, "exact_edit" if v == "edit" else "unchanged": True}
+               for k, v in b.ORACLES[row["case"]].items()}
+    observed = dict(evaluator_sha256=pins["evaluator_sha256"], artifact_sha256=artifact, results=results)
+    binding = {k: row[k] for k in ("case", "input_sha256", "source_sha256")}
+    review = dict(evidence=dict(binding=binding, build=build, observations=observed),
+                  scores=[dict(scope=2, boundaries=0, economy=2, clarity=1)],
+                  blind_review_sha256=fw.digest("inert-review-" + attempt),
+                  installed=None, build_failure_sha256=None)
+    if row["trial"] == 1:
+        installed = test_bench.Pilot().review(dict(row, build=build))
+        installed["statement"].update(qualified_image_archive_sha256=pins["image_archive_sha256"],
+                                      installed_image_archive_sha256=pins["image_archive_sha256"])
+        review["installed"] = installed
+    elif row["trial"] == 2:
+        review["install_failure"] = dict(cause="candidate", reason="activation_refused",
+            attempt_sha256=attempt, receipt_sha256=fw.digest("inert-refusal-" + attempt),
+            artifact_sha256=artifact, image_archive_sha256=pins["image_archive_sha256"],
+            evaluator_sha256=pins["evaluator_sha256"])
+    else:
+        next(iter(results.values()))["decision"] = "error"
+    return review
 
 
 class Fireworks(unittest.TestCase):
@@ -77,6 +109,33 @@ class Fireworks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved SHA"):
             fw.config(self.config, self.pin)
 
+    def test_full_study_cap_and_mapping_required_before_probes_or_planning(self):
+        item = self.models[0]
+        spec = self.frozen()
+        runtime = dict(node="24.22.1", os="Linux", arch="x86_64")
+        self.assertEqual(fw.window_seconds(spec), 32400)
+        for cap in (.090112, 3.244031):
+            short = dict(item, max_usd=cap)
+            pin = self.configure([short])
+            self.assertFalse(fw.estimates([short])["studies"][0]["cap_covers_study"])
+            with self.assertRaisesRegex(ValueError, "36 Fireworks"):
+                fw.make_plan(dict(round=spec), runtime, short)
+            with patch.object(fw, "probe_all") as dispatch, self.assertRaisesRegex(ValueError, "36 Fireworks"):
+                fw.main(["probe", "--config", str(self.config), "--config-sha256", pin,
+                         "--max-usd", "1", "--out", str(self.root / "unstarted")])
+            dispatch.assert_not_called()
+            self.assertFalse((self.root / "unstarted").exists())
+        now = datetime.now(timezone.utc)
+        for seconds, probe, accepted in [(32398, False, False), (32460, False, True),
+                                         (32460, True, False), (32600, True, True)]:
+            edit = dict(item, valid_until=(now + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            pin = self.configure([edit])
+            if accepted:
+                self.assertEqual(fw.config(self.config, pin, probe=probe), [edit])
+            else:
+                with self.assertRaisesRegex(ValueError, "extend the reviewed mapping"):
+                    fw.config(self.config, pin, probe=probe)
+
     def test_profile_must_be_frozen_and_identical(self):
         with self.assertRaises(ValueError):
             study.validate_round(dict(self.spec, fireworks=study.FIREWORKS, thinking="low"))
@@ -97,6 +156,7 @@ class Fireworks(unittest.TestCase):
         pin = self.configure([draft])
         view = fw.estimates(fw.config(self.config, estimate=True))
         self.assertEqual(view["attempts"], 36)
+        self.assertIsNone(view["studies"][0]["cap_covers_study"])
         self.assertIn("revision_sha256", view["studies"][0]["missing"])
         self.assertEqual(view["probe_microusd"], 14336)
         with self.assertRaisesRegex(ValueError, "revision_sha256"):
@@ -105,6 +165,93 @@ class Fireworks(unittest.TestCase):
     def frozen(self):
         return dict(self.spec, id="inert-fixture", thinking="low", fireworks=study.FIREWORKS,
                     grading={k: fw.digest(k) for k in self.spec["grading"]})
+
+    def test_candidate_refusal_requires_built_artifact_and_independent_bound_verdict(self):
+        pins = self.frozen()["grading"]
+        row = dict(trial=2, case=self.spec["cases"][0], source_sha256="1" * 64, input_sha256="2" * 64,
+                   attempt_sha256="3" * 64, usage={"status": "submitted"})
+        ok = mock_review(row, pins)
+        failure = ok["install_failure"]
+        for key, value in (("cause", "infrastructure"), ("reason", "timeout"), ("reason", "missing"),
+                           ("receipt_sha256", "0" * 64), ("attempt_sha256", "9" * 64),
+                           ("artifact_sha256", "8" * 64), ("image_archive_sha256", "7" * 64),
+                           ("evaluator_sha256", "6" * 64)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                reports.attach(row.copy(), dict(ok, install_failure={**failure, key: value}), pins,
+                               require_blind=True)
+        for edit in (dict(install_failure=None), dict(installed=mock_review(dict(row, trial=1), pins)["installed"]),
+                     dict(evidence=None), dict(evidence=None, build_failure_sha256="8" * 64),
+                     dict(evidence=mock_review(dict(row, trial=3), pins)["evidence"]),
+                     dict(scores=[]), dict(blind_review_sha256=None), dict(blind_review_sha256="0" * 64)):
+            with self.assertRaises(ValueError):
+                reports.attach(row.copy(), dict(ok, **edit), pins, require_blind=True)
+        before_behavior = dict(ok, evidence=dict(ok["evidence"], observations=None))
+        with self.assertRaisesRegex(ValueError, "emulator"):
+            reports.attach(row.copy(), dict(before_behavior, install_failure=dict(failure, reason="parity_mismatch")),
+                           pins, require_blind=True)
+        for evidence, reason in ((before_behavior, "admission_refused"), (ok, "activation_refused"),
+                                 (ok, "parity_mismatch")):
+            checked = row.copy()
+            reports.attach(checked, dict(evidence, install_failure=dict(failure, reason=reason)),
+                           pins, require_blind=True)
+            self.assertIs(checked["passed"], False)
+            self.assertEqual(checked["stage"], "install_failed")
+            self.assertEqual(reports.reasons(checked), [reason])
+            self.assertNotIn("installed_activation_sha256", checked)
+
+    def check_comparison(self, common, studies):
+        args = SimpleNamespace(reviewed=self.root / "review.json", out=self.root / "ranked")
+        index = dict(round_sha256=common["round_sha256"], studies={})
+        for plan, rows, bundle in studies:
+            attempts = {r["attempt_sha256"]: mock_review(r, common["round"]["grading"]) for r in rows}
+            index["studies"][b.digest(b.encode(plan))] = dict(
+                trials_sha256=b.digest(bundle["trials.jsonl"]), attempts=attempts,
+                registered_at="2025-12-31T23:59:59+00:00")
+
+        def compare():
+            raw = b.encode(index)
+            args.reviewed.write_bytes(raw)
+            args.reviewed_sha256 = b.digest(raw)
+            with contextlib.redirect_stdout(io.StringIO()):
+                reports.compare(args, common, studies)
+
+        refusal = next(a for a in attempts.values() if a.get("install_failure"))
+        with patch.dict(refusal, install_failure=None), self.assertRaisesRegex(ValueError, "missing installed"):
+            compare()
+        with patch.dict(refusal, scores=[]), self.assertRaisesRegex(ValueError, "blinded ratings"):
+            compare()
+        self.assertTrue(all(row["passed"] is None for _, rows, _ in studies for row in rows))
+        self.assertFalse(args.out.exists())
+        compare()
+        result = b.load(args.out / "comparison.json")
+        self.assertEqual(result["visibility"], "internal")
+        self.assertEqual(len(result["head_to_head"]), 3)
+        for item in result["systems"].values():
+            metrics = item["metrics"]
+            self.assertEqual(metrics["outcomes"], dict(reviewed_t2=12, install_failed=12, reported=12))
+            self.assertEqual(metrics["quality"], dict(submitted=36, rated=36))
+            self.assertEqual(metrics["failure_reasons"]["activation_refused"], 12)
+            self.assertEqual(metrics["pass_rate"], 1 / 3)
+            self.assertEqual(metrics["pending"], 0)
+            self.assertEqual(sum(metrics["scheduled_groups"].values()), 297)
+            folder = args.out / item["plan_sha256"]
+            self.assertEqual(reports.read_report(folder)["state"], "ranked")
+            self.assertIn("activation_refused", (folder / "report.html").read_text())
+        self.assertIn("Blinded engineering reviews", (args.out / "comparison.html").read_text())
+        # A complete re-export with matching checksums still needs a valid verdict.
+        header = b.load(folder / "summary.json")
+        rows = [json.loads(line) for line in (folder / "trials.jsonl").read_bytes().splitlines()]
+        refused = next(r for r in rows if r["stage"] == "install_failed")
+        for label, edit in (
+                ("pending", dict(stage="awaiting_t2")),
+                ("outage", dict(usage=dict(refused["usage"], status="infra"))),
+                ("unrated", dict(blind_review_sha256=None)),
+                ("wrong-image", dict(install_failure=dict(refused["install_failure"], image_archive_sha256="a"*64)))):
+            with self.subTest(label=label), patch.dict(refused, edit):
+                folder = self.root / label
+                b.materialize(reports.files(header["plan"], rows, header["reviewed_sha256"]), folder)
+                with self.assertRaises(ValueError):
+                    reports.read_report(folder)
 
     def test_missing_meter_identity_change_and_dropped_call_stop_once(self):
         node, runtime = self.sdk()
@@ -179,28 +326,33 @@ class Fireworks(unittest.TestCase):
                 fw.main([*launch, b.digest(index.read_bytes()), "--out", str(out)])
             index.write_bytes(original)
             self.configure(self.models)
+            with patch.object(fw, "check_window", side_effect=[None, ValueError("insufficient window")]), \
+                    self.assertRaisesRegex(ValueError, "insufficient window"):
+                fw.main([*launch, approved, "--out", str(out)])
             self.assertFalse((plans / "index.json.started").exists())
+            self.assertFalse(out.exists())
             fw.main([*launch, approved, "--out", str(out)])
             with self.assertRaisesRegex(ValueError, "already started"):
                 fw.main([*launch, approved, "--out", str(self.root / "another")])
 
-        keys, starts = set(), []
+        keys, starts, studies = set(), [], []
         for i, s in enumerate(fw.status(out)):
             self.assertTrue(s["report"])
             self.assertEqual(len(s["slots"]), 36)
-            self.assertEqual(s["slots"][0]["dispatches"], 4)
-            self.assertTrue(all(a["status"] == "spend_limit" for a in s["slots"][1:]))
+            self.assertTrue(all(a["dispatches"] == a["responses"] == 6
+                                and a["status"] == "submitted" for a in s["slots"]))
             folder = out / f"study-{i}"
             plan, rows, bundle = study.reproduce(folder, common, cases)
+            studies.append((plan, rows, bundle))
             first = rows[0]
             starts.append(first)
-            self.assertTrue(all(row["first_request_sha256"] is None for row in rows[1:]))
+            self.assertTrue(all(row["first_request_sha256"] for row in rows))
             self.assertEqual(first["usage"]["status"], "submitted")
-            self.assertEqual(first["usage"]["input_tokens"], 400)
-            self.assertEqual(first["usage"]["cached_input_tokens"], 40)
-            self.assertEqual(first["usage"]["output_tokens"], 200)
-            self.assertEqual(first["usage"]["reasoning_tokens"], 80)
-            self.assertEqual(first["usd"], .000392)
+            self.assertEqual(first["usage"]["input_tokens"], 600)
+            self.assertEqual(first["usage"]["cached_input_tokens"], 60)
+            self.assertEqual(first["usage"]["output_tokens"], 300)
+            self.assertEqual(first["usage"]["reasoning_tokens"], 120)
+            self.assertEqual(first["usd"], .000588)
             self.assertEqual(json.loads(bundle["summary.json"])["metrics"]["pending"], 36)
             entry = b.load(folder / "attempts" / first["case"] / str(first["trial"]) / "attempt.json")
             keys.add(entry["transport"][0]["cache_sha256"])
@@ -208,10 +360,10 @@ class Fireworks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "response"):
                 study.measures(plan, entry)
         self.assertEqual(len(keys), 3)
+        self.check_comparison(common, studies)
         reports.check_first_requests(starts)
-        starts[0]["first_request_sha256"] = "7" * 64
         with self.assertRaisesRegex(ValueError, "different first"):
-            reports.check_first_requests(starts)
+            reports.check_first_requests([dict(starts[0], first_request_sha256="7" * 64), *starts[1:]])
         for path in out.rglob("*"):
             if path.is_file():
                 self.assertNotIn(b"inert-local-only", path.read_bytes())
@@ -223,7 +375,7 @@ class Fireworks(unittest.TestCase):
         interrupted = fw.status(out)[0]["slots"][0]
         self.assertEqual(interrupted["status"], "pending")
         self.assertIsNone(interrupted["usd"])
-        self.assertEqual(interrupted["dispatches"], 4)
+        self.assertEqual(interrupted["dispatches"], 6)
 
 
 if __name__ == "__main__":

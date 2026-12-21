@@ -8,7 +8,7 @@ import signal
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -41,7 +41,20 @@ def binding(item):
                 revision_sha256=item["revision_sha256"], response_sha256=digest(item["response_model"]))
 
 
-def config(path, approved=None, *, estimate=False):
+def window_seconds(spec):
+    # Each model runs its own roster serially. The lanes run in parallel.
+    return len(study.roster(spec)) * spec["budget"]["seconds"]
+
+
+def check_window(models, spec, *, probe=False):
+    seconds = window_seconds(spec) + (PROBE["seconds"] if probe else 0)
+    deadline = datetime.now(timezone.utc) + timedelta(seconds=seconds)
+    for item in models:
+        expiry = datetime.strptime(item["valid_until"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        b.require(expiry > deadline, f"extend the reviewed mapping for {item['alias']} beyond the next {seconds}s")
+
+
+def config(path, approved=None, *, estimate=False, probe=False):
     """The independent pin covers routes, immutable revision evidence, expiry, prices and caps."""
     raw = b.read(path)
     if not estimate:
@@ -51,7 +64,8 @@ def config(path, approved=None, *, estimate=False):
     models = doc["models"]
     b.require(type(doc["schema"]) is int and doc["schema"] == 1 and type(models) is list
               and 1 <= len(models) <= 3, "supply one to three Fireworks models")
-    budget = b.load(preflight.TEMPLATE)["budget"]
+    spec = b.load(preflight.TEMPLATE)
+    budget = spec["budget"]
     for item in models:
         b.exact(item, MAPPING + " alias pricing max_usd exposure")
         b.require("latest" not in b.label(item["alias"]).lower(), "use a stable study alias")
@@ -69,14 +83,15 @@ def config(path, approved=None, *, estimate=False):
                       "use an exact Fireworks model or reviewed router resource")
         if estimate:
             continue
-        b.require(b.scalar(item["max_usd"]) > 0, "set a positive per-study USD cap")
+        study.require_reservation(item["max_usd"], study.quote(budget, item["pricing"], len(study.roster(spec))),
+                                  full_study=True)
         b.require(b.sha(item["revision_sha256"]) != "0" * 64, "supply the approved revision digest")
         b.require(isinstance(item["valid_until"], str) and re.fullmatch(
             r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", item["valid_until"]), "expected a UTC expiry")
-        expiry = datetime.strptime(item["valid_until"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        b.require(expiry > datetime.now(timezone.utc), "expired model mapping")
         for field in ("context_tokens", "output_tokens"):
             b.require(b.scalar(item[field], True) >= budget[field], "model capacity below frozen limits")
+    if not estimate:
+        check_window(models, spec, probe=probe)
     for key in ("alias", "request_model") if estimate else ("alias", "request_model", "revision_sha256"):
         b.require(len({m[key] for m in models}) == len(models), "duplicate endpoint, alias or revision")
     return models
@@ -218,10 +233,17 @@ def run_parallel(items, work):
 
 
 def estimates(models):
-    budget = b.load(preflight.TEMPLATE)["budget"]
-    studies = [dict(alias=m["alias"], missing=missing(m), **study.quote(budget, m["pricing"], 36),
-                    probe_microusd=study.quote(PROBE, m["pricing"], 1)["study_microusd"]) for m in models]
-    return dict(studies=studies, attempts=len(models) * 36,
+    spec = b.load(preflight.TEMPLATE)
+    count = len(study.roster(spec))
+    studies = []
+    for m in models:
+        reservation = study.quote(spec["budget"], m["pricing"], count)
+        covered = (None if m["max_usd"] is None else
+                   Decimal(str(b.scalar(m["max_usd"]))) * 10**6 >= reservation["study_microusd"])
+        studies.append(dict(alias=m["alias"], missing=missing(m), **reservation, cap_covers_study=covered,
+                            probe_microusd=study.quote(PROBE, m["pricing"], 1)["study_microusd"]))
+    return dict(studies=studies, attempts=len(models) * count, study_window_seconds=window_seconds(spec),
+                probe_window_seconds=PROBE["seconds"],
                 study_microusd=sum(m["study_microusd"] for m in studies),
                 probe_microusd=sum(m["probe_microusd"] for m in studies))
 
@@ -456,7 +478,7 @@ def command(args):
     node, runtime = environment()
     b.require(not args.out.exists() and not args.out.is_symlink(), "use a fresh private output directory")
     if args.action == "probe":
-        models = config(args.config, args.config_sha256)
+        models = config(args.config, args.config_sha256, probe=True)
         return probe_all(args, models, node, runtime)
 
     spec = b.load(preflight.TEMPLATE if args.action == "rehearse" else args.round)
@@ -483,5 +505,6 @@ def command(args):
     _, _, result = pi.execute(cases["neutral"], neutral, node)
     b.require(result["usage"]["status"] == "abstained" and result["usage"]["tool_calls"] == 2,
               "neutral SDK calibration failed")
+    check_window(models, spec)
     durable(marker, b.encode(dict(registered_sha256=args.registered_sha256, started=pi.now())))
     return collect_all(args.out, common, plans, cases, node, models)
