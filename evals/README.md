@@ -4,21 +4,33 @@ Can an agent produce a precise defensive patch for a known CVE while preserving 
 
 The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
 
+## Try a Sphinx 0.13 workspace
+
+From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the exact public SDK. Add `--sdk FILE` for offline use.
+
+```sh
+python3 -IB bench.py workspace --case CVE-2021-43798 --out results/practice
+eden patch build results/practice
+eden patch test results/practice
+```
+
+Read `results/practice/README.md` for the task and `API.md` for the callback contract. The unchanged starter should pass one ordinary HTTP request and report unsigned Tier 1. It provides no CVE protection. The [image and evidence guide](SPHINX-013.md) explains the separate installed check.
+
 ## Start with Pi
 
-[Estimate and register a study](PI.md#estimate-and-register) before spending money. The runner verifies the frozen setup and exports a self-contained `report/report.html`. Organizers can produce a [head-to-head comparison](PI.md#independent-review-and-comparison) with wins, losses, ties and uncertainty across CVEs. The included round collects source only.
+To preview a report without installing Pi, download `sphinx-013-rehearsal` from a successful same-repository [evaluation run](https://github.com/eden-dev-inc/cve/actions/workflows/patch-evals.yml) within 14 days. Extract it, run `python3 -IB bench.py read-report PATH_TO_REPORT` from the matching checkout and open `report.html`. This sample contains only offline fixture data.
 
+[Estimate and register a study](PI.md#estimate-and-register) before spending money. The runner verifies the frozen setup and exports a self-contained `report/report.html`. Organizers can produce a [head-to-head comparison](PI.md#independent-review-and-comparison) with wins, losses, ties and uncertainty across CVEs.
 
 Use [Pi](PI.md) for the reference round. One researcher runs one model over 12 cases with three repetitions each. The runner records and verifies the harness version automatically. Use Python 3.11+, Node.js 22.19+ and npm on Linux or macOS. From `evals/`, try a **no-spend rehearsal** first.
 
 ```sh
 npm ci --ignore-scripts
-python3 -IB bench.py pi --round rounds/sphinx-002.json \
-  --model offline/fixture-b --out results/rehearsal
+python3 -IB bench.py pi --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
 ```
 
-This fetches the pinned SDK. For disconnected runs supply `--sdk` with a local archive after installing the dependencies. The example writes 36 ungraded fixture submissions. For a real study use a frozen model snapshot and the [researcher instructions](PI.md#collect-one-model). The supplied round is open for generation. Ranking requires an independently prepared round with pinned grading inputs.
+The default [0.13 rehearsal](rounds/sphinx-013.json) allows offline fixtures only. Expect 36 ungraded submissions. For disconnected runs supply `--sdk FILE` after installing the dependencies. A [real study](PI.md#collect-one-model) requires a frozen model snapshot and a separately approved round. For the older pilot, see [historical replay](SPHINX-013.md#historical-replay).
 
 ## Check the scorer
 
@@ -60,6 +72,8 @@ Use the [reporting standard](REPORTING.md) and [researcher skill](skills/eden-ev
 4. Generate a fresh task per system, case and repetition. Randomize system order within each paired repetition. Use every attempt. A single advisory is a pilot. Use the full suite for a model comparison. Disclose possible exposure to public solutions during training.
 
 ## Prepare a scored task
+
+This generic adapter uses the original SDK. For Pi and the 0.13 image, follow the [current workflow](SPHINX-013.md).
 
 The [twelve cases](SUITE.md) each require a native Rust patch and independent Tier 2 installed evidence for a passing score. Use the neutral exercise only for calibration. Obtain the [published SDK archive](https://github.com/eden-dev-inc/cve/tree/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0) once. The preparer checks its bytes. An existing verified archive works offline.
 

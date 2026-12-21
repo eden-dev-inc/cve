@@ -61,8 +61,25 @@ def study(summary, rows):
              ("Median time (ms)", metrics["median_wall_ms"]), ("Total USD", money(metrics["total_usd"]))]
     body = f"""<p>{cell(plan["round"]["cohort"].title())} cohort · Pi {cell(summary['harness_version'])} · Node {cell(plan['runtime']['node'])} ·
 Prior exposure {cell(plan['exposure'])} · Study <code>{cell(plan['study_id'])}</code></p>"""
+    if "target" in plan["round"]:
+        target = plan["round"]["target"]
+        archive = plan["round"]["grading"]["image_archive_sha256"]
+        body += (f'<p>Sphinx {cell(target["version"])} · {cell(target["edition"])} · '
+                 f'{cell(target["platform"])} · {cell(target["workspace"])}<br>'
+                 f'Image archive <code>{cell(archive or "unassigned")}</code><br>'
+                 f'SDK <code>{cell(plan["sdk_sha256"])}</code></p>')
     if not ranked:
         body += "<p>Unranked. Generation outcomes alone cannot establish protection.</p>"
+    if "scheduled_groups" in metrics:
+        labels = {"continue": "Allow ordinary traffic", "refuse": "Refuse a scoped operation",
+                  "need_more": "Wait for more input", "edit": "Apply the exact edit"}
+        coverage = []
+        for action, label in labels.items():
+            correct, count = metrics["observation_groups"][action]
+            coverage.append((label, metrics["scheduled_groups"].get(action, 0), count,
+                             correct if count else None, count - correct if count else None))
+        body += "<h2>Behavioral coverage</h2><p>Counts include all three repetitions. Unmeasured groups remain pending.</p>"
+        body += table(["Expected behavior", "Scheduled", "Measured", "Matched", "Mismatched"], coverage)
     body += "<h2>Measurements</h2>" + table(["Metric", "Measured", "p10", "Median", "p90"],
         ((name.replace("_", " "), d["n"], d["p10"], d["median"], d["p90"])
          for name, d in sorted(metrics["distribution"].items())))

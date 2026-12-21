@@ -1,12 +1,14 @@
 # Sphinx patch generation benchmark
 
-**Pilot 0.1.0** · [Getting started](README.md) · [Common prompt](PROMPT.md) · [Results](SUBMISSION.md)
+**Kit 0.2.0** · [Getting started](README.md) · [Sphinx 0.13](SPHINX-013.md) · [Common prompt](PROMPT.md) · [Results](SUBMISSION.md)
 
 Can a model write a small, precise Sphinx mitigation for a disclosed CVE while preserving legitimate behavior? How reliably, how quickly and at what cost? A successful result describes behavior on a declared fixture set. The upstream software still needs its vendor fix.
 
 ## The principal comparison
 
-The [Pi reference round](PI.md) accepts independent single-model studies. Match the exact round digest across studies. Case-level comparisons preserve the separate collection runs. The generic multi-system design below applies to separately reported harness experiments.
+The [Pi reference round](PI.md) accepts independent single-model studies. Match the exact round digest across studies. Each model contributes three attempts per CVE. Compare the number of passes per CVE across the two independent studies. The generic multi-system design below applies to separately reported harness experiments.
+
+Use the [organizer preflight](SPHINX-013.md#freeze-a-round) for a Sphinx 0.13 comparison. The public rehearsal uses the same 12 tasks and budgets, with grading disabled. Pin a new round for every change to the CLI, SDK, image, grader or component evidence. Retain the original kit and inputs for replay.
 
 For each CVE, give every model the same frozen brief, editable starter, SDK reference, visible examples, prompt, two skills, tools and limits. Grade the final source in a separate environment. Rank by the fraction of attempts that meet **every required behavior and the independent Tier 2 review**. Publish missed protections and disruptions to legitimate traffic separately. A guard that rejects everything fails, even if it stops every disallowed case.
 

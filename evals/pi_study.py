@@ -14,10 +14,13 @@ from pathlib import Path
 import bench as b
 import pi_runtime as pi
 import pi_reports as reports
+import preflight
 import software
 
 SDK_URL = ("https://raw.githubusercontent.com/eden-dev-inc/cve/"
            "eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz")
+SDK_013_URL = ("https://raw.githubusercontent.com/eden-dev-inc/cve/"
+               "ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz")
 
 
 def check_cohort(spec, cases):
@@ -31,11 +34,21 @@ def check_cohort(spec, cases):
                   "different public roster")
 
 
-def pin_round(spec, sdk):
-    b.exact(spec, "schema id cohort cases pi budget repetitions thinking order_seed grading")
+def validate_round(spec):
+    b.require(isinstance(spec, dict), "expected a round object")
+    fields = "schema id cohort cases pi budget repetitions thinking order_seed grading"
+    modern = spec.get("schema") == 3
+    b.exact(spec, fields + (" target" if modern else ""))
+    if modern:
+        preflight.check_target(spec)
+        baseline = b.load(preflight.TEMPLATE)
+        for field in ("pi", "budget", "repetitions", "thinking", "order_seed"):
+            b.require(b.encode(spec[field]) == b.encode(baseline[field]), f"different 0.13 {field}")
+    else:
+        b.require(type(spec["schema"]) is int and spec["schema"] == 2, "expected round schema 2 or 3")
+        b.require(spec["id"] != preflight.REHEARSAL, "reserved 0.13 rehearsal ID")
+        b.exact(spec["grading"], "cli_sha256 evaluator_sha256")
     check_cohort(spec, b.SUITE["cases"])
-    software.inputs()
-    b.require(type(spec["schema"]) is int and spec["schema"] == 2, "expected round schema 2")
     b.require(b.scalar(spec["repetitions"], True) == 3, "reference round requires three repeats")
     b.label(spec["order_seed"])
     b.require(spec["thinking"] in ("off", "minimal", "low", "medium", "high"), "bad thinking level")
@@ -52,7 +65,8 @@ def pin_round(spec, sdk):
     budget = spec["budget"]
     b.exact(budget, "seconds model_calls tool_calls context_tokens input_tokens output_tokens")
     plan = dict(schema=1, track="model", round=spec["id"], harness="pi",
-                budget=spec["budget"], repetitions=spec["repetitions"], grading=spec["grading"],
+                budget=spec["budget"], repetitions=spec["repetitions"],
+                grading={k: spec["grading"][k] for k in ("cli_sha256", "evaluator_sha256")},
                 systems=[dict(id="reference", model="reference", harness="pi", settings=spec["thinking"],
                               prices_usd_per_million=None, price_source="none")])
     b.check_plan(plan)
@@ -60,15 +74,26 @@ def pin_round(spec, sdk):
               and budget["context_tokens"] <= budget["input_tokens"] <= 10**8, "invalid token limits")
     b.require(spec["budget"]["model_calls"] <= 100 and spec["budget"]["tool_calls"] <= 500,
               "unsupported call budget")
-    cases = {case: b.task(case, plan, sdk) for case in b.CASES}
+    return plan
+
+
+def pin_round(spec, sdk):
+    plan = validate_round(spec)
+    software.inputs()
+    pin = spec["pi"]
+    profile = b.HTTP_013 if spec["schema"] == 3 else b.PROFILE
+    cases = {case: b.task(case, plan, sdk, profile=profile) for case in b.CASES}
     common = dict(round=spec, tasks={case: b.identity(files) for case, files in cases.items()},
                   harness=dict(name="pi", version=pin["version"], tools=["read_task", "write_output"],
                                timing="process_monotonic_ms", cache_retention="none",
                                automatic_retries=False, compaction=False, session="in_memory"),
-                  protocol=b.VERSION, sdk_sha256=b.PROFILE["sdk_sha256"],
+                  protocol=b.VERSION, sdk_sha256=profile["sdk_sha256"],
                   scorer=b.plan_id(plan), required_tier=b.SUITE["required_tier"],
                   code={name: b.digest(b.read(b.ROOT / name)) for name in
                         ("pi_study.py", "pi_runtime.py", "pi_reports.py", "pi_html.py", "software.py")})
+    if spec["schema"] == 3:
+        for name in ("controls.py", "preflight.py"):
+            common["code"][name] = b.digest(b.read(b.ROOT / name))
     return dict(common, round_sha256=b.digest(b.encode(common))), cases
 
 
@@ -90,6 +115,8 @@ def plan_for(common, model, runtime, pricing, *, study_id=None, exposure=None, m
     b.require(sep and provider in pi.PROVIDERS and re.fullmatch(r"[A-Za-z0-9][\w.+:-]{0,127}", snapshot)
               and "latest" not in snapshot.lower(), "expected supported provider/model-snapshot")
     dry = provider == "offline"
+    if not dry and common["round"]["id"] == preflight.REHEARSAL:
+        raise ValueError("0.13 rehearsal is offline only. Use a separately frozen round for research.")
     if dry:
         b.require(snapshot in ("fixture-a", "fixture-b") and pricing is None, "unknown offline fixture")
         b.require(exposure is None and max_usd is None, "offline fixtures are free")
@@ -280,6 +307,73 @@ def reproduce(path, common, cases):
     return plan, rows, data
 
 
+def check_workspace(path, project, eden, expected_cli):
+    """Join a local test to the reviewed source and ELF. Never execute the project."""
+    b.require(eden is not None, "supply --eden with the CLI executable used for this build")
+    cli = preflight.executable(eden)
+    b.require(expected_cli in (None, cli), "different CLI from the frozen round")
+    b.require(b.inventory(path) == set(project) | {"test.json", "patches/patch.bin"},
+              "use a fresh workspace with patches/patch.bin and the local test report in test.json")
+    for name, data in project.items():
+        b.require(b.read(path / name) == data, f"changed workspace input {name}")
+    receipt = b.load(path / "test.json")
+    preflight.local_test(receipt, project["src/lib.rs"], b.digest(project["vectors.json"]), bytes([0]))
+    return b.inspect_elf(path / "patches/patch.bin", receipt["artifact_sha256"], cli, b.HTTP_013)
+
+
+def workspace(args, common, cases):
+    """Recreate one local project from trusted inputs. Never execute a submission."""
+    b.require(common["round"]["schema"] == 3, "workspace requires a Sphinx 0.13 round")
+    b.require((args.study is None) == (args.trial is None), "use --study and --trial together")
+    files = cases[args.case]
+    prefix = str(Path(b.source_path(args.case)).parents[1]) + "/"
+    project = {key[len(prefix):]: value for key, value in files.items() if key.startswith(prefix)}
+    project["README.md"] = files["case/brief.md"]
+    project["API.md"] = files["case/api.md"]
+    if args.study:
+        b.require(not (args.out or args.check).resolve().is_relative_to(args.study.resolve()),
+                  "restore a workspace outside the submitted study")
+        _, rows, _ = reproduce(args.study, common, cases)
+        row, = (r for r in rows if r["case"] == args.case and r["trial"] == args.trial)
+        b.require(row["usage"]["status"] == "submitted", "no submitted source for this trial")
+        folder = args.study / "attempts" / args.case / str(args.trial)
+        for name, key in (("src/lib.rs", "source_sha256"), ("scope.md", "scope_sha256")):
+            data = b.read(folder / name)
+            b.require(b.digest(data) == row[key], "trial changed after reproduction")
+            project[name] = data
+    if args.check:
+        build = check_workspace(args.check, project, args.eden, common["round"]["grading"]["cli_sha256"])
+        binding = b.binding(args.case, files, project["src/lib.rs"])
+        print(json.dumps(dict(binding=binding, build=build, observations=None), sort_keys=True))
+        return
+    b.require(args.eden is None, "use --eden with --check")
+    b.materialize(project, args.out)
+    print(json.dumps(dict(case=args.case, trial=args.trial, round_sha256=common["round_sha256"],
+                          input_sha256=common["tasks"][args.case], sdk_sha256=common["sdk_sha256"],
+                          source_sha256=b.digest(project["src/lib.rs"]), status="prepared"), sort_keys=True))
+
+
+def check_inputs(args, spec):
+    validate_round(spec)
+    b.require(spec["schema"] == 3, "preflight requires a Sphinx 0.13 round")
+    report = preflight.run(args, spec)
+    if report.get("draft_written"):
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return
+    if not report["inputs_ready"]:
+        print(json.dumps(report, indent=2, sort_keys=True))
+        raise SystemExit(1)
+    if args.command == "preflight":
+        if args.freeze:
+            b.require(spec["id"] == preflight.REHEARSAL and args.freeze.suffix == ".json",
+                      "freeze the rehearsal under a fresh round name ending in .json")
+            frozen = dict(spec, id=args.freeze.stem, grading=report["grading"])
+            common, _ = pin_round(frozen, args.sdk)
+            b.save(args.freeze, b.encode(frozen))
+            report.update(frozen=frozen["id"], round_sha256=common["round_sha256"])
+        print(json.dumps(report, indent=2, sort_keys=True))
+
+
 def main(argv):
     command = argv[0]
     parser = argparse.ArgumentParser(prog="bench.py " + command)
@@ -287,9 +381,29 @@ def main(argv):
         parser.add_argument("folder", type=Path)
         print(json.dumps(reports.read_report(parser.parse_args(argv[1:]).folder), sort_keys=True))
         return
-    parser.add_argument("--round", type=Path, required=True)
-    parser.add_argument("--sdk", type=Path, help="verified local SDK archive, otherwise fetch pinned bytes")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.set_defaults(command=command)
+    parser.add_argument("--round", type=Path, default=preflight.TEMPLATE,
+                        help="round JSON (default Sphinx 0.13 offline rehearsal)")
+    parser.add_argument("--sdk", type=Path, help="local SDK archive (required for offline preflight)")
+    if command in ("preflight", "pi-compare"):
+        preflight.add_inputs(parser)
+    if command == "preflight":
+        parser.add_argument("--evaluator-sha256", help="independently approved evaluator digest")
+        output = parser.add_mutually_exclusive_group()
+        output.add_argument("--prepare-manifest", type=Path, help="write measured inputs for independent review")
+        output.add_argument("--freeze", type=Path, help="write a new round to NAME.json only after all checks")
+        args = parser.parse_args(argv[1:])
+        return check_inputs(args, b.load(args.round))
+    if command == "workspace":
+        mode = parser.add_mutually_exclusive_group(required=True)
+        mode.add_argument("--out", type=Path, help="fresh directory for the trusted project")
+        mode.add_argument("--check", type=Path, help="join a built project to its local test.json")
+        parser.add_argument("--eden", type=Path, help="CLI used for --check (read only)")
+        parser.add_argument("--case", choices=sorted(b.SUITE["cases"]), required=True)
+        parser.add_argument("--study", type=Path, help="reproduce a study before selecting its source")
+        parser.add_argument("--trial", type=int, choices=(1, 2, 3))
+    else:
+        parser.add_argument("--out", type=Path, required=True)
     if command in ("pi", "pi-plan"):
         choice = parser.add_mutually_exclusive_group(required=True)
         choice.add_argument("--model", help="provider/snapshot or offline/fixture-a")
@@ -299,19 +413,26 @@ def main(argv):
         parser.add_argument("--exposure", choices=("unknown", "possible", "known", "none_declared"))
         parser.add_argument("--max-usd", type=float)
         parser.add_argument("--pricing", type=Path)
-    else:
+    elif command in ("pi-compare", "pi-report"):
         parser.add_argument("studies", type=Path, nargs="+" if command == "pi-compare" else 1)
         if command == "pi-compare":
             parser.add_argument("--reviewed", type=Path, required=True)
             parser.add_argument("--reviewed-sha256", required=True)
     args = parser.parse_args(argv[1:])
+    spec = b.load(args.round)
+    validate_round(spec)
+    if command == "pi-compare" and spec["schema"] == 3:
+        check_inputs(args, spec)
     with tempfile.TemporaryDirectory() as tmp:
         sdk = args.sdk
         if sdk is None:
             sdk = Path(tmp) / "sdk.tar.gz"
-            with urllib.request.urlopen(SDK_URL, timeout=30) as response:
-                b.save(sdk, response.read(40088))
-        common, cases = pin_round(b.load(args.round), sdk)
+            url = SDK_013_URL if spec["schema"] == 3 else SDK_URL
+            with urllib.request.urlopen(url, timeout=30) as response:
+                b.save(sdk, response.read(40380))
+        common, cases = pin_round(spec, sdk)
+        if command == "workspace":
+            return workspace(args, common, cases)
         if command in ("pi", "pi-plan"):
             return generate(args, common, cases)
         b.require(all(not args.out.resolve().is_relative_to(d.resolve()) for d in args.studies),

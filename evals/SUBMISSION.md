@@ -1,6 +1,6 @@
 # Researcher submission contract
 
-For the Pi reference round, submit [one schema 2 study](PI.md#submit-and-reproduce). The reader checks all 36 attempts. Other harnesses use the separate schema 1 workflow below.
+For the Pi reference round, submit [one schema 2 study](PI.md#submit-and-reproduce). The reader checks all 36 attempts. An independent reviewer uses [workspace --check](SPHINX-013.md#review-one-trial) to prepare the local build evidence for Sphinx 0.13. Other harnesses use the separate schema 1 workflow below.
 
 ## Harness interface
 
@@ -23,6 +23,8 @@ For a fileless or manually timed run, supply the usage record independently to `
 The plan price array is ordered by ordinary input, cached input, then output. Rates are USD per million. Keep zero and unknown distinct. A results reviewer may add a blinded review to the usage record prior to final collection. Preserve the original generation report. When using `run`, reuse its `attempt.json` object's `usage` fields for final collection. Keep counters unchanged. Record a genuine compilation failure as `build_failed` only when a reference control confirmed the builder was functional.
 
 ## Inspect a real build
+
+For Sphinx 0.13, [restore the exact Pi trial](SPHINX-013.md#review-one-trial) and use the short build and test commands. The following generic adapter example is for the original SDK and its compatible builder.
 
 Use the frozen study, a separate disposable offline builder and an operator-approved CLI compatible with the exact SDK. The model has no builder, signing or publishing authority. Use a clean `pilot prepare` directory for the builder and copy only the cleared source and scope from the finished trial. The builder measures the source digest before compiling. In the same shell as the [guide](README.md), with that isolated builder available, the form is
 

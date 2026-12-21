@@ -38,12 +38,16 @@ PROFILE = {
     "target": "linux-amd64", "abi": "native-http-proof-v1", "native_manifest": 3,
     "entrypoint": "eden_http_proof_remediation_v1", "package_schema": 1,
 }
+HTTP_013 = dict(PROFILE,
+                sdk_sha256="8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb",
+                sdk_manifest_sha256="9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20",
+                workspace="local-http1-author")
 
 
-def sdk_files(archive):
+def sdk_files(archive, profile=PROFILE):
     """Read the pinned distribution without importing any catalogue solutions."""
-    raw = read(archive, 40087)
-    require(digest(raw) == PROFILE["sdk_sha256"], "unexpected SDK archive")
+    raw = read(archive, 40379)
+    require(digest(raw) == profile["sdk_sha256"], "unexpected SDK archive for this round")
     files = {}
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
         for entry in tar:
@@ -51,7 +55,7 @@ def sdk_files(archive):
             require(entry.isfile() and ".." not in name.parts and str(name) not in files,
                     "invalid SDK member")
             files[str(name)] = tar.extractfile(entry).read()
-    require(digest(files["release.json"]) == PROFILE["sdk_manifest_sha256"], "SDK manifest mismatch")
+    require(digest(files["release.json"]) == profile["sdk_manifest_sha256"], "SDK manifest mismatch")
     pins = json.loads(files["release.json"])["files"]
     require(files.keys() - {"release.json"} == pins.keys(), "SDK file mismatch")
     for name, pin in pins.items():
@@ -212,7 +216,7 @@ def source_path(case):
     return f"cve/{case}/http-request-filter/src/lib.rs"
 
 
-def task(case, plan, sdk):
+def task(case, plan, sdk, *, profile=PROFILE):
     """Return the same model-visible bytes for all participants."""
     check_plan(plan)
     require(case in CASES, "unknown case")
@@ -220,7 +224,7 @@ def task(case, plan, sdk):
     project = str(Path(source_path(case)).parents[1])
     files = {}
     if sdk is not None:
-        members = sdk_files(sdk)
+        members = sdk_files(sdk, profile)
         for name, data in members.items():
             files[f"{project}/sdk/{name}"] = data
         cargo = members["examples/authored-http1/Cargo.toml"].decode()
@@ -229,7 +233,7 @@ def task(case, plan, sdk):
         files[f"{project}/rust-toolchain.toml"] = members["rust-toolchain.toml"]
     # A portable source task exposes the same files, without private release inputs.
     info = {"case": case, "source": source_path(case), "note": "scope.md",
-            "budget": plan["budget"], "profile": PROFILE if sdk else "neutral-text",
+            "budget": plan["budget"], "profile": profile if sdk else "neutral-text",
             "tools": ["read task files", "write source and scope note"],
             "visible_checks": "Review the examples in the brief. No execution during generation."}
     starter = read(ROOT / "starter.rs")
@@ -251,12 +255,22 @@ def task(case, plan, sdk):
             "Implement the policy in the SDK callback. Configuration alone earns no credit. "
             "An independent evaluator handles installation and qualification. "
             "This scoped exercise does not replace the upstream fix.\n").encode()
+    if profile == HTTP_013:
+        require(sdk is not None, "the Sphinx 0.13 workspace requires its pinned SDK")
+        starter = starter.removeprefix(b"use eden_gateway_remediation::message::Availability;\n")
+        files[f"{project}/patch.toml"] = read(ROOT / "http-013/patch.toml")
+        files[f"{project}/vectors.json"] = read(ROOT / "http-013/vectors.json")
+        info["visible_checks"] = ("Read the ordinary request in vectors.json. No execution during "
+                                  "generation. The installed evaluator checks partial input and edits.")
     files["case/task.json"] = encode(info)
     files["case/api.md"] = read(ROOT / "API.md")
     files["PROMPT.md"] = read(ROOT / "PROMPT.md")
     for skill in SKILLS:
         name = f"skills/{skill}/SKILL.md"
-        files[name] = read(ROOT / name)
+        path = ROOT / name
+        if profile == PROFILE and skill == "eden-cli-sphinx-offline":
+            path = ROOT / "rounds/sphinx-002-cli.md"
+        files[name] = read(path)
     files[source_path(case)] = starter
     files["scope.md"] = b""
     return files
@@ -337,7 +351,7 @@ def cost(usage, system, budget):
     return round(((total - hit) * rates[0] + hit * rates[1] + output * rates[2]) / 1e6, 12), "estimated"
 
 
-def assess(case, evidence, binding, status, calibration=False):
+def assess(case, evidence, binding, status, calibration=False, *, profile=PROFILE):
     """Recompute fixture outcomes. Observations remain reported by their submitter."""
     if status != "submitted":
         require(evidence is None, "failed attempt cannot assert behavioral evidence")
@@ -350,7 +364,7 @@ def assess(case, evidence, binding, status, calibration=False):
     build = evidence["build"]
     if not calibration:
         exact(build, "cli_sha256 sdk_sha256 artifact_sha256 artifact_bytes abi_pass")
-        require(build["sdk_sha256"] == PROFILE["sdk_sha256"], "SDK mismatch")
+        require(build["sdk_sha256"] == profile["sdk_sha256"], "SDK mismatch")
         sha(build["cli_sha256"])
         sha(build["artifact_sha256"])
         require(0 < scalar(build["artifact_bytes"], True) <= 8388608, "unexpected artifact size")
@@ -403,8 +417,14 @@ def inspect(args, files):
             and receipt.get("qualification") == "unsigned"
             and receipt.get("sdk_manifest_sha256") == PROFILE["sdk_manifest_sha256"]
             and receipt.get("sdk_version") == PROFILE["sdk_version"], "unexpected compiler receipt")
-    elf = read(args.elf, 8 * 1024 * 1024)
-    require(digest(elf) == receipt.get("artifact_sha256"), "different ELF from the compiler receipt")
+    build = inspect_elf(args.elf, receipt.get("artifact_sha256"), args.cli_sha256, PROFILE)
+    return {"binding": binding(args.case, files, source), "build": build, "observations": None}
+
+
+def inspect_elf(path, expected, cli_sha256, profile):
+    """Read the measured artifact and check its dynamic interface without loading it."""
+    elf = read(path, 8 * 1024 * 1024)
+    require(digest(elf) == expected, "different ELF from the compiler receipt")
     require(elf[:7] == b"\x7fELF\x02\x01\x01" and elf[16:20] == b"\x03\0\x3e\0",
             "expected x86-64 ELF shared object")
     with tempfile.TemporaryDirectory() as tmp:
@@ -413,11 +433,10 @@ def inspect(args, files):
         symbols = subprocess.run(["nm", "-D", str(local)], timeout=10,
                                  capture_output=True, text=True)
         require(symbols.returncode == 0 and [line.split()[-2:] for line in
-                symbols.stdout.splitlines()] == [["T", PROFILE["entrypoint"]]],
+                symbols.stdout.splitlines()] == [["T", profile["entrypoint"]]],
                 "expected sole HTTP/1 export and zero imports")
-    build = {"artifact_bytes": len(elf), "artifact_sha256": digest(elf), "abi_pass": True,
-             "cli_sha256": sha(args.cli_sha256), "sdk_sha256": PROFILE["sdk_sha256"]}
-    return {"binding": binding(args.case, files, source), "build": build, "observations": None}
+    return {"artifact_bytes": len(elf), "artifact_sha256": digest(elf), "abi_pass": True,
+            "cli_sha256": sha(cli_sha256), "sdk_sha256": profile["sdk_sha256"]}
 
 
 def evaluate(plan, systems, case, files, entry, source, note):
@@ -537,7 +556,7 @@ def checked_reviews(args, plan):
     return index["reviews"]
 
 
-def apply_review(row, review):
+def apply_review(row, review, *, expected_image=None):
     """Check correspondence only. The independent verifier authenticates signed envelopes."""
     require(row["case"] != "neutral" and row["stage"] == "awaiting_t2",
             "only successful behavioral candidates may receive installed credit")
@@ -560,6 +579,8 @@ def apply_review(row, review):
             "wrong installed artifact")
     image = statement["installed_image_archive_sha256"]
     require(image == statement["qualified_image_archive_sha256"], "wrong installed image")
+    if expected_image is not None:
+        require(image == expected_image, "installed Sphinx archive differs from the frozen round")
     activation = statement["activation"]
     controls = statement["negative_controls"]
     parity = statement["emulator_parity"]
@@ -802,7 +823,11 @@ def adapter_run(args, plan, systems, files):
 
 
 def main():
-    if sys.argv[1:2] and sys.argv[1] in ("pi", "pi-plan", "pi-report", "pi-compare", "read-report"):
+    pi_commands = {"pi": "collect one study", "pi-plan": "estimate and register a study",
+                   "pi-report": "reproduce a study", "pi-compare": "compare reviewed studies",
+                   "read-report": "check a saved report", "workspace": "prepare or check a local CLI project",
+                   "preflight": "verify Sphinx 0.13 grading inputs offline"}
+    if sys.argv[1:2] and sys.argv[1] in pi_commands:
         # Load the reviewed sibling runner even under Python isolated mode.
         sys.path.insert(0, str(ROOT))
         import pi_study
@@ -811,8 +836,8 @@ def main():
     cli.add_argument("--version", action="version", version=VERSION)
     sub = cli.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo", help="check the scorer using synthetic decisions")
-    for name in ("pi", "pi-plan", "pi-report", "pi-compare", "read-report"):
-        sub.add_parser(name, help=f"see {name} --help for the Pi research workflow")
+    for name, help_text in pi_commands.items():
+        sub.add_parser(name, help=help_text)
     for command in ("prepare", "run", "inspect", "record", "compare", "suite"):
         p = sub.add_parser(command)
         if command == "suite":
