@@ -254,6 +254,9 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, de
         b.materialize({"attempt.json": b.encode(entry), "src/lib.rs": source, "scope.md": note}, directory)
     usd, basis = pi.charges(usage, plan["pricing"])
     result = (dict(passed=None, stage="spend_limit") if stopped else b.assess(case, None, {}, status))
+    if plan["model"]["provider"] == "fireworks":
+        result["first_request_sha256"] = (entry["transport"][0]["first_request_sha256"]
+                                          if usage["model_calls"] else None)
     stop = next((e["stop"] for e in reversed(entry["events"]) if e["type"] == "usage"), None)
     return dict(key, **result, attempt_sha256=b.digest(b.encode(entry)), usage=usage,
                 stop_reason=status if status in ("timeout", "budget", "infra", "spend_limit") else stop,

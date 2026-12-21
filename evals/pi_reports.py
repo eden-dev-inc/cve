@@ -191,6 +191,18 @@ def attach(row, review, grading):
     b.require(row["passed"] is not None, "incomplete outcome or missing installed evidence")
 
 
+def check_first_requests(rows):
+    """Before the first response, Pi must send the same content for each case."""
+    by_case = {}
+    for row in rows:
+        pin = row["first_request_sha256"]
+        if not row["usage"]["model_calls"]:
+            b.require(pin is None, "unstarted trial claims a request")
+            continue
+        b.require(by_case.setdefault(row["case"], b.sha(pin)) == pin,
+                  "different first Fireworks requests for the same case")
+
+
 def compare(args, common, studies):
     """The independent organizer supplies the trusted index and its out-of-band digest."""
     raw = b.read(args.reviewed, 16 << 20)
@@ -204,6 +216,7 @@ def compare(args, common, studies):
               "need at least two research studies")
     b.require(all(grading.values()), "only a round with pinned grading can rank")
     if "fireworks" in common["round"]:
+        check_first_requests(row for _, rows, _ in studies for row in rows)
         b.require(len({p["model"]["binding"]["revision_sha256"] for p, _, _ in studies}) == len(studies),
                   "duplicate Fireworks revision")
         b.require(len({b.encode(p["runtime"]) for p, _, _ in studies}) == 1,

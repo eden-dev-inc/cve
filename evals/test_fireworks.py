@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import bench as b
 import fireworks as fw
+import pi_reports as reports
 import pi_study as study
 import preflight
 
@@ -183,7 +184,7 @@ class Fireworks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "already started"):
                 fw.main([*launch, approved, "--out", str(self.root / "another")])
 
-        keys = set()
+        keys, starts = set(), []
         for i, s in enumerate(fw.status(out)):
             self.assertTrue(s["report"])
             self.assertEqual(len(s["slots"]), 36)
@@ -192,6 +193,8 @@ class Fireworks(unittest.TestCase):
             folder = out / f"study-{i}"
             plan, rows, bundle = study.reproduce(folder, common, cases)
             first = rows[0]
+            starts.append(first)
+            self.assertTrue(all(row["first_request_sha256"] is None for row in rows[1:]))
             self.assertEqual(first["usage"]["status"], "submitted")
             self.assertEqual(first["usage"]["input_tokens"], 400)
             self.assertEqual(first["usage"]["cached_input_tokens"], 40)
@@ -205,6 +208,10 @@ class Fireworks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "response"):
                 study.measures(plan, entry)
         self.assertEqual(len(keys), 3)
+        reports.check_first_requests(starts)
+        starts[0]["first_request_sha256"] = "7" * 64
+        with self.assertRaisesRegex(ValueError, "different first"):
+            reports.check_first_requests(starts)
         for path in out.rglob("*"):
             if path.is_file():
                 self.assertNotIn(b"inert-local-only", path.read_bytes())

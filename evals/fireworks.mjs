@@ -45,6 +45,7 @@ export function register(runtime, handoff) {
 export function transport(handoff) {
   const { fd, request_model, response_model, cache_key, valid_until } = handoff;
   let current;
+  let first = true;
   function record(event, detail) {
     const data = Buffer.from(JSON.stringify({ event, detail }) + "\n");
     check(writeSync(fd, data) === data.length);
@@ -69,8 +70,17 @@ export function transport(handoff) {
         check(String(url) === baseUrl + "/chat/completions" && init.method === "POST");
         check(process.ppid === handoff.parent && !options.signal?.aborted);
         check(call.body && call.body === init.body && !call.sent && Date.now() < Date.parse(valid_until));
-        record({ type: "call" }, { body_sha256: sha(call.body), max_tokens: options.maxTokens,
-          cache_sha256: sha(cache_key), sent: new Date().toISOString() });
+        const detail = { body_sha256: sha(call.body), max_tokens: options.maxTokens,
+          cache_sha256: sha(cache_key), sent: new Date().toISOString() };
+        if (first) {
+          // Only these two fields are expected to vary before a model responds.
+          const shared = JSON.parse(init.body);
+          delete shared.model;
+          delete shared.prompt_cache_isolation_key;
+          detail.first_request_sha256 = sha(JSON.stringify(shared));
+          first = false;
+        }
+        record({ type: "call" }, detail);
         call.sent = true;
         return fetch(url, { ...init, redirect: "error" });
       },

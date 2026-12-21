@@ -122,7 +122,9 @@ def verify_transport(plan, entry):
     for event in entry["events"]:
         if event["type"] == "call":
             detail = next(details, None)
-            b.exact(detail, "body_sha256 cache_sha256 max_tokens sent")
+            b.exact(detail, "body_sha256 cache_sha256 max_tokens sent" + ("" if ids else " first_request_sha256"))
+            if not ids:
+                b.sha(detail["first_request_sha256"])
             b.require(not pending and detail["cache_sha256"] == cache
                       and b.scalar(detail["max_tokens"], True) == remaining and remaining > 0,
                       "unexpected dispatch, cache key or output cap")
@@ -251,7 +253,8 @@ def probe_all(args, models, node, runtime):
     failed = [m["alias"] for m, result in zip(models, results) if not result["ok"]]
     b.require(not failed, "neutral probe failed for " + ", ".join(failed)
               + ". Inspect the private probe record and call journal before a new registration.")
-    return dict(verified=len(results), probe_sha256=b.digest(b.encode(record)))
+    pin = verify_probes(args.out / "probe.json", models, runtime)
+    return dict(verified=len(results), probe_sha256=pin)
 
 
 def verify_probes(path, models, runtime):
@@ -260,6 +263,7 @@ def verify_probes(path, models, runtime):
     traces = result.pop("results")
     b.require(b.encode(result) == b.encode(probe_key(models, runtime))
               and type(traces) is list and len(traces) == len(models), "different neutral probe inputs")
+    initial = set()
     for item, row in zip(models, traces):
         b.exact(row, "ok usage usd cost_basis binding study_id started finished journal_sha256")
         b.require(row["ok"] is True and row["binding"] == binding(item)
@@ -278,6 +282,8 @@ def verify_probes(path, models, runtime):
         b.require(pi.charges(usage, item["pricing"]) == (row["usd"], row["cost_basis"])
                   and usage["input_tokens"] is not None and usage["output_tokens"] is not None
                   and events[-1]["stop"] == "stop", "inconsistent probe metering")
+        initial.add(details[0]["first_request_sha256"])
+    b.require(len(initial) == 1, "different first requests in the neutral probes")
     return b.digest(raw)
 
 
