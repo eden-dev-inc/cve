@@ -81,6 +81,16 @@ python3 -IB bench.py preflight "${inputs[@]}" --prepare-manifest results/candida
 
 The JSON report lists missing, invalid, mismatched and unreviewed inputs together. A draft records the observed hashes, Service version and engine revision. It remains unapproved. For a partial inventory, omit `--prepare-manifest` and any unavailable paths. Exit status 1 means inputs are still outstanding. No score is awarded.
 
+Match each image digest to the corresponding part of the original TAR. Docker can display a manifest ID or a configuration ID. Compare the full digest with the matching field.
+
+| Field | What the organizer checks |
+| --- | --- |
+| `image_archive_sha256` | Every byte of the original TAR |
+| `image_manifest_sha256` | The single image manifest referenced by `index.json`, when present |
+| `image_config_sha256` | The configuration containing the Linux AMD64 profile, engine revision and Service version |
+
+When both `manifest.json` and `index.json` are present, preflight checks that both select the same configuration and ordered layers. It streams the content-addressed layers to check their digests without extracting or running the image. If the two views disagree, obtain the original single-image archive and repeat preflight.
+
 The independent evaluator verifies the measurements and fills the three null digests in its own copy.
 
 | Field | Reviewed bytes |

@@ -71,13 +71,19 @@ def image_info(path):
             b.require(expected is None or expected == pin, "inconsistent image descriptor")
             return json.loads(data, object_pairs_hook=b.unique), pin
 
-        def blob(descriptor):
+        def blob_path(descriptor):
             pin = b.sha(descriptor["digest"].removeprefix("sha256:"))
             name = "blobs/sha256/" + pin
             b.require(descriptor["digest"] == "sha256:" + pin
                       and b.scalar(descriptor["size"], True) == records[name].size, "invalid OCI descriptor")
-            return read(name, pin)
+            return name
 
+        def blob(descriptor):
+            return read(blob_path(descriptor), descriptor["digest"].removeprefix("sha256:"))
+
+        # BuildKit can provide both views. A runtime may select the index even
+        # when a Docker manifest is present, so they must describe one image.
+        docker = None
         if "manifest.json" in records:
             manifest, _ = read("manifest.json")
             entry, = manifest
@@ -86,20 +92,28 @@ def image_info(path):
             b.require(name in ("blobs/sha256/" + config_id, config_id + ".json"),
                       "inconsistent Docker configuration")
             layers = entry["Layers"]
-        else:
+            docker = (config_id, layers)
+        extra = {}
+        if "index.json" in records:
             index, _ = read("index.json")
             descriptor, = index["manifests"]
-            manifest, _ = blob(descriptor)
+            manifest, manifest_id = blob(descriptor)
+            b.require(index["schemaVersion"] == 2 and manifest["schemaVersion"] == 2,
+                      "unsupported image manifest schema")
             config, config_id = blob(manifest["config"])
-            layers = []
-            for layer in manifest["layers"]:
-                name = "blobs/sha256/" + b.sha(layer["digest"].removeprefix("sha256:"))
-                b.require(layer["digest"].startswith("sha256:")
-                          and b.scalar(layer["size"], True) == records[name].size, "different layer size")
-                layers.append(name)
+            layers = [blob_path(layer) for layer in manifest["layers"]]
+            b.require(docker is None or docker == (config_id, layers), "Docker and OCI images differ")
+            extra["image_manifest_sha256"] = manifest_id
+        else:
+            b.require(docker is not None, "expected a single Docker or OCI image")
         b.require(isinstance(layers, list) and layers
                   and all(records[name].isfile() and records[name].size for name in layers),
                   "missing image layers")
+        for name in set(layers):
+            if name.startswith("blobs/sha256/"):
+                with archive.extractfile(records[name]) as layer:
+                    actual = hashlib.file_digest(layer, "sha256").hexdigest()
+                    b.require(name == "blobs/sha256/" + actual, "different layer digest")
         labels = config["config"]["Labels"]
         revision = labels["org.opencontainers.image.revision"]
         service = labels["org.opencontainers.image.version"]
@@ -110,7 +124,7 @@ def image_info(path):
                   and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", service),
                   "different Sphinx engine profile")
     return dict(image_archive_sha256=digest, image_config_sha256=config_id,
-                engine_revision=revision, service_version=service)
+                engine_revision=revision, service_version=service, **extra)
 
 
 def local_test(t, source, vectors_sha256, decisions):
@@ -141,9 +155,10 @@ def calibration(path, members):
 
 def manifest(data, software_pin, cases):
     m = json.loads(data, object_pairs_hook=b.unique)
+    indexed = " image_manifest_sha256" if "image_manifest_sha256" in m else ""
     b.exact(m, "schema target engine_revision service_version image_archive_sha256 image_config_sha256 cli_version "
             "cli_sha256 software_manifest_sha256 suite_sha256 evaluator_binary_sha256 "
-            "fixtures_sha256 calibration_sha256 installed_baseline_sha256 required_tier controls")
+            "fixtures_sha256 calibration_sha256 installed_baseline_sha256 required_tier controls" + indexed)
     b.require(type(m["schema"]) is int and m["schema"] == 1 and m["target"] == TARGET
               and m["required_tier"] == b.SUITE["required_tier"], "wrong target or tier")
     b.require(re.fullmatch("[0-9a-f]{40}", m["engine_revision"]), "expected the exact engine revision")
@@ -263,8 +278,10 @@ def run(args, spec):
         check(name, path, measure, f"Supply the approved --{flag} file.", expected, True)
         if grading[key] and evaluator and evaluator[key] != grading[key]:
             checks[-1].update(status="mismatch", next_step="Use the evaluator approved for this round.")
-    if evaluator and any(evaluator[k] != value for k, value in identity.items()):
-        checks[-1].update(status="mismatch", next_step="Check the Service version, engine, config and TAR pins.")
+    image_fields = ("image_archive_sha256", "image_config_sha256", "image_manifest_sha256",
+                    "engine_revision", "service_version")
+    if evaluator and identity and any(evaluator.get(k) != identity.get(k) for k in image_fields):
+        checks[-1].update(status="mismatch", next_step="Check the Service, engine, manifest, config and TAR pins.")
 
     versions = {}
     for case in sorted(b.SUITE["cases"]):

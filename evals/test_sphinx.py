@@ -24,7 +24,7 @@ SPEC = b.load(pf.TEMPLATE)
 REVISION = "a" * 40
 
 
-def image(oci=False, arch="amd64", edition="sphinx-full", revision=REVISION):
+def image(oci=False, arch="amd64", edition="sphinx-full", revision=REVISION, *, dual=False, change=None):
     """Small TAR with inert bytes in place of a real filesystem."""
     labels = {"org.opencontainers.image.revision": revision,
               "org.opencontainers.image.version": "1.2.3",
@@ -39,12 +39,14 @@ def image(oci=False, arch="amd64", edition="sphinx-full", revision=REVISION):
 
     descriptor = blob(config)
     layer = blob(b"inert")
-    if oci:
+    if oci or dual:
         manifest = blob(b.encode(dict(schemaVersion=2, config=descriptor, layers=[layer])))
         files["index.json"] = b.encode(dict(schemaVersion=2, manifests=[manifest]))
-    else:
+    if not oci or dual:
         files["manifest.json"] = b.encode([dict(Config="blobs/sha256/" + b.digest(config),
                                                  Layers=["blobs/sha256/" + b.digest(b"inert")])])
+    if change:
+        change(files)
     return software.context_tar(files)
 
 
@@ -86,6 +88,39 @@ class Profiles(unittest.TestCase):
             for wrong in (image(arch="arm64"), image(edition="other"), image(revision="HEAD")):
                 path.write_bytes(wrong)
                 with self.assertRaises(ValueError):
+                    pf.image_info(path)
+
+    def test_dual_archive_identifies_one_manifest_and_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.tar"
+            files = {}
+            path.write_bytes(image(dual=True, change=files.update))
+            details = pf.image_info(path)
+            descriptor, = json.loads(files["index.json"])["manifests"]
+            config = json.loads(files["manifest.json"])[0]["Config"]
+            self.assertEqual(descriptor["digest"], "sha256:" + details["image_manifest_sha256"])
+            self.assertEqual(config, "blobs/sha256/" + details["image_config_sha256"])
+            self.assertEqual(len({v for k, v in details.items() if k.endswith("_sha256")}), 3)
+
+    def test_dual_archive_rejects_disagreement_and_same_size_corruption(self):
+        def replace_entry(files, key):
+            entry, = json.loads(files["manifest.json"])
+            other = "blobs/sha256/" + b.digest(b"{}")
+            files[other] = b"{}"
+            entry[key] = other if key == "Config" else [other]
+            files["manifest.json"] = b.encode([entry])
+
+        def duplicate(files):
+            index = json.loads(files["index.json"])
+            index["manifests"] *= 2
+            files["index.json"] = b.encode(index)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.tar"
+            for change in (lambda f: replace_entry(f, "Config"), lambda f: replace_entry(f, "Layers"),
+                           lambda f: f.update({"blobs/sha256/" + b.digest(b"inert"): b"other"}), duplicate):
+                path.write_bytes(image(dual=True, change=change))
+                with self.subTest(change=change), self.assertRaises(ValueError):
                     pf.image_info(path)
 
     def test_no_credit_for_consistent_but_unplanned_image_or_wrong_sdk(self):
@@ -143,9 +178,9 @@ class Offline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unexpected SDK"):
                 study.pin_round(SPEC, Path(os.environ["EVAL_TEST_SDK"]))
 
-    def prepare_records(self):
+    def prepare_records(self, *, dual=False):
         a = self.args
-        a.image.write_bytes(image())
+        a.image.write_bytes(image(dual=dual))
         a.eden.write_bytes(b"\x7fELF\x02\x01\x01" + bytes(9) + b"\x03\0\x3e\0")
         pin, cases, _ = software.inputs()
         members = b.sdk_files(a.sdk, b.HTTP_013)
@@ -189,6 +224,20 @@ class Offline(unittest.TestCase):
         a.evaluator = self.root / "manifest.json"
         a.evaluator.write_bytes(b.encode(manifest))
         a.evaluator_sha256 = b.digest(a.evaluator.read_bytes())
+
+    def test_indexed_archive_requires_the_manifest_digest_separately(self):
+        self.prepare_records(dual=True)
+        a = self.args
+        self.assertTrue(pf.run(a, SPEC)["inputs_ready"])
+        record = b.load(a.evaluator)
+        record.pop("image_manifest_sha256")
+        for other in (record, dict(record, image_manifest_sha256=record["image_config_sha256"])):
+            a.evaluator.write_bytes(b.encode(other))
+            a.evaluator_sha256 = b.digest(a.evaluator.read_bytes())
+            report = pf.run(a, SPEC)
+            self.assertFalse(report["inputs_ready"])
+            self.assertEqual(next(c["status"] for c in report["checks"] if c["name"] == "image_archive"),
+                             "mismatch")
 
     def test_freeze_then_recheck_with_no_commands(self):
         self.prepare_records()
