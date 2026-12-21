@@ -18,6 +18,8 @@ Read `results/practice/README.md` for the task and `API.md` for the callback con
 
 ## Start with Pi
 
+For parallel runs, use the [private Fireworks guide](FIREWORKS.md). One command rehearses three independent studies with the pinned Pi SDK. You can estimate costs and inspect all 108 slots without a key.
+
 To preview a report without installing Pi, download `sphinx-013-rehearsal` from a successful same-repository [evaluation run](https://github.com/eden-dev-inc/cve/actions/workflows/patch-evals.yml) within 14 days. Extract it, run `python3 -IB bench.py read-report PATH_TO_REPORT` from the matching checkout and open `report.html`. This sample contains only offline fixture data.
 
 [Estimate and register a study](PI.md#estimate-and-register) before spending money. The runner verifies the frozen setup and exports a self-contained `report/report.html`. Organizers can produce a [head-to-head comparison](PI.md#independent-review-and-comparison) with wins, losses, ties and uncertainty across CVEs.

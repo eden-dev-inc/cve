@@ -203,6 +203,11 @@ def compare(args, common, studies):
     b.require(len(studies) >= 2 and all(p["kind"] == "research" for p, _, _ in studies),
               "need at least two research studies")
     b.require(all(grading.values()), "only a round with pinned grading can rank")
+    if "fireworks" in common["round"]:
+        b.require(len({p["model"]["binding"]["revision_sha256"] for p, _, _ in studies}) == len(studies),
+                  "duplicate Fireworks revision")
+        b.require(len({b.encode(p["runtime"]) for p, _, _ in studies}) == 1,
+                  "different Fireworks runtime")
     models, images, outputs, registrations = {}, set(), {}, set()
     for plan, rows, original in studies:
         pid = b.digest(b.encode(plan))
@@ -234,6 +239,8 @@ def compare(args, common, studies):
     comparison = dict(schema=2, round_sha256=common["round_sha256"], reviewed_sha256=args.reviewed_sha256,
                       cohort=common["round"]["cohort"], design="independent_studies", systems=models, by_pass_count=ranking,
                       head_to_head=head_to_head(models))
+    if "fireworks" in common["round"]:
+        comparison["visibility"] = "internal"
     outputs["comparison.html"] = pi_html.comparison(comparison)
     outputs["comparison.json"] = b.encode(comparison)
     outputs["SHA256SUMS"] = "".join(f"{b.digest(outputs[k])}  {k}\n" for k in sorted(outputs)).encode()

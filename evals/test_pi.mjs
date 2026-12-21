@@ -2,6 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Type } from "typebox";
 import { fileTools, measure, allowance, outputLimit } from "./pi_adapter.mjs";
+import { counters } from "./fireworks.mjs";
+
+test("Fireworks preserves zero and unknown and rejects conflicting subsets", () => {
+  const u = { prompt_tokens: 120, completion_tokens: 30, prompt_tokens_details: { cached_tokens: 0 } };
+  assert.deepEqual(counters(u), {
+    input: 120, hits: 0, writes: 0, long_writes: 0, output: 30, reasoning: null, billed: null,
+  });
+  assert.equal(counters({ ...u, output_tokens_details: { reasoning_tokens: 0 } }).reasoning, 0);
+  assert.equal(counters({ ...u, completion_tokens_details: { reasoning_tokens: 5 } }).reasoning, 5);
+  for (const fields of [{ reasoning_tokens: 31 }, { cached_tokens: 10 }, { total_tokens: 149 },
+    { cache_write_tokens: 1 }, { cache_creation_input_tokens: 1 },
+    { prompt_tokens_details: { cached_tokens: 0, cache_write_tokens: 10 } }, { prompt_tokens_details: {} },
+    { output_tokens_details: { reasoning_tokens: 6 }, completion_tokens_details: { reasoning_tokens: 7 } }])
+    assert.throws(() => counters({ ...u, ...fields }));
+});
 
 test("file tools can only read the supplied map and write the task's two outputs", async () => {
   const files = new Map([["task", "unchanged"], ["src", ""], ["note", ""]]);

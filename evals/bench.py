@@ -824,12 +824,16 @@ def adapter_run(args, plan, systems, files):
 
 def main():
     pi_commands = {"pi": "collect one study", "pi-plan": "estimate and register a study",
+                   "fireworks": "estimate, rehearse or collect private parallel Fireworks studies",
                    "pi-report": "reproduce a study", "pi-compare": "compare reviewed studies",
                    "read-report": "check a saved report", "workspace": "prepare or check a local CLI project",
                    "preflight": "verify Sphinx 0.13 grading inputs offline"}
     if sys.argv[1:2] and sys.argv[1] in pi_commands:
         # Load the reviewed sibling runner even under Python isolated mode.
         sys.path.insert(0, str(ROOT))
+        if sys.argv[1] == "fireworks":
+            import fireworks
+            return fireworks.main(sys.argv[2:])
         import pi_study
         return pi_study.main(sys.argv[1:])
     cli = argparse.ArgumentParser(description=__doc__)

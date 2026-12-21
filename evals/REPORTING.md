@@ -2,6 +2,8 @@
 
 **Pi report schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [0.13 round template](rounds/sphinx-013.json) · [Scoring](RUBRIC.md)
 
+For [private Fireworks studies](FIREWORKS.md), keep the entire report internal. Retain independent UTC registration and snapshot evidence, neutral probe receipts and call journals separately from the study. Match the schedule, runtime, task hashes and exact round before comparing. A dispatch without a settled receipt has unknown cost. Include cache hits in input and reasoning in output exactly once. Preserve missing counters as null and identify estimates separately from invoices.
+
 For [Sphinx 0.13](SPHINX-013.md), the **round** uses schema 3. Record the SDK archive digest and the frozen Sphinx archive digest with the methods. Keep the CLI starter result, component versions, installed Tier 2 result and application effect separate. A version check or unsigned callback cannot establish protection.
 
 `read-report` also regenerates the 0.13 totals and HTML from the 36 rows. Use the matching version of the kit. A consistent report still needs full study reproduction with `pi-report` and independent evidence review before ranking.

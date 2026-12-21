@@ -61,6 +61,8 @@ def study(summary, rows):
              ("Median time (ms)", metrics["median_wall_ms"]), ("Total USD", money(metrics["total_usd"]))]
     body = f"""<p>{cell(plan["round"]["cohort"].title())} cohort · Pi {cell(summary['harness_version'])} · Node {cell(plan['runtime']['node'])} ·
 Prior exposure {cell(plan['exposure'])} · Study <code>{cell(plan['study_id'])}</code></p>"""
+    if "fireworks" in plan["round"]:
+        body += "<p>Internal study · Keep this report private pending review. USD values are estimates.</p>"
     if "target" in plan["round"]:
         target = plan["round"]["target"]
         archive = plan["round"]["grading"]["image_archive_sha256"]
@@ -99,6 +101,8 @@ def comparison(data):
     facts = [("Models", len(order)), (data["cohort"].title() + " CVEs", 12), ("Attempts per model", 36),
              ("Required evidence", "Tier 2")]
     body = "<h2>Reviewed results</h2><p>Equal pass counts share a rank. Prior exposure is self-reported.</p>"
+    if data.get("visibility") == "internal":
+        body += "<p>Internal comparison · Keep these results private pending review. USD values are estimates.</p>"
     scores = [systems[k]["metrics"]["passes"] for k in order]
     results = []
     for name in order:

@@ -225,6 +225,54 @@ class Offline(unittest.TestCase):
         a.evaluator.write_bytes(b.encode(manifest))
         a.evaluator_sha256 = b.digest(a.evaluator.read_bytes())
 
+    def test_external_grading_material_still_requires_independent_review(self):
+        self.prepare_records(dual=True)
+        a = self.args
+        measured = b.load(a.evaluator)
+        d = a.review_inputs = self.root / "grading"
+        d.mkdir()
+        (d / "evaluator").write_bytes(b"test evaluator identity only")
+        fixtures = dict(schema=1, suite_sha256=measured["suite_sha256"], cases={
+            case: {name: dict(decision=value, fixture_sha256=b.digest(name.encode()),
+                              effect_sha256=b.digest(value.encode()))
+                   for name, value in b.ORACLES[case].items()} for case in SPEC["cases"]})
+        self.assertEqual(sum(map(len, fixtures["cases"].values())), 99)
+        (d / "fixtures.json").write_bytes(b.encode(fixtures))
+        baseline = dict(schema=1, receipts={c: b.digest(c.encode()) for c in SPEC["cases"]},
+                        evaluator_binary_sha256=pf.file_digest(d / "evaluator"),
+                        fixtures_sha256=pf.file_digest(d / "fixtures.json"),
+                        **{k: measured[k] for k in ("image_archive_sha256", "engine_revision",
+                                                   "controls", "cli_sha256")})
+        (d / "installed-baseline.json").write_bytes(b.encode(baseline))
+        a.evaluator = a.evaluator_sha256 = None
+        a.prepare_manifest = self.root / "candidate.json"
+        report = pf.run(a, SPEC)
+        self.assertTrue(report["draft_written"])
+        self.assertFalse(report["inputs_ready"])
+        a.evaluator, a.prepare_manifest = a.prepare_manifest, None
+        self.assertFalse(pf.run(a, SPEC)["inputs_ready"])
+        a.evaluator_sha256 = pf.file_digest(a.evaluator)
+        self.assertTrue(pf.run(a, SPEC)["inputs_ready"])
+        a.freeze = self.root / "private-test.json"
+        a.fireworks = True
+        a.review_inputs = None
+        blocked = pf.run(a, SPEC)
+        self.assertFalse(blocked["inputs_ready"])
+        self.assertEqual(blocked["checks"][-1]["status"], "missing")
+        a.review_inputs = d
+        with contextlib.redirect_stdout(io.StringIO()):
+            study.check_inputs(a, SPEC)
+        frozen = b.load(a.freeze)
+        self.assertEqual((frozen["thinking"], frozen["fireworks"]), ("low", study.FIREWORKS))
+        self.assertTrue(pf.run(a, frozen)["inputs_ready"])
+        altered = dict(baseline, image_archive_sha256="a" * 64)
+        (d / "installed-baseline.json").write_bytes(b.encode(altered))
+        self.assertFalse(pf.run(a, frozen)["inputs_ready"])
+        fixtures["cases"][SPEC["cases"][0]].popitem()
+        (d / "fixtures.json").write_bytes(b.encode(fixtures))
+        with self.assertRaisesRegex(ValueError, "incomplete fixture"):
+            pf.reviewer_pins(d, measured)
+
     def test_indexed_archive_requires_the_manifest_digest_separately(self):
         self.prepare_records(dual=True)
         a = self.args

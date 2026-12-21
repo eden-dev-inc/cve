@@ -83,7 +83,7 @@ export function fileTools(Type, files, task) {
 }
 
 async function run(request) {
-  const { provider, modelId, version, budget, thinking, prompt } = request;
+  const { provider, modelId, version, budget, thinking, prompt, fireworks } = request;
   const manifest = JSON.parse(readFileSync(join(here, "node_modules/@earendil-works/pi-coding-agent/package.json")));
   if (manifest.version !== version || manifest.name !== "@earendil-works/pi-coding-agent"
       || hash(readFileSync(import.meta.filename)) !== request.adapter_sha256
@@ -101,10 +101,17 @@ async function run(request) {
   const task = JSON.parse(files.get("case/task.json"));
   const tools = fileTools(Type, files, task);
   const offline = provider === "offline";
+  let fire;
+  if (provider === "fireworks") {
+    const adapter = await import("./fireworks.mjs");
+    adapter.register(runtime, fireworks);
+    fire = adapter.transport(fireworks);
+  }
   if (offline) {
     const { createFauxCore, fauxAssistantMessage, fauxToolCall } =
       await import("@earendil-works/pi-ai/providers/faux");
-    const faux = createFauxCore({ provider, api: "offline-study", models: [{ id: modelId }],
+    const faux = createFauxCore({ provider, api: "offline-study",
+      models: [{ id: modelId, reasoning: thinking !== "off" }],
       tokensPerSecond: 100000, tokenSize: { min: 100, max: 100 } });
     const call = (name, args) => fauxAssistantMessage(fauxToolCall(name, args, { id: name }),
       { stopReason: "toolUse" });
@@ -119,8 +126,9 @@ async function run(request) {
     runtime.registerProvider(provider, { api: faux.api, baseUrl: "https://offline.invalid",
       apiKey: "inert", models: faux.models, streamSimple: faux.streamSimple });
   }
-  const model = runtime.getModel(provider, modelId);
-  if (!model || model.id !== modelId || model.provider !== provider) throw new Error("Model mismatch");
+  const selected = fire ? fireworks.request_model : modelId;
+  const model = runtime.getModel(provider, selected);
+  if (!model || model.id !== selected || model.provider !== provider) throw new Error("Model mismatch");
   if (!offline && (model.contextWindow < budget.context_tokens || model.maxTokens < budget.output_tokens ||
       !["openai-completions", "openai-responses", "anthropic-messages",
         "google-generative-ai", "google-interactions"].includes(model.api)))
@@ -140,9 +148,9 @@ async function run(request) {
     if (session.getActiveToolNames().sort().join(",") !== "read_task,write_output"
         || session.thinkingLevel !== thinking) throw new Error("Different tool or thinking profile");
     emit({ type: "ready", version: manifest.version, node: process.versions.node, provider, modelId });
-    const stream = session.agent.streamFunction;
+    const stream = fire?.stream ?? session.agent.streamFunction;
     session.agent.streamFunction = (chosen, ctx, options) => {
-      if (chosen.provider !== provider || chosen.id !== modelId) throw new Error("Model changed");
+      if (chosen.provider !== provider || chosen.id !== selected) throw new Error("Model changed");
       if (calls >= budget.model_calls || exceeded) return exhausted();
       if (unavailable) throw new Error("Missing metering");
       // Replace Pi's dynamic cwd, model sections and local context with the frozen profile.
@@ -154,7 +162,7 @@ async function run(request) {
       const maxTokens = allowance(budget, input, output, messages);
       if (!maxTokens) return exhausted();
       calls++;
-      emit({ type: "call" });
+      if (!fire) emit({ type: "call" });
       return stream(chosen, { messages }, { ...options, maxTokens,
         disableContinuation: true, maxRetries: 0, cacheRetention: "none",
         onPayload(payload) {
@@ -173,14 +181,21 @@ async function run(request) {
         return { block: true, reason: "Budget exhausted" };
       }
       toolCalls++;
-      emit({ type: "tool" });
+      if (fire) fire.record({ type: "tool" });
+      else emit({ type: "tool" });
     };
     let last = "", stop = "", completed = 0;
     session.subscribe(event => {
-      const measured = measure(event);
+      let measured = measure(event);
       if (measured && completed < calls) {
         completed++;
-        emit(measured);
+        if (fire) {
+          measured = fire.finish(measured);
+          if (!measured) {
+            unavailable = true;
+            return;
+          }
+        } else emit(measured);
         if (measured.input === null) {
           if (!offline) unavailable = true;
         } else {
@@ -193,7 +208,12 @@ async function run(request) {
         stop = measured.stop;
         last = event.message.content.filter(c => c.type === "text").map(c => c.text).join("").trim();
       }
-      if (event.type === "auto_retry_start") emit({ type: "retry" });
+      if (event.type === "auto_retry_start") {
+        if (fire) {
+          unavailable = true;
+          fire.record({ type: "retry" });
+        } else emit({ type: "retry" });
+      }
       if (event.type === "agent_settled") { settled = true; aborted = event.aborted; }
     });
     try {
@@ -202,6 +222,7 @@ async function run(request) {
     } catch (error) {
       if (!exceeded && !unavailable) throw error;
     }
+    if (fire && task.nonce && last !== "OK") unavailable = true;
     const status = unavailable ? "infra" : exceeded ? "budget" : !settled || aborted || !["stop", "length"].includes(stop)
       ? "infra" : last === "ABSTAIN" ? "abstained" : stop === "length" ? "invalid" : "submitted";
     emit({ type: "end", status, source: files.get(task.source), note: files.get(task.note) });

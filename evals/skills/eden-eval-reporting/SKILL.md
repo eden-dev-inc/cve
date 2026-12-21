@@ -9,6 +9,8 @@ Work from a trusted checkout of `evals/`. Use [Pi schema 2](../../PI.md) for the
 
 ## Freeze the methods
 
+For [Fireworks](../../FIREWORKS.md), follow the private probe, plan and run sequence in that guide in place of the public workflow below. Keep all data and methods internal. Verify the independent registration of each model and the shared index. Preserve the original schedule, interruption markers and journals outside reports. Use `fireworks status` for unfinished rows and reconcile unknown charges before a new registration.
+
 For Sphinx 0.13, use the [organizer preflight](../../SPHINX-013.md#freeze-a-round). Record the SDK, CLI, evaluator and image archive digests. Keep the rehearsal offline. A successful local test or a running Service establishes no installed patch result.
 
 1. Identify the frozen round and exact provider snapshot. Record the observed Pi SDK version and Node runtime from the report in the methods note. Keep dry runs and other harnesses out of the Pi ranking.

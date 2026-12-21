@@ -14,7 +14,7 @@ import bench as b
 ADAPTER = b.ROOT / "pi_adapter.mjs"
 SDK_NAME = "@earendil-works/pi-coding-agent"
 PROVIDERS = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
-             "google": "GEMINI_API_KEY", "offline": None}
+             "google": "GEMINI_API_KEY", "offline": None, "fireworks": "FIREWORKS_API_KEY"}
 NUMBERS = ("input", "hits", "writes", "long_writes", "output", "reasoning", "billed")
 STOPS = ("toolUse", "stop", "length", "error", "aborted", "deferred")
 
@@ -124,7 +124,7 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-def execute(files, plan, node):
+def execute(files, plan, node, *, fire=None, cancelled=None):
     """Only the SDK process receives the selected provider configuration."""
     profile = plan["round"]["pi"]
     check_runtime(profile)
@@ -134,7 +134,12 @@ def execute(files, plan, node):
     budget = task["budget"]
     prompt = b"\n".join([files["PROMPT.md"]] +
                         [files[f"skills/{name}/SKILL.md"] for name in b.SKILLS])
+    b.require((provider == "fireworks") == (fire is not None), "missing private Fireworks handoff")
+    if fire:
+        b.require(b.digest(b.read(b.ROOT / "fireworks.mjs")) == plan["code"]["fireworks.mjs"],
+                  "different Fireworks adapter")
     request = b.encode(dict(**profile, provider=provider, modelId=model["snapshot"],
+                            fireworks=fire,
                             thinking=plan["round"]["thinking"], budget=budget,
                             prompt=prompt.decode(), files={k: v.decode() for k, v in files.items()}))
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryFile() as pipe:
@@ -147,9 +152,17 @@ def execute(files, plan, node):
         start = time.monotonic_ns()
         with subprocess.Popen([node, str(ADAPTER)], cwd=tmp, stdin=subprocess.PIPE,
                               env=env, stdout=pipe, stderr=subprocess.DEVNULL,
-                              start_new_session=True) as child:
+                              pass_fds=(fire["fd"],) if fire else (), start_new_session=True) as child:
             try:
-                child.communicate(request, timeout=budget["seconds"])
+                deadline = time.monotonic() + budget["seconds"]
+                while True:
+                    try:
+                        child.communicate(request, timeout=0.5 if cancelled else budget["seconds"])
+                        break
+                    except subprocess.TimeoutExpired:
+                        if not cancelled or cancelled.is_set() or time.monotonic() >= deadline:
+                            raise
+                        request = None
                 state = "infra" if child.returncode else None
             except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
                 try:
@@ -159,7 +172,7 @@ def execute(files, plan, node):
                 child.wait()
                 if isinstance(error, KeyboardInterrupt):
                     raise
-                state = "timeout"
+                state = "infra" if cancelled and cancelled.is_set() else "timeout"
         elapsed = (time.monotonic_ns() - start + 999999) // 1000000
         finished = now()
         pipe.seek(0)
@@ -180,8 +193,19 @@ def execute(files, plan, node):
     if status == "submitted" and (not source.strip() or not note.strip()
                                   or source == files[task["source"]] or len(note.decode().split()) > 250):
         status = "invalid"
+    if fire:
+        # The SDK flags actual dispatches only after an fsynced journal entry.
+        # A killed process may have left a partial final line on stdout.
+        from fireworks import journal_events
+        events, transport = journal_events(fire["fd"])
+        if (any(e.get("type") == "retry" for e in events)
+                or sum(e["type"] == "call" for e in events) != sum(e["type"] == "usage" for e in events)):
+            status = "infra"
     usage = reduce_events(events, status, elapsed, budget)
-    return source, note, dict(started=started, finished=finished, events=events, usage=usage)
+    telemetry = dict(started=started, finished=finished, events=events, usage=usage)
+    if fire:
+        telemetry["transport"] = transport
+    return source, note, telemetry
 
 
 def node_runtime():
