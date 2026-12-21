@@ -17,6 +17,9 @@ import pi_reports as reports
 import preflight
 import software
 
+FIREWORKS = dict(temperature=1, top_p=1, top_k=0, reasoning_effort="low",
+                 cache="isolated_per_attempt", visibility="internal")
+
 SDK_URL = ("https://raw.githubusercontent.com/eden-dev-inc/cve/"
            "eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz")
 SDK_013_URL = ("https://raw.githubusercontent.com/eden-dev-inc/cve/"
@@ -38,10 +41,16 @@ def validate_round(spec):
     b.require(isinstance(spec, dict), "expected a round object")
     fields = "schema id cohort cases pi budget repetitions thinking order_seed grading"
     modern = spec.get("schema") == 3
-    b.exact(spec, fields + (" target" if modern else ""))
+    fire = modern and "fireworks" in spec
+    b.exact(spec, fields + (" target" if modern else "") + (" fireworks" if fire else ""))
     if modern:
         preflight.check_target(spec)
         baseline = b.load(preflight.TEMPLATE)
+        if fire:
+            b.require(spec["id"] != preflight.REHEARSAL and b.encode(spec["fireworks"]) == b.encode(FIREWORKS),
+                      "use the frozen Fireworks profile")
+            b.require("0" * 64 not in spec["grading"].values(), "missing approved grading inputs")
+            baseline["thinking"] = FIREWORKS["reasoning_effort"]
         for field in ("pi", "budget", "repetitions", "thinking", "order_seed"):
             b.require(b.encode(spec[field]) == b.encode(baseline[field]), f"different 0.13 {field}")
     else:
@@ -94,6 +103,11 @@ def pin_round(spec, sdk):
     if spec["schema"] == 3:
         for name in ("controls.py", "preflight.py"):
             common["code"][name] = b.digest(b.read(b.ROOT / name))
+    if "fireworks" in spec:
+        common["harness"]["cache_retention"] = FIREWORKS["cache"]
+        common["harness"]["python"] = platform.python_version()
+        for name in ("fireworks.py", "fireworks.mjs", "bench.py"):
+            common["code"][name] = b.digest(b.read(b.ROOT / name))
     return dict(common, round_sha256=b.digest(b.encode(common))), cases
 
 
@@ -110,13 +124,40 @@ def quote(budget, prices, count):
     return {"attempt_microusd": micros, "study_microusd": count * micros}
 
 
-def plan_for(common, model, runtime, pricing, *, study_id=None, exposure=None, max_usd=None):
+def require_reservation(max_usd, reservation, *, full_study):
+    limit = Decimal(str(b.scalar(max_usd))) * 10**6
+    if full_study:
+        b.require(limit >= reservation["study_microusd"], "USD limit cannot reserve all 36 Fireworks attempts")
+    else:
+        b.require(limit >= reservation["attempt_microusd"], "USD limit cannot reserve one full attempt")
+
+
+def check_prices(pricing):
+    b.exact(pricing, "source effective_date rates")
+    b.label(pricing["source"])
+    datetime.strptime(pricing["effective_date"], "%Y-%m-%d")
+    b.require(type(pricing["rates"]) is list and len(pricing["rates"]) == 5, "five rates required")
+    for rate in pricing["rates"]:
+        b.scalar(rate)
+    b.require(pricing["rates"][0] > 0 and pricing["rates"][4] > 0,
+              "use positive input and output rates")
+
+
+def plan_for(common, model, runtime, pricing, *, study_id=None, exposure=None, max_usd=None, binding=None):
     provider, sep, snapshot = model.partition("/")
     b.require(sep and provider in pi.PROVIDERS and re.fullmatch(r"[A-Za-z0-9][\w.+:-]{0,127}", snapshot)
               and "latest" not in snapshot.lower(), "expected supported provider/model-snapshot")
     dry = provider == "offline"
     if not dry and common["round"]["id"] == preflight.REHEARSAL:
         raise ValueError("0.13 rehearsal is offline only. Use a separately frozen round for research.")
+    fire = provider == "fireworks"
+    b.require((dry or fire == ("fireworks" in common["round"])) and fire == (binding is not None),
+              "use bench.py fireworks plan with a frozen Fireworks round and reviewed model mapping")
+    if fire:
+        b.label(snapshot)
+        b.exact(binding, "mapping_sha256 revision_sha256 response_sha256")
+        for pin in binding.values():
+            b.sha(pin)
     if dry:
         b.require(snapshot in ("fixture-a", "fixture-b") and pricing is None, "unknown offline fixture")
         b.require(exposure is None and max_usd is None, "offline fixtures are free")
@@ -136,22 +177,15 @@ def plan_for(common, model, runtime, pricing, *, study_id=None, exposure=None, m
     b.label(runtime["os"])
     b.label(runtime["arch"])
     if pricing is not None:
-        b.exact(pricing, "source effective_date rates")
-        b.label(pricing["source"])
-        datetime.strptime(pricing["effective_date"], "%Y-%m-%d")
-        b.require(type(pricing["rates"]) is list and len(pricing["rates"]) == 5, "five rates required")
-        for rate in pricing["rates"]:
-            b.scalar(rate)
-        b.require(pricing["rates"][0] > 0 and pricing["rates"][4] > 0,
-                  "use positive input and output rates")
+        check_prices(pricing)
     reservation = quote(common["round"]["budget"], pricing, len(roster(common["round"]))) if pricing else None
     if reservation:
-        b.require(Decimal(str(max_usd)) * 10**6 >= reservation["attempt_microusd"],
-                  "USD limit cannot reserve one full attempt")
+        require_reservation(max_usd, reservation, full_study=fire)
     return dict(common, schema=2, study_id=study_id, exposure=exposure,
                 max_usd=max_usd, reservation=reservation, kind="dry_run" if dry else "research", runtime=runtime,
                 token_source="synthetic" if dry else "provider",
-                model=dict(provider=provider, snapshot=snapshot), pricing=pricing)
+                model=dict(provider=provider, snapshot=snapshot, **({"binding": binding} if fire else {})),
+                pricing=pricing)
 
 
 def read_plan(path, common):
@@ -159,7 +193,7 @@ def read_plan(path, common):
     model = supplied["model"]
     plan = plan_for(common, model["provider"] + "/" + model["snapshot"], supplied["runtime"],
                     supplied["pricing"], study_id=supplied["study_id"], exposure=supplied["exposure"],
-                    max_usd=supplied["max_usd"])
+                    max_usd=supplied["max_usd"], binding=model.get("binding"))
     b.require(b.encode(plan) == b.read(path), "different round, model or kit")
     return plan
 
@@ -171,6 +205,9 @@ def measures(plan, entry):
     expected = pi.reduce_events(entry["events"], usage["status"], usage["wall_ms"],
                                 plan["round"]["budget"])
     b.require(b.encode(usage) == b.encode(expected), "altered measurement")
+    if plan["model"]["provider"] == "fireworks":
+        from fireworks import verify_transport
+        verify_transport(plan, entry)
     if plan["kind"] == "research" and usage["status"] == "submitted":
         b.require(usage["input_tokens"] is not None and usage["output_tokens"] is not None,
                   "incomplete token metering")
@@ -183,7 +220,7 @@ def measures(plan, entry):
     return usage
 
 
-def attempt(plan, files, slot, sequence, directory, node=None, stopped=False):
+def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, delivery=None):
     case, trial = slot
     profile = plan["round"]["pi"]
     key = dict(schema=2, kind=plan["kind"], plan_sha256=b.digest(b.encode(plan)),
@@ -195,6 +232,10 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False):
             source, note, stamp = files[b.source_path(case)], b"", pi.now()
             usage = pi.reduce_events([], "spend_limit", 0, plan["round"]["budget"])
             telemetry = dict(started=stamp, finished=stamp, events=[], usage=usage)
+            if plan["model"]["provider"] == "fireworks":
+                telemetry["transport"] = []
+        elif delivery:
+            source, note, telemetry = delivery(files, plan, node, sequence)
         else:
             source, note, telemetry = pi.execute(files, plan, node)
         entry = dict(key, **telemetry, source_sha256=b.digest(source), scope_sha256=b.digest(note))
@@ -203,7 +244,8 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False):
                   "unexpected attempt contents")
         entry = b.load(directory / "attempt.json")
         source, note = b.read(directory / "src/lib.rs"), b.read(directory / "scope.md", 8192)
-        b.exact(entry, " ".join(key) + " source_sha256 scope_sha256 started finished events usage")
+        extra = " transport" if plan["model"]["provider"] == "fireworks" else ""
+        b.exact(entry, " ".join(key) + " source_sha256 scope_sha256 started finished events usage" + extra)
         b.require(b.encode({k: entry[k] for k in key}) == b.encode(key)
                   and entry["source_sha256"] == b.digest(source) and entry["scope_sha256"] == b.digest(note)
                   and b.encode(entry) == b.read(directory / "attempt.json"), "attempt binding mismatch")
@@ -219,6 +261,9 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False):
         b.materialize({"attempt.json": b.encode(entry), "src/lib.rs": source, "scope.md": note}, directory)
     usd, basis = pi.charges(usage, plan["pricing"])
     result = (dict(passed=None, stage="spend_limit") if stopped else b.assess(case, None, {}, status))
+    if plan["model"]["provider"] == "fireworks":
+        result["first_request_sha256"] = (entry["transport"][0]["first_request_sha256"]
+                                          if usage["model_calls"] else None)
     stop = next((e["stop"] for e in reversed(entry["events"]) if e["type"] == "usage"), None)
     return dict(key, **result, attempt_sha256=b.digest(b.encode(entry)), usage=usage,
                 stop_reason=status if status in ("timeout", "budget", "infra", "spend_limit") else stop,
@@ -229,7 +274,7 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False):
                 build=None, review=None, review_total=None)
 
 
-def collect(plan, cases, root, node=None):
+def collect(plan, cases, root, node=None, delivery=None):
     """Apply the same spending decisions during generation and independent replay."""
     remaining = Decimal(str(plan["max_usd"] or 0))
     reserve = Decimal((plan["reservation"] or {}).get("attempt_microusd", 0)) / 10**6
@@ -237,10 +282,11 @@ def collect(plan, cases, root, node=None):
     for n, slot in enumerate(roster(plan["round"]), 1):
         case, trial = slot
         folder = root / "attempts" / case / str(trial)
-        row = attempt(plan, cases[case], slot, n, folder, node, remaining < reserve)
+        row = attempt(plan, cases[case], slot, n, folder, node, remaining < reserve, delivery)
         rows.append(row)
         if node:
-            print(f"{n}/36 {case} trial {trial} {row['usage']['status']}", flush=True)
+            prefix = f"{plan['study_id']} " if delivery else ""
+            print(f"{prefix}{n}/36 {case} trial {trial} {row['usage']['status']}", flush=True)
         if reserve:
             cost = row["usd"]
             if cost is None or Decimal(str(cost)) > reserve or row["usage"]["status"] == "infra":
@@ -262,6 +308,7 @@ def generate(args, common, cases):
     else:
         pricing = b.load(args.pricing) if args.pricing else None
         plan = plan_for(common, args.model, runtime, pricing, exposure=args.exposure, max_usd=args.max_usd)
+    b.require(plan["model"]["provider"] != "fireworks", "use bench.py fireworks run with registered plans")
     b.require(not args.out.exists() and not args.out.is_symlink(), "use a fresh output directory")
     print(f"Study {plan['study_id']}  Plan SHA-256 {b.digest(b.encode(plan))}", flush=True)
     if plan["reservation"]:
@@ -368,6 +415,8 @@ def check_inputs(args, spec):
             b.require(spec["id"] == preflight.REHEARSAL and args.freeze.suffix == ".json",
                       "freeze the rehearsal under a fresh round name ending in .json")
             frozen = dict(spec, id=args.freeze.stem, grading=report["grading"])
+            if getattr(args, "fireworks", False):
+                frozen.update(fireworks=FIREWORKS, thinking=FIREWORKS["reasoning_effort"])
             common, _ = pin_round(frozen, args.sdk)
             b.save(args.freeze, b.encode(frozen))
             report.update(frozen=frozen["id"], round_sha256=common["round_sha256"])
@@ -388,11 +437,13 @@ def main(argv):
     if command in ("preflight", "pi-compare"):
         preflight.add_inputs(parser)
     if command == "preflight":
+        parser.add_argument("--fireworks", action="store_true", help="freeze the private low-reasoning profile")
         parser.add_argument("--evaluator-sha256", help="independently approved evaluator digest")
         output = parser.add_mutually_exclusive_group()
         output.add_argument("--prepare-manifest", type=Path, help="write measured inputs for independent review")
         output.add_argument("--freeze", type=Path, help="write a new round to NAME.json only after all checks")
         args = parser.parse_args(argv[1:])
+        b.require(not args.fireworks or args.freeze, "use --fireworks with --freeze")
         return check_inputs(args, b.load(args.round))
     if command == "workspace":
         mode = parser.add_mutually_exclusive_group(required=True)
@@ -421,6 +472,8 @@ def main(argv):
     args = parser.parse_args(argv[1:])
     spec = b.load(args.round)
     validate_round(spec)
+    if "fireworks" in spec:
+        os.umask(0o077)
     if command == "pi-compare" and spec["schema"] == 3:
         check_inputs(args, spec)
     with tempfile.TemporaryDirectory() as tmp:

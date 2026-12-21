@@ -9,6 +9,8 @@ Work from a trusted checkout of `evals/`. Use [Pi schema 2](../../PI.md) for the
 
 ## Freeze the methods
 
+For [Fireworks](../../FIREWORKS.md), follow the private probe, plan and run sequence in that guide in place of the public workflow below. Keep all data and methods internal. Verify the independent registration of each model and the shared index. Preserve the original schedule, interruption markers and journals outside reports. Use `fireworks status` for unfinished rows and reconcile unknown charges before a new registration.
+
 For Sphinx 0.13, use the [organizer preflight](../../SPHINX-013.md#freeze-a-round). Record the SDK, CLI, evaluator and image archive digests. Keep the rehearsal offline. A successful local test or a running Service establishes no installed patch result.
 
 1. Identify the frozen round and exact provider snapshot. Record the observed Pi SDK version and Node runtime from the report in the methods note. Keep dry runs and other harnesses out of the Pi ranking.
@@ -21,6 +23,8 @@ For Sphinx 0.13, use the [organizer preflight](../../SPHINX-013.md#freeze-a-roun
 Follow [the submission contract](../../SUBMISSION.md). Preserve the first result of every trial including timeouts, abstentions and infrastructure failures. Capture elapsed milliseconds and all calls, retries and costs using independent counters. Keep unknown values null. Do not add subset token counts to totals. Never infer missing measurements from generated text.
 
 Keep the original usage record. Attach separately blinded scores only after review. Give installed credit only through an independently pinned review index. Never self-certify a patch or run code from an untrusted study.
+
+For Fireworks, check each lane's 36-attempt reserve and remaining routing window before a probe. Retain one frozen control set. Arrange blinded review of every submitted source and keep the rationale digest with its scores. Follow the [0.13 review format](../../PI.md#independent-review-and-comparison) for a verified candidate installation failure. Keep unexplained refusals and missing evidence pending.
 
 ## Recompute before sharing
 

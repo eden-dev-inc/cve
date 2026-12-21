@@ -22,13 +22,18 @@ import test_bench
 SDK = os.environ.get("EVAL_013_SDK")
 SPEC = b.load(pf.TEMPLATE)
 REVISION = "a" * 40
+STARTUP = {"dev.eden.eval-only": "true", "dev.eden.eval-profile": "dev",
+           "dev.eden.eval-edition": "full", "dev.eden.eval-engine-sha256": "sha256:" + "1" * 64,
+           "dev.eden.build-arg.CARGO_FEATURES": "sphinx-full,experimental"}
 
 
-def image(oci=False, arch="amd64", edition="sphinx-full", revision=REVISION, *, dual=False, change=None):
+def image(oci=False, arch="amd64", edition="sphinx-full", revision=REVISION, *, dual=False, change=None,
+          profile=None):
     """Small TAR with inert bytes in place of a real filesystem."""
-    labels = {"org.opencontainers.image.revision": revision,
-              "org.opencontainers.image.version": "1.2.3",
-              "dev.eden.product-family": "sphinx", "dev.eden.runtime-profile": edition}
+    if profile is None:
+        profile = {"dev.eden.product-family": "sphinx", "dev.eden.runtime-profile": edition}
+    labels = {"org.opencontainers.image.revision": revision, "org.opencontainers.image.version": "1.2.3",
+              **profile}
     config = b.encode(dict(os="linux", architecture=arch, config=dict(Labels=labels)))
     files = {}
 
@@ -88,6 +93,22 @@ class Profiles(unittest.TestCase):
             for wrong in (image(arch="arm64"), image(edition="other"), image(revision="HEAD")):
                 path.write_bytes(wrong)
                 with self.assertRaises(ValueError):
+                    pf.image_info(path)
+
+    def test_inspect_startup_only_and_reject_mixed_or_missing_labels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.tar"
+            path.write_bytes(image(profile=STARTUP, dual=True))
+            details = pf.image_info(path)
+            self.assertTrue(details["startup_only"])
+            self.assertEqual(details["image_archive_sha256"], b.digest(path.read_bytes()))
+            for labels in ({}, {**STARTUP, "dev.eden.product-family": "sphinx"},
+                           {**STARTUP, "dev.eden.runtime-profile": "sphinx-full"},
+                           {**STARTUP, "dev.eden.build-arg.CARGO_FEATURES": "sphinx-http"},
+                           {**STARTUP, "dev.eden.eval-engine-sha256": "unknown"},
+                           {**pf.IMAGE_LABELS, "dev.eden.eval-edition": "http"}):
+                path.write_bytes(image(profile=labels))
+                with self.subTest(labels=labels), self.assertRaises(ValueError):
                     pf.image_info(path)
 
     def test_dual_archive_identifies_one_manifest_and_config(self):
@@ -225,6 +246,75 @@ class Offline(unittest.TestCase):
         a.evaluator.write_bytes(b.encode(manifest))
         a.evaluator_sha256 = b.digest(a.evaluator.read_bytes())
 
+    def test_startup_archive_never_drafts_or_qualifies_even_if_its_hash_is_pinned(self):
+        self.prepare_records(dual=True)
+        a = self.args
+        a.image.write_bytes(image(profile=STARTUP, dual=True))
+        details = pf.image_info(a.image)
+        details.pop("startup_only")
+        a.evaluator.write_bytes(b.encode({**b.load(a.evaluator), **details}))
+        a.evaluator_sha256 = b.digest(a.evaluator.read_bytes())
+        for drafting in (False, True):
+            if drafting:
+                a.evaluator = a.evaluator_sha256 = None
+                a.prepare_manifest = self.root / "never.json"
+            report = pf.run(a, SPEC)
+            entry = next(r for r in report["checks"] if r["name"] == "image_archive")
+            self.assertEqual(entry["status"], "startup_only")
+            self.assertIn("dev.eden.runtime-profile=sphinx-full", entry["next_step"])
+            self.assertEqual(entry["sha256"], details["image_archive_sha256"])
+            self.assertFalse(report["inputs_ready"])
+            self.assertNotIn("grading", report)
+            self.assertFalse((self.root / "never.json").exists())
+
+    def test_external_grading_material_still_requires_independent_review(self):
+        self.prepare_records(dual=True)
+        a = self.args
+        measured = b.load(a.evaluator)
+        d = a.review_inputs = self.root / "grading"
+        d.mkdir()
+        (d / "evaluator").write_bytes(b"test evaluator identity only")
+        fixtures = dict(schema=1, suite_sha256=measured["suite_sha256"], cases={
+            case: {name: dict(decision=value, fixture_sha256=b.digest(name.encode()),
+                              effect_sha256=b.digest(value.encode()))
+                   for name, value in b.ORACLES[case].items()} for case in SPEC["cases"]})
+        self.assertEqual(sum(map(len, fixtures["cases"].values())), 99)
+        (d / "fixtures.json").write_bytes(b.encode(fixtures))
+        baseline = dict(schema=1, receipts={c: b.digest(c.encode()) for c in SPEC["cases"]},
+                        evaluator_binary_sha256=pf.file_digest(d / "evaluator"),
+                        fixtures_sha256=pf.file_digest(d / "fixtures.json"),
+                        **{k: measured[k] for k in ("image_archive_sha256", "engine_revision",
+                                                   "controls", "cli_sha256")})
+        (d / "installed-baseline.json").write_bytes(b.encode(baseline))
+        a.evaluator = a.evaluator_sha256 = None
+        a.prepare_manifest = self.root / "candidate.json"
+        report = pf.run(a, SPEC)
+        self.assertTrue(report["draft_written"])
+        self.assertFalse(report["inputs_ready"])
+        a.evaluator, a.prepare_manifest = a.prepare_manifest, None
+        self.assertFalse(pf.run(a, SPEC)["inputs_ready"])
+        a.evaluator_sha256 = pf.file_digest(a.evaluator)
+        self.assertTrue(pf.run(a, SPEC)["inputs_ready"])
+        a.freeze = self.root / "private-test.json"
+        a.fireworks = True
+        a.review_inputs = None
+        blocked = pf.run(a, SPEC)
+        self.assertFalse(blocked["inputs_ready"])
+        self.assertEqual(blocked["checks"][-1]["status"], "missing")
+        a.review_inputs = d
+        with contextlib.redirect_stdout(io.StringIO()):
+            study.check_inputs(a, SPEC)
+        frozen = b.load(a.freeze)
+        self.assertEqual((frozen["thinking"], frozen["fireworks"]), ("low", study.FIREWORKS))
+        self.assertTrue(pf.run(a, frozen)["inputs_ready"])
+        altered = dict(baseline, image_archive_sha256="a" * 64)
+        (d / "installed-baseline.json").write_bytes(b.encode(altered))
+        self.assertFalse(pf.run(a, frozen)["inputs_ready"])
+        fixtures["cases"][SPEC["cases"][0]].popitem()
+        (d / "fixtures.json").write_bytes(b.encode(fixtures))
+        with self.assertRaisesRegex(ValueError, "incomplete fixture"):
+            pf.reviewer_pins(d, measured)
+
     def test_indexed_archive_requires_the_manifest_digest_separately(self):
         self.prepare_records(dual=True)
         a = self.args
@@ -325,6 +415,22 @@ class Offline(unittest.TestCase):
         self.assertEqual((rows[first], rows[second], rows[third]), ("missing", "invalid", "mismatch"))
         self.assertEqual((rows["cli"], rows["image_archive"]), ("mismatch", "mismatch"))
         self.assertFalse(a.freeze.exists())
+
+    def test_rebuilt_control_at_same_version_needs_new_freeze(self):
+        self.prepare_records()
+        a = self.args
+        pin, cases, _ = software.inputs()
+        case = next(k for k, v in cases.items() if "image" not in v)
+        prepared = a.controls / (case + ".json")
+        measured = a.controls / (case + ".version.json")
+        image_id = "sha256:" + "d" * 64
+        prepared.write_bytes(b.encode(dict(b.load(prepared), image_id=image_id)))
+        measured.write_bytes(b.encode(dict(b.load(measured), image_id=image_id,
+                                           prepared_sha256=b.digest(prepared.read_bytes()))))
+        self.assertEqual(pf.control(a.controls, case, pin, cases), b.digest(measured.read_bytes()))
+        report = pf.run(a, SPEC)
+        self.assertFalse(report["inputs_ready"])
+        self.assertEqual(next(c["status"] for c in report["checks"] if c["name"] == case), "mismatch")
 
     def test_no_self_approval_of_manifest(self):
         self.prepare_records()

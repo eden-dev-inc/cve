@@ -16,6 +16,8 @@ Expect 36 rows with `kind=dry_run`. The offline provider runs through the real P
 
 ## Collect one model
 
+For Fireworks use the [private study workflow](FIREWORKS.md), including when you submit a single model. It handles full resource names, checks the route against a reviewed snapshot and registers one plan per model. Keep these reports internal.
+
 1. Obtain the exact kit revision and frozen round from the organizer. The public 0.13 rehearsal refuses paid providers. Before paying for inference, confirm the round digest and the CLI, evaluator and Sphinx image archive hashes with the organizer. See [freeze a round](SPHINX-013.md#freeze-a-round).
 2. Choose an immutable model snapshot recognized by the pinned SDK. Record its provider and exact revision. Treat moving aliases as ineligible. The organizer checks the snapshot against the researcher's methods. A provider may change what an ID resolves to.
 3. Configure only the intended provider through your usual private environment. The runner accepts `openai`, `anthropic` and `google`, forwarding only that provider's standard API key variable to the SDK process. Keep all credentials outside plans, files, commands and submissions.
@@ -55,9 +57,11 @@ Before each attempt the runner reserves the full attempt estimate from the remai
 
 ### Common limits
 
-The 0.13 round retains the limits of `sphinx-002`. Each attempt has 900 seconds, 40 model calls, 60 tool calls, a 65,536-token context per request, 262,144 cumulative input tokens including cache activity, and 16,384 cumulative output tokens. Pi requests thinking off and no cache retention. Some providers impose caching.
+The 0.13 round retains the limits of `sphinx-002`. Each attempt has 900 seconds, 40 model calls, 60 tool calls, a 65,536-token context per request, 262,144 cumulative input tokens including cache activity, and 16,384 cumulative output tokens. The default profile requests thinking off and no cache retention. Some providers impose caching. The separate Fireworks round requests low reasoning and per-attempt cache isolation.
 
 The adapter checks model capacity and bounds the serialized request in UTF-8 bytes before sending, reserving space for output. This conservative check can stop a call before the model's actual tokenizer would. It limits each response to the remaining allowance and checks the provider payload for an explicit output limit. Native counters after each response and during reproduction enforce the token limits. A missing meter blocks further generation. Record any differences in provider settings or accounting.
+
+`read_task` returns at most 8,192 bytes of JSON-encoded text per call, including any continuation notice. The same limit applies to the directory listing at `path=""`. Start with `offset=0` or omit it. For a truncated result, pass the returned `next_offset` as the next `offset` on the same path. Offsets and the optional `limit` of 1 to 8,192 count UTF-8 bytes. A page can be shorter to accommodate escaped characters or avoid splitting a character. Each page consumes a tool call and remains in context. Read only the sections you need.
 
 ## What the runner checks
 
@@ -86,6 +90,8 @@ Summary metrics include denominators, p10, median and p90. Verified results incl
 
 ## Submit and reproduce
 
+**Fireworks results stay internal.** Use the private handoff in [FIREWORKS.md](FIREWORKS.md) for that profile. The public submission instructions apply only to cleared public studies.
+
 Keep the frozen directory unchanged. Put the methods note beside it. Include **Pi version**, model revision, plan and round digests, collection dates, hardware class, pricing assumptions and deviations. Review source, notes and identifiers for privacy and redistribution rights. Share the cleared study directly or in a research PR under `evals/submissions/<study-id>/`. Exclude secrets, inferred reasoning, raw messages, event streams, logs, binaries, host paths and account data.
 
 A second researcher uses a trusted copy of the kit. No supplied adapter, patch or executable is loaded during reproduction.
@@ -102,10 +108,27 @@ Reproduction requires all trials and checks input identities, original bytes, co
 The organizer verifies the methods, frozen model snapshot, evidence and independence of each study. Observe the [Tier 2 requirements](SUITE.md#independent-tier-2-review). Use an organizer-controlled JSON review index with these exact fields.
 
 - `round_sha256` identifies the common round. `studies` maps each `plan_sha256` to an object containing its original `trials_sha256`, `attempts` and `registered_at`. The last field is the independent registration timestamp in ISO 8601 UTC and must precede every trial. Confirm the ID, primary registration and exact plan digest against the organizer register before including a study.
-- `attempts` maps every exact `attempt_sha256` to an object with four fields. Use `evidence` for the [build and observation object](SUBMISSION.md#behavioral-evidence), `installed` for the independently verified [installed review object](SUITE.md#independent-tier-2-review), `scores` for zero to two blinded four-dimension score objects and `build_failure_sha256` for an independently confirmed compilation failure. Use null for absent objects and digests. A failed generation uses three nulls and an empty scores list.
+- `attempts` maps each `attempt_sha256` to four common fields. Use `evidence` for the [build and observation object](SUBMISSION.md#behavioral-evidence), `installed` for the independently verified [installed review object](SUITE.md#independent-tier-2-review), `scores` for up to two blinded [rubric scores](RUBRIC.md#engineering-quality) and `build_failure_sha256` for an independently confirmed compilation failure. Use null for absent objects and digests. A failed generation uses three nulls and an empty scores list.
 - An exact behavioral match needs installed evidence to qualify. Verified candidate failures count against the model. Infrastructure interruptions or pending evidence keep the comparison open. A trusted verifier must authenticate receipts outside the kit. Never accept the submitter's own review or digest as independent authority.
 
+**Confirmed installation failure on 0.13.** When the reviewer has independently established that the candidate caused the failure, keep `installed` and `build_failure_sha256` null. Retain the ABI-passing build in `evidence`. Add an `install_failure` object with the following fields. Omit this object for any other result.
+
+| Field | Required value |
+| --- | --- |
+| `cause` | `candidate` |
+| `reason` | `admission_refused`, `activation_refused` or `parity_mismatch` |
+| `attempt_sha256` | Exact reviewed attempt |
+| `artifact_sha256` | Artifact from that attempt's build |
+| `image_archive_sha256`, `evaluator_sha256` | Both identities from the frozen grading inputs |
+| `receipt_sha256` | Digest of the original independently verified failure record bound to this attempt |
+
+If admission or activation failed before behavior could be measured, keep `observations` null. A parity failure requires the matching emulator observations. The result is `install_failed` and counts once in the denominator. A failed positive receipt, an infrastructure outage, a missing control or an unexplained rejection cannot establish candidate fault. Keep the study pending until reviewed.
+
+**Blinded quality for Fireworks.** For every submitted source, including failed builds, supply one or two score objects and `blind_review_sha256`. The digest identifies the independent review note with the rationale for all four scores, retained privately. Remove model, operator, time, cost and outcome information from review materials. Keep a separate mapping to the original attempt. Leave the digest absent for attempts without a submission. A missing review keeps the comparison unranked. Quality never changes installed credit.
+
 After independent review, set `INDEX` to the organizer's file and `DIGEST` to its independently obtained checksum. For 0.13, supply the same [operator inputs](SPHINX-013.md#freeze-a-round) to recheck the image and controls before reproducing and comparing the studies. The old schema 2 round only needs its own SDK and review arguments.
+
+For Fireworks, add `--review-inputs "$PRIVATE"` and use the private study directories and a private output path.
 
 ```sh
 python3 -IB bench.py pi-compare --round "$ROUND" \

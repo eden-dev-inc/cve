@@ -2,6 +2,8 @@
 
 **Pi report schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [0.13 round template](rounds/sphinx-013.json) · [Scoring](RUBRIC.md)
 
+For [private Fireworks studies](FIREWORKS.md), keep the entire report internal. Retain independent UTC registration and snapshot evidence, neutral probe receipts and call journals separately from the study. Match the schedule, runtime, task hashes and exact round before comparing. A dispatch without a settled receipt has unknown cost. Include cache hits in input and reasoning in output exactly once. Preserve missing counters as null and identify estimates separately from invoices.
+
 For [Sphinx 0.13](SPHINX-013.md), the **round** uses schema 3. Record the SDK archive digest and the frozen Sphinx archive digest with the methods. Keep the CLI starter result, component versions, installed Tier 2 result and application effect separate. A version check or unsigned callback cannot establish protection.
 
 `read-report` also regenerates the 0.13 totals and HTML from the 36 rows. Use the matching version of the kit. A consistent report still needs full study reproduction with `pi-report` and independent evidence review before ranking.
@@ -48,6 +50,8 @@ Randomize system order within each case and repetition. Keep one fresh workspace
 Follow the [field definitions](SUBMISSION.md). Record missing values as JSON null. Zero means measured zero. Cache hits are part of input tokens and reported reasoning tokens are part of output. Count each once. Keep provider bills separate from estimates and record a null price schedule when conversion is unreliable.
 
 Keep the blinded engineering review separate from the model and the independent installed check. Use the [four anchored scores](RUBRIC.md#engineering-quality) and retain a rationale for each. An unsigned build or a self-reported match cannot earn installed credit.
+
+For Fireworks, check `metrics.quality.rated` against `metrics.quality.submitted`. A ranked comparison requires [blinded scores and the review digest](PI.md#independent-review-and-comparison) for every submission. Report the distribution across all submitted sources alongside quality on passes. Count `install_failed` only for independently confirmed candidate failures. Keep unobserved behavior groups visible even when the installation outcome is final.
 
 ## 3. Export and reproduce
 

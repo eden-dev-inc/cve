@@ -14,6 +14,10 @@ TEMPLATE = b.ROOT / "rounds/sphinx-013.json"
 REHEARSAL = "sphinx-013-rehearsal"
 TARGET = dict(version="0.13.0", edition="sphinx-full", platform=software.PLATFORM,
               **{key: b.HTTP_013[key] for key in ("workspace", "sdk_sha256", "sdk_manifest_sha256")})
+IMAGE_LABELS = {"dev.eden.product-family": "sphinx", "dev.eden.runtime-profile": TARGET["edition"]}
+IMAGE_GUIDANCE = ("Supply the original integrated Linux AMD64 archive built with " +
+                  " and ".join(k + "=" + v for k, v in IMAGE_LABELS.items()) +
+                  ". Keep the startup archive unchanged.")
 
 
 def check_target(spec):
@@ -34,6 +38,8 @@ def add_inputs(parser):
     parser.add_argument("--image", type=Path, help="original Sphinx image archive, not an image ID")
     parser.add_argument("--calibration", type=Path, help="eden patch test JSON from the unchanged CLI starter")
     parser.add_argument("--evaluator", type=Path, help="independently reviewed evaluator manifest")
+    parser.add_argument("--review-inputs", type=Path,
+                        help="check the private evaluator, fixture inventory and installed baseline together")
     parser.add_argument("--controls", type=Path, help="prepared and version receipts from controls.py")
 
 
@@ -118,11 +124,22 @@ def image_info(path):
         revision = labels["org.opencontainers.image.revision"]
         service = labels["org.opencontainers.image.version"]
         b.require((config["os"], config["architecture"]) == ("linux", "amd64")
-                  and labels["dev.eden.product-family"] == "sphinx"
-                  and labels["dev.eden.runtime-profile"] == TARGET["edition"]
+                  and labels.get("dev.eden.eval-edition", "full") == "full"
                   and re.fullmatch(r"[0-9a-f]{40}", revision)
                   and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", service),
                   "different Sphinx engine profile")
+        # Retain the measured identity of a private startup rehearsal for the
+        # operator. Its alternative labels confer no grading eligibility.
+        if IMAGE_LABELS.keys().isdisjoint(labels):
+            b.require(labels.get("dev.eden.eval-only") == "true"
+                      and labels.get("dev.eden.eval-profile") == "dev"
+                      and labels.get("dev.eden.eval-edition") == "full"
+                      and re.fullmatch(r"sha256:[0-9a-f]{64}", labels.get("dev.eden.eval-engine-sha256", ""))
+                      and "sphinx-full" in labels.get("dev.eden.build-arg.CARGO_FEATURES", "").split(","),
+                      IMAGE_GUIDANCE)
+            extra["startup_only"] = True
+        else:
+            b.require(all(labels.get(k) == v for k, v in IMAGE_LABELS.items()), IMAGE_GUIDANCE)
     return dict(image_archive_sha256=digest, image_config_sha256=config_id,
                 engine_revision=revision, service_version=service, **extra)
 
@@ -191,6 +208,41 @@ def control(directory, case, software_pin, cases):
                           application_effect=None) and
               re.fullmatch(expected, observed), "inconsistent component version receipt")
     return b.digest(checked)
+
+
+def reviewer_pins(directory, measured):
+    """Bind the three private inputs. Only the independent reviewer can authenticate their contents."""
+    b.require(directory.is_dir() and not directory.is_symlink(), "expected a private input directory")
+    binary = file_digest(directory / "evaluator")
+    raw = b.read(directory / "fixtures.json")
+    fixtures = json.loads(raw, object_pairs_hook=b.unique)
+    b.exact(fixtures, "schema suite_sha256 cases")
+    b.require(type(fixtures["schema"]) is int and fixtures["schema"] == 1
+              and fixtures["suite_sha256"] == measured["suite_sha256"]
+              and isinstance(fixtures["cases"], dict)
+              and fixtures["cases"].keys() == b.SUITE["cases"].keys(), "wrong fixture suite")
+    for case, groups in fixtures["cases"].items():
+        b.require(isinstance(groups, dict) and groups.keys() == b.ORACLES[case].keys(),
+                  "incomplete fixture inventory")
+        for name, group in groups.items():
+            b.exact(group, "decision fixture_sha256 effect_sha256")
+            b.require(group["decision"] == b.ORACLES[case][name], "different fixture decision")
+            for key in ("fixture_sha256", "effect_sha256"):
+                b.require(b.sha(group[key]) != "0" * 64, "missing private fixture or effect")
+    pins = dict(evaluator_binary_sha256=binary, fixtures_sha256=b.digest(raw))
+    raw = b.read(directory / "installed-baseline.json")
+    baseline = json.loads(raw, object_pairs_hook=b.unique)
+    match = dict(pins, **{k: measured[k] for k in
+                         ("image_archive_sha256", "engine_revision", "cli_sha256", "controls")})
+    b.exact(baseline, "schema receipts " + " ".join(match))
+    b.require(type(baseline["schema"]) is int and baseline["schema"] == 1
+              and all(baseline[k] == v for k, v in match.items())
+              and isinstance(baseline["receipts"], dict)
+              and baseline["receipts"].keys() == b.SUITE["cases"].keys(),
+              "different image, evaluator, controls or baseline")
+    for receipt in baseline["receipts"].values():
+        b.require(b.sha(receipt) != "0" * 64, "missing installed baseline")
+    return dict(pins, installed_baseline_sha256=b.digest(raw))
 
 
 def run(args, spec):
@@ -275,13 +327,18 @@ def run(args, spec):
                                      ("image_archive", "image", args.image, image)):
         key = name + "_sha256"
         expected = grading[key] or evaluator.get(key)
-        check(name, path, measure, f"Supply the approved --{flag} file.", expected, True)
+        remedy = IMAGE_GUIDANCE if flag == "image" else f"Supply the approved --{flag} file."
+        check(name, path, measure, remedy, expected, True)
         if grading[key] and evaluator and evaluator[key] != grading[key]:
             checks[-1].update(status="mismatch", next_step="Use the evaluator approved for this round.")
     image_fields = ("image_archive_sha256", "image_config_sha256", "image_manifest_sha256",
                     "engine_revision", "service_version")
     if evaluator and identity and any(evaluator.get(k) != identity.get(k) for k in image_fields):
         checks[-1].update(status="mismatch", next_step="Check the Service, engine, manifest, config and TAR pins.")
+    if identity.get("startup_only"):
+        if checks[-1]["status"] != "mismatch":
+            checks[-1]["status"] = "startup_only"
+        checks[-1]["next_step"] = IMAGE_GUIDANCE
 
     versions = {}
     for case in sorted(b.SUITE["cases"]):
@@ -290,6 +347,16 @@ def run(args, spec):
         versions[case] = check(case, present, lambda: control(path, case, pin, inventory),
                                f"Supply both {case} receipts from controls.py under --controls.",
                                evaluator.get("controls", {}).get(case), True)
+    directory = getattr(args, "review_inputs", None)
+    if (directory or getattr(args, "fireworks", False) or "fireworks" in spec) and not getattr(
+            args, "prepare_manifest", None):
+        def private():
+            pins = reviewer_pins(directory, evaluator)
+            b.require(all(evaluator[k] == value for k, value in pins.items()), "private evidence differs")
+            return b.digest(b.encode(pins))
+
+        check("review_inputs", bool(evaluator) and directory, private,
+              "Use the reviewed evaluator, fixture inventory and matching installed baseline.")
     ready = all(row["status"] == "verified" for row in checks)
     report = dict(schema=1, round=spec["id"], target=TARGET, image=identity or None, checks=checks,
                   inputs_ready=ready, installed_evidence_required=True)
@@ -303,6 +370,8 @@ def run(args, spec):
                          suite_sha256=b.digest(b.read(b.ROOT / "suite.json")), controls=versions,
                          required_tier=b.SUITE["required_tier"], evaluator_binary_sha256=None,
                          fixtures_sha256=None, installed_baseline_sha256=None)
+            if directory:
+                draft.update(reviewer_pins(directory, draft))
             b.save(args.prepare_manifest, (json.dumps(draft, sort_keys=True, indent=2) + "\n").encode())
             report["draft_written"] = True
     if ready:

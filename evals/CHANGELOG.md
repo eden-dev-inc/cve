@@ -1,5 +1,11 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.3.0
+
+Long Pi file reads now return pages with a continuation offset. Preflight identifies startup-only images and explains which labels the grading build needs. Fireworks checks the full study budget and routing window before collection. The scorer records independently verified installation failures, keeps missing evidence pending and reports blinded review coverage for all submitted sources. Use a fresh round with this kit and the original kit revision to reproduce previous studies.
+
+[Private Fireworks studies](FIREWORKS.md) can run concurrently on Pi 1.10.0. Rehearse three studies offline, estimate costs, check each model with a neutral tool task and retain a separate registration, spending limit and report for each. The organizer can match all 99 fixture groups and 12 installed baseline receipts to one Sphinx 0.13 image. [EDEN-4774](https://linear.app/edendev/issue/EDEN-4774) · [PR #23](https://github.com/eden-dev-inc/cve/pull/23)
+
 ## Unreleased · 0.2.0
 
 Preflight distinguishes archive, manifest and configuration digests. It checks the ordered layers and rejects conflicting Docker and OCI records before a round can be frozen.
