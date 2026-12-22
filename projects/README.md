@@ -90,6 +90,13 @@ before selecting a release version. The SDK is [Apache-2.0](sdk/LICENSE) and the
 
 ## Optional private packaging
 
+Local builds and tests need no release manifest or proof bundle. The
+project’s optional `epatch.example.toml` uses `http1-sdk-isolated-v1`.
+The advisory’s `epatch/candidate.json` describes a separate native release
+using `native-http-proof-v1`. Both share the same HTTP/1 callback and
+protocol SDK. [Choose the workflow](../docs/sdk-catalogue.md#choose-the-workflow)
+before preparing a release.
+
 A directory install needs no distribution metadata. To prepare a private release for a publisher, work in a separate trusted checkout. Copy the project's `epatch.example.toml` to `epatch.toml` and supply the real publisher organization, researcher, affected component and versions. Review the name, version, scope, README, limitations and license. Keep private identifiers out of Git.
 
 ```sh

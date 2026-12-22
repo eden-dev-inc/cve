@@ -70,6 +70,15 @@ class CatalogueTests(unittest.TestCase):
                 section = (adapter / "README.md").read_text().split("<!-- sdk-catalogue -->")[1]
                 for base, text in [(adapter, section.split("<!-- /sdk-catalogue -->")[0]),
                                    (package.parent, package.read_text())]:
+                    self.assertIn(row["profile"], text)
+                    if plan["eligibility"] == "local":
+                        self.assertIn(f"projects/{row['module']}/README.md", text)
+                        self.assertIn("proof bundle", text)
+                        self.assertLess(text.index("CLI project"), text.index("http1-sdk-isolated-v1"))
+                        self.assertLess(text.index("http1-sdk-isolated-v1"), text.index(row["profile"]))
+                    else:
+                        self.assertNotIn("http1-sdk-isolated-v1", text)
+                        self.assertNotIn("CLI project", text)
                     for link in re.findall(r"\]\(([^)]+)\)", text):
                         if not link.startswith("https://"):
                             self.assertTrue((base / link).is_file(), link)

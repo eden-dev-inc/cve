@@ -5,6 +5,22 @@ For a complete local HTTP/1 project, the [two CLI commands](../projects/README.m
 are the shortest way to reproduce its expected decisions. This guide also covers
 sources requiring a different host. Run all commands from the repository root.
 
+## Choose the workflow
+
+The two HTTP/1 workflows share the same callback and pinned SDK. Start with
+the [CLI project](../projects/INDEX.md) for a local test. It needs no
+`epatch.toml`, proof bundle, Service or Registry account.
+
+| Goal | Inputs | What to expect |
+| --- | --- | --- |
+| Build and test locally | The checked-in `patch.toml` and `vectors.json` | The `local-http1-author` workspace runs the listed cases offline. |
+| Package an isolated HTTP/1 release | Review the project’s `epatch.example.toml` and complete `epatch.toml` | The `http1-sdk-isolated-v1` profile creates a [Runtime and source pair](../projects/README.md#optional-private-packaging). |
+| Prepare a native proof-backed release | Review `epatch/candidate.json` and `epatch/epatch.toml.in` under the advisory | The `native-http-proof-v1` profile requires its own qualified producer, signed proof and [independent replay](sphinx-epatch.md). |
+
+Keep each manifest with its matching producer. A matching executable alone
+cannot transfer qualification between profiles. The seven HTTP/3 adapters
+have their own semantic profile and require a separate host.
+
 ## Verify the SDK
 
 Use Python 3.11+, Git and a trusted Linux x86-64 GNU checkout. The checkout

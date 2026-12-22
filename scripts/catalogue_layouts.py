@@ -130,7 +130,28 @@ def package_readme(row, state, action):
         f"# {name} package inputs", "",
         f"[Source](../../../../{row['source']}) · [Scope and limits](../README.md)", "",
         STATUS[row["migration"]], "",
-        action, "",
+    ]
+    if name in GUARD_HOLDS:
+        lines.extend(["**Do not deploy.** See the [guard limits](guard.md).", ""])
+    if row["notice"] and state != "withdrawn":
+        lines.extend([row["notice"], ""])
+    if state == "local":
+        project = f"projects/{project_name(row)}"
+        lines.extend([
+            "## Build and test locally", "",
+            f"Start with the [CLI project](../../../../{project}/README.md).",
+            "From the repository root, run these commands with the Eden CLI 2.38.2 preview.", "",
+            "```sh", f"project={project}", 'eden patch build "$project"', 'eden patch test "$project"',
+            "```", "",
+            "Local checks need no sign-in, release manifest or proof bundle.",
+            f"The optional [isolated release example](../../../../{project}/epatch.example.toml)",
+            "uses `http1-sdk-isolated-v1`.", "",
+        ])
+    else:
+        lines.extend([action, ""])
+    lines.extend([
+        "## Prepare native release inputs", "",
+        f"The native release profile is `{row['profile']}` with ABI {row['abi_version']}.",
         f"Use the protocol SDK with archive SHA-256 `{SDK_ARCHIVE}`.",
         "Check [candidate.json](candidate.json) for the source and SDK digests.",
         "[epatch.toml.in](epatch.toml.in) contains the known Runtime fields.",
@@ -143,11 +164,7 @@ def package_readme(row, state, action):
         "```", "",
         "See the [package standard](../../../../docs/epatch-standard.md) for the separate",
         "Runtime package and signed proof bundle.",
-    ]
-    if name in GUARD_HOLDS:
-        lines.extend(["", "**Do not deploy.** See the [guard limits](guard.md)."])
-    if row["notice"] and state != "withdrawn":
-        lines.extend(["", row["notice"]])
+    ])
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -188,14 +205,17 @@ def adapter_page(adapter, row, title, http3, state, action, source_path):
     protocol = "HTTP/3" if http3 else "HTTP/1"
     lines = [
         START, f'## [{advisory}](../README.md) · {protocol} · unsigned {version}', "",
-        f'`{row["module"]}` uses `{row["profile"]}` with ABI {row["abi_version"]}.',
         STATUS[row["migration"]], "",
-        f"Use the [protocol SDK](../../../docs/sdk-catalogue.md) pinned in [candidate.json](epatch/candidate.json).", "",
-        f"- [Source](../../../{source_path}) · [Module declaration](module.toml)",
     ]
     if state == "local":
-        lines.append(f"- [CLI project](../../../projects/{project_name(row)}/README.md). "
-                     "Review the [case and refusal counts](../../../projects/INDEX.md) before use.")
+        lines.extend([
+            f"Start with the [CLI project](../../../projects/{project_name(row)}/README.md).",
+            "Build and test the callback locally without a proof bundle.",
+            "Optional private packaging uses `http1-sdk-isolated-v1`.", "",
+        ])
+    lines.append(f"- [Source](../../../{source_path}) · [Module declaration](module.toml)")
+    if state == "local":
+        lines.append("- Review the [case and refusal counts](../../../projects/INDEX.md) before use.")
     else:
         lines.append("- " + ("**Do not deploy.** " if advisory in GUARD_HOLDS else "") + action)
     if row["notice"] and state != "withdrawn":
@@ -206,7 +226,9 @@ def adapter_page(adapter, row, title, http3, state, action, source_path):
     if row["migration"] == "blocked":
         lines.append(f"- Look up `{advisory}` in the [migration ledger](../../../docs/epatch-migration.csv).")
     lines += [
-        "- [Runtime manifest inputs](epatch/epatch.toml.in) and [offline build](epatch/README.md)",
+        "", f"Native release inputs use `{row['profile']}` with ABI {row['abi_version']}.",
+        "Use the [protocol SDK](../../../docs/sdk-catalogue.md) pinned in [candidate.json](epatch/candidate.json).", "",
+        "- [Native Runtime manifest](epatch/epatch.toml.in) and [offline build](epatch/README.md)",
         "- [Release format and evidence requirements](../../../docs/epatch-standard.md)",
         "", "An unsigned build or a local test grants no proof, verification tier or publication approval.", END,
     ]
