@@ -3,53 +3,30 @@ name: eden-patch-offline
 description: Prepare and compile local catalogue inputs or verify an existing signed Sphinx patch using independent trust inputs.
 ---
 
-# Work offline with Eden
+# Work with a pinned SDK offline
 
-For CLI 2.38.0, use [the local project index](../../projects/INDEX.md).
-From the repository root run `eden patch build PROJECT` and
-`eden patch test PROJECT`. The checked-in SDK and [Linux prerequisites](../../projects/README.md)
-allow an offline check. Record the observed decisions, digests and limitations.
-For a trusted checkout, `python3 -B scripts/local_projects.py --compile-unlinked`
-compiles and inspects the remaining unsigned sources without loading them.
-Keep those results separate from [listener checks](../../projects/PREVIEW.md).
-
-## Earlier producer with CLI 2.22.6
-
-Start with the [pinned SDK, compiler and linker](../../docs/sdk-catalogue.md).
-Cache the SDK first if you plan to use `eden patch init --offline`. Keep the
-project, SDK cache and release outputs in separate private directories.
+Use Eden CLI 2.38.2 preview, Python 3.11+ and the [protocol SDK setup](../../docs/sdk-catalogue.md#verify-the-sdk).
+A new patch starts at `0.1.0`. The SDK is 1.0.0. Verify the entire archive
+and manifest digests. Carry the approved archive, compiler and build tools
+into a trusted Linux x86-64 GNU environment.
 
 ## Check the catalogue
 
-From the repository root, verify the source index, plans and public layouts.
-
-```sh
-python3 -B scripts/check-patches.py
-```
-
-See [the offline report](../../docs/patch-readiness.md) for per-advisory
-selection, Git history and PR comparison requirements.
-
-For revised guards, check `guard_hold` and the adapter's `epatch/guard.md`.
-With a trusted checkout and the pinned archive, run
-`python3 -B scripts/test-sdk-controls.py --sdk "$sdk"` on an isolated Linux
-host with Bubblewrap. Compare the source and ELF digests to the build under
-review. Keep the [limits of this check](../../docs/sdk-catalogue.md#exercise-a-revised-guard)
-with the results.
-
-To prepare one project, set `sdk` to the checked archive and `advisory` to
-the selected ID. Use a new directory outside the checkout.
+Set `sdk` to the verified archive path. From the repository root, run
 
 ```sh
 work=$(mktemp -d)
-python3 -B scripts/prepare-sdk-catalogue.py --sdk "$sdk" \
-  --advisory "$advisory" --output "$work/projects"
+python3 -B scripts/check-patches.py --advisory CVE-2026-102265
+python3 -B scripts/prepare-sdk-catalogue.py --advisory CVE-2026-102265 \
+  --sdk "$sdk" --output "$work/one" --compile
+cat "$work/one/build-results.csv"
 ```
 
-For HTTP/1, compile the reviewed source with
-`eden patch build "$work/projects/$advisory" --compile`. For HTTP/3, use
-the preparer's `--compile` option with a fresh output path for the compatibility
-build. Neither command asserts a proof, performance result or installed tier.
+Review the profile, source SHA-256 and unsigned ELF digest. Use
+[the local CLI](../eden-patch-quickstart/SKILL.md) for supported HTTP/1
+controls. Use the [SDK controls](../../docs/sdk-catalogue.md#exercise-the-sdk-controls)
+only for their named modules. A standalone compilation grants no installed
+evidence. Respect guard and release holds.
 
 ## Verify existing release bytes
 
@@ -72,4 +49,4 @@ eden patch bundle replay release.epatch --proof-public-key trusted-proof-key.der
 
 Verification authenticates the archive. Replay also checks the theorem and
 reproduces the artifact. Preserve the exact inputs and receipt. Follow
-[the release workflow](../../docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226) for proof preparation.
+[the release workflow](../../docs/sphinx-epatch.md) for proof preparation.

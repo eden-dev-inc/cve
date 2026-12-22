@@ -1,14 +1,16 @@
 # XWiki SSX JSX Resource Path Guard
 
-Path traversal in XWiki's skin resources can expose configuration files and application secrets. The lab used a different resource route from the affected endpoints.
+Path traversal in XWiki's skin resources can expose configuration files and application secrets. Confirm that the affected route is covered before relying on the filter.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_23734.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-23734/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-23734/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Check ordinary traffic using the documented route and a separate health request.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

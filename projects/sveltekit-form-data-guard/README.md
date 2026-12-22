@@ -1,14 +1,16 @@
 # SvelteKit Form Data Guard
 
-Affected SvelteKit apps can stall while parsing remote forms with many entries, interrupting service. The test limited body size without counting entries.
+Affected SvelteKit apps can stall while parsing remote forms with many entries, interrupting service. The local controls cannot establish coverage on the affected product.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_128120.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-128120/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-128120/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 3 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Submit a short URL-encoded contact message.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

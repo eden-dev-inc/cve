@@ -4,26 +4,16 @@
 
 ### 1.0.0 · EDEN-4794
 
-The first version adds checked-in CLI projects for 301 of the 312 catalogue entries, a shared SDK, independently specified expected decisions and an [index of unsupported or withdrawn entries](INDEX.md). This kit has its own version. It leaves the SDK, patch versions and publication ledger unchanged.
+The first kit contains 301 [local CLI projects](INDEX.md) and links to
+11 standalone sources. Each module starts at `0.1.0`. The kit and the
+[protocol SDK](README.md#which-sdk-do-these-modules-use) have independent
+versions. Both the CLI and the offline producer require exact SDK bytes.
 
-#### Verification record
+All 305 HTTP/1 callbacks and seven HTTP/3 adapters use protocol imports.
+All 11 standalone modules compiled with the expected ABI export and zero
+imports. Nine modules passed 139 [isolated SDK controls](../proof/sdk-control-results.csv).
 
-On Linux AMD64 with Eden CLI 2.38.0 and the pinned Rust nightly, a clean Git export ran `eden patch build` and `eden patch test` for every linked project. Each test rebuilt the same executable and reported `isolated_compatible` with no assigned tier. See the [per-module results](../proof/local-checks-1.0.0.csv) for hashes, counts and expected refusals.
-
-| Observation | Count |
-| --- | ---: |
-| Projects that built and passed their cases | 301 |
-| Projects with both decisions checked | 39 |
-| Projects with only continuation checks | 262 |
-| Expected continuations | 695 |
-| Expected refusals | 44 |
-| Total cases | 739 |
-
-The 301 sources produced 285 distinct executable digests. Different advisories can compile to the same bytes. Identify a result by its advisory, source, vectors, toolchain and executable together. Do not reuse evidence between projects.
-
-- CLI 2.38.0 preview executable SHA-256 was `c1d0065ee3366f1f474d60e8987a46a814f2a29a116b67ba1dafcab4dd813370`. A release build can have a different executable digest.
-- The [Sphinx 0.13 listener comparison](PREVIEW.md) used a later CLI 2.38.0 build. It reproduced all of the local decisions and executable hashes. The index distinguishes listener observations from compile-only results and marks changed inputs as unmeasured.
-- SDK archive SHA-256 was `8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb`. The [manifest](sdk/release.json) includes the compiler digest.
-- The PyJWT example also passed the in-memory packaging check with temporary example metadata. The local release created the unsigned Runtime and source archives.
-
-These observations cover the recorded HTTP/1 inputs only. They do not establish CVE mitigation, full application compatibility, an installed tier, a new Lean proof, a publisher signature or Registry availability. The CSV is a historical snapshot. Repeat the check whenever the inputs change.
+The 301 projects include 739 [local controls](../proof/local-controls.csv).
+Of these, 695 expect continuation and 44 expect refusal. Only 39 modules have
+both kinds. [Check the observation scope](PREVIEW.md) before relying on any
+result. No build or control grants a verification tier or publication approval.

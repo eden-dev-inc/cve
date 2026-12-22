@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "f5-big-ip-apm-oauth-access-guard"
-version = "1.0.1"
+version = "0.1.0"
 title = "F5 BIG-IP APM OAuth Access Guard"
-summary = "An unauthenticated attacker can execute code on an affected BIG-IP virtual server configured with BIG-IP APM as an OAuth Authorization Server. The lab applied a query size limit without testing the appliance's OAuth handler."
+summary = "An unauthenticated attacker can execute code on an affected BIG-IP virtual server configured with BIG-IP APM as an OAuth Authorization Server. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-94127"
@@ -32,7 +32,7 @@ profile = "http1-sdk-isolated-v1"
 
 [remediation.policy]
 target = "x86_64-unknown-linux-gnu"
-sdk_sha256 = "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb"
+sdk_sha256 = "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c"
 
 [compatibility]
 sdk_requirement = "1.0.0"

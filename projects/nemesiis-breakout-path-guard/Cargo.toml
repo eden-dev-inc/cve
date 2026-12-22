@@ -1,6 +1,6 @@
 [package]
 name = "nemesiis-breakout-path-guard"
-version = "1.0.2"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

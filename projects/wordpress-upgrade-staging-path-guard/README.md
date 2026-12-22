@@ -1,14 +1,16 @@
 # WordPress Upgrade Staging Path Guard
 
-WordPress can expose temporary installation files during a full core upgrade, potentially allowing code execution without authentication. The filter restricts access to the tested staging paths.
+WordPress can expose temporary installation files during a full core upgrade, potentially allowing code execution without authentication. Review access controls on all staging paths.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_119977.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-119977/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-119977/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 3 cases. One expected refusal.
 The staging directory is closed to web requests while the upgrade screen and health page remain available.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

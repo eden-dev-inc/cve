@@ -85,7 +85,7 @@ class Pilot(unittest.TestCase):
     def test_sdk_task(self):
         files = bench.task("CVE-2021-43798", self.plan, Path(SDK))
         self.assertEqual(files, bench.task("CVE-2021-43798", self.plan, Path(SDK)))
-        self.assertEqual(files[bench.source_path("CVE-2021-43798")], (ROOT / "starter.rs").read_bytes())
+        self.assertEqual(files[bench.source_path("CVE-2021-43798")], (ROOT / "rounds/sphinx-002-starter.rs").read_bytes())
         self.assertTrue(any(k.endswith("/sdk/sdk/http1-authored-host.rs") for k in files))
         self.assertFalse(any("case-studies" in k or "expected" in k for k in files))
 

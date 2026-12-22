@@ -5,32 +5,33 @@ description: Choose a Registry publication path, check signed release inputs and
 
 # Prepare a Registry release
 
-For an isolated project on CLI 2.38.0, [test and release locally](../../projects/README.md#optional-private-packaging).
+For an isolated project on CLI 2.38.2, [test and release locally](../../projects/README.md#optional-private-packaging).
 Keep the Runtime and source archives together. Review the signed inputs with
 `eden patch publish --dry-run` and the same publisher options you plan
 to use. A dry run grants no release authority and creates no Registry version.
 Stop on a withdrawn module, unresolved hold or unverified publisher.
 
-## Original producer with CLI 2.22.6
+## Native release inputs
 
-Start with [offline compilation](../eden-patch-offline/SKILL.md). Resolve the
+New patches start at `0.1.0`. Confirm name and version availability first.
+For new [offline builds](../eden-patch-offline/SKILL.md), require a release
+producer qualified against the exact protocol SDK and profile. Resolve the
 advisory's recorded holds before release. Review the exact public source
 revision, redistribution rights, scope, limitations, attribution and targets.
 
 For a catalogue release, run `python3 -B scripts/check-patches.py --advisory <ID>`
 from the repository root. Check [the intake status](../../docs/patch-readiness.md#read-the-result)
 and choose an eligible path before signing. Keep unlisted entries out of the
-historical batch. Reconcile an interrupted upload before retrying.
+ledger batch. Reconcile an interrupted upload before retrying.
 
 Read `guard_hold` in `epatch/candidate.json` before requesting a signature.
-Stop on an outstanding hold. For a revised guard, use the prepared
+Stop on an outstanding hold. Verify the current
 `source_sha256` and verify the exact binary under the intended producer.
-Historical proof files, SDK test results for different bytes and a successful
-compatibility compile cannot establish release admission.
+Release admission requires evidence bound to the current SDK inputs and artifact.
 
 ## Package the Runtime
 
-Use the [manifest guide](../../docs/sdk-catalogue.md#complete-a-runtime-package)
+Use the [manifest guide](../../docs/epatch-standard.md#from-source-to-release)
 to complete `epatch.toml` from reviewed producer and publisher data.
 Include the exact README and `patches/patch.bin` in the project.
 
@@ -48,7 +49,7 @@ approval codes, signing material and session files private.
 
 - For verified proof, use the matching signed proof, reviewed build inputs
   and proof authority signature with `eden patch bundle prepare`, `seal`,
-  `pack` and `verify`. Follow the [release procedure](../../docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226)
+  `pack` and `verify`. Follow the [release procedure](../../docs/sphinx-epatch.md)
   for the exact arguments, signer separation and independent replay. Attach
   optional [Criterion results](../../docs/epatch-standard.md#optional-criterion-measurements)
   during preparation.

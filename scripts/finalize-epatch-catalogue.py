@@ -5,8 +5,7 @@ Drives every selected advisory through the stages the release guide records:
 
 1. source   — the inventory row's pinned source inputs match the checked tree.
 2. proofs   — `check-lean-proofs.py` replays the advisory's Lean decision proof.
-3. artifact — `epatch/rebuild.sh` reproduces the defensive ELF from the public
-              SDK where the Proof V1 build layout exists, digest-checked.
+3. artifact — the pinned public SDK producer rebuilds the exact defensive ELF.
 4. inputs   — the signed Runtime, proof, build-inputs and bundle statement are
               present, and their digests match the qualified ledger row.
 5. pack     — `eden patch bundle pack` assembles the exact `release.epatch`.
@@ -36,7 +35,7 @@ import subprocess
 import sys
 import tarfile
 from pathlib import Path
-from tempfile import NamedTemporaryFile, mkdtemp
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import UUID
 
 from epatch_catalogue_receipt import read_receipt_trust, verify_organization_receipt
@@ -48,7 +47,7 @@ PACKER = ROOT / "scripts/pack-epatch-catalogue.py"
 PROOFS = ROOT / "scripts/check-lean-proofs.py"
 INVENTORY_CHECK = ROOT / "scripts/check-epatch-inventory.py"
 
-EPATCH_LAYOUT = "http-request-filter/epatch"
+PRODUCER = ROOT / "scripts/prepare-sdk-catalogue.py"
 RELEASE_PROFILE = ("patch_contract_sha256", "patch_api_version", "sphinx_version",
                    "sphinx_image_digest", "transport", "publisher_namespace")
 REGISTRY_FIELDS = ("registry_version_uuid", "registry_publish_receipt_sha256",
@@ -182,7 +181,9 @@ def batch_plan(selected, ledger, signed_inputs, replay_trust_dir):
 def stage_source(advisory, ledger, args):
     """The row's pinned source inputs match the manifest identity."""
     row = ledger.by_advisory[advisory]
-    _, manifest = run([sys.executable, INVENTORY_CHECK, "--source-manifest"])
+    code, manifest = run([sys.executable, INVENTORY_CHECK, "--source-manifest"])
+    if code:
+        return {"status": "error", "error": f"inventory check refused: {manifest}"}
     parsed = json.loads(manifest)
     entries = {r["advisory"]: r for r in parsed["advisories"]}
     if advisory not in entries:
@@ -196,10 +197,21 @@ def stage_source(advisory, ledger, args):
                 "error": f"{advisory} status drifted from the ledger"}
     expected = {f"{row['source_path']}/http-request-filter/{name}" for name in
                 ("Cargo.toml", "patch.toml", "src/lib.rs")}
-    actual = {item["path"] for item in entry["legacy_source_inputs"]}
+    actual = {item["path"] for item in entry["pinned_source_inputs"]}
     if not expected <= actual:
         return {"status": "error",
-                "error": f"{advisory} legacy source inputs incomplete: {sorted(expected - actual)}"}
+                "error": f"{advisory} pinned source inputs incomplete: {sorted(expected - actual)}"}
+    code, output = run([sys.executable, "-B", PRODUCER])
+    if code:
+        return {"status": "error", "error": f"SDK source refused: {output}"}
+    plan_path = ROOT / row["source_path"] / "http-request-filter/epatch/candidate.json"
+    plan = json.loads(plan_path.read_bytes())
+    if (plan["advisory"] != advisory or plan["migration"] != row["qualification_status"]
+            or (row["package_name"] and row["package_name"] != plan["module"])
+            or (row["package_version"] and row["package_version"] != plan["candidate_version"])):
+        return {"status": "error", "error": "release identity differs from current SDK inputs"}
+    if plan.get("guard_hold") or plan["eligibility"] == "withdrawn":
+        return {"status": "error", "error": "current module has a deployment hold"}
     return {"status": "ok", "fields": {}}
 
 
@@ -217,20 +229,21 @@ def stage_proofs(advisory, ledger, args):
 
 
 def stage_artifact(advisory, ledger, args):
-    """Rebuild the defensive ELF where the Proof V1 layout exists."""
+    """Use the same pinned SDK producer as the public catalogue check."""
     row = ledger.by_advisory[advisory]
-    rebuild = ROOT / row["source_path"] / EPATCH_LAYOUT / "rebuild.sh"
-    if not rebuild.is_file():
-        return {"status": "absent", "note": "no Proof V1 build layout for this entry"}
     if not args.sdk_archive:
         return {"blocked": True,
-                "missing": ["--sdk-archive <verified public SDK 1.0.0 archive>"]}
-    outputs = Path(mkdtemp(prefix=f"finalize-{advisory}-"))
-    artifact = outputs / "patch.bin"
-    code, output = run(["bash", rebuild, args.sdk_archive, artifact])
-    if code:
-        return {"status": "error", "error": f"rebuild.sh refused: {output}"}
-    digest = sha256_file(artifact)
+                "missing": ["--sdk-archive <verified public protocol SDK archive>"]}
+    with TemporaryDirectory(prefix=f"finalize-{advisory}-") as scratch:
+        outputs = Path(scratch) / "build"
+        code, output = run([sys.executable, "-B", PRODUCER, "--advisory", advisory,
+                            "--sdk", args.sdk_archive, "--output", outputs, "--compile"])
+        if code:
+            return {"status": "error", "error": f"SDK producer refused: {output}"}
+        artifact = outputs / advisory / "patches/patch.bin"
+        if not populated_file(artifact):
+            return {"status": "error", "error": "no checked SDK artifact"}
+        digest = sha256_file(artifact)
     if row["artifact_sha256"] and row["artifact_sha256"] != digest:
         return {"status": "error",
                 "error": f"rebuilt artifact digest {digest} differs from the qualified row"}
@@ -277,7 +290,7 @@ def stage_pack(advisory, ledger, args, inputs=None):
         import shutil
         resolved = shutil.which(str(eden))
         if not resolved:
-            return {"blocked": True, "missing": [f"--eden <released Eden CLI 2.10.6> ({eden} not found)"]}
+            return {"blocked": True, "missing": [f"--eden <approved Eden CLI 2.38.2> ({eden} not found)"]}
         eden = Path(resolved)
     output = Path(args.output) / f"{advisory}.epatch"
     output.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -338,7 +351,7 @@ def stage_qualify(advisory, ledger, args, reports):
                       or reports.get("replay", {}).get("blocked"))
     if missing_inputs:
         return {"blocked": True, "missing": missing_inputs}
-    # This legacy inventory column records the approved offline replay receipt.
+    # This inventory column records the approved offline replay receipt.
     if row["qualification_status"] not in {"qualified", "published"} or not row["runtime_activation_receipt_sha256"]:
         return {"status": "error", "error": "record independent qualification in the inventory first"}
     fields = selected_release(row, args)
@@ -630,7 +643,7 @@ def main():
     parser.add_argument("--lean-bin", type=Path, help="Directory with pinned lean and leanchecker")
     parser.add_argument("--release-commit", help="Release source commit recorded in the ledger")
     parser.add_argument("--patch-api-version", default="1.0.0")
-    parser.add_argument("--sphinx-version", default="0.10.2")
+    parser.add_argument("--sphinx-version", help="Explicit Sphinx release for the approved profile")
     parser.add_argument("--sphinx-image-digest",
                         help="Qualified Sphinx image digest, sha256:<64 lowercase hex>")
     parser.add_argument("--transport", default="http1", choices=["http1", "http2", "http3"])
@@ -660,7 +673,8 @@ def main():
         except (OSError, ValueError) as error:
             parser.error(str(error))
     if not args.plan:
-        for arg in ("signed_inputs", "output", "proof_public_key", "contract_sha256", "sphinx_image_digest"):
+        for arg in ("signed_inputs", "output", "proof_public_key", "contract_sha256",
+                    "sphinx_version", "sphinx_image_digest"):
             if getattr(args, arg) is None:
                 parser.error(f"--{arg.replace('_', '-')} is required outside --plan")
         pin = args.contract_sha256

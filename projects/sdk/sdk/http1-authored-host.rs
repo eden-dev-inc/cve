@@ -8,7 +8,7 @@
 use core::panic::PanicInfo;
 use eden_gateway_remediation::message::{self, MessageInput};
 use eden_gateway_remediation::module::{ApiHeader, Decision, EditSink, Edits, Failure, ModuleOutput, RemediationModule};
-use eden_gateway_remediation::native_http_v3::{proof_v1 as http, Api, Input, Request};
+use eden_gateway_remediation::http1::proof::{self as http, Api, Input, Request};
 
 /// The author supplies the safe callback and its declared resource requirements.
 #[path = "patch.rs"]

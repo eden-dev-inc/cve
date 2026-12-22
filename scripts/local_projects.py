@@ -18,22 +18,26 @@ import sys
 import tempfile
 import tomllib
 
-from catalogue_layouts import GUARD_HOLDS
+from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name
+from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
-PREVIEW = ROOT / "proof/sphinx-preview-1.0.0.csv"
-LOCAL_CHECKS = ROOT / "proof/local-checks-1.0.0.csv"
+PREVIEW = ROOT / "proof/sphinx-preview-2.38.2.csv"
+LOCAL_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
+PIN_FIELDS = ["sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
+CHECK_FIELDS = [
+    "advisory", "source_sha256", "vectors_sha256", "cases_passed", "expected_refusals",
+    "decisions_sha256", "artifact_sha256", "artifact_bytes", *PIN_FIELDS,
+]
 PREVIEW_FIELDS = [
     "advisory", "module", "source_profile", "source_sha256", "vectors_sha256",
     "artifact_sha256", "observation", "baseline_forwarded", "shadow_forwarded",
     "shadow_would_refuse", "enforced_forwarded", "enforced_refused",
-    "refused_origin_hits", "worker_errors",
+    "refused_origin_hits", "worker_errors", *PIN_FIELDS,
 ]
-ARCHIVE = "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb"
-MANIFEST = "9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20"
-PROFILE = b'schema = 1\nprofile = "local-http1-author"\n'
+PROFILE = f'schema = 1\nprofile = "local-http1-author"\nsdk_sha256 = "{ARCHIVE}"\n'.encode()
 HEADERS = ["advisory", "source_sha256", "vectors_sha256", "reference", "purpose"]
 
 
@@ -55,7 +59,7 @@ def digest(data):
 def verify_sdk(root):
     """The pinned manifest names every other SDK member and its length."""
     raw = read(root / "release.json")
-    require(digest(raw) == MANIFEST, "Restore the shared SDK release.json for CLI 2.38.0")
+    require(digest(raw) == MANIFEST, "Restore the shared SDK release.json for CLI 2.38.2")
     members = json.loads(raw)["files"]
     found = set()
     for path in root.rglob("*"):
@@ -74,31 +78,6 @@ def version():
     require(re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", value),
             "Expected a semantic version in projects/VERSION")
     return value
-
-
-def history(name):
-    path = ROOT / "docs/case-studies" / (name.replace("-", "_") + ".md")
-    found = re.findall(r"^\| Evidence status \| ([^|]+) \|$", read(path).decode(), re.MULTILINE)
-    require(len(found) == 1, f"{name}: document the case study's evidence status")
-    return found[0]
-
-
-def eligibility(row):
-    """Compatibility with local test is independent of migration and release status."""
-    name = row["advisory"]
-    if "withdrawn" in history(name).lower():
-        return "withdrawn", "The case study withdrew the module. A replacement guard needs independent review."
-    guard = GUARD_HOLDS.get(name)
-    if row["profile"] == "http3-native-incremental-v1":
-        return "http3", "Use the HTTP/3 producer and semantic tests." + (f" {guard}" if guard else "")
-    if guard:
-        return "guard_hold", guard
-    if row["required_capabilities"] & 4:
-        return "edits", "Verify the edits and final request with an edit-capable host."
-    require(row["profile"] == "native-http-proof-v1" and row["abi_version"] == 1
-            and row["entrypoint"] == "eden_http_proof_remediation_v1"
-            and row["required_capabilities"] in (3, 11), f"{name}: unsupported local profile")
-    return "local", "Build and test locally. Review scope and release status before use."
 
 
 def unique_fields(items):
@@ -158,14 +137,7 @@ def controls(path):
     return rows
 
 
-def project_name(row):
-    name = row["module"]
-    require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) and name != "sdk",
-            f'{row["advisory"]}: invalid project name')
-    return name
-
-
-def project_files(row, source, control):
+def project_files(row, source, control, count, refused):
     """Derive source and metadata only. Expected decisions are independently authored."""
     name = row["advisory"]
     slug = project_name(row)
@@ -189,28 +161,31 @@ def project_files(row, source, control):
     for key, value in fields.items():
         pattern = rf'^{key} = ".*"$' if isinstance(value, str) else rf"^{key} = [0-9]+$"
         result = f"{key} = {json.dumps(value, ensure_ascii=False)}"
-        example, count = re.subn(pattern, lambda _: result, example, flags=re.MULTILINE)
-        require(count == 1, f"Check the example field {key}")
+        example, replacements = re.subn(pattern, lambda _: result, example, flags=re.MULTILINE)
+        require(replacements == 1, f"Check the example field {key}")
     manifest = tomllib.loads(example)
     require(manifest["visibility"] == "tenant_private" and
             manifest["remediation"]["profile"] == "http1-sdk-isolated-v1" and
             manifest["remediation"]["policy"]["sdk_sha256"] == ARCHIVE and
             manifest["compatibility"]["capabilities"] == row["required_capabilities"],
             f"{name}: check the local release example")
-    hold = "\n**Release held.** Resolve the recorded migration hold before release.\n" if row["migration"] == "blocked" else ""
-    study = name.replace("-", "_") + ".md"
-    past = history(name).replace("; ", ", ").replace(": ", " · ")
+    hold = "\n**Release held.** Resolve the advisory hold before release.\n" if row["migration"] == "blocked" else ""
+    coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
+    if not refused:
+        coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."
     about = f"""# {meta['title']}
 
 {meta['summary']}
 {hold}
-[Earlier evidence](../../docs/case-studies/{study}) · {past}
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/{name}/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/{name}/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains {count} {"case" if count == 1 else "cases"}. {coverage}
 {control['purpose']}
 
 {limits} A local pass grants no verification tier or Lean evidence.
@@ -228,13 +203,20 @@ The private release example is inactive. Review all publisher and coverage field
 
 
 def preview_results(path, checks):
-    """Read the historical image checks without running a compiler or a listener."""
+    """Check observations against the immutable SDK identity and matching local results."""
     reader = csv.DictReader(io.StringIO(read(path).decode()))
     require(reader.fieldnames == PREVIEW_FIELDS, f"Check the columns in {path.name}")
     originals = {}
-    for check in csv.DictReader(io.StringIO(read(checks).decode())):
+    check_rows = csv.DictReader(io.StringIO(read(checks).decode()))
+    require(check_rows.fieldnames == CHECK_FIELDS, f"Check the columns in {checks.name}")
+    for check in check_rows:
         key = check["advisory"]
         require(key and key not in originals, f"Check advisory IDs in {checks.name}")
+        require(None not in check and all(check.values()) and check["sdk_archive_sha256"] == ARCHIVE
+                and check["sdk_manifest_sha256"] == MANIFEST
+                and re.fullmatch("[0-9a-f]{64}", check["decisions_sha256"])
+                and re.fullmatch("[1-9][0-9]*", check["artifact_bytes"]),
+                f"{key}: invalid local result or wrong SDK")
         originals[key] = check
     results = {}
     for item in reader:
@@ -244,7 +226,9 @@ def preview_results(path, checks):
                 f"{name}: expected one complete preview record")
         for field in ("source_sha256", "artifact_sha256"):
             require(re.fullmatch("[0-9a-f]{64}", item[field]), f"{name}: invalid preview {field}")
-        counters = [item[key] for key in PREVIEW_FIELDS[7:]]
+        require(item["sdk_archive_sha256"] == ARCHIVE and item["sdk_manifest_sha256"] == MANIFEST
+                and item["patch_version"], f"{name}: wrong preview SDK or missing patch version")
+        counters = [item[key] for key in PREVIEW_FIELDS[7:14]]
         if item["observation"] == "compile_only":
             require(not any(counters) and not item["vectors_sha256"],
                     f"{name}: compile-only records cannot claim listener observations")
@@ -259,22 +243,27 @@ def preview_results(path, checks):
                     f"{name}: inconsistent preview counts")
             prior = originals.pop(name, None)
             require(prior and all(item[key] == prior[key] for key in
-                                  ("source_sha256", "vectors_sha256", "artifact_sha256"))
+                                  ("source_sha256", "vectors_sha256", "artifact_sha256", *PIN_FIELDS))
                     and item["baseline_forwarded"] == prior["cases_passed"]
                     and item["enforced_refused"] == prior["expected_refusals"],
                     f"{name}: listener inputs or decisions differ from {checks.name}")
+            project = ROOT / "projects" / project_name({"module": item["module"], "advisory": name})
+            vectors = read(project / "vectors.json")
+            decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
+            require(digest(vectors) == item["vectors_sha256"] and digest(decisions) == prior["decisions_sha256"],
+                    f"{name}: decision digest differs from expected cases")
         results[name] = item
     require(not originals, f"Missing listener records for {sorted(originals)}")
     return results
 
 
 def preview_match(row, report, vectors, observation):
-    """Do not inherit a historical result after changing code, profile or fixtures."""
+    """Only report a result for the measured release, source, profile and cases."""
     if not observation or (
-        row["module"], row["profile"], row["source_sha256"], vectors
+        row["module"], row["profile"], row["source_sha256"], vectors, ARCHIVE, MANIFEST, row["candidate_version"]
     ) != (
         observation["module"], observation["source_profile"], observation["source_sha256"],
-        observation["vectors_sha256"]
+        observation["vectors_sha256"], *(observation[k] for k in PIN_FIELDS)
     ):
         return "unmeasured"
     if report["path"] is None:
@@ -290,11 +279,12 @@ def index(records, reports):
     lines = [
         f"# Local project index · {version()}",
         "",
-        "Find the advisory, then open the matching folder. See the [setup and limitations](README.md).",
+        "Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).",
+        "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
         "Zero refusals means the examples only check continued traffic.",
         "The [Sphinx 0.13 preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
-        "The ledger records historical release status. Respect each hold.",
+        "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
         "",
         "| Advisory | Local project or reason | Cases | Refusals | Sphinx 0.13 preview | Ledger |",
         "| --- | --- | ---: | ---: | --- | --- |",
@@ -302,10 +292,14 @@ def index(records, reports):
     for name, (row, _) in records.items():
         result = reports[name]
         slug = row["module"]
-        note = result["next_step"] if result["path"] is None else f"[{slug}]({slug}/)"
+        note = (f'[Source](../{result["source"]}) · {result["next_step"]}' if result["path"] is None
+                else f"[{slug}]({slug}/)")
         advisory = f"[{name}](../cve/{name}/README.md)"
         label = result["preview"].replace("_", " ")
-        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | {label} | {row["migration"]} |')
+        status = row["migration"] or "No ledger entry"
+        if name in GUARD_HOLDS:
+            note = "**Do not deploy.** " + note
+        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | {label} | {status} |')
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -315,7 +309,7 @@ def verify_project(project, row, source, control, output=None):
     count, refused = cases(raw, name)
     require(digest(raw) == control["vectors_sha256"],
             f"{name}: review the expected decisions and update vectors_sha256 in {CONTROLS.name}")
-    files = project_files(row, source, control)
+    files = project_files(row, source, control, count, refused)
     if output:
         target = output / project.name
         (target / "src").mkdir(parents=True)
@@ -335,6 +329,7 @@ def verify(records, output=None):
     verify_sdk(PROJECTS / "sdk")
     bindings = controls(CONTROLS)
     observations = preview_results(PREVIEW, LOCAL_CHECKS)
+    require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
     reports = {}
     seen = set()
     for name, (row, source) in records.items():
@@ -343,8 +338,9 @@ def verify(records, output=None):
         seen.add(slug)
         state, action = eligibility(row)
         project = PROJECTS / slug
+        current = current_source(row, state)
         report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0,
-                      historical_status=history(name))
+                      source=str(current))
         vectors = ""
         if state == "local":
             require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
@@ -353,7 +349,11 @@ def verify(records, output=None):
             report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused)
         else:
             require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
+            require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
+                    f"{name}: stale SDK source {current}")
         report["preview"] = preview_match(row, report, vectors, observations.get(name))
+        require(name not in observations or report["preview"] != "unmeasured",
+                f"{name}: remove stale observations before accepting changed inputs")
         report["preview_artifact_sha256"] = (None if report["preview"] == "unmeasured"
                                              else observations[name]["artifact_sha256"])
         reports[name] = report
@@ -370,7 +370,7 @@ def verify(records, output=None):
 
 
 def compile_unlinked(sdk, records, reports):
-    """Inspect unsigned ELFs in scratch. Keep holds and the historical producer intact."""
+    """Inspect unsigned ELFs in scratch. Preserve all holds."""
     selected = {name: entry for name, entry in records.items() if reports[name]["path"] is None}
     if not selected:
         return
@@ -421,7 +421,9 @@ def main():
         sdk["verify_index"](records)
         sdk["layouts"](ROOT, records, sdk["candidate_bytes"], sdk["HTTP3"])
         if args.render:
-            args.render.mkdir()
+            if args.render.resolve().is_relative_to(ROOT):
+                raise ValueError("choose a new output outside the checkout")
+            args.render.mkdir(mode=0o700)
         results = verify(records, args.render)
         print(f'{sum(r["path"] is not None for r in results.values())} projects, '
               f'{sum(r["cases"] for r in results.values())} local cases')

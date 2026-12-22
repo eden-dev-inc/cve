@@ -4,7 +4,7 @@
 
 use eden_gateway_remediation::message::Availability;
 use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE};
-use eden_gateway_remediation::native_http_v3::Request;
+use eden_gateway_remediation::http1::Request;
 
 /// The host supplies the whole request on each call.
 pub const STATE_BYTES: u32 = 0;

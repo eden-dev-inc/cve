@@ -7,9 +7,11 @@ using a module. A published version needs its own Registry receipt.
 
 ## Test a patch from your checkout
 
-Use the [Linux setup](projects/README.md) and Eden CLI 2.38.0 for the Sphinx
-0.13 preview. The SDK is already in the checkout. From the repository root,
-try the PyJWT module without signing in.
+Use the [Linux setup](projects/README.md) and Eden CLI 2.38.2 for the Sphinx
+0.13 preview. The checkout includes the [protocol SDK](projects/sdk/).
+All 305 HTTP/1 and seven HTTP/3 candidates use this exact build. The
+[project index](projects/INDEX.md) includes 301 directly runnable projects
+and explains the 11 exceptions. Try PyJWT from the root without signing in.
 
 ```sh
 eden --version
@@ -41,7 +43,8 @@ Use `--base` before opening a pull request.
 ## Write a new HTTP/1 module
 
 Initialize a starter with the matched CLI and [pinned compiler](projects/README.md).
-Replace the example callback and its two example cases together.
+Use `eden_gateway_remediation::http1::Request`. Replace the example callback
+and its two example cases together.
 
 ```sh
 eden patch init ./my-patch
@@ -50,14 +53,16 @@ eden patch build ./my-patch
 eden patch test ./my-patch
 ```
 
+The starter patch version is `0.1.0`. Check release availability separately.
 The output is an unsigned ELF in `my-patch/patches/patch.bin`. Use the
 [quickstart](skills/eden-patch-quickstart/SKILL.md) for offline setup.
 
 ## Package a release
 
 For the isolated workflow, follow [private packaging](projects/README.md#optional-private-packaging).
-For older CLI 2.22.6 projects, use the [offline SDK catalogue](docs/sdk-catalogue.md)
-and its original producer. Keep the [publication ledger](docs/epatch-migration.csv)
+The [offline SDK catalogue](docs/sdk-catalogue.md) prepares unsigned candidates
+for both HTTP profiles. Respect all guard and intake holds.
+Keep the [publication ledger](docs/epatch-migration.csv)
 and native evidence bound to their recorded releases. The [bundle standard](docs/epatch-standard.md)
 explains the signed four-file format, optional benchmarks and the separate
 publisher attachments. See the [publishing guide](skills/eden-patch-publish/SKILL.md)
@@ -66,12 +71,13 @@ for available publication paths and receipt checks.
 ## Browse the catalogue
 
 - [CVE patch bundles](cve/README.md) — every advisory in the catalogue.
-- [Case study catalogue](docs/case-studies/README.md) — observed behavior,
-  limits, and coverage disclosures per advisory.
+- [Case study catalogue](docs/case-studies/README.md) — vendor references,
+  affected components and coverage limits, including 68 advisory-only entries.
 
 ## Compare patch generation across models
 
-Model evaluation is optional. The current round collects source results.
+Model evaluation is optional. A frozen study uses independently pinned research inputs.
+Use the [project kit](projects/README.md) for catalogue builds.
 See the [measurement and scoring guidance](docs/examples/criterion/README.md#model-comparisons).
 Start with the [Pi reference workflow](evals/PI.md). Run one model across
 36 scheduled attempts and submit its reproducible report. Pi version checks
@@ -108,7 +114,7 @@ source and Runtime requirements.
 - [Eden patch quickstart](skills/eden-patch-quickstart/SKILL.md) — the
   HTTP/1 starter and unsigned build.
 - [Eden patch offline](skills/eden-patch-offline/SKILL.md) — author,
-  compile, verify, and replay entirely offline with only the CLI.
+  compile and verify using the pinned producer and CLI.
 - [Eden patch publish](skills/eden-patch-publish/SKILL.md) — choose a release path
   and check receipts.
 - [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) — the
@@ -122,15 +128,15 @@ source and Runtime requirements.
 
 - [The .epatch bundle standard](docs/epatch-standard.md) — what a release
   bundle contains, its member layout, and how every member is bound.
-- [Build and publish signed .epatch releases](docs/sphinx-epatch.md#current-proof-backed-release-with-cli-2226)
+- [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
 - [Apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
 - [Batch releases](docs/epatch-batch-release.md)
 - [Registry migration inventory](docs/epatch-migration.csv) — the ledger of
   the 300 advisory migration rows.
-- [Additional case-study module sources](docs/case-studies/modules/README.md)
 
-## SDK snapshots
+## Protocol SDK
 
-The pinned Eden SDK sources for each release are tagged, not branched. Native
-builds always use the compatible SDK identified by the bundle; the pinned
-toolchain is selected by the CLI producer.
+Use [SDK 1.0.0 at `dba977e6`](https://github.com/eden-dev-inc/cve/tree/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0).
+Verify [both SHA-256 digests](docs/sdk-catalogue.md#verify-the-sdk) before use.
+The starter version `0.1.0` belongs to the patch. Each release requires an
+independent review of its name, version, target and evidence.

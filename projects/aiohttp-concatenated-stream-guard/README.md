@@ -2,13 +2,15 @@
 
 Decompressing concatenated streams can stall an aiohttp client or server. The filter limits selected compressed request bodies by size and cannot measure decompression work.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_128131.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-128131/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-128131/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 3 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Send one empty Brotli stream to the ingestion route. The callback accepts this encoding as well as gzip.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

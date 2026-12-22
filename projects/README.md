@@ -2,7 +2,7 @@
 
 Use the [project index](INDEX.md) to find a CVE or GHSA. Each linked folder contains the module source, expected decisions and a reference to the same pinned SDK. Local testing requires neither sign-in nor a Sphinx license.
 
-This is the **CLI 2.38.0 and Sphinx 0.13 preview** for Linux x86-64 GNU. Use the matched tools. An older CLI may implement a different command with the same name. Check `eden --version` and `eden patch install --help`. If you are maintaining a previous release, use its [original build instructions](../docs/sdk-catalogue.md).
+Use the **Eden CLI 2.38.2 preview** on Linux x86-64 GNU. Listener checks require the matching Sphinx 0.13 preview with Service 1.176.1. Check `eden --version` and `eden patch install --help`. These are preview instructions, with no change to the published installer or Registry releases.
 
 ## Try the PyJWT example
 
@@ -31,11 +31,11 @@ The build writes an unsigned `patches/patch.bin` in the project. The test rebuil
 | `runtime.status` | `isolated_compatible` |
 | `runtime.profile` | `http1-sdk-isolated-v1` |
 | `tier` | `null` |
-| `artifact_sha256` | `2eb6b5d3682f2eb129280bbc5afa3ddde396eb1c41d607de1d36ae17c2066f29` |
+| `sdk_sha256` | `def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c` |
 
 The five locations are a query parameter, an Authorization field, a cookie, a JSON body and a form body. Each has an ordinary example, punctuation inside quoted text and examples at depths 64 and 65. The first three must continue and the last must be refused. These inert strings exercise a module policy. They carry no usable login, and this test never calls your application. Review conservative refusals on your own traffic. Follow the [upstream advisory](https://github.com/jpadilla/pyjwt/security/advisories/GHSA-8wjv-2p76-3863) when updating PyJWT.
 
-For another advisory, use its project path from the index and its own expected counts. A row with zero expected refusals only checks preservation of ordinary requests. A locally passing module can have incomplete coverage, a failed historical import or a release hold. Read its case study before use.
+For another advisory, use its project path from the index and its own expected counts. A row with zero expected refusals only checks preservation of ordinary requests. A locally passing module can have incomplete coverage or a release hold. Read its case study before use.
 
 ## Try a module on a test listener
 
@@ -69,15 +69,24 @@ eden interlay patch-policy get web
 | --- | --- |
 | `projects/<module>/patch.toml` | The local CLI authoring workflow. The source is in `src/lib.rs`. |
 | `projects/<module>/vectors.json` | The offline emulator. A vector is one complete HTTP/1.1 request and its expected `continue` or `refuse` decision. |
-| `cve/<advisory>/http-request-filter/epatch/` | Original SDK candidate metadata and historical evidence. The native profile has separate admission requirements. |
+| `cve/<advisory>/http-request-filter/epatch/` | Unsigned candidate metadata and Runtime template. The native profile has separate admission requirements. |
 
-### Why does an HTTP/1 example import `native_http_v3::Request`?
+### Which SDK do these modules use?
 
-The `v3` names the incremental Rust request interface in this SDK. The `Request` type lets the module distinguish a partial message from a complete one. The HTTP/1 modules here still export `eden_http_proof_remediation_v1`. The export version and the HTTP version describe different things. A module for HTTP/3 receives decoded fields through a separate adapter. Changing an import cannot convert an HTTP/1 module to HTTP/3.
+The [shared SDK](sdk/) exposes `eden_gateway_remediation::http1::Request` for HTTP/1.x. The host still exports `eden_http_proof_remediation_v1`. The seven HTTP/3 adapters use `http3` for decoded fields and the `eden_http3_remediation_v1` export. They require their own [compatibility build](../docs/sdk-catalogue.md#build-unsigned-modules).
 
-Use the commands above with CLI 2.38.0. The README inside the shared SDK documents the original producer's `--compile` interface and stays unchanged for replay.
+Both the local `patch.toml` and the private release example pin [the public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Compare these SHA-256 digests even when the version reads 1.0.0.
 
-The [vendored SDK](sdk/) is Apache-2.0. The CLI pins [the public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz) by SHA-256 `8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb`. Its [manifest](sdk/release.json) is `9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20`. Earlier SDK archives can also identify as 1.0.0. Preserve each with its original evidence. The catalogue callback code is [MIT](../PATCH-LICENSE).
+| File | SHA-256 |
+| --- | --- |
+| Archive | `def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c` |
+| [release.json](sdk/release.json) | `43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac` |
+
+The current CLI requires the exact `sdk_sha256` line in `patch.toml`.
+Start an independent HTTP/1 module with `eden patch init ./my-patch`.
+Use `http1::Request`, review its capability mask and supply its own cases.
+The patch starts at `0.1.0`. Check Registry availability and publisher policy
+before selecting a release version. The SDK is [Apache-2.0](sdk/LICENSE) and the catalogue callback code is [MIT](../PATCH-LICENSE).
 
 ## Optional private packaging
 
@@ -88,14 +97,41 @@ eden patch test "$project"
 eden patch release "$project"
 ```
 
-With complete isolated metadata the test checks packaging in memory and reports `isolated_runtime_verified`. The release writes `dist/runtime.tar` and `dist/source.tar` locally. They remain unsigned. Keep these files together and follow [publisher review](../skills/eden-patch-publish/SKILL.md) before signing or distributing. Never transfer an earlier proof or Registry version to new bytes.
+With complete isolated metadata the test checks packaging in memory and reports `isolated_runtime_verified`. The release writes `dist/runtime.tar` and `dist/source.tar` locally. They remain unsigned. Keep these files together and follow [publisher review](../skills/eden-patch-publish/SKILL.md) before signing or distributing. Proofs and Registry receipts apply only to their exact bytes.
+
+For an approved isolated release, the authorized publisher signs this exact
+pair and source revision. Use a private signer workspace. Keep the owner-only
+ML-DSA-65 PKCS#8 DER file outside the checkout and all package directories,
+with mode `0600`. Set `KEY_FILE` to its path and `KEY_ID` to the approved
+publisher key UUID. Use the canonical URL of the full source commit for
+`COMMIT_URL`. Choose a new statement path outside the project.
+
+```sh
+eden patch sign "$project/dist/runtime.tar" --source "$project/dist/source.tar" \
+  --key-id "$KEY_ID" --key "$KEY_FILE" --source-commit "$COMMIT_URL" \
+  --output "$STATEMENT"
+```
+
+Only the detached statement goes back to the packager. Keep private keys
+and credentials out of Git, logs and handoffs. Obtain `PUBLISHER_PIN` from
+a trusted key record independently of the returned files. Its format is
+`UUID:SPKI`, with the public SPKI in unpadded base64url.
+
+```sh
+eden patch package "$project" --publisher-statement "$STATEMENT" \
+  --publisher-pin "$PUBLISHER_PIN"
+```
+
+The CLI checks the pair and writes `dist/release.epatch` for local distribution.
+The publisher signature identifies the signer. Deployment policy, independent
+qualification and Registry publication remain separate decisions.
 
 ## If a check stops
 
 | Symptom | Next step |
 | --- | --- |
 | Existing or stale `patch.bin` | Save the old artifact outside the project, then run build and test on the current source. |
-| `SDK_RELEASE_MISMATCH` | Verify the CLI version and restore the exact SDK and the relative `sdk` link from Git. Keep prior projects intact. |
+| `SDK_RELEASE_MISMATCH` | Verify the CLI version, both SDK digests, the `sdk_sha256` declarations and the relative `sdk` link. Restore the project and SDK together from Git. |
 | Bubblewrap or namespace failure | Choose a Linux host that supports isolated local tests. Keep the sandbox enabled. |
 | HTTP 401 during a listener check | Sign in to that test Service again. Recheck the listener, patch list, revision and digest before continuing. Keep completed observations and repeat only the incomplete comparison from a known baseline. |
 | Shadow counter stays flat or `errors` increases | Stop and check worker availability. Allow one decision to settle before the next request. An unchanged counter gives no evidence of the decision. |
@@ -110,9 +146,9 @@ See [contributing](../CONTRIBUTING.md) to update the source and its independent 
 
 The following steps are for contributors. Customers can run a project as checked in.
 
-1. Preserve the original source and evidence. Follow the [revision procedure](../docs/sdk-catalogue.md#repair-a-guard) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).
+1. Follow the [source procedure](../docs/sdk-catalogue.md#update-a-module) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).
 2. For a supported module, author `projects/<module>/vectors.json` as a UTF-8 JSON array with 1–64 cases and a total size of at most 1 MiB. Include at least one ordinary request. Include a harmless policy refusal when you can establish its expected outcome independently. Each entry has only `request` and `expected`. Use one complete HTTP/1.1 frame with CRLF line endings and a correct byte length for any body. Keep test values synthetic.
-3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, prepared source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
+3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, canonical source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
 4. Generate a preview into a new folder. Inspect the changes before copying the project files and index into your checkout. The preview uses the checked-in SDK and preserves the relative link. Keep `projects/sdk` unchanged.
 5. Run build and test from a clean checkout of the result. Record CLI, source, SDK, vectors, decisions and executable digests. Document any limits and give separate evidence for running the patch on a listener.
 
@@ -125,6 +161,6 @@ python3 -B scripts/check-patches.py --base origin/main
 python3 -B scripts/test-local-projects.py
 ```
 
-The offline checker verifies source, metadata, SDK members, the expected file digest and the project index. CI runs these structural checks without executing contributor code. Each linked project must keep the original authorization, licensing and release holds. See the [1.0.0 verification record](CHANGELOG.md) for the limits of this round.
+The offline checker verifies source, metadata, SDK members, the expected file digest and the project index. CI runs these structural checks without executing contributor code. Each linked project must keep the original authorization, licensing and release holds. See the [project kit verification record](CHANGELOG.md) for the limits of this round.
 
 On a trusted Linux development host, maintainers can use `python3 -B scripts/local_projects.py --compile-unlinked` to compile the sources without project folders and inspect their unsigned binaries. This requires the pinned Rust toolchain, the system linker and `nm` from GNU binutils. It uses private temporary storage, prints each digest and deletes the temporary outputs. It leaves all release holds in place and never loads those modules.

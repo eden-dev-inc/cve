@@ -13,7 +13,7 @@ The profile uses HTTP/1.1 Rust callbacks on Sphinx Full for Linux AMD64. Packet 
 
 ## Local workspace
 
-Use Python 3.11+ and a compatible Eden CLI on Linux x86-64 GNU with Bash, coreutils, a system linker, rustup and Bubblewrap at `/usr/bin/bwrap`. Bubblewrap needs working unprivileged user namespaces. The compiler is `nightly-2026-09-17`. Use an isolated builder that permits these operations. Only compile trusted, reviewed source.
+Use Python 3.11+ and the Eden CLI 2.38.2 preview on Linux x86-64 GNU with Bash, coreutils, a system linker, rustup and Bubblewrap at `/usr/bin/bwrap`. Bubblewrap needs working unprivileged user namespaces. The compiler is `nightly-2026-09-17`. Use an isolated builder that permits these operations. Only compile trusted, reviewed source.
 
 To check the CLI itself, run the stock starter once.
 
@@ -24,7 +24,17 @@ eden patch build starter
 eden patch test starter
 ```
 
-Expect two passing controls. A clean starter reports `scope=local_author`, `tier=1`, `qualification=unsigned` and `runtime.code=NATIVE_ADMISSION_REQUIRED`. The final field describes what is missing for installation. An offline cache prepared with the same SDK also works with `eden patch init starter --offline`.
+Expect two matching controls, `scope=local_author`, `tier=null`, `qualification=unsigned`
+and `runtime.status=isolated_compatible`. The starter's capability mask is 11.
+The patch starts at `0.1.0`. Compare `sdk_sha256` in the report and `patch.toml`
+with the [pinned SDK archive and manifest](../docs/sdk-catalogue.md#verify-the-sdk).
+The SDK release is 1.0.0. For an offline environment with this exact SDK in
+the cache, `eden patch init starter --offline` uses the pinned release.
+
+The isolated CLI accepts continuation or refusal on complete HTTP/1 requests.
+An edit task needs an edit-capable reviewer and independent installed
+verification. Keep the declared mask. A blocked local profile cannot earn
+installed credit.
 
 For a study task, `workspace` supplies the local profile, source, API notes, verified SDK and ordinary control in one directory. It reads the SDK from the pinned public commit, or from the path given by `--sdk`.
 
@@ -68,7 +78,7 @@ For a candidate with an approved proof workspace, the operator can use `eden pat
 This is the organizer's workflow. A researcher receiving an approved round can go straight to [registration](PI.md#estimate-and-register). Never give the agent an executable, image, test authority, private receipt, evaluator or answer key.
 
 1. Install the locked Pi dependencies with `npm ci --ignore-scripts`. Set `EDEN` to the absolute path of the approved CLI and `IMAGE` to the original uncompressed single-image Docker or OCI TAR. Retain the independently measured archive and engine identities. A tag, configuration ID or startup receipt cannot replace the original archive.
-2. Set `SDK` to the [pinned SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Both pilot and current archives say 1.0.0. The [template](rounds/sphinx-013.json) checks the exact archive and manifest digests.
+2. Set `SDK` to the [pinned SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Both pilot and current archives say 1.0.0. The [template](rounds/sphinx-013.json) checks the exact archive and manifest digests.
 3. Set `CALIBRATION` to the saved JSON output from the unchanged starter's `eden patch test starter` using that CLI. Set `CONTROLS` to the approved [component measurements](IMAGES.md) directory containing `<CVE>.json` and `<CVE>.version.json` for each case. The offline checker reads those files without Docker, new downloads or service calls.
 
 Use this Bash array to pass the same local files to every check.
@@ -137,8 +147,10 @@ python3 -IB bench.py preflight "${inputs[@]}" --evaluator "$EVALUATOR" \
   --evaluator-sha256 "$APPROVED" --fireworks --freeze "$ROUND"
 ```
 
-## Historical replay
+## Frozen studies
 
-For 0.2.0, use the [exact earlier checkout](https://github.com/eden-dev-inc/cve/tree/5cc98330390012f21a58297090b9df4c734cd991/evals) for full study reproduction. The current reader still accepts its checksummed reports.
-
-Use `--round rounds/sphinx-002.json` with that round's [original SDK](https://raw.githubusercontent.com/eden-dev-inc/cve/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz) for a pilot rehearsal. To reproduce a historical report byte for byte, use its original kit revision, such as [the 0.1.0 kit](https://github.com/eden-dev-inc/cve/tree/f9cd8fe128a4f1013009ce247ed589e08629b73e/evals). The scorer and kit hashes change across versions. Keep comparisons within one round digest.
+Use the exact kit revision, SDK and source inputs recorded in the study's
+registration for byte-for-byte reproduction. The [portable pilot](rounds/sphinx-002.json)
+has its own inputs under `rounds/`. The current Sphinx 0.13 template
+checks its SDK archive and manifest independently. A changed task or
+toolchain requires a new round. Compare only matching round digests.

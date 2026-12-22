@@ -1,27 +1,26 @@
 # The .epatch bundle standard
 
-This guide covers Proof V1 releases with Eden CLI 2.22.6. See the
-[previous specification](https://github.com/eden-dev-inc/cve/blob/f31e3a7bad9a0e3990289555c49396c527c7721c/docs/epatch-standard.md)
-for historical context.
+Use the Eden CLI 2.38.2 preview with the [protocol SDK project kit](../projects/README.md).
+A proof-backed native release requires an independently qualified producer and
+evidence for the exact selected profile. Local tests grant no release authority.
 
 ## From source to release
 
 1. Set `schema_version = 1`, namespace, remediation profile and compatibility
    in `epatch.toml`. Write the package `README.md`. Package schema, release,
    ABI and Patch Contract API versions are independent.
-2. For the HTTP/1 starter, `eden patch build ./my-patch --compile` writes
-   an unsigned ELF to `patches/patch.bin`. Supply its producer declaration
-   in `compatibility.native_manifest`. With a complete project, run
-   `eden patch build ./my-patch --output runtime.tar`. The CLI computes
-   artifact size and digests.
+2. The patch starts at `0.1.0`. Verify that the name and version are
+   available before release. Use the [public SDK producer](sdk-catalogue.md)
+   to prepare unsigned source and the verified native manifest inputs.
+   The [isolated CLI project](../projects/README.md) uses its own profile.
+   Local build or test success never supplies native admission.
 3. Obtain the qualified Runtime TAR, signed `proof.json` and matching replay
    inputs. Use `eden patch bundle prepare` to assemble the build inputs and
    statement. The proof authority signs the statement. Use
    `eden patch bundle seal` to verify the signature and
    `eden patch bundle pack` to assemble the release.
 
-See [catalogue preparation](sdk-catalogue.md) for local builds. Historical
-proofs and measurements cover only the original artifact.
+See [catalogue preparation](sdk-catalogue.md) for local builds. Proofs and measurements must identify the exact artifact.
 
 ## Bundle members
 
@@ -97,9 +96,7 @@ relative path in ASCII order.
   `build-environment.json`, `runtime-config.json` and a `Cargo.lock` or
   `dependencies.lock` at the root. Use the qualified producer's exact
   `dependencies.lock`, proof and SDK inputs for Runtime-qualified builds.
-  The patch-only variant pins the compiled SDK with
-  `proof/abi-sdk-v1.sha256` instead of bundling SDK sources. Preserve the
-  signed solution export in its original raw or paired gzip form.
+  Preserve the signed solution export in its approved form.
 
 ## Optional Criterion measurements
 
@@ -159,7 +156,7 @@ has its own independent admission checks.
 | `t2_installed` | A signed activation receipt tying the pinned image, effective activation, negative controls and emulator parity to one installed process |
 | `t3_live_origin` | The Tier 2 receipt plus a signed reproduction pack and attestation binding the exact bundle, affected artifact and observed runs |
 
-## Published reproduction results
+## Reproduction requirements for new contributions
 
 For [new contributions](../CONTRIBUTING.md), put these records in
 `cve/<advisory>/<adapter>/evidence/`, outside the release archive.
@@ -173,7 +170,7 @@ For [new contributions](../CONTRIBUTING.md), put these records in
 | `pre-patch-capture.json`, `post-patch-capture.json` | Observed application effects before and after remediation |
 | `admission-receipt.json`, `module-decision-receipt.json` | ABI admission and per-request decisions and timings |
 | `runs.json`, `observations/` | Run identifiers and digest-bound observations |
-| `bindings.json`, `README.md` | File bindings, pending release identities and results summary |
+| `bindings.json`, `README.md` | File bindings, `candidate_sha256` of the exact unsigned plan, module, advisory and scope |
 
 Run `python3 scripts/check-bundles.py` from the repository root.
 CI uses `--base` to require evidence for new bundles. The checker compares

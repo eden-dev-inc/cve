@@ -2,13 +2,15 @@
 
 Apache Airflow installations with the Experimental API open by default can expose workflow data and controls to anyone who can reach that API.
 
-[Earlier evidence](../../docs/case-studies/CVE_2020_13927.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2020-13927/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2020-13927/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 3 cases. One expected refusal.
 The experimental API requires an Authorization header even for a read. The sample header tests presence only.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

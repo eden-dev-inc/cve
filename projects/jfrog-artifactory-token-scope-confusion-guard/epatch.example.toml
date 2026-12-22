@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "jfrog-artifactory-token-scope-confusion-guard"
-version = "1.0.1"
+version = "0.1.0"
 title = "JFrog Artifactory Token-scope Confusion Guard"
 summary = "An attacker can exploit insufficient token scope validation to escalate privileges on affected self-hosted Artifactory."
 visibility = "tenant_private"
@@ -32,7 +32,7 @@ profile = "http1-sdk-isolated-v1"
 
 [remediation.policy]
 target = "x86_64-unknown-linux-gnu"
-sdk_sha256 = "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb"
+sdk_sha256 = "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c"
 
 [compatibility]
 sdk_requirement = "1.0.0"

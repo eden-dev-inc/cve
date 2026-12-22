@@ -1,6 +1,6 @@
 [package]
 name = "memberdash-subscriber-account-takeover-via-idor-guard"
-version = "1.0.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

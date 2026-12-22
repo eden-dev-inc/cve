@@ -1,6 +1,6 @@
 # Eden HTTP/1.1 authoring profile
 
-The starter exposes a safe Rust callback over a parsed request. Use the pinned SDK source under the adapter’s `sdk/sdk/` directory as the reference when supplied. `native_http_v3.rs` contains the observation API, `module.rs` the decisions and `message.rs` the availability states. The SDK host supplies the standalone entry point and panic handler.
+The starter exposes a safe Rust callback over a parsed request. Use the pinned SDK source under the adapter’s `sdk/sdk/` directory as the reference when supplied. Use `eden_gateway_remediation::http1::Request` for the HTTP/1 view. The SDK exposes protocol names in `authoring.rs`, decisions in `module.rs` and availability states in `message.rs`. The SDK host supplies the standalone entry point and panic handler.
 
 - `request.method()?` gives availability of the original method bytes.
 - `request.header_count()` gives the count once the request head is complete. `request.header(index)?` gives availability of an optional name and value pair. Preserve repeated fields. The count is a `u32`.

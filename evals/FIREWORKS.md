@@ -6,7 +6,7 @@ Run one to three independent studies in parallel. Each gets one frozen Sphinx 0.
 
 ## Rehearse and estimate without a key
 
-Use Linux AMD64, Python 3.11 or later and Node.js 24.22.1. Use the same Python patch version throughout the study. The lockfile pins Pi 1.10.0. From `evals/`, set `SDK` to the local [0.13 SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Use a new private directory for each run.
+Use Linux AMD64, Python 3.11 or later and Node.js 24.22.1. Use the same Python patch version throughout the study. The lockfile pins Pi 1.10.0. From `evals/`, set `SDK` to the local [0.13 SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Use a new private directory for each run.
 
 ```bash
 umask 077

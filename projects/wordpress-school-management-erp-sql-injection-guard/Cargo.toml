@@ -1,6 +1,6 @@
 [package]
 name = "wordpress-school-management-erp-sql-injection-guard"
-version = "1.0.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

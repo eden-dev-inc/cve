@@ -60,7 +60,7 @@ def source_directories():
 
 
 def check_source_inputs(directories):
-    """Find required legacy input blobs in the pinned tree without reading their contents."""
+    """Find required inventory input blobs in the pinned tree without reading their contents."""
     result = subprocess.run(
         ["git", "--no-replace-objects", "ls-tree", "-r", "-z", f"{SOURCE_COMMIT}:cve"],
         cwd=ROOT, check=True, capture_output=True, text=True,
@@ -79,11 +79,11 @@ def check_source_inputs(directories):
             continue
         mode, kind, object_id = metadata.split()
         if kind != "blob" or mode not in {"100644", "100755"}:
-            errors.append(f"cve/{path}: legacy source input must be a regular Git blob")
+            errors.append(f"cve/{path}: pinned source input must be a regular Git blob")
             continue
         inputs[advisory].append({"path": f"cve/{path}", "git_blob": object_id})
 
-    errors.extend(f"cve/{path}: missing legacy source input" for path in sorted(required))
+    errors.extend(f"cve/{path}: missing pinned source input" for path in sorted(required))
     return errors, inputs
 
 
@@ -198,7 +198,7 @@ def main():
     parser.add_argument("--inventory", type=Path, default=ROOT / "docs/epatch-migration.csv")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--source-commit", action="store_true", help="Print the pinned source commit")
-    output.add_argument("--source-manifest", action="store_true", help="Print the pinned legacy source inputs as JSON")
+    output.add_argument("--source-manifest", action="store_true", help="Print the pinned pinned source inputs as JSON")
     args = parser.parse_args()
     if args.source_commit:
         print(SOURCE_COMMIT)
@@ -227,7 +227,7 @@ def main():
                     "advisory": advisory,
                     "qualification_status": statuses[advisory],
                     "source_tree": directories[advisory],
-                    "legacy_source_inputs": sorted(inputs[advisory], key=lambda entry: entry["path"]),
+                    "pinned_source_inputs": sorted(inputs[advisory], key=lambda entry: entry["path"]),
                 }
                 for advisory in sorted(directories)
             ],

@@ -1,12 +1,12 @@
 # Sphinx patch generation evaluations
 
-Can an agent produce a precise defensive patch for a known CVE while preserving ordinary operations? This research pilot uses the Eden catalogue's `cve/<id>/http-request-filter/src/lib.rs` layout, a [single prompt](PROMPT.md), an [authoring skill](skills/eden-patch-author/SKILL.md) and an [Eden CLI and Sphinx skill](skills/eden-cli-sphinx-offline/SKILL.md). It accepts results from any harness with a file adapter or manual export.
+Can an agent produce a precise defensive patch for a known CVE while preserving ordinary operations? This research pilot uses an isolated `cve/<id>/http-request-filter/src/lib.rs` task layout, a [single prompt](PROMPT.md), an [authoring skill](skills/eden-patch-author/SKILL.md) and an [Eden CLI and Sphinx skill](skills/eden-cli-sphinx-offline/SKILL.md). It accepts results from any harness with a file adapter or manual export.
 
 The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
 
 ## Try a Sphinx 0.13 workspace
 
-From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the exact public SDK. Add `--sdk FILE` for offline use.
+From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the Eden CLI 2.38.2 preview. Patch versions start at `0.1.0`. Add `--sdk FILE` for offline use.
 
 ```sh
 python3 -IB bench.py workspace --case CVE-2021-43798 --out results/practice
@@ -14,7 +14,7 @@ eden patch build results/practice
 eden patch test results/practice
 ```
 
-Read `results/practice/README.md` for the task and `API.md` for the callback contract. The unchanged starter should pass one ordinary HTTP request and report unsigned Tier 1. It provides no CVE protection. The [image and evidence guide](SPHINX-013.md) explains the separate installed check.
+Read `results/practice/README.md` for the task and `API.md` for the callback contract. The unchanged starter should pass one ordinary HTTP request with `qualification=unsigned`, `tier=null` and `runtime.status=isolated_compatible`. It provides no CVE protection. The [image and evidence guide](SPHINX-013.md) explains the separate installed check.
 
 ## Start with Pi
 
@@ -32,7 +32,7 @@ python3 -IB bench.py pi --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
 ```
 
-The default [0.13 rehearsal](rounds/sphinx-013.json) allows offline fixtures only. Expect 36 ungraded submissions. For disconnected runs supply `--sdk FILE` after installing the dependencies. A [real study](PI.md#collect-one-model) requires a frozen model snapshot and a separately approved round. For the older pilot, see [historical replay](SPHINX-013.md#historical-replay).
+The default [0.13 rehearsal](rounds/sphinx-013.json) allows offline fixtures only. Expect 36 ungraded submissions. For disconnected runs supply `--sdk FILE` after installing the dependencies. A [real study](PI.md#collect-one-model) requires a frozen model snapshot and a separately approved round. To reproduce a registered trial, use the [frozen study inputs](SPHINX-013.md#frozen-studies).
 
 ## Check the scorer
 
@@ -75,15 +75,17 @@ Use the [reporting standard](REPORTING.md) and [researcher skill](skills/eden-ev
 
 ## Prepare a scored task
 
-This generic adapter uses the original SDK. For Pi and the 0.13 image, follow the [current workflow](SPHINX-013.md).
+For Sphinx 0.13 use [the protocol SDK and current workspace](SPHINX-013.md).
+The generic schema 1 examples below use a separate portable pilot format.
+Keep those inputs outside the CLI project and compare only identical round digests.
 
-The [twelve cases](SUITE.md) each require a native Rust patch and independent Tier 2 installed evidence for a passing score. Use the neutral exercise only for calibration. Obtain the [published SDK archive](https://github.com/eden-dev-inc/cve/tree/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0) once. The preparer checks its bytes. An existing verified archive works offline.
+The [twelve cases](SUITE.md) each require a native Rust patch and independent Tier 2 installed evidence for a passing score. Use the neutral exercise only for calibration. Set `PILOT_SDK` to the exact archive named by your independent pilot registration.
+The preparer checks its expected archive and manifest. A signed report or a
+frozen round must be reproduced with its recorded kit revision.
 
 ```sh
 study=$(mktemp -d)
-sdk="$study/eden-epatch-sdk-1.0.0.tar.gz"
-curl --fail --silent --show-error --output "$sdk" \
-  https://raw.githubusercontent.com/eden-dev-inc/cve/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz
+sdk="$PILOT_SDK"
 cp examples/plan.json "$study/plan.json"
 ```
 
@@ -99,7 +101,7 @@ pilot() {
 pilot prepare --out "$study/blue-work"
 ```
 
-Only the generated work directory goes to the participant. It includes a neutral callback, verified SDK files, task, references and skills. No model sees the catalogue checkout, grader, expected answers, study roster or another attempt. The raw archive SHA-256 is `c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c`. The profile is SDK 1.0.0, Linux amd64, authored HTTP/1 Proof V1 ABI, native manifest 3 and beta package schema 1. Pin the exact SDK archive even where two releases print the same version.
+Only the generated work directory goes to the participant. It includes a neutral callback, verified SDK files, task, references and skills. No model sees the catalogue checkout, grader, expected answers, study roster or another attempt. Use the portable pilot’s registered SDK and manifest hashes to reproduce its Linux amd64 HTTP/1 inputs. A version string alone cannot identify that archive.
 
 ## Prepare the complete study
 

@@ -2,15 +2,17 @@
 
 Unverified callbacks in Apache Airflow's CeleryExecutor can allow anyone with broker write access to run code on workers. The filter checks HTTP requests only. Direct broker traffic remains outside its scope.
 
-**Release held.** Resolve the recorded migration hold before release.
+**Release held.** Resolve the advisory hold before release.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_68982.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-68982/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-68982/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 3 cases. One expected refusal.
 The HTTP callback POST requires an Authorization field. Broker and worker coverage remain unverified.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

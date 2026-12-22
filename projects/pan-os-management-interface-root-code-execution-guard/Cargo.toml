@@ -1,6 +1,6 @@
 [package]
 name = "pan-os-management-interface-root-code-execution-guard"
-version = "1.0.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

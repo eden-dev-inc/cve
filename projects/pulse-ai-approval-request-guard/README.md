@@ -1,14 +1,16 @@
 # Pulse AI Approval Request Guard
 
-A Pulse user with viewer access can inspect or change another user's AI approval requests. The lab checked for a role header on a different route and left the affected approval API unverified.
+A Pulse user with viewer access can inspect or change another user's AI approval requests. Confirm that the affected route is covered before relying on the filter.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_129428.md) · Synthetic comparison only
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-129428/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-129428/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 3 cases. One expected refusal.
 The fixture rejects a preview submission without the required role marker and allows ordinary help and health reads.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

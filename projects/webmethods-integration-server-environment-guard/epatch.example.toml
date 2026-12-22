@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "webmethods-integration-server-environment-guard"
-version = "1.0.1"
+version = "0.1.0"
 title = "webMethods Integration Server Environment Guard"
-summary = "Affected IBM webMethods Integration Server releases can disclose environment variables and Java runtime details without authentication. The lab checked a different route and left the environment API unverified."
+summary = "Affected IBM webMethods Integration Server releases can disclose environment variables and Java runtime details without authentication. Confirm that the affected route is covered before relying on the filter."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-123628"
@@ -32,7 +32,7 @@ profile = "http1-sdk-isolated-v1"
 
 [remediation.policy]
 target = "x86_64-unknown-linux-gnu"
-sdk_sha256 = "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb"
+sdk_sha256 = "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c"
 
 [compatibility]
 sdk_requirement = "1.0.0"

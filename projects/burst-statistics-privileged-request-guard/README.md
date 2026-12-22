@@ -1,14 +1,16 @@
 # Burst Statistics Privileged Request Guard
 
-Affected Burst Statistics releases can let a caller impersonate a WordPress administrator for a single request. The lab checks for a header without validating application passwords.
+Affected Burst Statistics releases can let a caller impersonate a WordPress administrator for a single request. Header presence alone cannot establish identity or permissions.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_8181.md) · Synthetic comparison only
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-8181/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-8181/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 4 cases. 2 expected refusals.
 Check an ordinary read and the documented refusal of an analytics write missing the required field.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

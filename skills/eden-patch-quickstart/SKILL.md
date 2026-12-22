@@ -1,45 +1,37 @@
 ---
 name: eden-patch-quickstart
-description: Start a defensive HTTP/1 callback with the verified Eden SDK or prepare an existing advisory for offline compilation.
+description: Build and check one defensive HTTP/1 callback with the Eden CLI and pinned protocol SDK.
 ---
 
-# Start a patch with Eden CLI 2.38.0
+# Run a local HTTP/1 project
 
-Use a verified build of the Sphinx 0.13 preview and the [Linux prerequisites](../../projects/README.md).
-For an existing advisory, use its [project path](../../projects/INDEX.md) with
-`eden patch build` and `eden patch test`. No source preparation is needed.
-Review the [listener observations](../../projects/PREVIEW.md) for the
-matching source, executable and case file. A successful compile alone
-leaves the behavior on a listener untested.
-Use the [historical SDK guide](../../docs/sdk-catalogue.md) for earlier CLI
-versions and the separate HTTP/3 compatibility recipe.
-
-For a new HTTP/1 project, download the pinned public SDK once.
+Use the [Linux setup](../../projects/README.md#try-the-pyjwt-example), Eden CLI
+2.38.2 preview and a trusted checkout. Prefer the existing module in the
+[project index](../../projects/INDEX.md). Check all release and guard limits.
 
 ```sh
-eden --version
-eden patch init ./my-patch
+project=projects/pyjwt-deeply-nested-token-header-guard
+eden patch build "$project"
+eden patch test "$project"
 ```
 
-Use `eden patch init ./another-patch --offline` with a populated SDK cache.
-Initialization and compilation require no publisher account.
+This example expects 20 matches and five refusals. Verify `runtime.status`
+is `isolated_compatible` and `tier` is null. Compare `sdk_sha256` with
+`patch.toml` and [both SDK digests](../../projects/README.md#which-sdk-do-these-modules-use).
+A successful test checks only the supplied inputs.
 
-## Write the callback
+## Create an independent patch
 
-Edit `src/lib.rs` in the starter. Keep the SDK host responsible for the
-export and ABI. Declare the actual `STATE_BYTES`, `DECISIONS` and
-`REQUIRED_INPUTS`. A refusal-only streaming guard uses
-`CONTINUE | REFUSE | NEED_MORE` and submits no edits. Bound every read and
-handle incomplete input explicitly. Check ordinary traffic as well as the
-intended refusal and document any coverage limits.
+Run `eden patch init ./my-patch`. The patch starts at `0.1.0` with the
+protocol SDK 1.0.0. Keep the generated marker and exact SDK. Edit
+`src/lib.rs` and review the independent expectations in `vectors.json`.
+Use `eden_gateway_remediation::http1::Request` and keep the declared decision
+mask aligned with the callback. The local emulator accepts complete HTTP/1.1
+cases expecting `continue` or `refuse`. It cannot validate request edits
+or HTTP/3. Use the [offline producer](../eden-patch-offline/SKILL.md)
+for standalone modules and document remaining host checks.
 
-```sh
-# Replace the starter requests in my-patch/vectors.json
-eden patch build ./my-patch
-eden patch test ./my-patch
-```
-
-This writes an unsigned `patches/patch.bin`. Record its digest with the
-source and SDK pins. See [offline checks](../eden-patch-offline/SKILL.md),
-[release choices](../eden-patch-publish/SKILL.md) and the
-[contributor checklist](../eden-cve-contributor/SKILL.md).
+Rebuild and run `eden patch test ./my-patch`. Keep synthetic test data
+free of credentials. A local result confers no deployment or release authority.
+Follow [the contributor guide](../eden-cve-contributor/SKILL.md) for the
+catalogue and [publication review](../eden-patch-publish/SKILL.md) for releases.

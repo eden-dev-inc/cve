@@ -25,7 +25,7 @@ stage=$(pwd -P)
 scratch=$(mktemp -d "$stage/.authored-sdk.XXXXXXXX")
 cleanup() {
     rm -f -- "$scratch/sdk" "$scratch/host.rs" "$scratch/patch.rs" \
-        "$scratch/libeden_gateway_remediation.rlib" "$scratch/patch.bin"
+        "$scratch/libeden_gateway_remediation.rlib" "$scratch/libeden_http_sdk.rlib" "$scratch/patch.bin"
     rmdir -- "$scratch"
 }
 trap cleanup EXIT
@@ -39,11 +39,16 @@ cp -- sdk/http1-authored-host.rs "$scratch/host.rs"
         "--remap-path-prefix=$scratch=/work" -C opt-level=3 -C panic=abort -C overflow-checks=yes)
     "$compiler" "${flags[@]}" --crate-name=eden_gateway_remediation --crate-type=rlib \
         -C embed-bitcode=yes sdk/lib.rs -o libeden_gateway_remediation.rlib
+    # Keep the measured crate and its symbol names intact. Give the re-exports
+    # a distinct crate identity, with the same public name in diagnostics.
+    "$compiler" "${flags[@]}" --crate-name=eden_gateway_remediation --crate-type=rlib \
+        -C metadata=eden-http-sdk -C embed-bitcode=yes --extern sdk=libeden_gateway_remediation.rlib \
+        sdk/authoring.rs -o libeden_http_sdk.rlib
     # Charon lowers the callback with MIR optimizations disabled. Match that
     # invocation only for the final image, keeping the SDK library unchanged.
     "$compiler" "${flags[@]}" --crate-name=eden_authored_http1 --crate-type=cdylib -Zmir-opt-level=0 \
         -C lto=fat -C codegen-units=1 -C link-arg=-nostartfiles -C force-unwind-tables=no \
-        --extern eden_gateway_remediation=libeden_gateway_remediation.rlib host.rs -o patch.bin
+        -L dependency=. --extern eden_gateway_remediation=libeden_http_sdk.rlib host.rs -o patch.bin
 )
 
 ln -T -- "$scratch/patch.bin" patch.bin

@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "dolibarr-ticket-attachment-access-guard"
-version = "1.0.1"
+version = "0.1.0"
 title = "Dolibarr Ticket Attachment Access Guard"
-summary = "An authenticated Dolibarr API user with ticket read permission can access another company's ticket attachments through missing company scoping. The lab rule checks for a company header without verifying ownership."
+summary = "An authenticated Dolibarr API user with ticket read permission can access another company's ticket attachments through missing company scoping. Header presence alone cannot establish identity or permissions."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-89037"
@@ -32,7 +32,7 @@ profile = "http1-sdk-isolated-v1"
 
 [remediation.policy]
 target = "x86_64-unknown-linux-gnu"
-sdk_sha256 = "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb"
+sdk_sha256 = "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c"
 
 [compatibility]
 sdk_requirement = "1.0.0"

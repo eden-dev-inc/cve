@@ -1,14 +1,16 @@
 # Gitea Org-mode Renderer Guard
 
-Rendering Org-mode documents in a public Gitea repository can expose server files and potentially lead to command execution. The case study reports a simulated comparison and leaves the full chain unverified on Gitea.
+Rendering Org-mode documents in a public Gitea repository can expose server files and potentially lead to command execution. Coverage of the full chain on Gitea is unverified.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_59774.md) · Fixture comparison recorded (real-product chain not reproduced in Gitea 1.22.6)
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-59774/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-59774/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Check ordinary traffic using the documented route and a separate health request.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

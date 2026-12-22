@@ -2,13 +2,15 @@
 
 The ReviewX plugin for WordPress can expose local files while processing SVG attachments on storefront reviews. The filter checks those attachments for unsafe XML declarations.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_129015.md) · Affected product observed (the real plugin sanitizer, run in a php container, expanded the external entity into its returned markup)
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-129015/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-129015/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 4 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Replay the ordinary controls recorded for this module.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

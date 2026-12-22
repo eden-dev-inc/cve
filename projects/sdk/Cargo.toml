@@ -3,14 +3,14 @@ name = "eden-epatch-sdk"
 version = "1.0.0"
 edition = "2024"
 license = "Apache-2.0"
-description = "Eden Sphinx authored HTTP/1 Proof V1 SDK"
+description = "Eden HTTP request views and Sphinx authored HTTP/1 Proof V1 starter"
 publish = false
 
 [workspace]
 
 [lib]
 name = "eden_gateway_remediation"
-path = "sdk/lib.rs"
+path = "sdk/authoring.rs"
 
-[lints.rust]
-unexpected_cfgs = { level = "deny", check-cfg = ['cfg(feature, values("std", "native-modules"))'] }
+[dependencies]
+sdk = { package = "eden-http-sdk-core", path = "sdk" }

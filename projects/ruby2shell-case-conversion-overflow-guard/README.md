@@ -1,16 +1,18 @@
 # Ruby2Shell Case Conversion Overflow Guard
 
-A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The recorded tests established memory corruption only. Verify the exact Ruby release and advisory mapping before use.
+A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The local controls cannot establish coverage on the affected product.
 
-**Release held.** Resolve the recorded migration hold before release.
+**Release held.** Resolve the advisory hold before release.
 
-[Earlier evidence](../../docs/case-studies/GHSA_34m4_m9fh_gqp5.md) · Affected product observed (the one-byte OOB write reproduced on the real heap of every affected series, through the vendor-documented allocation shape, fixed releases observed clean)
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/GHSA-34m4-m9fh-gqp5/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/GHSA-34m4-m9fh-gqp5/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 6 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Use the documented plain ASCII conversion case.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

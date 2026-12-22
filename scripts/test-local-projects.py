@@ -30,10 +30,13 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports[PYJWT]["path"], "projects/pyjwt-deeply-nested-token-header-guard")
         self.assertEqual(reports[PYJWT]["cases"], 20)
         self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
-        self.assertEqual(reports[PYJWT]["preview"], "listener")
+        observations = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)
+        for name, item in reports.items():
+            self.assertEqual(item["preview"], observations.get(name, {}).get("observation", "unmeasured"))
         self.assertEqual(reports["CVE-2026-116606"]["status"], "withdrawn")
         self.assertIsNone(reports["CVE-2026-116606"]["path"])
-        self.assertNotEqual(SDK["SDK_ARCHIVE"], local.ARCHIVE)
+        self.assertEqual(SDK["SDK_ARCHIVE"], local.ARCHIVE)
+        self.assertEqual(SDK["SDK_MANIFEST"], local.MANIFEST)
         for name, (row, _) in self.records.items():
             result = reports[name]
             if name in local.GUARD_HOLDS:
@@ -51,27 +54,59 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
 
+    def observation_fixtures(self):
+        """Exercise the reader without depending on published listener observations."""
+        pins = dict(sdk_archive_sha256=local.ARCHIVE, sdk_manifest_sha256=local.MANIFEST,
+                    patch_version=self.row["candidate_version"])
+        shared = dict(advisory=PYJWT, source_sha256=self.row["source_sha256"],
+                      vectors_sha256=self.control["vectors_sha256"], artifact_sha256="a" * 64, **pins)
+        observation = dict(**shared, module=self.row["module"], source_profile=self.row["profile"],
+                           observation="listener", baseline_forwarded="20", shadow_forwarded="20",
+                           shadow_would_refuse="5", enforced_forwarded="15", enforced_refused="5",
+                           refused_origin_hits="0", worker_errors="0")
+        expected = json.loads((self.project / "vectors.json").read_bytes())
+        decisions = bytes(entry["expected"] == "refuse" for entry in expected)
+        check = dict(**shared, cases_passed="20", expected_refusals="5", artifact_bytes="1",
+                     decisions_sha256=local.digest(decisions))
+        return observation, check
+
     def test_preview_is_bound_to_the_exact_inputs(self):
-        observation = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)[PYJWT]
+        observation, _ = self.observation_fixtures()
         report = dict(path=self.project, cases=20, refusal_cases=5)
         vectors = self.control["vectors_sha256"]
-        for field in ("module", "source_profile", "source_sha256", "vectors_sha256"):
+        recorded = self.row
+        self.assertEqual(local.preview_match(recorded, report, vectors, observation), "listener")
+        for field in ("module", "source_profile", "source_sha256", "vectors_sha256", *local.PIN_FIELDS):
             with self.subTest(field=field):
-                changed = observation | {field: "a" * 64}
-                self.assertEqual(local.preview_match(self.row, report, vectors, changed), "unmeasured")
-        self.assertEqual(local.preview_match(self.row, report, vectors, None), "unmeasured")
-        self.assertEqual(local.preview_match(self.row, dict(path=None), vectors, observation), "unmeasured")
+                changed = observation | {field: "b" * 64}
+                self.assertEqual(local.preview_match(recorded, report, vectors, changed), "unmeasured")
+        self.assertEqual(local.preview_match(recorded, report, vectors, None), "unmeasured")
+        self.assertEqual(local.preview_match(recorded, dict(path=None), vectors, observation), "unmeasured")
         with self.assertRaisesRegex(ValueError, "counts differ"):
-            local.preview_match(self.row, report | {"refusal_cases": 4}, vectors, observation)
+            local.preview_match(recorded, report | {"refusal_cases": 4}, vectors, observation)
 
     def test_preview_refuses_inconsistent_or_unmatched_records(self):
-        observations = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)
-        row, other = observations[PYJWT], observations["CVE-2026-0342"]
+        row, check = self.observation_fixtures()
+        other = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)["CVE-2026-0342"]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory).resolve() / "preview.csv"
+            checks = path.with_name("checks.csv")
+
+            def write(destination, fields, items):
+                with destination.open("w", newline="") as handle:
+                    writer = csv.DictWriter(handle, fields)
+                    writer.writeheader()
+                    writer.writerows(items)
+
+            write(checks, local.CHECK_FIELDS, [check])
+            write(path, local.PREVIEW_FIELDS, [row])
+            self.assertEqual(local.preview_results(path, checks), {PYJWT: row})
             for bad, reason in (
                 ([row, row], "complete preview record"),
-                ([row | {"artifact_sha256": "a" * 64}], "listener inputs"),
+                ([row | {"artifact_sha256": "b" * 64}], "listener inputs"),
+                ([row | {"patch_version": "0.1.1"}], "listener inputs"),
+                ([row | {"sdk_archive_sha256": "0" * 64}], "wrong preview SDK"),
+                ([row | {"sdk_manifest_sha256": "0" * 64}], "wrong preview SDK"),
                 ([row | {"shadow_would_refuse": "0"}], "inconsistent"),
                 ([row | {"worker_errors": "1"}], "inconsistent"),
                 ([row | {"refused_origin_hits": "1"}], "inconsistent"),
@@ -79,13 +114,14 @@ class LocalProjects(unittest.TestCase):
                 ([other | {"baseline_forwarded": "0"}], "compile-only"),
                 ([other], "Missing listener"),
             ):
-                with self.subTest(reason=reason), path.open("w", newline="") as handle:
-                    writer = csv.DictWriter(handle, local.PREVIEW_FIELDS)
-                    writer.writeheader()
-                    writer.writerows(bad)
-                    handle.flush()
+                with self.subTest(reason=reason):
+                    write(path, local.PREVIEW_FIELDS, bad)
                     with self.assertRaisesRegex(ValueError, reason):
-                        local.preview_results(path, local.LOCAL_CHECKS)
+                        local.preview_results(path, checks)
+            write(path, local.PREVIEW_FIELDS, [row])
+            write(checks, local.CHECK_FIELDS, [check | {"decisions_sha256": "b" * 64}])
+            with self.assertRaisesRegex(ValueError, "decision digest"):
+                local.preview_results(path, checks)
 
     def test_no_stale_projects_or_implicit_profile_downgrade(self):
         for change in ({"profile": "future"}, {"abi_version": 3},
@@ -145,6 +181,11 @@ class LocalProjects(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "stale|vectors_sha256"):
                     verify(self.control)
                 path.write_bytes(original)
+            marker = project / "patch.toml"
+            marker.write_bytes(b'schema = 1\nprofile = "local-http1-author"\n')
+            with self.assertRaisesRegex(ValueError, "stale"):
+                verify(self.control)
+            marker.write_bytes(local.PROFILE)
             link = project / "sdk"
             link.unlink()
             link.symlink_to(local.PROJECTS / "sdk")

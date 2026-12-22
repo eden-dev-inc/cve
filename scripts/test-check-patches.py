@@ -13,6 +13,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import catalogue_public
+
 COMMAND = Path(__file__).resolve().with_name("check-patches.py")
 CHECK = runpy.run_path(str(COMMAND))
 SDK = CHECK["SDK"]
@@ -28,51 +30,111 @@ def report(*args, expected=0):
 
 
 class ReadinessTests(unittest.TestCase):
-    def test_sdk_decision_proof_is_bound_to_the_revision(self):
+    def test_source_approval_cannot_be_derived_from_candidate_metadata(self):
         name = "CVE-2026-142748"
         lean = CHECK["LEAN"]
-        self.assertNotIn(name, lean["AUTHORED_SOURCES"])
-        check = lean["sdk_decision_body"]
-        relative = Path("cve") / name / "http-request-filter/epatch"
-        with TemporaryDirectory() as directory:
-            root = Path(directory).resolve()
-            project = root / relative
-            project.mkdir(parents=True)
-            for filename in ("guard.rs", "candidate.json", "GuardDecision.lean"):
-                (project / filename).write_bytes((ROOT / relative / filename).read_bytes())
-            manifest = project / "candidate.json"
-            original = json.loads(manifest.read_bytes())
-            with patch.dict(check.__globals__, ROOT=root):
-                self.assertIn("theorem refusalExact", check(name))
-                lean["check_sdk_decisions"]()
-                other = root / "cve/UNREVIEWED/http-request-filter/epatch/GuardDecision.lean"
-                other.parent.mkdir(parents=True)
-                other.write_bytes((project / other.name).read_bytes())
-                with self.assertRaisesRegex(ValueError, "unregistered SDK"):
-                    lean["check_sdk_decisions"]()
-                other.unlink()
-                manifest.write_text(json.dumps(original | {"candidate_version": "1.0.1"}))
-                with self.assertRaisesRegex(ValueError, "stale SDK"):
-                    check(name)
-                # Reindexing changed Rust does not update the proof's source identity.
-                guard = project / "guard.rs"
-                changed = guard.read_bytes() + b"\n"
-                guard.write_bytes(changed)
-                manifest.write_text(json.dumps(original | {"source_sha256": sha256(changed).hexdigest()}))
-                with self.assertRaisesRegex(ValueError, "stale SDK"):
-                    check(name)
-                guard.write_bytes((ROOT / relative / "guard.rs").read_bytes())
-                manifest.write_text(json.dumps(original))
-                model = project / "GuardDecision.lean"
-                model.write_bytes(model.read_bytes() + b"\n")
-                with self.assertRaisesRegex(ValueError, "differs from reviewed model"):
-                    check(name)
-                model.unlink()
-                with self.assertRaisesRegex(ValueError, "expected regular"):
-                    check(name)
-                model.symlink_to(ROOT / relative / model.name)
-                with self.assertRaisesRegex(ValueError, "expected regular"):
-                    check(name)
+        records = SDK["catalogue"]()
+        with self.assertRaisesRegex(ValueError, "no reviewed Lean"):
+            lean["replay_sources"](name, records)
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            proof = root / "cve" / name / "http-request-filter/proof"
+            proof.mkdir(parents=True)
+            row, source = records[name]
+            plan = SDK["candidate_bytes"](row)
+            modules = {
+                "RequestReadiness": f'prelude\n-- "{row["source_sha256"]}"\ntheorem requestReadiness : True := trivial\n',
+                "Decision": "prelude\ntheorem testDecision : True := trivial\n",
+            }
+            for module, body in modules.items():
+                (proof / f"{module}.lean").write_text(body)
+            approved = (sha256(plan).hexdigest(),
+                        {k: sha256(text.encode()).hexdigest() for k, text in modules.items()},
+                        {"testDecision": "'testDecision' does not depend on any axioms"})
+            checker = lean["replay_sources"]
+            with patch.dict(checker.__globals__, ROOT=root, REVIEWED={name: approved}):
+                checker(name, records)
+                for changed in [dict(row, candidate_version="0.1.1"), dict(row, source_sha256="0" * 64)]:
+                    with self.assertRaisesRegex(ValueError, "build plan"):
+                        checker(name, {name: (changed, source)})
+                with self.assertRaisesRegex(ValueError, "build plan"):
+                    checker(name, {name: (row, source + b" ")})
+                (proof / "Decision.lean").write_text("prelude\n")
+                with self.assertRaisesRegex(ValueError, "changed proof module"):
+                    checker(name, records)
+
+    def test_articles_reject_obsolete_claims_and_embedded_signatures(self):
+        row = SDK["catalogue"]()["CVE-2026-102265"][0]
+        article = ROOT / "docs/case-studies/CVE_2026_102265.md"
+        current = article.read_text()
+        check = catalogue_public.check_article
+        check(article, current, row)
+        for addition in ("## Measured comparison", "a" * 64, "pack-signature.json",
+                         "epatch/rebuild.sh", "native_http_v3", "| Evidence status | demo |"):
+            with self.subTest(addition=addition), self.assertRaisesRegex(ValueError, "stale"):
+                check(article, current + "\n" + addition, row)
+        with self.assertRaisesRegex(ValueError, "restore"):
+            check(article, current.replace(row["source"], "other.rs"), row)
+
+    def test_control_and_preview_artifacts_must_agree(self):
+        records = SDK["catalogue"]()
+        rows = catalogue_public.control_results(records)
+        projects = {name: {"preview_artifact_sha256": row["artifact_sha256"]}
+                    for name, row in rows.items()}
+        self.assertEqual(catalogue_public.control_results(records, projects=projects), rows)
+        projects["CVE-2025-29927"]["preview_artifact_sha256"] = "a" * 64
+        with self.assertRaisesRegex(ValueError, "different artifacts"):
+            catalogue_public.control_results(records, projects=projects)
+
+    def test_catalogue_pages_reject_unbound_digests_and_retired_receipts(self):
+        for page in (ROOT / "cve/CVE-2026-102265/README.md",
+                     ROOT / "projects/INDEX.md"):
+            current = page.read_text()
+            catalogue_public.check_page(page, current, ROOT)
+            for stale in ("pack-signature.json", "a" * 64, "epatch/prepared.rs"):
+                with self.subTest(page=page, stale=stale), self.assertRaises(ValueError):
+                    catalogue_public.check_page(page, current + "\n" + stale, ROOT)
+
+    def test_preview_only_uses_the_same_sdk_as_the_catalogue(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for filename in ("rounds/sphinx-013.json", "starter.rs", "http-013/patch.toml"):
+                file = root / "evals" / filename
+                file.parent.mkdir(exist_ok=True, parents=True)
+                file.write_bytes((ROOT / "evals" / filename).read_bytes())
+            catalogue_public.check_preview_authoring(root)
+            for filename, token in [("rounds/sphinx-013.json", catalogue_public.SDK_MANIFEST),
+                                    ("http-013/patch.toml", catalogue_public.SDK_ARCHIVE),
+                                    ("starter.rs", "http1::Request")]:
+                file = root / "evals" / filename
+                current = file.read_text()
+                file.write_text(current.replace(token, "obsolete"))
+                with self.subTest(file=file), self.assertRaises(ValueError):
+                    catalogue_public.check_preview_authoring(root)
+                file.write_text(current)
+
+    def test_advisories_reject_deprecated_sidecars_and_duplicate_sources(self):
+        row = SDK["catalogue"]()["CVE-2026-102265"][0]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for extra in ("artifact.sig", "src/lib.rs", "epatch/guard.rs",
+                          "epatch/renamed.json", "evidence/extra.sig", "rebuild.sh"):
+                file = root / "http-request-filter" / extra
+                file.parent.mkdir(exist_ok=True, parents=True)
+                file.write_text("sample")
+                with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "sidecar"):
+                    catalogue_public.verify_adapter(root, row, set())
+                file.unlink()
+
+    def test_public_links_fail_for_missing_paths_and_headings(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "README.md"
+            path.write_text("# First section\n")
+            catalogue_public.check_links(path, "[go](#first-section)", root, {})
+            for target in ("#other-section", "missing.md", "../"):
+                with self.assertRaisesRegex(ValueError, "broken"):
+                    catalogue_public.check_links(path, f"[go]({target})", root, {})
 
     def test_report_covers_the_sdk_without_moving_ledger_rows(self):
         ledger = ROOT / "docs/epatch-migration.csv"
@@ -82,15 +144,20 @@ class ReadinessTests(unittest.TestCase):
         with SDK["INDEX"].open() as handle:
             sdk = {r["advisory"]: r for r in csv.DictReader(handle)}
         result = report("--base", "HEAD")
-        self.assertEqual(result["schema"], "eden.catalogue.readiness.v1")
+        self.assertEqual(result["schema"], "eden.catalogue.readiness.v2")
         self.assertTrue(result["ok"])
         rows = result["advisories"]
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
         self.assertEqual(sum(result["preview_counts"].values()), len(rows))
-        self.assertEqual(rows["CVE-2026-102265"]["local"]["preview"], "listener")
-        self.assertRegex(rows["CVE-2026-102265"]["local"]["preview_artifact_sha256"], r"^[a-f0-9]{64}$")
+        self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
+        self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
+        self.assertEqual(len(rows), 312)
+        self.assertEqual(result["counts"], {"needs_intake": 12, "held": 13, "awaiting_qualification": 287})
+        self.assertEqual(result["local_counts"], {"local": 301, "edits": 2, "withdrawn": 1, "guard_hold": 1, "http3": 7})
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 739)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 44)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])
@@ -109,8 +176,10 @@ class ReadinessTests(unittest.TestCase):
                     self.assertIn(row["guard_hold"], row["next_action"])
                 else:
                     self.assertIsNone(row["guard_hold"])
-                if sdk[name]["candidate_version"] == "1.0.2":
-                    self.assertEqual(row["guard_source"], "epatch/guard.rs")
+                self.assertEqual(row["guard_source"], sdk[name]["source"])
+                self.assertEqual(row["candidate_version"], "0.1.0")
+                self.assertFalse(row["evidence"]["lean_source_binding"])
+                self.assertFalse(row["evidence"]["reproduction_record_present"])
                 if name not in history:
                     self.assertEqual(row["intake"], "needs_intake")
                     self.assertIsNone(row["note"])
@@ -121,16 +190,13 @@ class ReadinessTests(unittest.TestCase):
                     self.assertEqual(row["intake"], "awaiting_qualification")
         self.assertEqual(ledger.read_bytes(), original)
 
-    def test_native_inputs_are_not_structural_requirements(self):
-        check = CHECK["BUNDLES"]["check_deployment"]
-        self.assertEqual(list(check({"status": "native_inputs_only"})), [])
-        self.assertTrue(list(check({"status": "native_inputs_only", "tier2": {}})))
-        self.assertTrue(list(check({})))
-        for kind in ("module", "unknown", "deny", "header_absent", "json_members_absent", "media_type"):
-            example = {"tier1": {"profile": "http-structure-v1",
-                                 "policy": {"rules": [{"require": {"kind": kind}}]}}}
-            self.assertEqual(bool(list(check(example))), kind in ("module", "unknown"))
-            self.assertTrue(list(check(dict(example, status="native_inputs_only"))))
+    def test_current_source_versions_and_manifest_identity(self):
+        name = "CVE-2026-102265"
+        adapter = ROOT / "cve" / name / "http-request-filter"
+        reservations = json.loads((ROOT / "cve/patch-titles.json").read_bytes())
+        check = CHECK["BUNDLES"]["check_adapter"]
+        self.assertFalse(list(check(adapter, name, reservations)))
+        self.assertTrue(list(check(adapter, name, {})))
 
     def test_single_later_advisory_is_visible_without_a_base(self):
         name = "CVE-2026-102265"
@@ -173,31 +239,21 @@ class ReadinessTests(unittest.TestCase):
         records = SDK["catalogue"]()
         checked = SDK["index_bytes"](records)
         for bad in (checked + checked.splitlines(keepends=True)[1],
-                    checked.split(b"\n", 1)[0] + b"\n", checked.replace(b"1.0.1", b"2.0.1", 1)):
+                    checked.split(b"\n", 1)[0] + b"\n", checked.replace(b"0.1.0", b"0.2.0", 1)):
             with patch.dict(SDK["verify_index"].__globals__, read_file=lambda _: bad):
                 with self.assertRaisesRegex(ValueError, "stale SDK"):
                     SDK["verify_index"](records)
 
-    def test_contributor_template_uses_an_unpinned_authored_manifest(self):
+    def test_contributor_template_uses_current_metadata(self):
         template = ROOT / "docs/case-studies/TEMPLATE.md"
         text = template.read_text()
-        link = re.search(r"\[native-http-proof-v1 manifest\]\(([^)]+)\)", text)
+        link = re.search(r"\[HTTP/1 module declaration\]\(([^)]+)\)", text)
         self.assertIsNotNone(link)
         adapter = (template.parent / link[1]).resolve().parent
-        row, _ = SDK["candidate"](adapter, None, "unlisted")
-        self.assertEqual(row["profile"], SDK["PROOF"])
+        row, _ = SDK["candidate"](adapter, None)
+        self.assertEqual((row["profile"], row["candidate_version"]), (SDK["PROOF"], "0.1.0"))
         starter = text.split("```markdown\n", 1)[1].split("\n```", 1)[0]
-        self.assertEqual(starter.split("\n\n")[2], "[Patch inputs and recorded results](http-request-filter/README.md)")
-
-    def test_version_follows_new_sources_without_rebinding_historical_rows(self):
-        version = SDK["candidate_version"]
-        self.assertEqual(version("1.0.0", historical=True), "1.0.1")
-        self.assertEqual(version("2.8.19", historical=False), "2.8.20")
-        with self.assertRaises(ValueError):
-            version("2.8.19", historical=True)
-        for bad in (True, "1.00.0", "1.0", "1.0.0-preview.1"):
-            with self.assertRaises(ValueError):
-                version(bad, historical=False)
+        self.assertEqual(starter.split("\n\n")[2], "[Module and release limits](http-request-filter/README.md)")
 
 
 if __name__ == "__main__":

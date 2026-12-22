@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -185,7 +186,14 @@ class Offline(unittest.TestCase):
         for case in SPEC["cases"]:
             project = "cve/" + case + "/http-request-filter/"
             files = cases[case]
-            self.assertEqual(files[project + "patch.toml"], b'schema = 1\nprofile = "local-http1-author"\n')
+            marker = tomllib.loads(files[project + "patch.toml"].decode())
+            self.assertEqual(marker, {"schema": 1, "profile": "local-http1-author",
+                                      "sdk_sha256": b.HTTP_013["sdk_sha256"]})
+            cargo = tomllib.loads(files[project + "Cargo.toml"].decode())
+            self.assertEqual(cargo["package"]["version"], "0.1.0")
+            self.assertEqual(cargo["workspace"]["exclude"], ["sdk"])
+            self.assertIn(b"::http1::Request", files[project + "src/lib.rs"])
+            self.assertNotIn(b"native_http", files[project + "src/lib.rs"])
             self.assertEqual(b.digest(files[project + "sdk/release.json"]), pf.TARGET["sdk_manifest_sha256"])
             task = json.loads(files["case/task.json"])
             self.assertEqual(task["decision_mask"], 15 if "edit" in b.SUITE["cases"][case]["checks"] else 11)
@@ -206,12 +214,12 @@ class Offline(unittest.TestCase):
         pin, cases, _ = software.inputs()
         members = b.sdk_files(a.sdk, b.HTTP_013)
         a.calibration.write_bytes(b.encode(dict(
-            operation="patch_test", cli_version="1.2.3", scope="local_author", tier=1,
+            operation="patch_test", cli_version="2.38.2", scope="local_author", tier=None,
             toolchain="nightly-2026-09-17-x86_64-unknown-linux-gnu",
             cases_passed=2, qualification="unsigned", target="linux-amd64",
-            runtime=dict(status="blocked", code="NATIVE_ADMISSION_REQUIRED"),
+            runtime=dict(status="isolated_compatible", profile="http1-sdk-isolated-v1", capabilities=11),
             source_sha256=b.digest(members["examples/authored-http1/src/lib.rs"]),
-            rustc_sha256="1" * 64, artifact_sha256="2" * 64,
+            rustc_sha256=json.loads(members["release.json"])["rustc_sha256"], artifact_sha256="2" * 64,
             vectors_sha256="afdba2f5b4c0748fd230e83da2b62fd7e6608fdda59dfc84e94ec5d37546b50a",
             decisions_sha256="b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
             sdk_version="1.0.0", sdk_sha256=pf.TARGET["sdk_sha256"],
@@ -450,7 +458,11 @@ class Offline(unittest.TestCase):
         a.prepare_manifest = self.root / "bad.json"
         a.evaluator = a.evaluator_sha256 = None
         calibration = b.load(a.calibration)
-        for changes in (dict(cases_passed=1), dict(source_sha256="7" * 64), dict(tier=True), dict(toolchain="other"),
+        for changes in (dict(cases_passed=1), dict(source_sha256="7" * 64), dict(tier=True), dict(tier=1),
+                        dict(toolchain="other"), dict(rustc_sha256="1" * 64),
+                        dict(runtime=dict(calibration["runtime"], capabilities=15)),
+                        dict(runtime=dict(calibration["runtime"], status="blocked")),
+                        dict(runtime=dict(calibration["runtime"], profile="other")),
                         dict(decisions_sha256="a" * 64), dict(vectors_sha256="1" * 64),
                         dict(sdk_sha256=b.PROFILE["sdk_sha256"])):
             a.calibration.write_bytes(b.encode(dict(calibration, **changes)))

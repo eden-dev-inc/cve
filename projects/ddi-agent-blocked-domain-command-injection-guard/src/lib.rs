@@ -29,7 +29,7 @@
 
 use eden_gateway_remediation::message::Availability;
 use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE, RemediationModule};
-use eden_gateway_remediation::native_http_v3::Request;
+use eden_gateway_remediation::http1::Request;
 
 pub const STATE_BYTES: u32 = 0;
 pub const DECISIONS: u64 = CONTINUE | REFUSE | NEED_MORE;

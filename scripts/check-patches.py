@@ -14,8 +14,8 @@ import tomllib
 
 sys.dont_write_bytecode = True
 
-from catalogue_evidence import timings
 import local_projects
+from catalogue_public import verify_public_tree
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -23,7 +23,7 @@ SDK = runpy.run_path(str(SCRIPTS / "prepare-sdk-catalogue.py"))
 BUNDLES = runpy.run_path(str(SCRIPTS / "check-bundles.py"))
 LEAN = runpy.run_path(str(SCRIPTS / "check-lean-proofs.py"))
 RELEASE = runpy.run_path(str(SCRIPTS / "finalize-epatch-catalogue.py"))
-SCHEMA = "eden.catalogue.readiness.v1"
+SCHEMA = "eden.catalogue.readiness.v2"
 
 # These actions apply to the ledger entry only. A new SDK candidate never
 # inherits a previous version's qualification, receipt or proof.
@@ -57,8 +57,6 @@ def describe(row, previous, added):
     adapter = ROOT / "cve" / name / "http-request-filter"
     manifest = tomllib.loads((adapter / "epatch/epatch.toml.in").read_text(encoding="utf-8"))
     compatibility = manifest["compatibility"]
-    study = ROOT / "docs/case-studies" / (name.replace("-", "_") + ".md")
-    history = timings(adapter, row, study.read_text(encoding="utf-8"))
     status = previous["status"] if previous else "needs_intake"
     action = ACTIONS[status]
     hold = SDK["GUARD_HOLDS"].get(name)
@@ -73,15 +71,15 @@ def describe(row, previous, added):
         "module": row["module"],
         "candidate_version": row["candidate_version"],
         "source_sha256": row["source_sha256"],
-        "guard_source": "epatch/guard.rs" if (adapter / "epatch/guard.rs").exists() else "derived",
+        "guard_source": row["source"],
+        "notice": row["notice"],
         "guard_hold": hold,
         "sdk": compatibility["sdk_requirement"],
         "target": compatibility["native_manifest"]["target"],
         "profile": row["profile"],
         "abi_version": row["abi_version"],
         "evidence": {
-            "historical_lean_source_binding": name in LEAN["AUTHORED_SOURCES"] or previous is not None,
-            "historical_timings": list(history),
+            "lean_source_binding": name in LEAN["REVIEWED"],
             "reproduction_record_present": (adapter / "evidence/reproduction-pack.json").is_file(),
         },
         "intake": status,
@@ -108,10 +106,13 @@ def check(args):
         _, errors = BUNDLES["check_bundles"](added or set())
         if errors:
             raise ValueError("\n".join(errors))
+        stage = "public"
+        verify_public_tree(records, BUNDLES["REQUIRED_EVIDENCE_FILES"], projects)
         stage = "inventory"
-        # source_proofs calls the pinned inventory validator before comparing
-        # legacy Git blobs, authored sources and Lean files. No replay here.
-        LEAN["source_proofs"](False)
+        code, message = RELEASE["run"]([sys.executable, "-B", RELEASE["INVENTORY_CHECK"]])
+        if code:
+            raise ValueError(message)
+        LEAN["source_proofs"](records)
         stage = "intake"
         ledger = RELEASE["Ledger"]()
         plan = RELEASE["batch_plan"](sorted(ledger.by_advisory), ledger, None, None)
@@ -121,18 +122,20 @@ def check(args):
         rows = {}
         for name, (row, _) in records.items():
             previous = entries.get(name)
-            if row["migration"] != (previous["qualification_status"] if previous else "unlisted"):
+            if row["migration"] != (previous["qualification_status"] if previous else None):
                 raise ValueError(f"{name}: SDK and ledger status disagree")
             if args.advisory is None or args.advisory == name:
                 rows[name] = describe(row, previous, added)
                 rows[name]["local"] = projects[name]
                 if projects[name]["status"] == "withdrawn":
-                    rows[name]["next_action"] = f'Do not deploy. {projects[name]["next_step"]}'
+                    rows[name]["next_action"] = projects[name]["next_step"]
         return {
             "schema": SCHEMA, "ok": True, "base": base,
             "sdk_archive_sha256": SDK["SDK_ARCHIVE"],
+            "sdk_manifest_sha256": SDK["SDK_MANIFEST"],
             "local_version": project_version,
             "local_sdk_archive_sha256": local_projects.ARCHIVE,
+            "local_sdk_manifest_sha256": local_projects.MANIFEST,
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
             "preview_counts": dict(Counter(row["local"]["preview"] for row in rows.values())),
             "scope": "unsigned_sources",
@@ -147,6 +150,7 @@ def check(args):
             "projects": "Check the source and expected cases against projects/README.md before regenerating.",
             "base": "Choose an existing local base commit.",
             "bundles": "Fix the indicated bundle metadata or evidence.",
+            "public": "Check article links, current controls, module files and public documentation.",
             "inventory": "Check the pinned Git history, ledger and source proof bindings.",
             "intake": "Reconcile the SDK index and recorded migration entries.",
         }
@@ -183,6 +187,7 @@ def main():
         if args.advisory:
             row = rows[args.advisory]
             local = row["local"]
+            print(f'Current source · {local["source"]}')
             if local["path"]:
                 print(f'Local HTTP/1 · {local["path"]} · {local["cases"]} cases · '
                       f'{local["refusal_cases"]} expected refusals')
@@ -191,12 +196,11 @@ def main():
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
             print(f'Sphinx 0.13 preview record · {local["preview"].replace("_", " ")}')
-            print(f'Earlier case study · {local["historical_status"]}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
-            evidence = row["evidence"]
-            lean = "checked" if evidence["historical_lean_source_binding"] else "unavailable"
-            timings_found = ", ".join(evidence["historical_timings"]) or "none"
-            print(f'Historical Lean source binding {lean} · recorded timings {timings_found}')
+            if row["notice"]:
+                print(row["notice"])
+            lean = "checked" if row["evidence"]["lean_source_binding"] else "unavailable"
+            print(f'Lean source binding {lean}')
             if row["note"]:
                 print(row["note"])
             print(row["next_action"])

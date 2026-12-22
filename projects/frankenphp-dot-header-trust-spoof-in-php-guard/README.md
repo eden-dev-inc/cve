@@ -1,14 +1,16 @@
 # FrankenPHP Dot-header Trust Spoof in PHP Guard
 
-FrankenPHP can treat client-supplied headers as trusted identity information, allowing impersonation. The lab checked two header names on one route.
+FrankenPHP can treat client-supplied headers as trusted identity information, allowing impersonation. Confirm that the affected route is covered before relying on the filter.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_128023.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-128023/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-128023/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Read a profile with only the ordinary host header.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

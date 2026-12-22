@@ -4,7 +4,7 @@
 use eden_gateway_remediation::message::{ByteRange, MessageInput, MutableBytes};
 use eden_gateway_remediation::module::validation::{EditOffer, ProposalBudget, proposal_total, validated_decision};
 use eden_gateway_remediation::module::{BorrowedBytes, Decision, EditSink, ModuleOutput};
-use eden_gateway_remediation::{native_http_v3 as h1, native_http3_v1 as h3};
+use eden_gateway_remediation::{http1 as h1, http3 as h3};
 use std::ffi::{c_char, c_int, c_void};
 use std::mem::{size_of, transmute};
 use std::ptr::from_mut;
@@ -366,7 +366,7 @@ fn main() {
     }
     match profile.as_str() {
         "native-http-proof-v1" => {
-            let api = descriptor!(h1::proof_v1::ABI_SYMBOL, h1::Api, h1::Input, h1::proof_v1::VERSION);
+            let api = descriptor!(h1::proof::ABI_SYMBOL, h1::Api, h1::Input, h1::proof::VERSION);
             assert_eq!(api.message_size as usize, size_of::<MessageInput>());
             assert_eq!(api.required_inputs, 0);
             check_guard(api, &name);

@@ -1,14 +1,16 @@
 # aiohttp Host Header Mask Guard
 
-A long Host header can make an affected aiohttp server take excessive time to reject it when a configured domain mask contains multiple wildcards. The lab used header size and structure limits without measuring server processing time.
+A long Host header can make an affected aiohttp server take excessive time to reject it when a configured domain mask contains multiple wildcards. The local controls cannot establish coverage on the affected product.
 
-[Earlier evidence](../../docs/case-studies/CVE_2026_128124.md) · Recorded fixture comparison
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-128124/README.md) · [Release status](../INDEX.md)
 
-[Advisory and limits](../../cve/CVE-2026-128124/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
 
 ## Check this module
 
-From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+The [test file](vectors.json) contains 4 cases. One expected refusal.
 Check two valid hostnames at 128 and 129 bytes. Both have fewer than 16 dots.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.

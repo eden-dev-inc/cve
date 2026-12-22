@@ -1,6 +1,6 @@
 [package]
 name = "edimax-br-6478ac-formaccept-command-guard"
-version = "1.0.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

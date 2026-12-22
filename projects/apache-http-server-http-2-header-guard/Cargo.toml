@@ -1,6 +1,6 @@
 [package]
 name = "apache-http-server-http-2-header-guard"
-version = "1.0.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
