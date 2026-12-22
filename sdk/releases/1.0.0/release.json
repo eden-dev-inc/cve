@@ -4,32 +4,32 @@
   "abi_version": 1,
   "files": {
     "CHANGELOG.md": {
-      "sha256": "38f5f779ead09f565c3cd4972e09d0b0c800ff29a52e29c178c6cd86b50ef37e",
-      "size_bytes": 339
+      "sha256": "51ee1d1b3ba877787f2147920c6ded900ca5023849f90015a2519842ef9d768d",
+      "size_bytes": 617
     },
     "Cargo.toml": {
-      "sha256": "b3cebb3d8ed85b6db5d07a7805b53a9e81783cce5970073b2faa2a347eacd4eb",
-      "size_bytes": 354
+      "sha256": "3d076399f4f40e4fe8d76a9145ab5950decc8c602802eb0273edd49b7d7883c8",
+      "size_bytes": 344
     },
     "LICENSE": {
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "size_bytes": 11358
     },
     "README.md": {
-      "sha256": "5fba026841446006d3ff7511adffca46b6fa59f297f050edef5321d5289e6fd9",
-      "size_bytes": 1603
+      "sha256": "e5e9cb818661a63ab877630a279761f363fee0c00217d5cc5459e223073769d4",
+      "size_bytes": 3278
     },
     "build-pinned-sdk.sh": {
-      "sha256": "6c827c62a045bee4313cbf5296b8628f0373a5f8557f7dd91b4ce0ecd31f8dcf",
-      "size_bytes": 2034
+      "sha256": "1d32a5678460ad12d99dfdd8053cf300a98773d2d4c685a16a929f8d3427a0d2",
+      "size_bytes": 2467
     },
     "examples/authored-http1/Cargo.toml": {
       "sha256": "42d73dfa110fb0b1e5bd8baca1554891e97a4dd150aec28a4effea80d0d2c2bd",
       "size_bytes": 225
     },
     "examples/authored-http1/src/lib.rs": {
-      "sha256": "ba28d42dcd66e5d120715e955fad8fd5f66540c01ac4085b6416c720fcd15497",
-      "size_bytes": 1707
+      "sha256": "75e8a38d5729f5730346ea01666202d60c54507d9e4a1535884ee9582cf27172",
+      "size_bytes": 1698
     },
     "proof-toolchain.json": {
       "sha256": "7bb16051f11c678509c60bad503e3edbb26cf7a9045f00929bcc0e7218d49f15",
@@ -39,9 +39,17 @@
       "sha256": "b5626c1ad903bc8067639f4e8f8c6edf1061d87a51fa476bd288676483a9d21b",
       "size_bytes": 102
     },
+    "sdk/Cargo.toml": {
+      "sha256": "afca63eb501497a57919f87d63d3418638bb47d15ab26c327d12b312675a7452",
+      "size_bytes": 249
+    },
+    "sdk/authoring.rs": {
+      "sha256": "57881cb673c25957be3973047b10c6c9d71d19c265a3f98379f4747413644872",
+      "size_bytes": 2450
+    },
     "sdk/http1-authored-host.rs": {
-      "sha256": "71ffeafef15b4f0c0994ecd26ba363272c3f918fa46592db97d4a1d126e76d4b",
-      "size_bytes": 2686
+      "sha256": "a35c731cbe070e7747a86bbbe00c8dd0b15e51853ceae0c98f5f4fb9c8b67115",
+      "size_bytes": 2680
     },
     "sdk/lib.rs": {
       "sha256": "333f30b403b0457db3ac2b48c0abc31ce686e0cb23675a3f4b7d2f7d11637423",
@@ -98,6 +106,28 @@
   },
   "native_manifest_version": 3,
   "product": "eden-epatch-sdk",
+  "request_views": {
+    "http09": {
+      "abi_export": "eden_http_proof_remediation_v1",
+      "abi_profile": "native-http-proof-v1",
+      "abi_version": 1
+    },
+    "http1": {
+      "abi_export": "eden_http_proof_remediation_v1",
+      "abi_profile": "native-http-proof-v1",
+      "abi_version": 1
+    },
+    "http2": {
+      "abi_export": "eden_http2_remediation_v1",
+      "abi_profile": "http2-native-incremental-v1",
+      "abi_version": 1
+    },
+    "http3": {
+      "abi_export": "eden_http3_remediation_v1",
+      "abi_profile": "http3-native-incremental-v1",
+      "abi_version": 1
+    }
+  },
   "rust_version": "nightly-2026-09-17",
   "rustc_sha256": "f6636ed825b134896bdbff0b433a0d064df766971b8b6610db5e18165d166aee",
   "sdk_source_inventory_sha256": "014b83011d0f7cfd41ebc2a12cb4f10634c79ca1577b450ae592e72e626d1ccf",
