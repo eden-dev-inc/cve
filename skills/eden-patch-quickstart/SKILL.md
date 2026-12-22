@@ -8,6 +8,9 @@ description: Start a defensive HTTP/1 callback with the verified Eden SDK or pre
 Use a verified build of the Sphinx 0.13 preview and the [Linux prerequisites](../../projects/README.md).
 For an existing advisory, use its [project path](../../projects/INDEX.md) with
 `eden patch build` and `eden patch test`. No source preparation is needed.
+Review the [listener observations](../../projects/PREVIEW.md) for the
+matching source, executable and case file. A successful compile alone
+leaves the behavior on a listener untested.
 Use the [historical SDK guide](../../docs/sdk-catalogue.md) for earlier CLI
 versions and the separate HTTP/3 compatibility recipe.
 

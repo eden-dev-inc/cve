@@ -45,6 +45,15 @@ producer. Check `local.path`, `local.cases`, `local.refusal_cases` and
 `local.historical_status`. A zero refusal count means these examples only
 cover preservation. A passing source check never executes the callback.
 
+`local.preview` describes the [recorded Sphinx 0.13 check](../projects/PREVIEW.md).
+`listener` means the exact project ran on the test listener. `compile_only`
+means the unsigned binary passed inspection without being loaded.
+`unmeasured` means the current inputs have no matching observation. Compare
+the source, SDK, executable and cases before drawing any conclusion about
+coverage. `local.preview_artifact_sha256` gives the matching executable
+digest or `null` for unmeasured inputs. `preview_counts` summarizes the
+selected entries.
+
 | Local status | Next step |
 | --- | --- |
 | `local` | Use [the checked-in project](../projects/README.md). Review prior failures, coverage limits and release holds. |

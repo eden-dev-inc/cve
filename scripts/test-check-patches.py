@@ -88,9 +88,13 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
+        self.assertEqual(sum(result["preview_counts"].values()), len(rows))
+        self.assertEqual(rows["CVE-2026-102265"]["local"]["preview"], "listener")
+        self.assertRegex(rows["CVE-2026-102265"]["local"]["preview_artifact_sha256"], r"^[a-f0-9]{64}$")
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])
+        self.assertEqual(withdrawn["local"]["preview"], "compile_only")
         self.assertIn("Do not deploy", withdrawn["next_action"])
         self.assertIn(withdrawn["local"]["next_step"], withdrawn["next_action"])
         for name, row in rows.items():

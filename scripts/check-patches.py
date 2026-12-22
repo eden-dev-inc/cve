@@ -134,6 +134,7 @@ def check(args):
             "local_version": project_version,
             "local_sdk_archive_sha256": local_projects.ARCHIVE,
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
+            "preview_counts": dict(Counter(row["local"]["preview"] for row in rows.values())),
             "scope": "unsigned_sources",
             "counts": dict(Counter(entry["intake"] for entry in rows.values())),
             "advisories": rows,
@@ -189,6 +190,7 @@ def main():
                 print(f'eden patch test {local["path"]}')
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
+            print(f'Sphinx 0.13 preview record · {local["preview"].replace("_", " ")}')
             print(f'Earlier case study · {local["historical_status"]}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
             evidence = row["evidence"]
@@ -202,6 +204,8 @@ def main():
             counts = report["local_counts"]
             print(f'Local projects {report["local_version"]} · ' +
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
+            print("Sphinx 0.13 preview records · " + "  ".join(
+                f'{count} {state.replace("_", " ")}' for state, count in sorted(report["preview_counts"].items())))
             print("Use --advisory ID for the next step or --json for all records.")
         print("No build, proof replay, signing or Registry check performed.")
     return 0 if report["ok"] else 1

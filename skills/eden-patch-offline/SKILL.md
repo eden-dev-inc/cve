@@ -9,6 +9,9 @@ For CLI 2.38.0, use [the local project index](../../projects/INDEX.md).
 From the repository root run `eden patch build PROJECT` and
 `eden patch test PROJECT`. The checked-in SDK and [Linux prerequisites](../../projects/README.md)
 allow an offline check. Record the observed decisions, digests and limitations.
+For a trusted checkout, `python3 -B scripts/local_projects.py --compile-unlinked`
+compiles and inspects the remaining unsigned sources without loading them.
+Keep those results separate from [listener checks](../../projects/PREVIEW.md).
 
 ## Earlier producer with CLI 2.22.6
 

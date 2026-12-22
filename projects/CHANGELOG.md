@@ -22,6 +22,7 @@ On Linux AMD64 with Eden CLI 2.38.0 and the pinned Rust nightly, a clean Git exp
 The 301 sources produced 285 distinct executable digests. Different advisories can compile to the same bytes. Identify a result by its advisory, source, vectors, toolchain and executable together. Do not reuse evidence between projects.
 
 - CLI 2.38.0 preview executable SHA-256 was `c1d0065ee3366f1f474d60e8987a46a814f2a29a116b67ba1dafcab4dd813370`. A release build can have a different executable digest.
+- The [Sphinx 0.13 listener comparison](PREVIEW.md) used a later CLI 2.38.0 build. It reproduced all of the local decisions and executable hashes. The index distinguishes listener observations from compile-only results and marks changed inputs as unmeasured.
 - SDK archive SHA-256 was `8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb`. The [manifest](sdk/release.json) includes the compiler digest.
 - The PyJWT example also passed the in-memory packaging check with temporary example metadata. The local release created the unsigned Runtime and source archives.
 

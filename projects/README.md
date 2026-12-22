@@ -47,7 +47,9 @@ eden patch install web "$project" --name pyjwt --shadow
 eden interlay patch-policy get web
 ```
 
-Shadow mode lets traffic through while recording what the module would decide. Send ordinary test traffic and compare the counters with your application logs. Check the revision and artifact digest before enforcing. On an interlay that requires a tier or Lean, provide the independently verified evidence for these exact bytes. A local pass grants neither.
+Shadow mode lets traffic through while recording what the module would decide. Send one synthetic request at a time to a dedicated test listener. After each request, repeat `eden interlay patch-policy get web` and compare the counters with your origin log. Wait for one decision before continuing. A missing observation or an increase in `errors` leaves that request inconclusive. See [the preview comparison](PREVIEW.md) for the expected results.
+
+Check the revision and artifact digest before enforcing. On an interlay that requires a tier or Lean, provide the independently verified evidence for these exact bytes. A local pass grants neither.
 
 ```sh
 eden patch promote web pyjwt
@@ -69,6 +71,12 @@ eden interlay patch-policy get web
 | `projects/<module>/vectors.json` | The offline emulator. A vector is one complete HTTP/1.1 request and its expected `continue` or `refuse` decision. |
 | `cve/<advisory>/http-request-filter/epatch/` | Original SDK candidate metadata and historical evidence. The native profile has separate admission requirements. |
 
+### Why does an HTTP/1 example import `native_http_v3::Request`?
+
+The `v3` names the incremental Rust request interface in this SDK. The `Request` type lets the module distinguish a partial message from a complete one. The HTTP/1 modules here still export `eden_http_proof_remediation_v1`. The export version and the HTTP version describe different things. A module for HTTP/3 receives decoded fields through a separate adapter. Changing an import cannot convert an HTTP/1 module to HTTP/3.
+
+Use the commands above with CLI 2.38.0. The README inside the shared SDK documents the original producer's `--compile` interface and stays unchanged for replay.
+
 The [vendored SDK](sdk/) is Apache-2.0. The CLI pins [the public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz) by SHA-256 `8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb`. Its [manifest](sdk/release.json) is `9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20`. Earlier SDK archives can also identify as 1.0.0. Preserve each with its original evidence. The catalogue callback code is [MIT](../PATCH-LICENSE).
 
 ## Optional private packaging
@@ -89,6 +97,8 @@ With complete isolated metadata the test checks packaging in memory and reports 
 | Existing or stale `patch.bin` | Save the old artifact outside the project, then run build and test on the current source. |
 | `SDK_RELEASE_MISMATCH` | Verify the CLI version and restore the exact SDK and the relative `sdk` link from Git. Keep prior projects intact. |
 | Bubblewrap or namespace failure | Choose a Linux host that supports isolated local tests. Keep the sandbox enabled. |
+| HTTP 401 during a listener check | Sign in to that test Service again. Recheck the listener, patch list, revision and digest before continuing. Keep completed observations and repeat only the incomplete comparison from a known baseline. |
+| Shadow counter stays flat or `errors` increases | Stop and check worker availability. Allow one decision to settle before the next request. An unchanged counter gives no evidence of the decision. |
 | Unexpected decision | Compare that numbered request with the documented policy. Check the method, route, required fields and body length before changing code or expectations. |
 | Native admission requested | Check which profile you selected. An explicit native package still requires native admission. Use a compatible local project for the isolated workflow. |
 | Evidence required | Check the interlay's policy and provide the required evidence, or choose another authorized test interlay with a suitable policy. |
@@ -116,3 +126,5 @@ python3 -B scripts/test-local-projects.py
 ```
 
 The offline checker verifies source, metadata, SDK members, the expected file digest and the project index. CI runs these structural checks without executing contributor code. Each linked project must keep the original authorization, licensing and release holds. See the [1.0.0 verification record](CHANGELOG.md) for the limits of this round.
+
+On a trusted Linux development host, maintainers can use `python3 -B scripts/local_projects.py --compile-unlinked` to compile the sources without project folders and inspect their unsigned binaries. This requires the pinned Rust toolchain, the system linker and `nm` from GNU binutils. It uses private temporary storage, prints each digest and deletes the temporary outputs. It leaves all release holds in place and never loads those modules.

@@ -30,6 +30,7 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports[PYJWT]["path"], "projects/pyjwt-deeply-nested-token-header-guard")
         self.assertEqual(reports[PYJWT]["cases"], 20)
         self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
+        self.assertEqual(reports[PYJWT]["preview"], "listener")
         self.assertEqual(reports["CVE-2026-116606"]["status"], "withdrawn")
         self.assertIsNone(reports["CVE-2026-116606"]["path"])
         self.assertNotEqual(SDK["SDK_ARCHIVE"], local.ARCHIVE)
@@ -47,7 +48,44 @@ class LocalProjects(unittest.TestCase):
                 if row["migration"] == "blocked":
                     self.assertIn("Release held", (local.ROOT / result["path"] / "README.md").read_text())
         self.assertEqual(reports["CVE-2026-0342"]["status"], "http3")
+        self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
+
+    def test_preview_is_bound_to_the_exact_inputs(self):
+        observation = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)[PYJWT]
+        report = dict(path=self.project, cases=20, refusal_cases=5)
+        vectors = self.control["vectors_sha256"]
+        for field in ("module", "source_profile", "source_sha256", "vectors_sha256"):
+            with self.subTest(field=field):
+                changed = observation | {field: "a" * 64}
+                self.assertEqual(local.preview_match(self.row, report, vectors, changed), "unmeasured")
+        self.assertEqual(local.preview_match(self.row, report, vectors, None), "unmeasured")
+        self.assertEqual(local.preview_match(self.row, dict(path=None), vectors, observation), "unmeasured")
+        with self.assertRaisesRegex(ValueError, "counts differ"):
+            local.preview_match(self.row, report | {"refusal_cases": 4}, vectors, observation)
+
+    def test_preview_refuses_inconsistent_or_unmatched_records(self):
+        observations = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)
+        row, other = observations[PYJWT], observations["CVE-2026-0342"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / "preview.csv"
+            for bad, reason in (
+                ([row, row], "complete preview record"),
+                ([row | {"artifact_sha256": "a" * 64}], "listener inputs"),
+                ([row | {"shadow_would_refuse": "0"}], "inconsistent"),
+                ([row | {"worker_errors": "1"}], "inconsistent"),
+                ([row | {"refused_origin_hits": "1"}], "inconsistent"),
+                ([row | {"observation": "installed"}], "invalid listener"),
+                ([other | {"baseline_forwarded": "0"}], "compile-only"),
+                ([other], "Missing listener"),
+            ):
+                with self.subTest(reason=reason), path.open("w", newline="") as handle:
+                    writer = csv.DictWriter(handle, local.PREVIEW_FIELDS)
+                    writer.writeheader()
+                    writer.writerows(bad)
+                    handle.flush()
+                    with self.assertRaisesRegex(ValueError, reason):
+                        local.preview_results(path, local.LOCAL_CHECKS)
 
     def test_no_stale_projects_or_implicit_profile_downgrade(self):
         for change in ({"profile": "future"}, {"abi_version": 3},
