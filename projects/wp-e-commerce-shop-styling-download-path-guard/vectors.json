@@ -1,0 +1,10 @@
+[
+  {
+    "request": "GET /includes/download.php HTTP/1.1\r\nHost: cve-2015-5468.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2015-5468.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

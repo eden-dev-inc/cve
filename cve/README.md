@@ -1,5 +1,8 @@
 # CVE module bundles
 
+To run the CLI directly, choose a [local project](../projects/INDEX.md).
+The folders below preserve the advisory sources, evidence and their original formats.
+
 Use the [CVE case study and bundle template](../docs/case-studies/TEMPLATE.md) for new entries.
 
 These versions identify the recorded fixtures. Earlier bundle pages may call

@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /api/v1/reports HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 159\r\n\r\n{\"organization-name\":\"Example\",\"report-id\":\"sample\",\"date-range\":{\"start-datetime\":\"2026-01-01T00:00:00Z\",\"end-datetime\":\"2026-01-01T23:59:59Z\"},\"policies\":[]}"
+  },
+  {
+    "request": "POST /api/v1/reports HTTP/1.1\r\nHost: cve-2026-126613.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126613.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

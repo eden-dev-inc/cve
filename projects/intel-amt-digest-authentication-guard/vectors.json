@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /pages/index.htm.ashx HTTP/1.1\r\nHost: cve-2017-5689.invalid\r\nAuthorization: Digest username=\"sample\", realm=\"example.invalid\", nonce=\"offline-example\", uri=\"/pages/index.htm.ashx\", response=\"redacted\"\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /pages/index.htm.ashx HTTP/1.1\r\nHost: cve-2017-5689.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2017-5689.invalid\r\n\r\n"
+  }
+]

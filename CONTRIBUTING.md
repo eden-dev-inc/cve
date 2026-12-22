@@ -31,6 +31,12 @@ in the registry's SemVer field and the bundle metadata.
 
 ## Keep the package inputs current
 
+Include the [local project and independent test cases](projects/README.md#maintain-the-catalogue)
+for supported HTTP/1 modules. Use the existing profile and document
+the limitation for edit-capable or HTTP/3 modules. Keep withdrawn guards
+out of the runnable set. A local project never replaces the evidence for
+the original SDK or signs a new release.
+
 Start the advisory README with its title, a concise plain-text summary and
 the patch link shown in the [layout guide](docs/sdk-catalogue.md#refresh-the-public-layouts).
 Review changes to the SDK index, then run

@@ -3,7 +3,14 @@ name: eden-patch-offline
 description: Prepare and compile local catalogue inputs or verify an existing signed Sphinx patch using independent trust inputs.
 ---
 
-# Work offline with Eden CLI 2.22.6
+# Work offline with Eden
+
+For CLI 2.38.0, use [the local project index](../../projects/INDEX.md).
+From the repository root run `eden patch build PROJECT` and
+`eden patch test PROJECT`. The checked-in SDK and [Linux prerequisites](../../projects/README.md)
+allow an offline check. Record the observed decisions, digests and limitations.
+
+## Earlier producer with CLI 2.22.6
 
 Start with the [pinned SDK, compiler and linker](../../docs/sdk-catalogue.md).
 Cache the SDK first if you plan to use `eden patch init --offline`. Keep the

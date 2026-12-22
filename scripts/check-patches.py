@@ -15,6 +15,7 @@ import tomllib
 sys.dont_write_bytecode = True
 
 from catalogue_evidence import timings
+import local_projects
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -98,6 +99,9 @@ def check(args):
             raise ValueError("unknown advisory in proof/sdk-catalogue.csv")
         stage = "layouts"
         SDK["layouts"](ROOT, records, SDK["candidate_bytes"], SDK["HTTP3"])
+        stage = "projects"
+        projects = local_projects.verify(records)
+        project_version = local_projects.version()
         stage = "base"
         base, added = additions(args.base, records) if args.base is not None else (None, None)
         stage = "bundles"
@@ -121,9 +125,15 @@ def check(args):
                 raise ValueError(f"{name}: SDK and ledger status disagree")
             if args.advisory is None or args.advisory == name:
                 rows[name] = describe(row, previous, added)
+                rows[name]["local"] = projects[name]
+                if projects[name]["status"] == "withdrawn":
+                    rows[name]["next_action"] = f'Do not deploy. {projects[name]["next_step"]}'
         return {
             "schema": SCHEMA, "ok": True, "base": base,
             "sdk_archive_sha256": SDK["SDK_ARCHIVE"],
+            "local_version": project_version,
+            "local_sdk_archive_sha256": local_projects.ARCHIVE,
+            "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
             "scope": "unsigned_sources",
             "counts": dict(Counter(entry["intake"] for entry in rows.values())),
             "advisories": rows,
@@ -133,6 +143,7 @@ def check(args):
         hints = {
             "sdk": "Review the SDK sources and regenerate the index with --emit-index.",
             "layouts": "Check the advisory summary and link, then regenerate with --write-layouts.",
+            "projects": "Check the source and expected cases against projects/README.md before regenerating.",
             "base": "Choose an existing local base commit.",
             "bundles": "Fix the indicated bundle metadata or evidence.",
             "inventory": "Check the pinned Git history, ledger and source proof bindings.",
@@ -162,11 +173,23 @@ def main():
         held = sum(row["guard_hold"] is not None for row in rows.values())
         if held:
             print(f"Deployment holds on current guards: {held}. Inspect guard_hold in --json.")
+        withdrawn = report["local_counts"].get("withdrawn", 0)
+        if withdrawn:
+            print(f"Withdrawn case studies: {withdrawn}. Do not deploy the withdrawn modules.")
         print("  ".join(f"{count} {state}" for state, count in sorted(report["counts"].items())))
         if report["base"] is None:
             print("No comparison base. Supply --base for new-entry evidence requirements.")
         if args.advisory:
             row = rows[args.advisory]
+            local = row["local"]
+            if local["path"]:
+                print(f'Local HTTP/1 · {local["path"]} · {local["cases"]} cases · '
+                      f'{local["refusal_cases"]} expected refusals')
+                print(f'eden patch build {local["path"]}')
+                print(f'eden patch test {local["path"]}')
+            else:
+                print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
+            print(f'Earlier case study · {local["historical_status"]}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
             evidence = row["evidence"]
             lean = "checked" if evidence["historical_lean_source_binding"] else "unavailable"
@@ -176,6 +199,9 @@ def main():
                 print(row["note"])
             print(row["next_action"])
         else:
+            counts = report["local_counts"]
+            print(f'Local projects {report["local_version"]} · ' +
+                  "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
             print("Use --advisory ID for the next step or --json for all records.")
         print("No build, proof replay, signing or Registry check performed.")
     return 0 if report["ok"] else 1

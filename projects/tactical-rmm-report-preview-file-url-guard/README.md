@@ -1,0 +1,15 @@
+# Tactical RMM Report Preview File URL Guard
+
+Users who manage Tactical RMM reports can expose local files through report previews, potentially compromising managed systems. The lab checked references to local files without rendering reports.
+
+[Earlier evidence](../../docs/case-studies/CVE_2026_129165.md) · Recorded fixture comparison
+
+[Advisory and limits](../../cve/CVE-2026-129165/README.md) · [Local setup](../README.md) · [Release status](../INDEX.md)
+
+## Check this module
+
+From here, run `eden patch build .` and `eden patch test .` with Eden CLI 2.38.0.
+Check ordinary traffic using the documented route and a separate health request.
+
+Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
+The private release example is inactive. Review all publisher and coverage fields before sharing.

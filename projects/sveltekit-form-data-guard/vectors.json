@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /contact HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 26\r\n\r\nname=Example&message=Hello"
+  },
+  {
+    "request": "POST /contact HTTP/1.1\r\nHost: cve-2026-128120.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 12\r\n\r\nview=example",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-128120.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

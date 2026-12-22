@@ -1,0 +1,18 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: reports.example.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: reports.southern-region.branch-office.conference.example.invalid\r\n\r\n"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cve-2026-109163.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-109163.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

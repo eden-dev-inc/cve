@@ -23,6 +23,8 @@ jobs:
         run: python3 -B scripts/check-patches.py --base HEAD^1
       - name: Check catalogue readiness reporting
         run: python3 -B scripts/test-check-patches.py
+      - name: Check local project sources, SDK links and expected decisions
+        run: python3 -B scripts/test-local-projects.py
       - name: Check catalogue finalization and receipt handling
         run: python3 -B scripts/test-finalize-epatch-catalogue.py
       - name: Check offline SDK source projects

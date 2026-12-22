@@ -4,6 +4,10 @@
 
 ## Source checks
 
+<!-- Link each local project or state the unsupported profile and next step. -->
+<!-- For CLI 2.38.0 record the source and artifact digests, total cases, expected refusals and runtime.status. -->
+<!-- Explain any missing refusal, partial-frame, edit or listener checks. Keep holds visible. -->
+
 <!-- Run python3 -B scripts/check-patches.py --base <comparison-commit> --advisory <ID> for each changed patch. -->
 <!-- Record the base, profile, target, source digest, intake status and next action. Identify any held or missing evidence. -->
 

@@ -1,0 +1,10 @@
+[
+  {
+    "request": "GET /api/store/products HTTP/1.1\r\nHost: cve-2026-5430.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-5430.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "request": "GET /dashboard HTTP/1.1\r\nHost: cve-2026-21589.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugins/servlet/status?file=conf/app.txt HTTP/1.1\r\nHost: cve-2026-21589.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-21589.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

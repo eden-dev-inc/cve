@@ -1,0 +1,42 @@
+# Inactive example. Review the scope, license, version and README before sharing.
+# Supply the correct publisher and researcher IDs and replace both REVIEW fields.
+schema_version = 1
+namespace = "org/ORGANIZATION_UUID"
+name = "fuxa-scheduler-write-guard"
+version = "1.0.1"
+title = "FUXA Scheduler Write Guard"
+summary = "Unauthenticated users can change FUXA schedules that control connected industrial systems. The lab filter checks for a user header without verifying its value."
+visibility = "tenant_private"
+tenant_id = "ORGANIZATION_UUID"
+advisory = "CVE-2026-25939"
+affected_component = "REVIEW_COMPONENT"
+affected_versions = "REVIEW_VERSIONS"
+kind = "rust_module"
+protocol = "http"
+runtime_requirement = "sphinx-http1-isolated-v1"
+permissions = []
+limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+license = "MIT"
+
+[publisher]
+kind = "research_org"
+id = "ORGANIZATION_UUID"
+
+[[researchers]]
+researcher_id = "RESEARCHER_UUID"
+role = "author"
+
+[remediation]
+version = 1
+profile = "http1-sdk-isolated-v1"
+
+[remediation.policy]
+target = "x86_64-unknown-linux-gnu"
+sdk_sha256 = "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb"
+
+[compatibility]
+sdk_requirement = "1.0.0"
+stage = "request"
+capabilities = 11
+required_inputs = 0
+entrypoint = "eden_http_proof_remediation_v1"

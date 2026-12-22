@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /ai/v1/flow/run1 HTTP/1.1\r\nHost: cve-2026-90970.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-90970.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

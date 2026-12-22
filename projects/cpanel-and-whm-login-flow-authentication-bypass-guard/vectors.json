@@ -1,0 +1,10 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /login HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 15\r\n\r\nuser=&password="
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-41940.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

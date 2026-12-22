@@ -3,7 +3,15 @@ name: eden-patch-publish
 description: Choose a Registry publication path, check signed release inputs and reconcile the returned version using the Eden CLI.
 ---
 
-# Prepare a Registry release with Eden CLI 2.22.6
+# Prepare a Registry release
+
+For an isolated project on CLI 2.38.0, [test and release locally](../../projects/README.md#optional-private-packaging).
+Keep the Runtime and source archives together. Review the signed inputs with
+`eden patch publish --dry-run` and the same publisher options you plan
+to use. A dry run grants no release authority and creates no Registry version.
+Stop on a withdrawn module, unresolved hold or unverified publisher.
+
+## Original producer with CLI 2.22.6
 
 Start with [offline compilation](../eden-patch-offline/SKILL.md). Resolve the
 advisory's recorded holds before release. Review the exact public source

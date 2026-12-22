@@ -1,10 +1,26 @@
 # Eden Sphinx CVE patches
 
-Browse defensive Rust patches, their deployment examples and the observed
-coverage for each advisory. The [offline SDK catalogue](docs/sdk-catalogue.md)
-prepares unsigned HTTP/1 and HTTP/3 projects for the beta package format.
-The [publication ledger](docs/epatch-migration.csv) records the original
-migration separately. Check the Registry receipt for a published version.
+Find a CVE or GHSA in the [local project index](projects/INDEX.md). Each row
+links to a Rust module or explains why that entry needs a different test.
+Read the case study and [release status](docs/patch-readiness.md) before
+using a module. A published version needs its own Registry receipt.
+
+## Test a patch from your checkout
+
+Use the [Linux setup](projects/README.md) and Eden CLI 2.38.0 for the Sphinx
+0.13 preview. The SDK is already in the checkout. From the repository root,
+try the PyJWT module without signing in.
+
+```sh
+eden --version
+project=projects/pyjwt-deeply-nested-token-header-guard
+eden patch build "$project"
+eden patch test "$project"
+```
+
+Expect 20 cases and `runtime.status` of `isolated_compatible`.
+[Read the results and try shadow mode](projects/README.md). The local test
+checks the callback against the recorded decisions. It grants no tier or Lean evidence.
 
 To compare model-generated patches, [run the Sphinx 0.13 evaluation](evals/README.md).
 You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.
@@ -21,19 +37,16 @@ Omit `--advisory` for totals. The [offline report](docs/patch-readiness.md)
 separates source checks from release intake and points to the next step.
 Use `--base` before opening a pull request.
 
-## Get started with Eden CLI 2.22.6
+## Write a new HTTP/1 module
 
-To work on an existing advisory, open its **Patch inputs and recorded
-results** link. The [build guide](docs/sdk-catalogue.md) shows how to
-prepare one patch or all 312 projects. No account is needed to compile.
-
-For a new HTTP/1 callback, install the verified CLI and the
-[pinned compiler](docs/sdk-catalogue.md#build-unsigned-modules), then run
+Initialize a starter with the matched CLI and [pinned compiler](projects/README.md).
+Replace the example callback and its two example cases together.
 
 ```sh
 eden patch init ./my-patch
-# Edit my-patch/src/lib.rs
-eden patch build ./my-patch --compile
+# Edit my-patch/src/lib.rs and my-patch/vectors.json
+eden patch build ./my-patch
+eden patch test ./my-patch
 ```
 
 The output is an unsigned ELF in `my-patch/patches/patch.bin`. Use the
@@ -41,9 +54,10 @@ The output is an unsigned ELF in `my-patch/patches/patch.bin`. Use the
 
 ## Package a release
 
-Complete the [Runtime manifest](docs/sdk-catalogue.md#complete-a-runtime-package)
-with reviewed publisher and producer data. Run `eden patch build` without
-`--compile` to package those bytes. The [bundle standard](docs/epatch-standard.md)
+For the isolated workflow, follow [private packaging](projects/README.md#optional-private-packaging).
+For older CLI 2.22.6 projects, use the [offline SDK catalogue](docs/sdk-catalogue.md)
+and its original producer. Keep the [publication ledger](docs/epatch-migration.csv)
+and native evidence bound to their recorded releases. The [bundle standard](docs/epatch-standard.md)
 explains the signed four-file format, optional benchmarks and the separate
 publisher attachments. See the [publishing guide](skills/eden-patch-publish/SKILL.md)
 for available publication paths and receipt checks.

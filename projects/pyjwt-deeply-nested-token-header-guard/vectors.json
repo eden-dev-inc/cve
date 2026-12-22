@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /example?example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJtYXAifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5 HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJtYXAifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nCookie: example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJtYXAifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 121\r\n\r\n{\"example\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJtYXAifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 114\r\n\r\nexample=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJtYXAifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example?example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJvcmRpbmFyeSBcInRleHRcIiB3aXRoIGEgc2xhc2ggXFwgYW5kIHB1bmN0dWF0aW9uLiBbXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde30ifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5 HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJvcmRpbmFyeSBcInRleHRcIiB3aXRoIGEgc2xhc2ggXFwgYW5kIHB1bmN0dWF0aW9uLiBbXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde30ifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nCookie: example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJvcmRpbmFyeSBcInRleHRcIiB3aXRoIGEgc2xhc2ggXFwgYW5kIHB1bmN0dWF0aW9uLiBbXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde30ifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 377\r\n\r\n{\"example\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJvcmRpbmFyeSBcInRleHRcIiB3aXRoIGEgc2xhc2ggXFwgYW5kIHB1bmN0dWF0aW9uLiBbXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde30ifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 370\r\n\r\nexample=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOiJvcmRpbmFyeSBcInRleHRcIiB3aXRoIGEgc2xhc2ggXFwgYW5kIHB1bmN0dWF0aW9uLiBbXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde31bXXt9W117fVtde30ifQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example?example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5 HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nCookie: example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 619\r\n\r\n{\"example\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 612\r\n\r\nexample=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /example?example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOnsibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19fQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5 HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOnsibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19fQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /example HTTP/1.1\r\nHost: example.invalid\r\nCookie: example=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOnsibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19fQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 633\r\n\r\n{\"example\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOnsibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19fQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 626\r\n\r\nexample=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImV4YW1wbGUiOnsibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbeyJsYWJlbCI6W3sibGFiZWwiOlt7ImxhYmVsIjpbIm1hcCJdfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19fQ.eyJleGFtcGxlIjoibG9jYWwifQ.bG9jYWwtdGVzdC1vbmx5",
+    "expected": "refuse"
+  }
+]

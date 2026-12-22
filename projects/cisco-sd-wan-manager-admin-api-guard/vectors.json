@@ -1,0 +1,34 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/orders HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 4\r\n\r\nbook"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /api/preferences HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 9\r\n\r\nlocale=en"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/devices/config HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/devices/config-notes HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/devices/config/child HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /api/devices/config-notes HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /api/devices/config/child HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  }
+]

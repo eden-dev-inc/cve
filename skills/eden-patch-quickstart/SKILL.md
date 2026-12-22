@@ -3,12 +3,13 @@ name: eden-patch-quickstart
 description: Start a defensive HTTP/1 callback with the verified Eden SDK or prepare an existing advisory for offline compilation.
 ---
 
-# Start a patch with Eden CLI 2.22.6
+# Start a patch with Eden CLI 2.38.0
 
-Use a checksum-verified release and the [Linux build prerequisites](../../docs/sdk-catalogue.md#build-unsigned-modules).
-For an existing advisory, use its [catalogue entry](../../cve/README.md) and
-prepare the selected project with the pinned SDK. Use the separate HTTP/3
-compatibility recipe for HTTP/3 entries.
+Use a verified build of the Sphinx 0.13 preview and the [Linux prerequisites](../../projects/README.md).
+For an existing advisory, use its [project path](../../projects/INDEX.md) with
+`eden patch build` and `eden patch test`. No source preparation is needed.
+Use the [historical SDK guide](../../docs/sdk-catalogue.md) for earlier CLI
+versions and the separate HTTP/3 compatibility recipe.
 
 For a new HTTP/1 project, download the pinned public SDK once.
 
@@ -30,7 +31,9 @@ handle incomplete input explicitly. Check ordinary traffic as well as the
 intended refusal and document any coverage limits.
 
 ```sh
-eden patch build ./my-patch --compile
+# Replace the starter requests in my-patch/vectors.json
+eden patch build ./my-patch
+eden patch test ./my-patch
 ```
 
 This writes an unsigned `patches/patch.bin`. Record its digest with the

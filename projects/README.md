@@ -1,0 +1,118 @@
+# Run a patch from this checkout
+
+Use the [project index](INDEX.md) to find a CVE or GHSA. Each linked folder contains the module source, expected decisions and a reference to the same pinned SDK. Local testing requires neither sign-in nor a Sphinx license.
+
+This is the **CLI 2.38.0 and Sphinx 0.13 preview** for Linux x86-64 GNU. Use the matched tools. An older CLI may implement a different command with the same name. Check `eden --version` and `eden patch install --help`. If you are maintaining a previous release, use its [original build instructions](../docs/sdk-catalogue.md).
+
+## Try the PyJWT example
+
+Start from a trusted Git checkout that preserves symbolic links. Keep the `projects/sdk` directory next to the module folders. You need Bash, GNU coreutils, a system linker and rustup. The emulator also needs Bubblewrap at `/usr/bin/bwrap` and unprivileged user namespaces. Use an isolated Linux development environment that supports them.
+
+Run the toolchain installation once while connected. Skip it if the exact toolchain is already installed.
+
+```sh
+rustup toolchain install nightly-2026-09-17 --profile minimal
+```
+
+From the repository root, inspect [the advisory](../cve/CVE-2026-102265/README.md) and the [callback](pyjwt-deeply-nested-token-header-guard/src/lib.rs). Then run these commands offline.
+
+```sh
+eden --version
+project=projects/pyjwt-deeply-nested-token-header-guard
+eden patch build "$project"
+eden patch test "$project"
+```
+
+The build writes an unsigned `patches/patch.bin` in the project. The test rebuilds the source, matches the bytes and checks [20 expected decisions](pyjwt-deeply-nested-token-header-guard/vectors.json) against the callback. On this revision look for the following results.
+
+| Field | Expected |
+| --- | --- |
+| `cases_passed` | 20 |
+| `runtime.status` | `isolated_compatible` |
+| `runtime.profile` | `http1-sdk-isolated-v1` |
+| `tier` | `null` |
+| `artifact_sha256` | `2eb6b5d3682f2eb129280bbc5afa3ddde396eb1c41d607de1d36ae17c2066f29` |
+
+The five locations are a query parameter, an Authorization field, a cookie, a JSON body and a form body. Each has an ordinary example, punctuation inside quoted text and examples at depths 64 and 65. The first three must continue and the last must be refused. These inert strings exercise a module policy. They carry no usable login, and this test never calls your application. Review conservative refusals on your own traffic. Follow the [upstream advisory](https://github.com/jpadilla/pyjwt/security/advisories/GHSA-8wjv-2p76-3863) when updating PyJWT.
+
+For another advisory, use its project path from the index and its own expected counts. A row with zero expected refusals only checks preservation of ordinary requests. A locally passing module can have incomplete coverage, a failed historical import or a release hold. Read its case study before use.
+
+## Try a module on a test listener
+
+Use an isolated, authorized Sphinx 0.13 HTTP/1 listener. Keep your application’s normal authentication in place. The following example assumes you have already connected the CLI to the Service, your test interlay is named `web`, and the patch name `pyjwt` is unused.
+
+```sh
+eden interlay patch-policy get web
+eden patch install web "$project" --name pyjwt --shadow
+eden interlay patch-policy get web
+```
+
+Shadow mode lets traffic through while recording what the module would decide. Send ordinary test traffic and compare the counters with your application logs. Check the revision and artifact digest before enforcing. On an interlay that requires a tier or Lean, provide the independently verified evidence for these exact bytes. A local pass grants neither.
+
+```sh
+eden patch promote web pyjwt
+eden interlay patch-policy get web
+```
+
+Omitting `--shadow` applies a new installation immediately. To remove the example and verify the listener again, use
+
+```sh
+eden patch remove web pyjwt --confirm
+eden interlay patch-policy get web
+```
+
+## Keep the three formats straight
+
+| Input | What consumes it |
+| --- | --- |
+| `projects/<module>/patch.toml` | The local CLI authoring workflow. The source is in `src/lib.rs`. |
+| `projects/<module>/vectors.json` | The offline emulator. A vector is one complete HTTP/1.1 request and its expected `continue` or `refuse` decision. |
+| `cve/<advisory>/http-request-filter/epatch/` | Original SDK candidate metadata and historical evidence. The native profile has separate admission requirements. |
+
+The [vendored SDK](sdk/) is Apache-2.0. The CLI pins [the public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz) by SHA-256 `8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb`. Its [manifest](sdk/release.json) is `9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20`. Earlier SDK archives can also identify as 1.0.0. Preserve each with its original evidence. The catalogue callback code is [MIT](../PATCH-LICENSE).
+
+## Optional private packaging
+
+A directory install needs no distribution metadata. To prepare a private release for a publisher, work in a separate trusted checkout. Copy the project's `epatch.example.toml` to `epatch.toml` and supply the real publisher organization, researcher, affected component and versions. Review the name, version, scope, README, limitations and license. Keep private identifiers out of Git.
+
+```sh
+eden patch test "$project"
+eden patch release "$project"
+```
+
+With complete isolated metadata the test checks packaging in memory and reports `isolated_runtime_verified`. The release writes `dist/runtime.tar` and `dist/source.tar` locally. They remain unsigned. Keep these files together and follow [publisher review](../skills/eden-patch-publish/SKILL.md) before signing or distributing. Never transfer an earlier proof or Registry version to new bytes.
+
+## If a check stops
+
+| Symptom | Next step |
+| --- | --- |
+| Existing or stale `patch.bin` | Save the old artifact outside the project, then run build and test on the current source. |
+| `SDK_RELEASE_MISMATCH` | Verify the CLI version and restore the exact SDK and the relative `sdk` link from Git. Keep prior projects intact. |
+| Bubblewrap or namespace failure | Choose a Linux host that supports isolated local tests. Keep the sandbox enabled. |
+| Unexpected decision | Compare that numbered request with the documented policy. Check the method, route, required fields and body length before changing code or expectations. |
+| Native admission requested | Check which profile you selected. An explicit native package still requires native admission. Use a compatible local project for the isolated workflow. |
+| Evidence required | Check the interlay's policy and provide the required evidence, or choose another authorized test interlay with a suitable policy. |
+| No local folder | Read the [index](INDEX.md). Edit verification, HTTP/3 semantic inputs and withdrawn or unsuitable guards require separate work. |
+
+See [contributing](../CONTRIBUTING.md) to update the source and its independent expectations.
+
+## Maintain the catalogue
+
+The following steps are for contributors. Customers can run a project as checked in.
+
+1. Preserve the original source and evidence. Follow the [revision procedure](../docs/sdk-catalogue.md#repair-a-guard) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).
+2. For a supported module, author `projects/<module>/vectors.json` as a UTF-8 JSON array with 1–64 cases and a total size of at most 1 MiB. Include at least one ordinary request. Include a harmless policy refusal when you can establish its expected outcome independently. Each entry has only `request` and `expected`. Use one complete HTTP/1.1 frame with CRLF line endings and a correct byte length for any body. Keep test values synthetic.
+3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, prepared source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
+4. Generate a preview into a new folder. Inspect the changes before copying the project files and index into your checkout. The preview uses the checked-in SDK and preserves the relative link. Keep `projects/sdk` unchanged.
+5. Run build and test from a clean checkout of the result. Record CLI, source, SDK, vectors, decisions and executable digests. Document any limits and give separate evidence for running the patch on a listener.
+
+```sh
+sha256sum "$project/vectors.json"
+preview=$(mktemp -d)
+python3 -B scripts/local_projects.py --render "$preview/projects"
+# Review and apply the intended files, then run the repository checks.
+python3 -B scripts/check-patches.py --base origin/main
+python3 -B scripts/test-local-projects.py
+```
+
+The offline checker verifies source, metadata, SDK members, the expected file digest and the project index. CI runs these structural checks without executing contributor code. Each linked project must keep the original authorization, licensing and release holds. See the [1.0.0 verification record](CHANGELOG.md) for the limits of this round.

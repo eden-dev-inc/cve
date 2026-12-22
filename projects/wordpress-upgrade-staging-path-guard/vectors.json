@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "refuse",
+    "request": "GET /wp-content/upgrade/staging HTTP/1.1\r\nHost: cve-2026-119977.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /wp-admin/update-core.php HTTP/1.1\r\nHost: cve-2026-119977.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-119977.invalid\r\n\r\n"
+  }
+]

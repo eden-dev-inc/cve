@@ -1,5 +1,9 @@
 # Prepare the patch catalogue offline
 
+Using the CLI 2.38.0 preview to test a module? Open the [local project index](../projects/INDEX.md)
+and use [build and test](../projects/README.md). This page preserves the
+separate historical producer and its SDK archive for existing evidence and HTTP/3 work.
+
 Start at the repository root with Python 3.11 or later. This check needs no
 network, credentials or running service.
 

@@ -11,6 +11,11 @@ Give each patch a unique descriptive title. Use its lowercase hyphenated form as
 
 ## Advisory README starter
 
+When a [local CLI project](../../projects/README.md) is available, link its
+folder in your case study. Record the CLI version, SDK digest, expected
+decisions and limits. Report emulator and installed observations separately.
+If the project cannot use the local profile, identify the missing capability.
+
 Start `cve/<ID>/README.md` with these three paragraphs. Replace the title
 and summary, preserving the blank lines and exact link. Keep the summary
 on one plain-text line of 10 to 2,000 UTF-8 bytes.

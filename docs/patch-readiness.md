@@ -7,7 +7,8 @@ installation, compiler or network connection is needed for the check.
 python3 -B scripts/check-patches.py --advisory CVE-2026-102265
 ```
 
-The source passes, but the release planner has no intake row for this
+The PyJWT entry has a [local project](../projects/pyjwt-deeply-nested-token-header-guard/).
+The historical release planner has no intake row for this
 advisory. Ask the release maintainer to review the advisory, target and
 prepared source digest. Do not copy another entry's evidence.
 
@@ -38,6 +39,24 @@ git fetch --no-tags --depth=1 origin "$source_commit"
 ```
 
 ## Read the result
+
+`local` describes the CLI 2.38.0 project separately from the recorded
+producer. Check `local.path`, `local.cases`, `local.refusal_cases` and
+`local.historical_status`. A zero refusal count means these examples only
+cover preservation. A passing source check never executes the callback.
+
+| Local status | Next step |
+| --- | --- |
+| `local` | Use [the checked-in project](../projects/README.md). Review prior failures, coverage limits and release holds. |
+| `edits` | Check the resulting request and failure behavior with an edit-capable host. |
+| `http3` | Use the HTTP/3 producer and semantic controls. Read the specific guard hold. |
+| `guard_hold` | Resolve the missing runtime behavior documented in the advisory. |
+| `withdrawn` | Obtain an independently reviewed replacement before offering a local project. |
+
+`local_version` identifies the project kit. `local_sdk_archive_sha256`
+identifies its SDK. The existing `sdk_archive_sha256` and `profile` fields
+retain the historical producer identity. Match digests even when SDK
+version strings coincide.
 
 `--advisory` filters the report after the repository checks. Omitting it
 shows totals. Add `--json` to get every selected record, keyed by CVE or

@@ -1,0 +1,14 @@
+[
+  {
+    "request": "GET /library/sections/1/all?url=media/1.mkv HTTP/1.1\r\nHost: cve-2026-96651.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /library HTTP/1.1\r\nHost: cve-2026-96651.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-96651.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
