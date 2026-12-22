@@ -1,7 +1,7 @@
 # Local project index · 1.0.0
 
 Find the advisory, then open the matching folder. See the [setup and limitations](README.md).
-Cases include both decisions. The Refusals column counts expected rejections within that total.
+The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
 Zero refusals means the examples only check continued traffic.
 The ledger records historical release status. Respect each hold.
 

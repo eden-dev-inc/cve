@@ -1,10 +1,12 @@
 # Local project kit
 
-## 1.0.0 · 22 December 2026
+## Unreleased
+
+### 1.0.0 · EDEN-4794
 
 The first version adds checked-in CLI projects for 301 of the 312 catalogue entries, a shared SDK, independently specified expected decisions and an [index of unsupported or withdrawn entries](INDEX.md). This kit has its own version. It leaves the SDK, patch versions and publication ledger unchanged.
 
-### Verification record
+#### Verification record
 
 On Linux AMD64 with Eden CLI 2.38.0 and the pinned Rust nightly, a clean Git export ran `eden patch build` and `eden patch test` for every linked project. Each test rebuilt the same executable and reported `isolated_compatible` with no assigned tier. See the [per-module results](../proof/local-checks-1.0.0.csv) for hashes, counts and expected refusals.
 

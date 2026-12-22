@@ -8,7 +8,7 @@ This is the **CLI 2.38.0 and Sphinx 0.13 preview** for Linux x86-64 GNU. Use the
 
 Start from a trusted Git checkout that preserves symbolic links. Keep the `projects/sdk` directory next to the module folders. You need Bash, GNU coreutils, a system linker and rustup. The emulator also needs Bubblewrap at `/usr/bin/bwrap` and unprivileged user namespaces. Use an isolated Linux development environment that supports them.
 
-Run the toolchain installation once while connected. Skip it if the exact toolchain is already installed.
+Run the toolchain installation once while connected. Skip it if the exact toolchain is already installed. If the build reports `rustup: command not found` even though your shell finds it, check where rustup is installed. The CLI looks in `/usr/bin`, `/bin`, `$CARGO_HOME/bin` and `$HOME/.cargo/bin`. For a custom Rust installation, set `CARGO_HOME` to the absolute path of the directory containing its `bin` folder.
 
 ```sh
 rustup toolchain install nightly-2026-09-17 --profile minimal
