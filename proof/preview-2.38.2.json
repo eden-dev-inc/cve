@@ -1,0 +1,34 @@
+{
+  "cli": {
+    "executable_sha256": "c4c9c4cedba615875f33ce1d8aa21f7b11cf69ff9c91175f82c3b4659c2aa877",
+    "revision": "4c16eb6ffdbdc7dc87c788a804936eba6f2091f1",
+    "version": "2.38.2"
+  },
+  "project_files": {
+    "manifest_sha256": "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb",
+    "regular_files": 2434,
+    "sdk_links": 301
+  },
+  "proof_files_sha256": {
+    "local-checks-2.38.2.csv": "931a04afc518661db9f2fc63c79fd40310b86bb88d81d6cd69d478c19e07a9b8",
+    "local-controls.csv": "789a406866c8e45e1100c06a6f9f68e68ea8db667633d01467871e7e403ad3d8",
+    "sdk-catalogue.csv": "2359f741073a7657c2146e8e3d47d468cbcd843a22b2d503ee9de5fb76685fc1",
+    "sdk-control-results.csv": "1e9bb03f2b4d54dc92d1fda78c8b1cf70f850bb22f550f72d76a8fc7f26488fe",
+    "sphinx-preview-2.38.2.csv": "c66035724bed11c8b1b6975ebf9d10b6309c42438a23726695c662537ed2f09f"
+  },
+  "schema": "eden.catalogue.preview.v1",
+  "scope": "local_and_compile_only",
+  "sdk": {
+    "archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+    "archive_url": "https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz",
+    "manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+    "target": "x86_64-unknown-linux-gnu",
+    "toolchain": "nightly-2026-09-17",
+    "version": "1.0.0"
+  },
+  "test_dates_utc": {
+    "compile_only": "2026-12-22",
+    "local": "2026-12-22",
+    "sdk_controls": "2026-12-22"
+  }
+}

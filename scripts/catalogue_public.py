@@ -37,6 +37,29 @@ CONTROL_FIELDS = ["advisory", "source_sha256", "artifact_sha256", "controls_pass
                   "controls_sha256", "sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
 
 
+PREVIEW_RECORD = "preview-2.38.2.json"
+# Verify this pin against the independent build and observation receipts before changing it.
+PREVIEW_SHA256 = "b49de8c1265bf1aca18087851f3cde3daa50c14eb6147d65503854e452126898"
+PROOF_CSV = ("sdk-catalogue.csv", "local-controls.csv", "sdk-control-results.csv",
+             local_projects.LOCAL_CHECKS.name, local_projects.PREVIEW.name)
+
+
+def verify_preview_record(root, files):
+    """The reviewed preview identifies one build, one test window and its exact observations."""
+    proof = root / "proof"
+    raw = local_projects.read(proof / PREVIEW_RECORD)
+    if sha256(raw).hexdigest() != PREVIEW_SHA256:
+        raise ValueError("unreviewed preview identities or results")
+    receipt = json.loads(raw)
+    if (receipt["schema"] != "eden.catalogue.preview.v1" or receipt["project_files"] != files
+            or receipt["sdk"]["archive_sha256"] != SDK_ARCHIVE
+            or receipt["sdk"]["manifest_sha256"] != SDK_MANIFEST):
+        raise ValueError("preview inputs differ from the catalogue or SDK")
+    hashes = {name: sha256(local_projects.read(proof / name)).hexdigest() for name in PROOF_CSV}
+    if receipt["proof_files_sha256"] != hashes:
+        raise ValueError("preview observations differ from the reviewed record")
+
+
 def control_results(records, root=ROOT, *, projects=None):
     """Bind the additional control groups to their driver, source, version and SDK."""
     driver = root / "proof/sdk-controls.rs"
@@ -57,9 +80,10 @@ def control_results(records, root=ROOT, *, projects=None):
                 or not re.fullmatch("[a-f0-9]{64}", item["artifact_sha256"])
                 or not re.fullmatch("[1-9][0-9]*", item["controls_passed"])):
             raise ValueError(f"{name}: stale SDK control evidence")
-        if (projects is not None and projects[name]["preview_artifact_sha256"]
-                not in (None, item["artifact_sha256"])):
-            raise ValueError(f"{name}: preview and SDK controls used different artifacts")
+        if projects is not None:
+            for field in ("preview_artifact_sha256", "cli_artifact_sha256"):
+                if projects[name][field] not in (None, item["artifact_sha256"]):
+                    raise ValueError(f"{name}: CLI, preview or SDK controls used different artifacts")
         results[name] = item
     if set(names) != results.keys():
         raise ValueError("SDK control groups and results differ")
@@ -127,19 +151,31 @@ def verify_adapter(folder, row, evidence_files):
 
 
 def check_project_paths(root):
-    """Include untracked inputs while respecting the project's ignored build directories."""
+    """Bind the regular project files in path-component order and verify each SDK link."""
     output = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "projects"],
         cwd=root,
     )
     allowed = {"Cargo.toml", "LICENSE", "README.md", "epatch.example.toml", "patch.toml",
                "rust-toolchain.toml", "sdk", "src/lib.rs", "vectors.json"}
-    for name in filter(None, output.decode().split("\0")):
-        path = Path(name)
-        if len(path.parts) < 3 or path.parts[1] == "sdk" or not (root / path).exists():
+    manifest = sha256()
+    files = links = 0
+    for path in sorted(Path(name) for name in output.decode().split("\0") if name):
+        full = root / path
+        if len(path.parts) < 3 or not (full.exists() or full.is_symlink()):
             continue
-        if "/".join(path.parts[2:]) not in allowed:
+        member = "/".join(path.parts[2:])
+        if path.parts[1] != "sdk" and member not in allowed:
             raise ValueError(f"unexpected project file or signature sidecar {path}")
+        if member == "sdk":
+            if not full.is_symlink() or full.readlink() != Path("../sdk"):
+                raise ValueError(f"unexpected project SDK link {path}")
+            links += 1
+            continue
+        digest = sha256(local_projects.read(full)).hexdigest()
+        manifest.update(f"{digest}  {path.as_posix()}\n".encode())
+        files += 1
+    return {"regular_files": files, "sdk_links": links, "manifest_sha256": manifest.hexdigest()}
 
 
 def check_preview_authoring(root):
@@ -172,7 +208,8 @@ def check_page(path, text, root):
 
 def verify_public_tree(records, evidence_files, projects, root=ROOT):
     """Check all maintained paths. The vendored SDK has a separate exact member check."""
-    check_project_paths(root)
+    files = check_project_paths(root)
+    verify_preview_record(root, files)
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")
@@ -185,9 +222,7 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
         check_article(path, read(path), entry[0] if entry else None)
     for name, (row, _) in records.items():
         verify_adapter(root / "cve" / name, row, evidence_files)
-    proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", "sdk-control-results.csv",
-                   "local-controls.csv", "sdk-catalogue.csv", local_projects.LOCAL_CHECKS.name,
-                   local_projects.PREVIEW.name}
+    proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, *PROOF_CSV}
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)

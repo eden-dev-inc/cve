@@ -19,6 +19,59 @@ and the patch version before comparing results. A local pass verifies only
 the listed controls. A compile-only row has no listener counters. An
 observation for different inputs must be removed and measured again.
 
+## Verify the preview inputs
+
+The [preview record](preview-2.38.2.json) identifies the CLI executable,
+its build revision, test dates and the
+[public SDK archive](../docs/sdk-catalogue.md#verify-the-sdk). Its five
+table digests bind the source index, case references and measured results.
+The [preview guide](../projects/PREVIEW.md) separates local CLI checks
+from the additional observations required for a listener result.
+
+Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
+the record with its reviewed digest and the exact checked-out bytes. An
+independent check of `project_files` follows. It covers regular files under
+each project directory and the shared SDK. It excludes files directly in
+`projects/` and local build outputs. Each project SDK link must point to
+`../sdk` and is counted separately.
+
+Sort repository-relative POSIX paths by path component, preserving case.
+For each file hash the exact bytes with SHA-256. Append lowercase hexadecimal,
+two ASCII spaces, the UTF-8 path and a single LF to the manifest. Hash the
+concatenated manifest bytes with SHA-256.
+
+```sh
+python3 -B - <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import json, subprocess
+tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "projects"])
+paths = sorted(Path(name) for name in tracked.decode().split("\0") if name)
+manifest = sha256()
+files = links = 0
+for path in paths:
+    if len(path.parts) < 3:
+        continue
+    if path.is_symlink():
+        assert path.name == "sdk" and path.readlink() == Path("../sdk")
+        links += 1
+        continue
+    digest = sha256(path.read_bytes()).hexdigest()
+    manifest.update(f"{digest}  {path.as_posix()}\n".encode())
+    files += 1
+actual = dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
+receipt = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
+assert actual == receipt["project_files"]
+print(actual)
+PY
+```
+
+Update this record only after checking the affected inputs and measurements
+against fresh independent results. Review the new digest in
+[the public checker](../scripts/catalogue_public.py) with the record. A
+matching digest identifies the measured bytes and grants no deployment
+or publication approval.
+
 ## Lean and release review
 
 No current SDK source has a reviewed Lean binding. Unsigned source plans

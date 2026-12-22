@@ -137,6 +137,7 @@ def check(args):
             "local_sdk_archive_sha256": local_projects.ARCHIVE,
             "local_sdk_manifest_sha256": local_projects.MANIFEST,
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
+            "cli_counts": dict(Counter(row["local"]["cli"] for row in rows.values())),
             "preview_counts": dict(Counter(row["local"]["preview"] for row in rows.values())),
             "scope": "unsigned_sources",
             "counts": dict(Counter(entry["intake"] for entry in rows.values())),
@@ -195,6 +196,7 @@ def main():
                 print(f'eden patch test {local["path"]}')
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
+            print(f'CLI 2.38.2 result · {local["cli"]}')
             print(f'Sphinx 0.13 preview record · {local["preview"].replace("_", " ")}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
             if row["notice"]:
@@ -208,6 +210,8 @@ def main():
             counts = report["local_counts"]
             print(f'Local projects {report["local_version"]} · ' +
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
+            print("CLI 2.38.2 results · " + "  ".join(
+                f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
             print("Sphinx 0.13 preview records · " + "  ".join(
                 f'{count} {state.replace("_", " ")}' for state, count in sorted(report["preview_counts"].items())))
             print("Use --advisory ID for the next step or --json for all records.")

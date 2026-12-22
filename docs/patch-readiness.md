@@ -26,9 +26,15 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases` | Expected control counts. Zero refusals means ordinary requests only. |
+| `local.cli`, `local.cli_artifact_sha256` | Measured CLI result and executable digest, independent of listener status |
 | `local.preview` | A matching listener observation, compile-only check or no matching measurement |
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
+
+The [measurement record](../proof/preview-2.38.2.json) binds the tables to the
+[exact project files](../proof/README.md#verify-the-preview-inputs). A listener
+row requires a local pass with the same executable, cases, version and SDK.
+A CLI pass can stand alone before a listener comparison.
 
 A nonzero exit reports the failing stage and next action. Restore matching
 inputs before relying on the report.

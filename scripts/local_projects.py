@@ -202,22 +202,37 @@ The private release example is inactive. Review all publisher and coverage field
     }
 
 
+def local_results(path, records):
+    """Bind each CLI result to its source, SDK and ordered cases before checking listeners."""
+    reader = csv.DictReader(io.StringIO(read(path).decode()))
+    require(reader.fieldnames == CHECK_FIELDS, f"Check the columns in {path.name}")
+    results = {}
+    for check in reader:
+        name = check["advisory"]
+        require(name and name not in results and name in records, f"Check advisory IDs in {path.name}")
+        row, source = records[name]
+        require(None not in check and all(check.values()) and eligibility(row)[0] == "local"
+                and check["sdk_archive_sha256"] == ARCHIVE and check["sdk_manifest_sha256"] == MANIFEST
+                and check["patch_version"] == row["candidate_version"]
+                and check["source_sha256"] == row["source_sha256"] == digest(source)
+                and re.fullmatch("[0-9a-f]{64}", check["artifact_sha256"]) and check["artifact_sha256"] != "0" * 64
+                and re.fullmatch("[1-9][0-9]*", check["artifact_bytes"]),
+                f"{name}: invalid CLI result, source, version or SDK")
+        vectors = read(PROJECTS / project_name(row) / "vectors.json")
+        count, refused = cases(vectors, name)
+        decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
+        require(check["vectors_sha256"] == digest(vectors) and check["cases_passed"] == str(count)
+                and check["expected_refusals"] == str(refused)
+                and check["decisions_sha256"] == digest(decisions),
+                f"{name}: CLI cases or decision digest differ from expected cases")
+        results[name] = check
+    return results
+
+
 def preview_results(path, checks):
-    """Check observations against the immutable SDK identity and matching local results."""
+    """Listeners require a matching CLI result. A local test may precede listener verification."""
     reader = csv.DictReader(io.StringIO(read(path).decode()))
     require(reader.fieldnames == PREVIEW_FIELDS, f"Check the columns in {path.name}")
-    originals = {}
-    check_rows = csv.DictReader(io.StringIO(read(checks).decode()))
-    require(check_rows.fieldnames == CHECK_FIELDS, f"Check the columns in {checks.name}")
-    for check in check_rows:
-        key = check["advisory"]
-        require(key and key not in originals, f"Check advisory IDs in {checks.name}")
-        require(None not in check and all(check.values()) and check["sdk_archive_sha256"] == ARCHIVE
-                and check["sdk_manifest_sha256"] == MANIFEST
-                and re.fullmatch("[0-9a-f]{64}", check["decisions_sha256"])
-                and re.fullmatch("[1-9][0-9]*", check["artifact_bytes"]),
-                f"{key}: invalid local result or wrong SDK")
-        originals[key] = check
     results = {}
     for item in reader:
         name = item["advisory"]
@@ -241,19 +256,13 @@ def preview_results(path, checks):
             require(0 < total <= 64 and allowed > 0 and total == shadow == allowed + refused
                     and observed == refused and hits == errors == 0,
                     f"{name}: inconsistent preview counts")
-            prior = originals.pop(name, None)
+            prior = checks.get(name)
             require(prior and all(item[key] == prior[key] for key in
                                   ("source_sha256", "vectors_sha256", "artifact_sha256", *PIN_FIELDS))
                     and item["baseline_forwarded"] == prior["cases_passed"]
                     and item["enforced_refused"] == prior["expected_refusals"],
-                    f"{name}: listener inputs or decisions differ from {checks.name}")
-            project = ROOT / "projects" / project_name({"module": item["module"], "advisory": name})
-            vectors = read(project / "vectors.json")
-            decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
-            require(digest(vectors) == item["vectors_sha256"] and digest(decisions) == prior["decisions_sha256"],
-                    f"{name}: decision digest differs from expected cases")
+                    f"{name}: listener inputs or decisions lack a matching CLI result")
         results[name] = item
-    require(not originals, f"Missing listener records for {sorted(originals)}")
     return results
 
 
@@ -283,11 +292,12 @@ def index(records, reports):
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
         "Zero refusals means the examples only check continued traffic.",
+        "The [CLI check](../proof/local-checks-2.38.2.csv) shows whether the local build passed those cases.",
         "The [Sphinx 0.13 preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
         "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
         "",
-        "| Advisory | Local project or reason | Cases | Refusals | Sphinx 0.13 preview | Ledger |",
-        "| --- | --- | ---: | ---: | --- | --- |",
+        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Sphinx 0.13 preview | Ledger |",
+        "| --- | --- | ---: | ---: | --- | --- | --- |",
     ]
     for name, (row, _) in records.items():
         result = reports[name]
@@ -299,7 +309,7 @@ def index(records, reports):
         status = row["migration"] or "No ledger entry"
         if name in GUARD_HOLDS:
             note = "**Do not deploy.** " + note
-        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | {label} | {status} |')
+        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | {result["cli"]} | {label} | {status} |')
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -328,7 +338,8 @@ def verify_project(project, row, source, control, output=None):
 def verify(records, output=None):
     verify_sdk(PROJECTS / "sdk")
     bindings = controls(CONTROLS)
-    observations = preview_results(PREVIEW, LOCAL_CHECKS)
+    checks = local_results(LOCAL_CHECKS, records)
+    observations = preview_results(PREVIEW, checks)
     require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
     reports = {}
     seen = set()
@@ -351,6 +362,8 @@ def verify(records, output=None):
             require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
             require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
                     f"{name}: stale SDK source {current}")
+        report["cli"] = "unavailable" if state != "local" else ("passed" if name in checks else "unmeasured")
+        report["cli_artifact_sha256"] = checks.get(name, {}).get("artifact_sha256")
         report["preview"] = preview_match(row, report, vectors, observations.get(name))
         require(name not in observations or report["preview"] != "unmeasured",
                 f"{name}: remove stale observations before accepting changed inputs")

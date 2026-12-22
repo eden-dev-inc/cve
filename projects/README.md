@@ -4,6 +4,10 @@ Use the [project index](INDEX.md) to find a CVE or GHSA. Each linked folder cont
 
 Use the **Eden CLI 2.38.2 preview** on Linux x86-64 GNU. Listener checks require the matching Sphinx 0.13 preview with Service 1.176.1. Check `eden --version` and `eden patch install --help`. These are preview instructions, with no change to the published installer or Registry releases.
 
+See the [recorded CLI results](../proof/local-checks-2.38.2.csv) and
+[exact test inputs](../proof/preview-2.38.2.json). A CLI pass checks only the
+specified local cases. [Listener observations](PREVIEW.md) are measured separately.
+
 ## Try the PyJWT example
 
 Start from a trusted Git checkout that preserves symbolic links. Keep the `projects/sdk` directory next to the module folders. You need Bash, GNU coreutils, a system linker and rustup. The emulator also needs Bubblewrap at `/usr/bin/bwrap` and unprivileged user namespaces. Use an isolated Linux development environment that supports them.

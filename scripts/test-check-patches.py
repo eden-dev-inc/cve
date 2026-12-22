@@ -76,15 +76,74 @@ class ReadinessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "restore"):
             check(article, current.replace(row["source"], "other.rs"), row)
 
+    def test_project_manifest_orders_components_and_counts_links_separately(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            subprocess.run(["git", "init", "--quiet", str(root)], check=True)
+            files = ["projects/demo/patch.toml", "projects/sdk/sdk/message/validation.rs",
+                     "projects/sdk/sdk/message.rs"]
+            for name in files:
+                target = root / name
+                target.parent.mkdir(exist_ok=True, parents=True)
+                target.write_text(name)
+            (root / "projects/INDEX.md").write_text("outside the input set")
+            link = root / "projects/demo/sdk"
+            link.symlink_to("../sdk")
+            manifest = "".join(f"{sha256(name.encode()).hexdigest()}  {name}\n" for name in files)
+            self.assertEqual(catalogue_public.check_project_paths(root), {
+                "regular_files": 3, "sdk_links": 1,
+                "manifest_sha256": sha256(manifest.encode()).hexdigest(),
+            })
+            bad = root / "projects/demo/archive.sig"
+            bad.write_bytes(b"unexpected")
+            with self.assertRaisesRegex(ValueError, "sidecar"):
+                catalogue_public.check_project_paths(root)
+            bad.unlink()
+            link.unlink()
+            link.symlink_to("elsewhere")
+            with self.assertRaisesRegex(ValueError, "SDK link"):
+                catalogue_public.check_project_paths(root)
+
+    def test_preview_record_binds_the_tools_projects_and_measurements(self):
+        manifest = catalogue_public.check_project_paths(ROOT)
+        self.assertEqual((manifest["regular_files"], manifest["sdk_links"]), (2434, 301))
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            proof = root / "proof"
+            proof.mkdir()
+            for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD):
+                (proof / name).write_bytes((ROOT / "proof" / name).read_bytes())
+            check = catalogue_public.verify_preview_record
+            check(root, manifest)
+            for field, changed in (("manifest_sha256", "0" * 64), ("sdk_links", 300)):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "preview inputs"):
+                    check(root, manifest | {field: changed})
+            receipt = proof / catalogue_public.PREVIEW_RECORD
+            current = receipt.read_bytes()
+            record = json.loads(current)
+            for field in ("cli", "service", "sphinx", "sdk", "test_dates_utc"):
+                receipt.write_text(json.dumps(record | {field: {}}, indent=2, sort_keys=True) + "\n")
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unreviewed preview"):
+                    check(root, manifest)
+            receipt.write_bytes(current)
+            for name in catalogue_public.PROOF_CSV:
+                table = proof / name
+                original = table.read_bytes()
+                table.write_bytes(original + b"\n")
+                with self.subTest(table=name), self.assertRaisesRegex(ValueError, "preview observations"):
+                    check(root, manifest)
+                table.write_bytes(original)
+
     def test_control_and_preview_artifacts_must_agree(self):
         records = SDK["catalogue"]()
         rows = catalogue_public.control_results(records)
-        projects = {name: {"preview_artifact_sha256": row["artifact_sha256"]}
+        projects = {name: {"preview_artifact_sha256": row["artifact_sha256"], "cli_artifact_sha256": None}
                     for name, row in rows.items()}
         self.assertEqual(catalogue_public.control_results(records, projects=projects), rows)
-        projects["CVE-2025-29927"]["preview_artifact_sha256"] = "a" * 64
-        with self.assertRaisesRegex(ValueError, "different artifacts"):
-            catalogue_public.control_results(records, projects=projects)
+        for field in ("preview_artifact_sha256", "cli_artifact_sha256"):
+            incorrect = projects | {"CVE-2025-29927": projects["CVE-2025-29927"] | {field: "a" * 64}}
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "different artifacts"):
+                catalogue_public.control_results(records, projects=incorrect)
 
     def test_catalogue_pages_reject_unbound_digests_and_retired_receipts(self):
         for page in (ROOT / "cve/CVE-2026-102265/README.md",
@@ -150,6 +209,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
+        self.assertEqual(result["cli_counts"], {"passed": 301, "unavailable": 11})
         self.assertEqual(sum(result["preview_counts"].values()), len(rows))
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])

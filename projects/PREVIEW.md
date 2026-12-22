@@ -1,7 +1,16 @@
 # Sphinx 0.13 preview with the protocol SDK
 
-Use the [matched CLI and SDK](README.md) for the [current sources](INDEX.md).
-The current index leaves an entry unmeasured until it has a matching observation.
+On 22 December 2026 all 301 [CLI projects](INDEX.md) passed their 739
+[local cases](../proof/local-checks-2.38.2.csv) with the Eden CLI 2.38.2
+preview. Of those cases, 695 continued and 44 were refused as expected.
+Only 39 projects included refusals. The other 262 checked continuations alone.
+
+The [observations](../proof/sphinx-preview-2.38.2.csv) cover 11 standalone
+compile checks. The 301 listener comparisons remain unmeasured. Local
+results alone grant no verification tier or production approval.
+
+[Project setup](README.md) · [Preview inputs](../proof/preview-2.38.2.json) ·
+[Verify this checkout](../proof/README.md#verify-the-preview-inputs)
 
 ## Which check ran
 
@@ -11,9 +20,7 @@ The current index leaves an entry unmeasured until it has a matching observation
 | compile only | The unsigned ELF has its single expected export and zero imports. The listener comparison did not install it. |
 | unmeasured | No matching record for the current project and cases. Check the changed inputs before reuse. |
 
-[Project setup](README.md) · [Source and coverage index](INDEX.md)
-
-## Repeat the listener comparison
+## Run a listener comparison
 
 Use a dedicated test interlay named `web`, an empty patch list and an isolated origin that returns HTTP 200 and counts requests. Keep real users and credentials out of the test. If your policy requires evidence, meet those requirements first.
 

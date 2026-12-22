@@ -13,7 +13,7 @@ All 305 HTTP/1 callbacks and seven HTTP/3 adapters use protocol imports.
 All 11 standalone modules compiled with the expected ABI export and zero
 imports. Nine modules passed 139 [isolated SDK controls](../proof/sdk-control-results.csv).
 
-The 301 projects include 739 [local controls](../proof/local-controls.csv).
+All 301 projects passed their 739 [CLI checks](../proof/local-checks-2.38.2.csv).
 Of these, 695 expect continuation and 44 expect refusal. Only 39 modules have
 both kinds. [Check the observation scope](PREVIEW.md) before relying on any
 result. No build or control grants a verification tier or publication approval.

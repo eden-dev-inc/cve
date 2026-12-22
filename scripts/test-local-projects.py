@@ -30,8 +30,14 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports[PYJWT]["path"], "projects/pyjwt-deeply-nested-token-header-guard")
         self.assertEqual(reports[PYJWT]["cases"], 20)
         self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
-        observations = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)
+        checks = local.local_results(local.LOCAL_CHECKS, self.records)
+        self.assertEqual(len(checks), 301)
+        self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 739)
+        self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 44)
+        observations = local.preview_results(local.PREVIEW, checks)
         for name, item in reports.items():
+            self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
+            self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
             self.assertEqual(item["preview"], observations.get(name, {}).get("observation", "unmeasured"))
         self.assertEqual(reports["CVE-2026-116606"]["status"], "withdrawn")
         self.assertIsNone(reports["CVE-2026-116606"]["path"])
@@ -87,7 +93,8 @@ class LocalProjects(unittest.TestCase):
 
     def test_preview_refuses_inconsistent_or_unmatched_records(self):
         row, check = self.observation_fixtures()
-        other = local.preview_results(local.PREVIEW, local.LOCAL_CHECKS)["CVE-2026-0342"]
+        published = local.local_results(local.LOCAL_CHECKS, self.records)
+        other = local.preview_results(local.PREVIEW, published)["CVE-2026-0342"]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory).resolve() / "preview.csv"
             checks = path.with_name("checks.csv")
@@ -99,8 +106,14 @@ class LocalProjects(unittest.TestCase):
                     writer.writerows(items)
 
             write(checks, local.CHECK_FIELDS, [check])
+            measured = local.local_results(checks, self.records)
+            write(path, local.PREVIEW_FIELDS, [other])
+            self.assertEqual(local.preview_results(path, measured), {other["advisory"]: other})
+            self.assertEqual(measured, {PYJWT: check})
             write(path, local.PREVIEW_FIELDS, [row])
-            self.assertEqual(local.preview_results(path, checks), {PYJWT: row})
+            with self.assertRaisesRegex(ValueError, "matching CLI result"):
+                local.preview_results(path, {})
+            self.assertEqual(local.preview_results(path, measured), {PYJWT: row})
             for bad, reason in (
                 ([row, row], "complete preview record"),
                 ([row | {"artifact_sha256": "b" * 64}], "listener inputs"),
@@ -112,16 +125,24 @@ class LocalProjects(unittest.TestCase):
                 ([row | {"refused_origin_hits": "1"}], "inconsistent"),
                 ([row | {"observation": "installed"}], "invalid listener"),
                 ([other | {"baseline_forwarded": "0"}], "compile-only"),
-                ([other], "Missing listener"),
             ):
                 with self.subTest(reason=reason):
                     write(path, local.PREVIEW_FIELDS, bad)
                     with self.assertRaisesRegex(ValueError, reason):
-                        local.preview_results(path, checks)
-            write(path, local.PREVIEW_FIELDS, [row])
-            write(checks, local.CHECK_FIELDS, [check | {"decisions_sha256": "b" * 64}])
-            with self.assertRaisesRegex(ValueError, "decision digest"):
-                local.preview_results(path, checks)
+                        local.preview_results(path, measured)
+            write(path, local.PREVIEW_FIELDS, [])
+            for field, value in [("advisory", "CVE-2026-0342"), ("source_sha256", "b" * 64),
+                                 ("vectors_sha256", "b" * 64), ("decisions_sha256", "b" * 64),
+                                 ("cases_passed", "19"), ("expected_refusals", "0"),
+                                 ("artifact_sha256", "missing"), ("artifact_bytes", "0"),
+                                 ("sdk_archive_sha256", "0" * 64), ("sdk_manifest_sha256", "0" * 64),
+                                 ("patch_version", "0.1.1")]:
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    write(checks, local.CHECK_FIELDS, [check | {field: value}])
+                    local.local_results(checks, self.records)
+            write(checks, local.CHECK_FIELDS, [check, check])
+            with self.assertRaisesRegex(ValueError, "advisory IDs"):
+                local.local_results(checks, self.records)
 
     def test_no_stale_projects_or_implicit_profile_downgrade(self):
         for change in ({"profile": "future"}, {"abi_version": 3},
