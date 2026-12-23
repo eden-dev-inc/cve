@@ -170,14 +170,18 @@ with the signed receipt for that executable.
 2. Run `eden --context sphinx interlay patch-policy get web` and check that the listener is running with no patches. As a baseline, send each recorded request to this test listener and confirm a single origin hit. Use the exact UTF-8 bytes of the decoded JSON string, including CRLF and body bytes. Keep the destination fixed to the test listener.
 3. Run `eden --context sphinx patch install web "$project" --name trial --shadow`. Check that the reported digest matches the build and that the mode is `shadow`. Send each case once. After each request, read `eden --context sphinx interlay patch-policy get web` until one decision appears. Compare that decision, the HTTP status and the origin count with the table below.
 4. Run `eden --context sphinx patch promote web trial`. Confirm a newer interlay revision, the same executable digest and mode `enforce`. Repeat the cases and compare the change in the counters for each request.
-5. Run `eden --context sphinx patch remove web trial --confirm`. Check that the patch list is empty before trying the next module. Recheck the baseline to confirm removal.
+5. Run `eden --context sphinx patch remove web trial --confirm`. Confirm the patch list is empty with `eden --context sphinx interlay patch-policy get web`. Repeat the baseline. Each request should return HTTP 200 and reach the origin once.
+6. Install directly with `eden --context sphinx patch install web "$project" --name trial`. Confirm a newer revision, the same executable digest and mode `enforce`. Send each case once. Check the decision counters, HTTP status and origin hits against the enforced columns below. The results should match promotion in step 4.
+7. Run `eden --context sphinx patch remove web trial --confirm` again. Confirm an empty patch list and repeat the baseline one last time before testing another project.
 
 | Expected decision | Shadow status | Shadow origin hits | Enforced status | Enforced origin hits |
 | --- | ---: | ---: | ---: | ---: |
 | continue | 200 | 1 | 200 | 1 |
 | refuse | 200 | 1 | 403 | 0 |
 
-For each request exactly one of `continued` and `refused` must increase by one, with no increase in `errors`. A timeout, a missing or extra decision or an unexpected origin count leaves the case unconfirmed. Shadow evaluation is asynchronous. Wait for each decision before continuing. A paced run cannot establish throughput or completeness under load.
+With the module installed (steps 3, 4 and 6), each request must increase exactly one of `continued` and `refused` by one, with no increase in `errors`. Shadow evaluation is asynchronous. Wait for each decision before continuing. With the patch list empty (steps 2, 5 and 7), check only the response and origin count.
+
+A timeout, a missing or extra decision while installed, or an unexpected origin count leaves the case unconfirmed. A paced run cannot establish throughput or completeness under load.
 
 ## Test a signed PyJWT file
 
