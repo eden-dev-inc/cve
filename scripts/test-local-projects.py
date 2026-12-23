@@ -32,13 +32,24 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
         checks = local.local_results(local.LOCAL_CHECKS, self.records)
         self.assertEqual(len(checks), 301)
-        self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 739)
-        self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 44)
-        observations = local.preview_results(local.PREVIEW, checks)
+        self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 840)
+        self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 96)
+        self.assertEqual(sum(int(item["expected_refusals"]) > 0 for item in checks.values()), 77)
+        prior = local.check_rows(local.PREVIEW_CHECKS)
+        observations = local.preview_results(local.PREVIEW, prior)
+        changed = {name for name in checks if checks[name] != prior[name]}
+        self.assertEqual(len(changed), 38)
+        self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 8)
         for name, item in reports.items():
             self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
             self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
-            self.assertEqual(item["preview"], observations.get(name, {}).get("observation", "unmeasured"))
+            if name in changed:
+                self.assertEqual(item["preview"], "unmeasured")
+                self.assertIsNone(item["preview_artifact_sha256"])
+                self.assertEqual(prior[name]["expected_refusals"], "0")
+                self.assertGreater(item["refusal_cases"], 0)
+            else:
+                self.assertEqual(item["preview"], observations[name]["observation"])
         self.assertEqual(reports["CVE-2026-116606"]["status"], "withdrawn")
         self.assertIsNone(reports["CVE-2026-116606"]["path"])
         self.assertEqual(SDK["SDK_ARCHIVE"], local.ARCHIVE)
@@ -61,8 +72,10 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
 
     def test_measured_listener_coverage_excludes_standalone_sources(self):
-        checks = local.local_results(local.LOCAL_CHECKS, self.records)
+        checks = local.check_rows(local.PREVIEW_CHECKS)
         results = local.preview_results(local.PREVIEW, checks)
+        with self.assertRaisesRegex(ValueError, "matching CLI result"):
+            local.preview_results(local.PREVIEW, local.local_results(local.LOCAL_CHECKS, self.records))
         listeners = {name for name, item in results.items() if item["observation"] == "listener"}
         standalone = {name for name, (row, _) in self.records.items() if local.eligibility(row)[0] != "local"}
         self.assertEqual(listeners, checks.keys())
@@ -119,7 +132,7 @@ class LocalProjects(unittest.TestCase):
 
     def test_preview_refuses_inconsistent_or_unmatched_records(self):
         row, check = self.observation_fixtures()
-        published = local.local_results(local.LOCAL_CHECKS, self.records)
+        published = local.check_rows(local.PREVIEW_CHECKS)
         other = local.preview_results(local.PREVIEW, published)["CVE-2026-0342"]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory).resolve() / "preview.csv"

@@ -24,13 +24,14 @@ from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
-# The reviewed runs share the same byte-for-byte local results. A new
-# receipt must never retarget a reader merely by appearing in this directory.
+# Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
-RELEASE_RECORD = ROOT / "proof/cli-2.41.1.json"
+ORIGINAL_RELEASE = ROOT / "proof/cli-2.41.1.json"
+RELEASE_RECORD = ROOT / "proof/cli-controls-2.41.1.json"
 PREVIEW = ROOT / "proof/sphinx-preview-2.38.2.csv"
-LOCAL_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
+PREVIEW_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
+LOCAL_CHECKS = ROOT / "proof/local-checks-2.41.1.csv"
 
 PIN_FIELDS = ["sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
 CHECK_FIELDS = [
@@ -211,16 +212,26 @@ The private release example is inactive. Review all publisher and coverage field
     }
 
 
-def local_results(path, records):
-    """Bind each CLI result to its source, SDK and ordered cases before checking listeners."""
+def check_rows(path):
+    """Read a single measured run without replacing any advisory's results."""
     reader = csv.DictReader(io.StringIO(read(path).decode()))
     require(reader.fieldnames == CHECK_FIELDS, f"Check the columns in {path.name}")
     results = {}
     for check in reader:
         name = check["advisory"]
-        require(name and name not in results and name in records, f"Check advisory IDs in {path.name}")
+        require(name and name not in results, f"Check advisory IDs in {path.name}")
+        require(None not in check and all(check.values()), f"{name}: incomplete CLI result")
+        results[name] = check
+    return results
+
+
+def local_results(path, records):
+    """Bind each current CLI result to its source, SDK and ordered cases."""
+    results = check_rows(path)
+    for name, check in results.items():
+        require(name in records, f"Check advisory IDs in {path.name}")
         row, source = records[name]
-        require(None not in check and all(check.values()) and eligibility(row)[0] == "local"
+        require(eligibility(row)[0] == "local"
                 and check["sdk_archive_sha256"] == ARCHIVE and check["sdk_manifest_sha256"] == MANIFEST
                 and check["patch_version"] == row["candidate_version"]
                 and check["source_sha256"] == row["source_sha256"] == digest(source)
@@ -234,7 +245,6 @@ def local_results(path, records):
                 and check["expected_refusals"] == str(refused)
                 and check["decisions_sha256"] == digest(decisions),
                 f"{name}: CLI cases or decision digest differ from expected cases")
-        results[name] = check
     return results
 
 
@@ -302,7 +312,7 @@ def index(records, reports):
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
         "Zero refusals means the examples only check continued traffic.",
         f"The [offline check](../proof/{RELEASE_RECORD.name}) used the released CLI. The [listener run](../proof/{PREVIEW_RECORD.name}) used a private preview.",
-        f"Their [CLI checks](../proof/{LOCAL_CHECKS.name}) matched for every measured case and executable.",
+        f"[Current CLI results](../proof/{LOCAL_CHECKS.name}) cover the cases in this checkout. Changed modules or cases need a new listener run.",
         "The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
         "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
         "",
@@ -349,7 +359,10 @@ def verify(records, output=None):
     verify_sdk(PROJECTS / "sdk")
     bindings = controls(CONTROLS)
     checks = local_results(LOCAL_CHECKS, records)
-    observations = preview_results(PREVIEW, checks)
+    prior = check_rows(PREVIEW_CHECKS)
+    observations = preview_results(PREVIEW, prior)
+    require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
+            "The listener run must have its original CLI results")
     require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
     reports = {}
     seen = set()
@@ -375,8 +388,19 @@ def verify(records, output=None):
         report["cli"] = "unavailable" if state != "local" else ("passed" if name in checks else "unmeasured")
         report["cli_artifact_sha256"] = checks.get(name, {}).get("artifact_sha256")
         report["preview"] = preview_match(row, report, vectors, observations.get(name))
-        require(name not in observations or report["preview"] != "unmeasured",
-                f"{name}: remove stale observations before accepting changed inputs")
+        if name in observations and report["preview"] == "unmeasured":
+            # Only a newly tested source or case change can supersede a listener run.
+            require(name in checks and name in prior
+                    and observations[name]["module"] == slug
+                    and observations[name]["source_profile"] == row["profile"]
+                    and all(checks[name][key] == prior[name][key] for key in PIN_FIELDS)
+                    and any(checks[name][key] != prior[name][key] for key in ("source_sha256", "vectors_sha256")),
+                    f"{name}: unexpected change to the measured profile or inputs")
+        if name in prior:
+            require(name in checks, f"{name}: missing current CLI result")
+            if checks[name]["source_sha256"] == prior[name]["source_sha256"]:
+                require(all(checks[name][k] == prior[name][k] for k in ("artifact_sha256", "artifact_bytes")),
+                        f"{name}: unchanged source produced a different executable")
         report["preview_artifact_sha256"] = (None if report["preview"] == "unmeasured"
                                              else observations[name]["artifact_sha256"])
         reports[name] = report

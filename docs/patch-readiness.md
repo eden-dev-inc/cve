@@ -32,11 +32,13 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [released CLI record](../proof/cli-2.41.1.json) and
+The [released CLI record](../proof/cli-controls-2.41.1.json) and
 [listener record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
 row requires a local pass with the same executable, cases, version and SDK.
-A CLI pass can stand alone before a listener comparison.
+When the source or cases change, the report shows `unmeasured` for the
+listener until someone runs the new inputs on Sphinx. The earlier results
+stay available for their original revisions.
 [Verify the original CLI archive](../proof/README.md#verify-the-released-cli)
 when reproducing the offline run.
 
@@ -46,8 +48,8 @@ inputs before relying on the report.
 ## Local scope
 
 The [project index](../projects/INDEX.md) lists 301 local projects and
-11 standalone sources. Of the local projects, 39 include refusal controls
-and 262 check ordinary traffic only. Edit capability 15 exceeds the isolated
+11 standalone sources. Of the local projects, 77 include refusal controls
+and 224 check ordinary traffic only. Edit capability 15 exceeds the isolated
 profile. The seven HTTP/3 modules require their own semantic producer and
 have deployment holds. The Marimo guard has an authentication hold.
 The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.

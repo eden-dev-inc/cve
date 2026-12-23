@@ -39,21 +39,30 @@ CONTROL_FIELDS = ["advisory", "source_sha256", "artifact_sha256", "controls_pass
 
 PREVIEW_RECORD = local_projects.PREVIEW_RECORD.name
 CLI_RECORD = local_projects.CLI_RECORD.name
+ORIGINAL_RELEASE = local_projects.ORIGINAL_RELEASE.name
 RELEASE_RECORD = local_projects.RELEASE_RECORD.name
-# README bytes differ across the two previews and the released CLI check.
 # Each manifest stays pinned to its own revision. See proof/README.md.
 LISTENER_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
 CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
-CURRENT_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"
+ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"
+CURRENT_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
 CLI_SHA256 = "8ead69a45315ef2904aeb322cd534c7957e221f2362c45380356aecf0cfd0b64"
-RELEASE_SHA256 = "045ea13a6cffb79269b83072a862218af41da6d64988d6db17ef4fe33d9db40c"
+ORIGINAL_SHA256 = "045ea13a6cffb79269b83072a862218af41da6d64988d6db17ef4fe33d9db40c"
+RELEASE_SHA256 = "9b323f66838e6bcfa06f76db51b1ccb6658bfe843d6624ece87f5206daff0506"
 CLI_CSV = ("sdk-catalogue.csv", "local-controls.csv", local_projects.LOCAL_CHECKS.name)
-PROOF_CSV = (*CLI_CSV, "sdk-control-results.csv", local_projects.PREVIEW.name)
+PREVIEW_CSV = (local_projects.PREVIEW_CHECKS.name, "sdk-control-results.csv", local_projects.PREVIEW.name)
+PROOF_CSV = (*CLI_CSV, *PREVIEW_CSV)
+# The originals are recoverable at the recorded revisions. A shallow checkout
+# has the current indexes only. Never compare their bytes to an earlier run.
+ORIGINAL_INDEXES = {
+    "sdk-catalogue.csv": "2359f741073a7657c2146e8e3d47d468cbcd843a22b2d503ee9de5fb76685fc1",
+    "local-controls.csv": "789a406866c8e45e1100c06a6f9f68e68ea8db667633d01467871e7e403ad3d8",
+}
 
 
-def reviewed_record(proof, name, pin, schema, files, tables):
+def reviewed_record(proof, name, pin, schema, files, hashes):
     """Verify the selected run and only the inputs it actually measured."""
     raw = local_projects.read(proof / name)
     if sha256(raw).hexdigest() != pin:
@@ -63,23 +72,30 @@ def reviewed_record(proof, name, pin, schema, files, tables):
             or receipt["sdk"]["archive_sha256"] != SDK_ARCHIVE
             or receipt["sdk"]["manifest_sha256"] != SDK_MANIFEST):
         raise ValueError(f"{name}: measured inputs differ from the catalogue or SDK")
-    hashes = {item: sha256(local_projects.read(proof / item)).hexdigest() for item in tables}
     if receipt["proof_files_sha256"] != hashes:
         raise ValueError(f"{name}: observations differ from the reviewed record")
     return receipt
 
 
 def verify_preview_record(root, files):
-    """Bind the released CLI to this checkout and both previews to their own inputs."""
+    """Check the active CLI run and preserve independent historical receipts."""
     proof = root / "proof"
+    hashes = {name: sha256(local_projects.read(proof / name)).hexdigest() for name in PROOF_CSV}
+    current = {name: hashes[name] for name in CLI_CSV}
+    original = ORIGINAL_INDEXES | {local_projects.PREVIEW_CHECKS.name: hashes[local_projects.PREVIEW_CHECKS.name]}
+    listener = original | {name: hashes[name] for name in PREVIEW_CSV}
+    original_inputs = files | {"manifest_sha256": ORIGINAL_PROJECTS}
     cli_inputs = files | {"manifest_sha256": CLI_PROJECTS}
     listener_inputs = files | {"manifest_sha256": LISTENER_PROJECTS}
     release = reviewed_record(proof, RELEASE_RECORD, RELEASE_SHA256, "eden.catalogue.local-release.v1",
-                              files, CLI_CSV)
-    local = reviewed_record(proof, CLI_RECORD, CLI_SHA256, "eden.catalogue.local-preview.v1", cli_inputs, CLI_CSV)
+                              files, current)
+    first = reviewed_record(proof, ORIGINAL_RELEASE, ORIGINAL_SHA256, "eden.catalogue.local-release.v1",
+                            original_inputs, original)
+    local = reviewed_record(proof, CLI_RECORD, CLI_SHA256, "eden.catalogue.local-preview.v1", cli_inputs, original)
     receipt = reviewed_record(proof, PREVIEW_RECORD, PREVIEW_SHA256, "eden.catalogue.preview.v1",
-                              listener_inputs, PROOF_CSV)
+                              listener_inputs, listener)
     if (files["manifest_sha256"] != CURRENT_PROJECTS
+            or release["cli"] != first["cli"] or release["sdk"] != first["sdk"]
             or release["sdk"] != local["sdk"] or local["sdk"] != receipt["sdk"]):
         raise ValueError("measured inputs differ from the catalogue or SDK")
 
@@ -269,7 +285,7 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     for name, (row, _) in records.items():
         verify_adapter(root / "cve" / name, row, evidence_files)
     proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,
-                   RELEASE_RECORD, *PROOF_CSV}
+                   RELEASE_RECORD, ORIGINAL_RELEASE, *PROOF_CSV}
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)

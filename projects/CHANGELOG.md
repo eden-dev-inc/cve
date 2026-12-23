@@ -19,12 +19,17 @@ All 305 HTTP/1 callbacks and seven HTTP/3 adapters use protocol imports.
 All 11 standalone modules compiled with the expected ABI export and zero
 imports. Nine modules passed 139 [isolated SDK controls](../proof/sdk-control-results.csv).
 
-The [released CLI check](PREVIEW.md#local-cli-check) passed all 739
-[local cases](../proof/local-checks-2.38.2.csv) across 301 projects and
-matched both private CLI runs for every ordered decision and executable digest.
-The checker identifies the offline CLI and listener builds separately.
-Of the cases, 695 expect continuation and 44 expect refusal. Only 39 modules have
-both kinds. On the [private Sphinx 0.13 preview](PREVIEW.md), all 739
+The [Tomcat module](tomcat-partial-put-path-guard/README.md) now checks
+the upload path independently of the query. Seven query length guards
+now use the SDK request target so the HTTP version cannot count toward
+the final field's length. The catalogue adds 101 cases across 38 projects.
+
+The [released CLI check](PREVIEW.md#local-cli-check) passed all 840
+[local cases](../proof/local-checks-2.41.1.csv) across 301 projects,
+with 744 continuations and 96 refusals. 77 projects test both outcomes.
+The index marks all 38 updated projects as awaiting a fresh listener run.
+
+On the earlier [private Sphinx 0.13 preview](PREVIEW.md), all 739
 requests reached the origin once in shadow mode. Enforcement stopped all
 44 expected refusals before the origin without worker errors. No build or
 control grants a verification tier or publication approval.

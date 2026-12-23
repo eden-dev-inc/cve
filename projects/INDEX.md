@@ -4,8 +4,8 @@ Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
 Zero refusals means the examples only check continued traffic.
-The [offline check](../proof/cli-2.41.1.json) used the released CLI. The [listener run](../proof/preview-2.38.2.json) used a private preview.
-Their [CLI checks](../proof/local-checks-2.38.2.csv) matched for every measured case and executable.
+The [offline check](../proof/cli-controls-2.41.1.json) used the released CLI. The [listener run](../proof/preview-2.38.2.json) used a private preview.
+[Current CLI results](../proof/local-checks-2.41.1.csv) cover the cases in this checkout. Changed modules or cases need a new listener run.
 The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.
 Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.
 
@@ -20,7 +20,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2020-11978](../cve/CVE-2020-11978/README.md) | [airflow-example-dag-trigger-guard](airflow-example-dag-trigger-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2020-11981](../cve/CVE-2020-11981/README.md) | [airflow-celery-queue-guard](airflow-celery-queue-guard/) | 3 | 1 | passed | listener | blocked |
 | [CVE-2020-13927](../cve/CVE-2020-13927/README.md) | [airflow-experimental-api-guard](airflow-experimental-api-guard/) | 3 | 1 | passed | listener | pending |
-| [CVE-2020-36847](../cve/CVE-2020-36847/README.md) | [simple-file-list-executable-rename-guard](simple-file-list-executable-rename-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2020-36847](../cve/CVE-2020-36847/README.md) | [simple-file-list-executable-rename-guard](simple-file-list-executable-rename-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2021-22204](../cve/CVE-2021-22204/README.md) | [exiftool-djvu-input-guard](exiftool-djvu-input-guard/) | 4 | 0 | passed | listener | pending |
 | [CVE-2021-38540](../cve/CVE-2021-38540/README.md) | [airflow-variable-import-guard](airflow-variable-import-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2021-43798](../cve/CVE-2021-43798/README.md) | [grafana-plugin-path-traversal-file-read-guard](grafana-plugin-path-traversal-file-read-guard/) | 4 | 0 | passed | listener | pending |
@@ -33,8 +33,8 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2023-27524](../cve/CVE-2023-27524/README.md) | [superset-session-forgery-guard](superset-session-forgery-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2023-34468](../cve/CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](apache-nifi-h2-connection-url-code-injection-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2023-39780](../cve/CVE-2023-39780/README.md) | [asus-rt-ax55-command-injection-via-start-apply-guard](asus-rt-ax55-command-injection-via-start-apply-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2023-49606](../cve/CVE-2023-49606/README.md) | [tinyproxy-connection-header-guard](tinyproxy-connection-header-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2023-54335](../cve/CVE-2023-54335/README.md) | [extplorer-login-bypass-and-php-upload-guard](extplorer-login-bypass-and-php-upload-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2023-49606](../cve/CVE-2023-49606/README.md) | [tinyproxy-connection-header-guard](tinyproxy-connection-header-guard/) | 5 | 1 | passed | unmeasured | pending |
+| [CVE-2023-54335](../cve/CVE-2023-54335/README.md) | [extplorer-login-bypass-and-php-upload-guard](extplorer-login-bypass-and-php-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2024-23897](../cve/CVE-2024-23897/README.md) | [jenkins-cli-file-read-guard](jenkins-cli-file-read-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2024-24919](../cve/CVE-2024-24919/README.md) | [check-point-file-access-path-guard](check-point-file-access-path-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2024-5186](../cve/CVE-2024-5186/README.md) | [privategpt-ssrf-via-file-upload-guard](privategpt-ssrf-via-file-upload-guard/) | 2 | 0 | passed | listener | pending |
@@ -51,7 +51,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2024-5273](../cve/CVE-2024-5273/README.md) | [report-info-path-traversal-file-read-guard](report-info-path-traversal-file-read-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2025-11201](../cve/CVE-2025-11201/README.md) | [mlflow-artifact-path-traversal-guard](mlflow-artifact-path-traversal-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2025-24016](../cve/CVE-2025-24016/README.md) | [wazuh-server-api-deserialization-guard](wazuh-server-api-deserialization-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2025-24813](../cve/CVE-2025-24813/README.md) | [tomcat-partial-put-path-guard](tomcat-partial-put-path-guard/) | 4 | 0 | passed | listener | blocked |
+| [CVE-2025-24813](../cve/CVE-2025-24813/README.md) | [tomcat-partial-put-path-guard](tomcat-partial-put-path-guard/) | 12 | 4 | passed | unmeasured | blocked |
 | [CVE-2025-28137](../cve/CVE-2025-28137/README.md) | [totolink-a810r-command-injection-guard](totolink-a810r-command-injection-guard/) | 2 | 0 | passed | listener | blocked |
 | [CVE-2025-29927](../cve/CVE-2025-29927/README.md) | [Source](../cve/CVE-2025-29927/http-request-filter/src/lib.rs) · The local CLI rejects edit capability 15. Verify the final request with an edit-capable host. | 0 | 0 | unavailable | compile only | pending |
 | [CVE-2025-31161](../cve/CVE-2025-31161/README.md) | [crushftp-admin-takeover-via-session-injection-guard](crushftp-admin-takeover-via-session-injection-guard/) | 2 | 0 | passed | listener | pending |
@@ -62,7 +62,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2025-61624](../cve/CVE-2025-61624/README.md) | [fortios-cli-file-path-guard](fortios-cli-file-path-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2025-69985](../cve/CVE-2025-69985/README.md) | [fuxa-referer-authentication-guard](fuxa-referer-authentication-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2025-8110](../cve/CVE-2025-8110/README.md) | [gogs-contents-symlink-guard](gogs-contents-symlink-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2026-0300](../cve/CVE-2026-0300/README.md) | [pan-os-globalprotect-captive-portal-guard](pan-os-globalprotect-captive-portal-guard/) | 3 | 0 | passed | listener | blocked |
+| [CVE-2026-0300](../cve/CVE-2026-0300/README.md) | [pan-os-globalprotect-captive-portal-guard](pan-os-globalprotect-captive-portal-guard/) | 10 | 3 | passed | unmeasured | blocked |
 | [CVE-2026-0322](../cve/CVE-2026-0322/README.md) | [pan-os-management-interface-root-code-execution-guard](pan-os-management-interface-root-code-execution-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-0342](../cve/CVE-2026-0342/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-0342/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. A body marker cannot verify the identity provider's signature. | 0 | 0 | unavailable | compile only | No ledger entry |
 | [CVE-2026-100109](../cve/CVE-2026-100109/README.md) | [security-for-woocommerce-unauth-admin-creation-guard](security-for-woocommerce-unauth-admin-creation-guard/) | 2 | 0 | passed | listener | pending |
@@ -74,28 +74,28 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-104129](../cve/CVE-2026-104129/README.md) | [prest-groupby-sql-injection-guard](prest-groupby-sql-injection-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-104286](../cve/CVE-2026-104286/README.md) | [fortimail-file-write-via-web-request-traversal-guard](fortimail-file-write-via-web-request-traversal-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-104935](../cve/CVE-2026-104935/README.md) | [ivanti-connect-secure-certificate-guard](ivanti-connect-secure-certificate-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-105133](../cve/CVE-2026-105133/README.md) | [ahsaycbs-api-password-check-guard](ahsaycbs-api-password-check-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-105133](../cve/CVE-2026-105133/README.md) | [ahsaycbs-api-password-check-guard](ahsaycbs-api-password-check-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-105134](../cve/CVE-2026-105134/README.md) | [ahsaycbs-replication-receiver-command-guard](ahsaycbs-replication-receiver-command-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-105948](../cve/CVE-2026-105948/README.md) | [octopus-server-rbac-bypass-guard](octopus-server-rbac-bypass-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-106023](../cve/CVE-2026-106023/README.md) | [apache-mod-md-request-guard](apache-mod-md-request-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-106042](../cve/CVE-2026-106042/README.md) | [xtraction-connector-redirect-guard](xtraction-connector-redirect-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-106042](../cve/CVE-2026-106042/README.md) | [xtraction-connector-redirect-guard](xtraction-connector-redirect-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-106931](../cve/CVE-2026-106931/README.md) | [siteguard-server-command-input-guard](siteguard-server-command-input-guard/) | 2 | 0 | passed | listener | blocked |
-| [CVE-2026-107412](../cve/CVE-2026-107412/README.md) | [netscaler-gateway-request-guard](netscaler-gateway-request-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2026-107415](../cve/CVE-2026-107415/README.md) | [netscaler-email-otp-request-guard](netscaler-email-otp-request-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-107412](../cve/CVE-2026-107412/README.md) | [netscaler-gateway-request-guard](netscaler-gateway-request-guard/) | 9 | 3 | passed | unmeasured | pending |
+| [CVE-2026-107415](../cve/CVE-2026-107415/README.md) | [netscaler-email-otp-request-guard](netscaler-email-otp-request-guard/) | 5 | 1 | passed | unmeasured | pending |
 | [CVE-2026-107656](../cve/CVE-2026-107656/README.md) | [fortisandbox-alternate-route-authentication-guard](fortisandbox-alternate-route-authentication-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-107950](../cve/CVE-2026-107950/README.md) | [hcl-commerce-storefront-xxe-guard](hcl-commerce-storefront-xxe-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-109163](../cve/CVE-2026-109163/README.md) | [apache-mod-vhost-alias-host-header-guard](apache-mod-vhost-alias-host-header-guard/) | 4 | 0 | passed | listener | pending |
+| [CVE-2026-109163](../cve/CVE-2026-109163/README.md) | [apache-mod-vhost-alias-host-header-guard](apache-mod-vhost-alias-host-header-guard/) | 5 | 1 | passed | unmeasured | pending |
 | [CVE-2026-110178](../cve/CVE-2026-110178/README.md) | [contextforge-public-tool-ownership-guard](contextforge-public-tool-ownership-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-110194](../cve/CVE-2026-110194/README.md) | [contextforge-tool-url-guard](contextforge-tool-url-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-110194](../cve/CVE-2026-110194/README.md) | [contextforge-tool-url-guard](contextforge-tool-url-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-110264](../cve/CVE-2026-110264/README.md) | [gitlab-regex-compiler-input-guard](gitlab-regex-compiler-input-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-110279](../cve/CVE-2026-110279/README.md) | [contextforge-upstream-authorization-header-guard](contextforge-upstream-authorization-header-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-110447](../cve/CVE-2026-110447/README.md) | [collabora-code-proxy-command-guard](collabora-code-proxy-command-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-111214](../cve/CVE-2026-111214/README.md) | [pfsense-qinq-interface-name-guard](pfsense-qinq-interface-name-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-111334](../cve/CVE-2026-111334/README.md) | [netscaler-endpoint-analysis-request-guard](netscaler-endpoint-analysis-request-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-111334](../cve/CVE-2026-111334/README.md) | [netscaler-endpoint-analysis-request-guard](netscaler-endpoint-analysis-request-guard/) | 7 | 2 | passed | unmeasured | pending |
 | [CVE-2026-111497](../cve/CVE-2026-111497/README.md) | [bundled-brotli-stream-guard](bundled-brotli-stream-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-111560](../cve/CVE-2026-111560/README.md) | [barracuda-timezone-setting-os-command-injection-guard](barracuda-timezone-setting-os-command-injection-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-111793](../cve/CVE-2026-111793/README.md) | [openwave-webtop-transcoder-file-type-bypass-guard](openwave-webtop-transcoder-file-type-bypass-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-114136](../cve/CVE-2026-114136/README.md) | [django-rest-charset-guard](django-rest-charset-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-111793](../cve/CVE-2026-111793/README.md) | [openwave-webtop-transcoder-file-type-bypass-guard](openwave-webtop-transcoder-file-type-bypass-guard/) | 4 | 1 | passed | unmeasured | pending |
+| [CVE-2026-114136](../cve/CVE-2026-114136/README.md) | [django-rest-charset-guard](django-rest-charset-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-114509](../cve/CVE-2026-114509/README.md) | [laravel-tokenguard-credential-type-guard](laravel-tokenguard-credential-type-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-114604](../cve/CVE-2026-114604/README.md) | [graphql-tools-incremental-result-merge-guard](graphql-tools-incremental-result-merge-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-114605](../cve/CVE-2026-114605/README.md) | [dnspython-compression-pointer-chain-guard](dnspython-compression-pointer-chain-guard/) | 2 | 0 | passed | listener | No ledger entry |
@@ -123,7 +123,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-123668](../cve/CVE-2026-123668/README.md) | [getpaid-payment-bypass-via-fractional-quantity-guard](getpaid-payment-bypass-via-fractional-quantity-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-123807](../cve/CVE-2026-123807/README.md) | [signal-k-resources-api-traversal-guard](signal-k-resources-api-traversal-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-124020](../cve/CVE-2026-124020/README.md) | [cwp-password-reset-host-header-guard](cwp-password-reset-host-header-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-124021](../cve/CVE-2026-124021/README.md) | [cwp-authorization-bypass-in-the-remote-api-guard](cwp-authorization-bypass-in-the-remote-api-guard/) | 8 | 0 | passed | listener | pending |
+| [CVE-2026-124021](../cve/CVE-2026-124021/README.md) | [cwp-authorization-bypass-in-the-remote-api-guard](cwp-authorization-bypass-in-the-remote-api-guard/) | 10 | 1 | passed | unmeasured | pending |
 | [CVE-2026-125117](../cve/CVE-2026-125117/README.md) | [mongoose-data-merge-prototype-pollution-guard](mongoose-data-merge-prototype-pollution-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-12569](../cve/CVE-2026-12569/README.md) | [windchill-deserialization-guard](windchill-deserialization-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-125838](../cve/CVE-2026-125838/README.md) | [webriti-quality-theme-csrf-on-theme-options-guard](webriti-quality-theme-csrf-on-theme-options-guard/) | 3 | 1 | passed | listener | pending |
@@ -156,13 +156,13 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-128014](../cve/CVE-2026-128014/README.md) | [frankenphp-brotli-decoder-out-of-bounds-write-guard](frankenphp-brotli-decoder-out-of-bounds-write-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-128023](../cve/CVE-2026-128023/README.md) | [frankenphp-dot-header-trust-spoof-in-php-guard](frankenphp-dot-header-trust-spoof-in-php-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-128027](../cve/CVE-2026-128027/README.md) | [frankenphp-bundled-library-input-guard](frankenphp-bundled-library-input-guard/) | 2 | 0 | passed | listener | blocked |
-| [CVE-2026-128119](../cve/CVE-2026-128119/README.md) | [sveltekit-query-batch-argument-guard](sveltekit-query-batch-argument-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-128120](../cve/CVE-2026-128120/README.md) | [sveltekit-form-data-guard](sveltekit-form-data-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-128119](../cve/CVE-2026-128119/README.md) | [sveltekit-query-batch-argument-guard](sveltekit-query-batch-argument-guard/) | 4 | 1 | passed | unmeasured | pending |
+| [CVE-2026-128120](../cve/CVE-2026-128120/README.md) | [sveltekit-form-data-guard](sveltekit-form-data-guard/) | 5 | 1 | passed | unmeasured | pending |
 | [CVE-2026-128124](../cve/CVE-2026-128124/README.md) | [aiohttp-host-header-mask-guard](aiohttp-host-header-mask-guard/) | 4 | 1 | passed | listener | pending |
 | [CVE-2026-128125](../cve/CVE-2026-128125/README.md) | [aiohttp-cookiejar-resource-exhaustion-guard](aiohttp-cookiejar-resource-exhaustion-guard/) | 5 | 1 | passed | listener | blocked |
-| [CVE-2026-128126](../cve/CVE-2026-128126/README.md) | [aiohttp-form-post-guard](aiohttp-form-post-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2026-128127](../cve/CVE-2026-128127/README.md) | [aiohttp-multipart-post-guard](aiohttp-multipart-post-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2026-128130](../cve/CVE-2026-128130/README.md) | [aiohttp-python-parser-buffer-guard](aiohttp-python-parser-buffer-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-128126](../cve/CVE-2026-128126/README.md) | [aiohttp-form-post-guard](aiohttp-form-post-guard/) | 5 | 1 | passed | unmeasured | pending |
+| [CVE-2026-128127](../cve/CVE-2026-128127/README.md) | [aiohttp-multipart-post-guard](aiohttp-multipart-post-guard/) | 5 | 1 | passed | unmeasured | pending |
+| [CVE-2026-128130](../cve/CVE-2026-128130/README.md) | [aiohttp-python-parser-buffer-guard](aiohttp-python-parser-buffer-guard/) | 5 | 1 | passed | unmeasured | pending |
 | [CVE-2026-128131](../cve/CVE-2026-128131/README.md) | [aiohttp-concatenated-stream-guard](aiohttp-concatenated-stream-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-129015](../cve/CVE-2026-129015/README.md) | [reviewx-storefront-svg-xxe-guard](reviewx-storefront-svg-xxe-guard/) | 4 | 0 | passed | listener | pending |
 | [CVE-2026-129161](../cve/CVE-2026-129161/README.md) | [free-fs-password-reset-code-guard](free-fs-password-reset-code-guard/) | 2 | 0 | passed | listener | pending |
@@ -171,7 +171,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-129171](../cve/CVE-2026-129171/README.md) | [nginxpulse-sql-injection-on-the-stats-route-guard](nginxpulse-sql-injection-on-the-stats-route-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-129180](../cve/CVE-2026-129180/README.md) | [visitor-management-system-action-page-sql-guard](visitor-management-system-action-page-sql-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-129250](../cve/CVE-2026-129250/README.md) | [edimax-br6478acv2-pptp-username-guard](edimax-br6478acv2-pptp-username-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2026-129258](../cve/CVE-2026-129258/README.md) | [tenda-ac18-firmware-upgrade-request-guard](tenda-ac18-firmware-upgrade-request-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-129258](../cve/CVE-2026-129258/README.md) | [tenda-ac18-firmware-upgrade-request-guard](tenda-ac18-firmware-upgrade-request-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-129259](../cve/CVE-2026-129259/README.md) | [vanblog-stored-xss-via-the-image-upload-endpoint-guard](vanblog-stored-xss-via-the-image-upload-endpoint-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-129260](../cve/CVE-2026-129260/README.md) | [vanblog-custom-page-path-guard](vanblog-custom-page-path-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-129428](../cve/CVE-2026-129428/README.md) | [pulse-ai-approval-request-guard](pulse-ai-approval-request-guard/) | 3 | 1 | passed | listener | pending |
@@ -198,7 +198,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-21589](../cve/CVE-2026-21589/README.md) | [atlassian-data-center-root-directory-file-access-guard](atlassian-data-center-root-directory-file-access-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-21858](../cve/CVE-2026-21858/README.md) | [n8n-public-form-file-provenance-guard](n8n-public-form-file-provenance-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-23734](../cve/CVE-2026-23734/README.md) | [xwiki-ssx-jsx-resource-path-guard](xwiki-ssx-jsx-resource-path-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-25939](../cve/CVE-2026-25939/README.md) | [fuxa-scheduler-write-guard](fuxa-scheduler-write-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-25939](../cve/CVE-2026-25939/README.md) | [fuxa-scheduler-write-guard](fuxa-scheduler-write-guard/) | 3 | 1 | passed | unmeasured | pending |
 | [CVE-2026-27175](../cve/CVE-2026-27175/README.md) | [majordomo-rc-endpoint-command-guard](majordomo-rc-endpoint-command-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-27305](../cve/CVE-2026-27305/README.md) | [coldfusion-file-read-path-guard](coldfusion-file-read-path-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-27760](../cve/CVE-2026-27760/README.md) | [opencats-installer-ajax-payload-guard](opencats-installer-ajax-payload-guard/) | 2 | 0 | passed | listener | pending |
@@ -209,9 +209,9 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-34908](../cve/CVE-2026-34908/README.md) | [unifi-os-configuration-request-guard](unifi-os-configuration-request-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-34909](../cve/CVE-2026-34909/README.md) | [unifi-os-file-path-guard](unifi-os-file-path-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-34910](../cve/CVE-2026-34910/README.md) | [unifi-os-command-input-guard](unifi-os-command-input-guard/) | 3 | 1 | passed | listener | pending |
-| [CVE-2026-35223](../cve/CVE-2026-35223/README.md) | [joomla-configuration-web-service-guard](joomla-configuration-web-service-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-35223](../cve/CVE-2026-35223/README.md) | [joomla-configuration-web-service-guard](joomla-configuration-web-service-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-36356](../cve/CVE-2026-36356/README.md) | [meig-forge-slt711-remote-access-command-guard](meig-forge-slt711-remote-access-command-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-3844](../cve/CVE-2026-3844/README.md) | [breeze-cache-upload-request-guard](breeze-cache-upload-request-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-3844](../cve/CVE-2026-3844/README.md) | [breeze-cache-upload-request-guard](breeze-cache-upload-request-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-39813](../cve/CVE-2026-39813/README.md) | [fortisandbox-jrpc-path-guard](fortisandbox-jrpc-path-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-39987](../cve/CVE-2026-39987/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-39987/http-request-filter/src/lib.rs) · The HTTP write fixture cannot establish authentication of a terminal WebSocket. | 0 | 0 | unavailable | compile only | pending |
 | [CVE-2026-40383](../cve/CVE-2026-40383/README.md) | [joomla-htmlview-layout-guard](joomla-htmlview-layout-guard/) | 2 | 0 | passed | listener | pending |
@@ -232,16 +232,16 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-46442](../cve/CVE-2026-46442/README.md) | [flowise-node-custom-function-request-guard](flowise-node-custom-function-request-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-46817](../cve/CVE-2026-46817/README.md) | [oracle-ebs-payments-file-transmission-guard](oracle-ebs-payments-file-transmission-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-48282](../cve/CVE-2026-48282/README.md) | [coldfusion-code-execution-path-guard](coldfusion-code-execution-path-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-48356](../cve/CVE-2026-48356/README.md) | [adobe-commerce-unrestricted-file-upload-guard](adobe-commerce-unrestricted-file-upload-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-48356](../cve/CVE-2026-48356/README.md) | [adobe-commerce-unrestricted-file-upload-guard](adobe-commerce-unrestricted-file-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-48710](../cve/CVE-2026-48710/README.md) | [starlette-host-header-validation-guard](starlette-host-header-validation-guard/) | 3 | 0 | passed | listener | No ledger entry |
-| [CVE-2026-48907](../cve/CVE-2026-48907/README.md) | [jce-executable-upload-guard](jce-executable-upload-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-48907](../cve/CVE-2026-48907/README.md) | [jce-executable-upload-guard](jce-executable-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-48908](../cve/CVE-2026-48908/README.md) | [sp-page-builder-rce-guard](sp-page-builder-rce-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-48939](../cve/CVE-2026-48939/README.md) | [icagenda-php-upload-guard](icagenda-php-upload-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-48939](../cve/CVE-2026-48939/README.md) | [icagenda-php-upload-guard](icagenda-php-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-49236](../cve/CVE-2026-49236/README.md) | [apache-batik-xml-base-origin-guard](apache-batik-xml-base-origin-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-53539](../cve/CVE-2026-53539/README.md) | [python-multipart-semicolon-querystring-guard](python-multipart-semicolon-querystring-guard/) | 2 | 0 | passed | listener | No ledger entry |
 | [CVE-2026-5430](../cve/CVE-2026-5430/README.md) | [wso2-jwt-algorithm-guard](wso2-jwt-algorithm-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-56290](../cve/CVE-2026-56290/README.md) | [page-builder-ck-executable-upload-guard](page-builder-ck-executable-upload-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-56291](../cve/CVE-2026-56291/README.md) | [balbooa-forms-executable-upload-guard](balbooa-forms-executable-upload-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-56290](../cve/CVE-2026-56290/README.md) | [page-builder-ck-executable-upload-guard](page-builder-ck-executable-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
+| [CVE-2026-56291](../cve/CVE-2026-56291/README.md) | [balbooa-forms-executable-upload-guard](balbooa-forms-executable-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-5765](../cve/CVE-2026-5765/README.md) | [essential-real-estate-saved-search-object-injection-guard](essential-real-estate-saved-search-object-injection-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-59774](../cve/CVE-2026-59774/README.md) | [gitea-org-mode-renderer-guard](gitea-org-mode-renderer-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-60004](../cve/CVE-2026-60004/README.md) | [gitea-diffpatch-api-git-hook-execution-guard](gitea-diffpatch-api-git-hook-execution-guard/) | 2 | 0 | passed | listener | pending |
@@ -254,7 +254,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-64849](../cve/CVE-2026-64849/README.md) | [mlflow-ssrf-in-webhook-delivery-guard](mlflow-ssrf-in-webhook-delivery-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-66066](../cve/CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](rails-active-storage-libvips-input-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-67260](../cve/CVE-2026-67260/README.md) | [airflow-awaiting-input-kwargs-guard](airflow-awaiting-input-kwargs-guard/) | 4 | 1 | passed | listener | pending |
-| [CVE-2026-67444](../cve/CVE-2026-67444/README.md) | [hubleys-upload-content-type-guard](hubleys-upload-content-type-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-67444](../cve/CVE-2026-67444/README.md) | [hubleys-upload-content-type-guard](hubleys-upload-content-type-guard/) | 5 | 2 | passed | unmeasured | pending |
 | [CVE-2026-67587](../cve/CVE-2026-67587/README.md) | [airflow-task-sdk-callback-guard](airflow-task-sdk-callback-guard/) | 4 | 1 | passed | listener | pending |
 | [CVE-2026-68905](../cve/CVE-2026-68905/README.md) | [hugo-blog-ai-proxy-access-guard](hugo-blog-ai-proxy-access-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-68982](../cve/CVE-2026-68982/README.md) | [airflow-celery-callback-guard](airflow-celery-callback-guard/) | 3 | 1 | passed | listener | blocked |
@@ -262,13 +262,13 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-71395](../cve/CVE-2026-71395/README.md) | [apache-fop-hyphenation-deserialization-guard](apache-fop-hyphenation-deserialization-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-71519](../cve/CVE-2026-71519/README.md) | [prestashop-webservice-customer-records-guard](prestashop-webservice-customer-records-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-71531](../cve/CVE-2026-71531/README.md) | [prestashop-webservice-scope-override-guard](prestashop-webservice-scope-override-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-7273](../cve/CVE-2026-7273/README.md) | [zyxel-gs1900-cgi-request-guard](zyxel-gs1900-cgi-request-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-7273](../cve/CVE-2026-7273/README.md) | [zyxel-gs1900-cgi-request-guard](zyxel-gs1900-cgi-request-guard/) | 9 | 3 | passed | unmeasured | pending |
 | [CVE-2026-75157](../cve/CVE-2026-75157/README.md) | [airflow-queued-event-edit-guard](airflow-queued-event-edit-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-75650](../cve/CVE-2026-75650/README.md) | [adobe-commerce-template-engine-rce-guard](adobe-commerce-template-engine-rce-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-75869](../cve/CVE-2026-75869/README.md) | [manageengine-ddi-central-dns-suffix-guard](manageengine-ddi-central-dns-suffix-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-76418](../cve/CVE-2026-76418/README.md) | [cisco-asa-and-ftd-ssl-vpn-request-guard](cisco-asa-and-ftd-ssl-vpn-request-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-76418](../cve/CVE-2026-76418/README.md) | [cisco-asa-and-ftd-ssl-vpn-request-guard](cisco-asa-and-ftd-ssl-vpn-request-guard/) | 5 | 1 | passed | unmeasured | pending |
 | [CVE-2026-76460](../cve/CVE-2026-76460/README.md) | [cisco-ise-privileged-api-guard](cisco-ise-privileged-api-guard/) | 3 | 1 | passed | listener | pending |
-| [CVE-2026-76504](../cve/CVE-2026-76504/README.md) | [cisco-sd-wan-manager-admin-api-guard](cisco-sd-wan-manager-admin-api-guard/) | 8 | 0 | passed | listener | pending |
+| [CVE-2026-76504](../cve/CVE-2026-76504/README.md) | [cisco-sd-wan-manager-admin-api-guard](cisco-sd-wan-manager-admin-api-guard/) | 9 | 1 | passed | unmeasured | pending |
 | [CVE-2026-76519](../cve/CVE-2026-76519/README.md) | [cisco-secure-email-gateway-file-write-guard](cisco-secure-email-gateway-file-write-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-76981](../cve/CVE-2026-76981/README.md) | [adaudit-plus-second-order-sqli-guard](adaudit-plus-second-order-sqli-guard/) | 3 | 0 | passed | listener | pending |
 | [CVE-2026-77604](../cve/CVE-2026-77604/README.md) | [code-graph-rag-mcp-file-read-path-guard](code-graph-rag-mcp-file-read-path-guard/) | 2 | 0 | passed | listener | pending |
@@ -278,24 +278,24 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-82078](../cve/CVE-2026-82078/README.md) | [papercut-database-driver-guard](papercut-database-driver-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-82102](../cve/CVE-2026-82102/README.md) | [datastage-connector-url-guard](datastage-connector-url-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-82329](../cve/CVE-2026-82329/README.md) | [artifactory-administrative-access-guard](artifactory-administrative-access-guard/) | 3 | 1 | passed | listener | pending |
-| [CVE-2026-82504](../cve/CVE-2026-82504/README.md) | [vitec-ez-tv-aspx-upload-guard](vitec-ez-tv-aspx-upload-guard/) | 2 | 0 | passed | listener | pending |
+| [CVE-2026-82504](../cve/CVE-2026-82504/README.md) | [vitec-ez-tv-aspx-upload-guard](vitec-ez-tv-aspx-upload-guard/) | 4 | 1 | passed | unmeasured | pending |
 | [CVE-2026-85632](../cve/CVE-2026-85632/README.md) | [sipay-woocommerce-payment-status-guard](sipay-woocommerce-payment-status-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-85706](../cve/CVE-2026-85706/README.md) | [gitlab-commits-api-file-read-guard](gitlab-commits-api-file-read-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-86829](../cve/CVE-2026-86829/README.md) | [airflow-xcom-deserialization-guard](airflow-xcom-deserialization-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-86863](../cve/CVE-2026-86863/README.md) | [pgadmin-webserver-identity-header-guard](pgadmin-webserver-identity-header-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-8732](../cve/CVE-2026-8732/README.md) | [wp-maps-pro-temporary-access-guard](wp-maps-pro-temporary-access-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-88711](../cve/CVE-2026-88711/README.md) | [asus-router-cross-site-command-injection-guard](asus-router-cross-site-command-injection-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-88771](../cve/CVE-2026-88771/README.md) | [netscaler-gateway-input-guard](netscaler-gateway-input-guard/) | 3 | 0 | passed | listener | pending |
-| [CVE-2026-88772](../cve/CVE-2026-88772/README.md) | [netscaler-gateway-buffer-overflow-guard](netscaler-gateway-buffer-overflow-guard/) | 3 | 0 | passed | listener | blocked |
+| [CVE-2026-88771](../cve/CVE-2026-88771/README.md) | [netscaler-gateway-input-guard](netscaler-gateway-input-guard/) | 7 | 2 | passed | unmeasured | pending |
+| [CVE-2026-88772](../cve/CVE-2026-88772/README.md) | [netscaler-gateway-buffer-overflow-guard](netscaler-gateway-buffer-overflow-guard/) | 7 | 2 | passed | unmeasured | blocked |
 | [CVE-2026-88773](../cve/CVE-2026-88773/README.md) | [netscaler-http-framing-guard](netscaler-http-framing-guard/) | 2 | 0 | passed | listener | pending |
-| [CVE-2026-88779](../cve/CVE-2026-88779/README.md) | [netscaler-gateway-denial-of-service-guard](netscaler-gateway-denial-of-service-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-88779](../cve/CVE-2026-88779/README.md) | [netscaler-gateway-denial-of-service-guard](netscaler-gateway-denial-of-service-guard/) | 5 | 1 | passed | unmeasured | pending |
 | [CVE-2026-89037](../cve/CVE-2026-89037/README.md) | [dolibarr-ticket-attachment-access-guard](dolibarr-ticket-attachment-access-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-90970](../cve/CVE-2026-90970/README.md) | [gitlab-ai-gateway-prompt-template-sandbox-escape-guard](gitlab-ai-gateway-prompt-template-sandbox-escape-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-92738](../cve/CVE-2026-92738/README.md) | [vault-mfa-pending-login-guard](vault-mfa-pending-login-guard/) | 3 | 1 | passed | listener | pending |
 | [CVE-2026-93616](../cve/CVE-2026-93616/README.md) | [check-point-management-server-upload-path-guard](check-point-management-server-upload-path-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-93674](../cve/CVE-2026-93674/README.md) | [langflow-os-command-input-guard](langflow-os-command-input-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-93952](../cve/CVE-2026-93952/README.md) | [velocloud-orchestrator-internal-route-guard](velocloud-orchestrator-internal-route-guard/) | 3 | 1 | passed | listener | pending |
-| [CVE-2026-94127](../cve/CVE-2026-94127/README.md) | [f5-big-ip-apm-oauth-access-guard](f5-big-ip-apm-oauth-access-guard/) | 3 | 0 | passed | listener | pending |
+| [CVE-2026-94127](../cve/CVE-2026-94127/README.md) | [f5-big-ip-apm-oauth-access-guard](f5-big-ip-apm-oauth-access-guard/) | 7 | 2 | passed | unmeasured | pending |
 | [CVE-2026-9440](../cve/CVE-2026-9440/README.md) | [edimax-br-6478ac-formaccept-command-guard](edimax-br-6478ac-formaccept-command-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-9441](../cve/CVE-2026-9441/README.md) | [edimax-br-6478ac-forminicbasic-command-guard](edimax-br-6478ac-forminicbasic-command-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2026-9514](../cve/CVE-2026-9514/README.md) | [totolink-ca750-poe-network-diagnostics-guard](totolink-ca750-poe-network-diagnostics-guard/) | 2 | 0 | passed | listener | pending |

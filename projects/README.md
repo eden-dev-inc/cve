@@ -82,8 +82,8 @@ carry no usable login. Follow the [upstream advisory](https://github.com/jpadill
 when updating PyJWT.
 
 For another advisory, check the counts in its own README. The
-[recorded local run](PREVIEW.md#local-cli-check) includes 39 projects with
-both decisions and 262 with continuations only. The other 11 sources need
+[recorded local run](PREVIEW.md#local-cli-check) includes 77 projects with
+both decisions and 224 with continuations only. The other 11 sources need
 different checks or have a hold. See the [individual limits](INDEX.md)
 before using any result.
 

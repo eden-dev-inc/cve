@@ -112,7 +112,8 @@ class ReadinessTests(unittest.TestCase):
             proof = root / "proof"
             proof.mkdir()
             for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD,
-                         catalogue_public.CLI_RECORD, catalogue_public.RELEASE_RECORD):
+                         catalogue_public.CLI_RECORD, catalogue_public.ORIGINAL_RELEASE,
+                         catalogue_public.RELEASE_RECORD):
                 (proof / name).write_bytes((ROOT / "proof" / name).read_bytes())
             check = catalogue_public.verify_preview_record
             versions = check(root, manifest)
@@ -127,7 +128,11 @@ class ReadinessTests(unittest.TestCase):
                                         "sphinx": listener["sphinx"]["version"]})
             self.assertEqual(release["scope"], "offline_released_cli")
             self.assertEqual(release["project_files"], manifest)
-            self.assertEqual(release["proof_files_sha256"], local["proof_files_sha256"])
+            original = json.loads((proof / catalogue_public.ORIGINAL_RELEASE).read_bytes())
+            self.assertEqual(original["proof_files_sha256"], local["proof_files_sha256"])
+            self.assertEqual(original["cli"], release["cli"])
+            self.assertNotEqual(original["proof_files_sha256"], release["proof_files_sha256"])
+            self.assertEqual(set(release["proof_files_sha256"]), set(catalogue_public.CLI_CSV))
             self.assertNotIn("sphinx", release)
             self.assertNotIn("service", release)
             for field in ("archive_sha256", "executable_sha256"):
@@ -139,9 +144,8 @@ class ReadinessTests(unittest.TestCase):
             self.assertEqual(local["scope"], "isolated_private_cli_preview")
             self.assertNotIn("sphinx", local)
             self.assertNotIn("service", local)
-            self.assertEqual(set(local["proof_files_sha256"]), set(catalogue_public.CLI_CSV))
-            # README edits change the package inputs. Neither recorded build can replace the checkout pin.
-            for record in (local, listener):
+            # No previous run can replace the current checkout pin.
+            for record in (original, local, listener):
                 with self.assertRaisesRegex(ValueError, "measured inputs"):
                     check(root, record["project_files"])
             current_local = local_path.read_bytes()
@@ -314,14 +318,14 @@ class ReadinessTests(unittest.TestCase):
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
         self.assertEqual(result["cli_counts"], {"passed": 301, "unavailable": 11})
-        self.assertEqual(sum(result["preview_counts"].values()), len(rows))
+        self.assertEqual(result["preview_counts"], {"listener": 263, "compile_only": 11, "unmeasured": 38})
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 312)
         self.assertEqual(result["counts"], {"needs_intake": 12, "held": 13, "awaiting_qualification": 287})
         self.assertEqual(result["local_counts"], {"local": 301, "edits": 2, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 739)
-        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 44)
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 840)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 96)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])

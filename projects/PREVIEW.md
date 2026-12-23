@@ -6,22 +6,28 @@
 
 ## Local CLI check
 
-On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-2.41.1.json)
+On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-controls-2.41.1.json)
 built and tested all 301 [local projects](INDEX.md) offline. PyJWT passed
-first with 15 continuations and five refusals. All 739 decisions matched
-across the catalogue, including 695 continuations and 44 refusals.
-Only 39 projects tested both outcomes. The 262 continuation-only projects
+first with 15 continuations and five refusals. The
+[per-project results](../proof/local-checks-2.41.1.csv) cover 840 decisions,
+including 744 continuations and 96 refusals. All matched expectations.
+77 projects tested both outcomes. The 224 continuation-only projects
 provide no evidence of refusal behavior.
 
 Every project reported `isolated_compatible`, `unsigned` and a null tier.
 A second test with example packaging metadata reported
-`isolated_runtime_verified` for each project. The totals count each
-case once. The run made no listener requests or Registry calls.
+`isolated_runtime_verified` for each project. Each unsigned local release
+matched its tested Runtime digest. We checked the executable and source
+inside the two archives, including the license and README. The totals count
+each case once. The run made no listener requests or Registry calls.
 
-The [previous private CLI 2.41.0 preview](../proof/preview-2.41.0.json)
-and the released CLI matched every executable and ordered decision digest
-in the [per-project results](../proof/local-checks-2.38.2.csv). The filename
-identifies the first CLI build used for that table.
+The [first released CLI run](../proof/cli-2.41.1.json) and
+[private CLI preview](../proof/preview-2.41.0.json) matched the
+[original case and executable digests](../proof/local-checks-2.38.2.csv).
+Since then, eight callbacks changed and 38 projects gained cases.
+After a review of the body limit in the PAN-OS module, we retested that project and kept the results for 300 byte-identical projects.
+The original listener results still match 263 projects. The other 38
+need a fresh listener run and appear as `unmeasured` in the index.
 [Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
 Eleven sources have no local project. Seven HTTP/3 modules need a semantic
@@ -71,7 +77,7 @@ below are separate measurements.
 
 [Exact CLI, Service and image identities](../proof/preview-2.38.2.json)
 
-On 22 December 2026, all 301 [CLI projects](INDEX.md) passed their 739
+On 22 December 2026, all 301 projects in the [original checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8) passed their 739
 [local cases](../proof/local-checks-2.38.2.csv) with the Eden CLI 2.38.2
 preview. Of those cases, 695 continued and 44 were refused as expected.
 Only 39 projects included refusals. The other 262 checked continuations alone.
