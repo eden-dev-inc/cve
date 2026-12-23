@@ -26,7 +26,7 @@ observation for different inputs must be removed and measured again.
 ## Verify the preview inputs
 
 The [local CLI preview](preview-2.41.0.json) records the exact private
-executable, current project files, SDK and date of the offline run.
+executable, project files at the time of the run, SDK and date of the offline run.
 The [listener preview](preview-2.38.2.json) binds a different CLI build,
 the private Sphinx Full image and Service executable to their original
 inputs and dates. Both use the same [public SDK](../docs/sdk-catalogue.md#verify-the-sdk).
