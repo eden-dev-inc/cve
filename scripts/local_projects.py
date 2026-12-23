@@ -28,10 +28,12 @@ CONTROLS = ROOT / "proof/local-controls.csv"
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
 ORIGINAL_RELEASE = ROOT / "proof/cli-2.41.1.json"
-RELEASE_RECORD = ROOT / "proof/cli-controls-2.41.1.json"
+RELEASE_RECORD = ROOT / "proof/cli-routed-2.41.1.json"
 PREVIEW = ROOT / "proof/sphinx-preview-2.38.2.csv"
 PREVIEW_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
-LOCAL_CHECKS = ROOT / "proof/local-checks-2.41.1.csv"
+LOCAL_CHECKS = ROOT / "proof/local-routed-2.41.1.csv"
+SERVICE_CHECKS = ROOT / "proof/service-checks-2.41.1.csv"
+SERVICE_SHA256 = "7e19c3b5b4fa1fb9da6099a2b0b87fa3be8e82770ca62fc8832b6d589bb555cd"
 
 PIN_FIELDS = ["sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
 CHECK_FIELDS = [
@@ -248,6 +250,33 @@ def local_results(path, records):
     return results
 
 
+def service_results(path, records, checks):
+    """Verify the isolated Service fixture independently of the full image preview."""
+    raw = read(path)
+    require(digest(raw) == SERVICE_SHA256, f"Restore the measured Service fixture results in {path.name}")
+    seen = set()
+    for item in csv.DictReader(io.StringIO(raw.decode())):
+        name = item["advisory"]
+        require(name in checks and name not in seen, f"{name}: unexpected Service result")
+        seen.add(name)
+        check = checks[name]
+        require(item["module"] == records[name][0]["module"]
+                and re.fullmatch("[0-9a-f]{40}", item["recorded_revision"])
+                and all(item[k] == check[k] for k in ("source_sha256", "vectors_sha256", "artifact_sha256"))
+                and re.fullmatch("[0-9a-f]{64}", item["observations_sha256"]),
+                f"{name}: Service fixture inputs differ from the measured CLI project")
+        count, refused = check["cases_passed"], check["expected_refusals"]
+        forwarded = str(int(count) - int(refused))
+        require(all(item[k] == count for k in ("cases", "baseline_forwarded", "shadow_forwarded",
+                                               "removed_forwarded", "cleared_forwarded"))
+                and item["shadow_would_refuse"] == item["promoted_http_403"] == item["direct_http_403"] == refused
+                and item["promoted_http_200"] == item["direct_http_200"] == forwarded
+                and item["refused_origin_hits"] == item["worker_errors"] == "0",
+                f"{name}: Service fixture decisions differ from the CLI cases")
+    require(seen == checks.keys(), "Missing Service fixture results for the tested CLI projects")
+    return seen
+
+
 def preview_results(path, checks):
     """Listeners require a matching CLI result. A local test may precede listener verification."""
     reader = csv.DictReader(io.StringIO(read(path).decode()))
@@ -312,12 +341,12 @@ def index(records, reports):
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
         "Zero refusals means the examples only check continued traffic.",
         f"The [offline check](../proof/{RELEASE_RECORD.name}) used the released CLI. The [listener run](../proof/{PREVIEW_RECORD.name}) used a private preview.",
-        f"[Current CLI results](../proof/{LOCAL_CHECKS.name}) cover the cases in this checkout. Changed modules or cases need a new listener run.",
-        "The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
+        f"[Current CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover the local projects in this checkout.",
+        "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
         "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
         "",
-        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Sphinx preview | Ledger |",
-        "| --- | --- | ---: | ---: | --- | --- | --- |",
+        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Service fixture | Sphinx preview | Ledger |",
+        "| --- | --- | ---: | ---: | --- | --- | --- | --- |",
     ]
     for name, (row, _) in records.items():
         result = reports[name]
@@ -329,7 +358,8 @@ def index(records, reports):
         status = row["migration"] or "No ledger entry"
         if name in GUARD_HOLDS:
             note = "**Do not deploy.** " + note
-        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | {result["cli"]} | {label} | {status} |')
+        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
+                     f'{result["cli"]} | {result["service_fixture"]} | {label} | {status} |')
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -360,6 +390,7 @@ def verify(records, output=None):
     bindings = controls(CONTROLS)
     checks = local_results(LOCAL_CHECKS, records)
     prior = check_rows(PREVIEW_CHECKS)
+    fixture = service_results(SERVICE_CHECKS, records, checks)
     observations = preview_results(PREVIEW, prior)
     require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
             "The listener run must have its original CLI results")
@@ -387,6 +418,7 @@ def verify(records, output=None):
                     f"{name}: stale SDK source {current}")
         report["cli"] = "unavailable" if state != "local" else ("passed" if name in checks else "unmeasured")
         report["cli_artifact_sha256"] = checks.get(name, {}).get("artifact_sha256")
+        report["service_fixture"] = "passed" if name in fixture else "unmeasured"
         report["preview"] = preview_match(row, report, vectors, observations.get(name))
         if name in observations and report["preview"] == "unmeasured":
             # Only a newly tested source or case change can supersede a listener run.

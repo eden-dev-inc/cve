@@ -14,8 +14,10 @@ that revision. Use the current tables below for this checkout.
 | Input or result | What it binds |
 | --- | --- |
 | [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 301 projects |
-| [Released CLI](cli-controls-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
-| [CLI checks](local-checks-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for each current local project |
+| [Released CLI](cli-routed-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
+| [CLI checks](local-routed-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for each current local project |
+| [Service fixture](service-checks-2.41.1.csv) | Observed listener decisions and origin counts under the released CLI for each project |
+| [Prior CLI check](cli-controls-2.41.1.json) | [Offline results](local-checks-2.41.1.csv) before revising the two Tinyproxy inputs |
 | [Sphinx preview](sphinx-preview-2.38.2.csv) | Historical listener counters or an explicit compile-only result for the [original inputs](local-checks-2.38.2.csv) |
 | [SDK control results](sdk-control-results.csv) | Nine freshly built modules and [their isolated controls](sdk-controls.rs) |
 
@@ -23,13 +25,28 @@ Check [both SDK digests](../projects/README.md#which-sdk-do-these-modules-use)
 and the patch version before comparing results. A local pass verifies only
 the listed controls. A compile-only row has no listener counters. An
 observation for different inputs stays in the original record. The index
-shows `unmeasured` until a listener checks the new inputs.
+shows the image preview and the Service fixture in separate columns.
+
+## Check the Service fixture results
+
+The [six-stage comparison](../projects/PREVIEW.md#service-fixture) used a
+Linux AMD64 HTTP/1.1 Service test build at engine revision
+`831bb182efd01da82d24b8fac1370b12f2bec7f9`. Each `recorded_revision`
+identifies the catalogue inputs for that row. Compare its three input digests
+with the [current CLI checks](local-routed-2.41.1.csv). The observation digest
+identifies the private per-request result. It carries no publisher signature.
+
+The measured [Service table](service-checks-2.41.1.csv) has SHA-256
+`7e19c3b5b4fa1fb9da6099a2b0b87fa3be8e82770ca62fc8832b6d589bb555cd`.
+The [local checker](../scripts/local_projects.py) verifies that digest, the
+input bindings, forwarding counts and both enforcement paths. For how to
+repeat the steps, see [Run a listener comparison](../projects/PREVIEW.md#run-a-listener-comparison).
 
 ## Verify the released CLI
 
 The [offline check](../projects/PREVIEW.md#local-cli-check) used the
 [original Linux AMD64 archive](https://eden.dev/eden/releases/2.41.1/linux-amd64/eden-cli.tar.gz)
-and [catalogue revision `467df399`](https://github.com/eden-dev-inc/cve/tree/467df399eba02022dc0482a7463e7dcabde888d8).
+and [catalogue revision `6d57020e`](https://github.com/eden-dev-inc/cve/tree/6d57020e5f280b73d2f4d1d0bd3bf25994917e58).
 For normal use, follow the [CLI installation guide](https://eden.dev/docs/cli).
 To identify a saved copy of that release, set `CLI_ARCHIVE` to its path.
 From the checkout root, run this with Python 3.11 or newer. It compares
@@ -42,7 +59,7 @@ from hashlib import file_digest
 from pathlib import Path
 import json, sys, tarfile
 
-cli = json.loads(Path("proof/cli-controls-2.41.1.json").read_bytes())["cli"]
+cli = json.loads(Path("proof/cli-routed-2.41.1.json").read_bytes())["cli"]
 path = Path(sys.argv[1])
 if path.stat().st_size != cli["archive_bytes"]:
     raise SystemExit("CLI archive size mismatch")
@@ -62,7 +79,7 @@ PY
 ```
 
 To compare one project, [build and test it](../projects/README.md#try-the-pyjwt-example)
-and find its advisory in the [local results](local-checks-2.41.1.csv).
+and find its advisory in the [local results](local-routed-2.41.1.csv).
 Compare `source_sha256`, `vectors_sha256`, `artifact_sha256`,
 `cases_passed` and `decisions_sha256` with the test report. Match
 `sdk_archive_sha256` in the row to `sdk_sha256` in the report and
@@ -91,10 +108,11 @@ was temporary. The preview record identifies that executable and its
 release profile. No publisher credential or signed test file is distributed.
 
 Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
-all four records with their reviewed digests and verify the checked-out inputs.
-The independent comparison below also reads two historical indexes from
-the [original release checkout](https://github.com/eden-dev-inc/cve/tree/7eb2d1411629c629884afe917329775bed6664bc).
-Use a clone with that commit available. The [listener checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
+the records with their reviewed digests and verify the checked-out inputs.
+The independent comparison below reads historical indexes from the
+[original release checkout](https://github.com/eden-dev-inc/cve/tree/7eb2d1411629c629884afe917329775bed6664bc)
+and [prior controls](https://github.com/eden-dev-inc/cve/tree/aac480db53bad29c02487015013fa5a2392d5f94).
+Use a clone with both commits available. The [listener checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
 and [local CLI checkout](https://github.com/eden-dev-inc/cve/tree/654bffca57054eb65483fa711994a0e69c2ec8df)
 retain the inputs for their respective manifests. The checker pins each
 manifest separately from the current checkout.
@@ -138,19 +156,23 @@ for path in paths:
     manifest.update(f"{digest}  {path.as_posix()}\n".encode())
     files += 1
 actual = dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
-release = json.loads(Path("proof/cli-controls-2.41.1.json").read_bytes())
+release = json.loads(Path("proof/cli-routed-2.41.1.json").read_bytes())
+controls = json.loads(Path("proof/cli-controls-2.41.1.json").read_bytes())
 original = json.loads(Path("proof/cli-2.41.1.json").read_bytes())
 local = json.loads(Path("proof/preview-2.41.0.json").read_bytes())
 listener = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
 assert actual == release["project_files"]
-assert release["cli"] == original["cli"]
+assert release["cli"] == controls["cli"] == original["cli"]
+assert controls["project_files"] == actual | {"manifest_sha256": "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"}
 assert original["project_files"] == actual | {"manifest_sha256": "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"}
 assert local["project_files"] == actual | {"manifest_sha256": "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"}
 assert listener["project_files"] == actual | {"manifest_sha256": "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"}
-for receipt in (release, original, local, listener):
+for receipt in (release, controls, original, local, listener):
     for filename, expected in receipt["proof_files_sha256"].items():
         path = Path("proof") / filename
-        if receipt is not release and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+        if receipt is controls and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+            data = subprocess.check_output(["git", "show", f"aac480db53bad29c02487015013fa5a2392d5f94:{path.as_posix()}"])
+        elif receipt is not release and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
             data = subprocess.check_output(["git", "show", f"7eb2d1411629c629884afe917329775bed6664bc:{path.as_posix()}"])
         else:
             data = path.read_bytes()

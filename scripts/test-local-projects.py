@@ -9,6 +9,7 @@ import shutil
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 import local_projects as local
 
@@ -114,6 +115,33 @@ class LocalProjects(unittest.TestCase):
         check = dict(**shared, cases_passed="20", expected_refusals="5", artifact_bytes="1",
                      decisions_sha256=local.digest(decisions))
         return observation, check
+
+    def test_service_fixture_requires_both_enforcement_paths_and_matching_inputs(self):
+        checks = local.check_rows(local.LOCAL_CHECKS)
+        with local.SERVICE_CHECKS.open() as source:
+            reader = csv.DictReader(source)
+            item = next(row for row in reader if row["advisory"] == PYJWT)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder).resolve() / "fixture.csv"
+
+            def validate(rows):
+                with path.open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=item.keys())
+                    writer.writeheader()
+                    writer.writerows(rows)
+                # Exercise the row checks separately from the file digest.
+                with patch.object(local, "SERVICE_SHA256", local.digest(path.read_bytes())):
+                    return local.service_results(path, self.records, {PYJWT: checks[PYJWT]})
+
+            self.assertEqual(validate([item]), {PYJWT})
+            for field in item:
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    validate([item | {field: "1"}])
+            for rows in ([], [item, item]):
+                with self.assertRaises(ValueError):
+                    validate(rows)
+            with self.assertRaisesRegex(ValueError, "Restore the measured"):
+                local.service_results(path, self.records, checks)
 
     def test_preview_is_bound_to_the_exact_inputs(self):
         observation, _ = self.observation_fixtures()

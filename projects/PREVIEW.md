@@ -1,15 +1,15 @@
 # Local CLI and Sphinx listener measurements
 
 [Project setup](README.md) · [Verify the released CLI](../proof/README.md#verify-the-released-cli) ·
-[PyJWT listener](#separate-pyjwt-listener-check) · [Catalogue listener](#private-listener-run) ·
+[Service fixture](#service-fixture) · [PyJWT listener](#separate-pyjwt-listener-check) · [Earlier image](#private-listener-run) ·
 [Signed PyJWT file](#test-a-signed-pyjwt-file)
 
 ## Local CLI check
 
-On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-controls-2.41.1.json)
+On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-routed-2.41.1.json)
 built and tested all 301 [local projects](INDEX.md) offline. PyJWT passed
 first with 15 continuations and five refusals. The
-[per-project results](../proof/local-checks-2.41.1.csv) cover 840 decisions,
+[per-project results](../proof/local-routed-2.41.1.csv) cover 840 decisions,
 including 744 continuations and 96 refusals. All matched expectations.
 77 projects tested both outcomes. The 224 continuation-only projects
 provide no evidence of refusal behavior.
@@ -26,8 +26,9 @@ The [first released CLI run](../proof/cli-2.41.1.json) and
 [original case and executable digests](../proof/local-checks-2.38.2.csv).
 Since then, eight callbacks changed and 38 projects gained cases.
 After a review of the body limit in the PAN-OS module, we retested that project and kept the results for 300 byte-identical projects.
-The original listener results still match 263 projects. The other 38
-need a fresh listener run and appear as `unmeasured` in the index.
+The [original image run](#private-listener-run) still matches 263 projects.
+The 38 updated projects are `unmeasured` in that column. All 301 local projects
+have separate [Service fixture results](#service-fixture) for their current cases.
 [Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
 Eleven sources have no local project. Seven HTTP/3 modules need a semantic
@@ -35,6 +36,43 @@ producer and remain on hold. Two HTTP/1 callbacks need edit capability 15.
 Marimo has a guard hold and Barracuda is withdrawn. See the
 [index](INDEX.md) for each reason. All eleven compiled separately.
 Compilation alone provides no listener evidence.
+
+## Service fixture
+
+On 23 December 2026, the released Linux AMD64 CLI drove an isolated
+HTTP/1.1 listener on a test build of the Sphinx 0.13.0 Service.
+An instrumented client checked responses and a counting origin verified
+the method, request target and body. The listener ran with evidence mode
+`none`. A read-only user’s attempt to change the configuration returned 403.
+The [results by advisory](../proof/service-checks-2.41.1.csv) bind each
+module to its source, executable and cases. We matched existing measurements
+for 263 projects and tested the 38 revised projects on the same engine revision.
+
+| Action | Requests | Reached origin | HTTP 403 | Would refuse in shadow |
+| --- | ---: | ---: | ---: | ---: |
+| Start with no patch | 840 | 840 | 0 | — |
+| Install in shadow | 840 | 840 | 0 | 96 |
+| Promote to enforcement | 840 | 744 | 96 | — |
+| Remove after promotion | 840 | 840 | 0 | — |
+| Install directly | 840 | 744 | 96 | — |
+| Remove after direct installation | 840 | 840 | 0 | — |
+
+Each row covers the same 840 cases. None of the 192 enforced
+refusals reached the origin. For [PyJWT](pyjwt-deeply-nested-token-header-guard/README.md)
+each enforcement path forwarded 15 requests and refused five.
+Only the listed inputs were tested. These checks establish neither coverage
+of a vulnerable application nor qualification of a released Sphinx image.
+
+The totals use one completed comparison per project. Interrupted comparisons
+remain relevant to release testing.
+
+- Tinyproxy’s original sample options produced HTTP 400 on an empty listener.
+  The [updated cases](tinyproxy-connection-header-guard/vectors.json) use
+  supported HTTP/1.1 connection options with the same 64 and 65 byte boundaries.
+- The listener returned HTTP 502 after removal for CVE-2026-124021. An earlier
+  run also saw HTTP 502 after removal for CVE-2026-114604 and HTTP 503 after
+  promotion for CVE-2026-48710. The completed comparisons passed. The causes
+  remain open. Repeat these transitions on the release image.
 
 ## Separate PyJWT listener check
 

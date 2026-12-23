@@ -25,9 +25,12 @@ now use the SDK request target so the HTTP version cannot count toward
 the final field's length. The catalogue adds 101 cases across 38 projects.
 
 The [released CLI check](PREVIEW.md#local-cli-check) passed all 840
-[local cases](../proof/local-checks-2.41.1.csv) across 301 projects,
+[local cases](../proof/local-routed-2.41.1.csv) across 301 projects,
 with 744 continuations and 96 refusals. 77 projects test both outcomes.
-The index marks all 38 updated projects as awaiting a fresh listener run.
+The [isolated Service fixture](PREVIEW.md#service-fixture) checked all 301
+projects through shadow, promotion, removal and direct installation. Tinyproxy
+now exercises its length limit with supported connection options. The index
+keeps these checks separate from the earlier image run.
 
 On the earlier [private Sphinx 0.13 preview](PREVIEW.md), all 739
 requests reached the origin once in shadow mode. Enforcement stopped all

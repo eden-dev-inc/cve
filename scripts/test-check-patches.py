@@ -113,7 +113,7 @@ class ReadinessTests(unittest.TestCase):
             proof.mkdir()
             for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD,
                          catalogue_public.CLI_RECORD, catalogue_public.ORIGINAL_RELEASE,
-                         catalogue_public.RELEASE_RECORD):
+                         catalogue_public.CONTROL_RELEASE, catalogue_public.RELEASE_RECORD):
                 (proof / name).write_bytes((ROOT / "proof" / name).read_bytes())
             check = catalogue_public.verify_preview_record
             versions = check(root, manifest)
@@ -318,6 +318,9 @@ class ReadinessTests(unittest.TestCase):
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
         self.assertEqual(result["cli_counts"], {"passed": 301, "unavailable": 11})
+        self.assertEqual(result["service_fixture_counts"], {"passed": 301, "unmeasured": 11})
+        self.assertEqual(rows["CVE-2026-102265"]["local"]["service_fixture"], "passed")
+        self.assertEqual(rows["CVE-2026-116606"]["local"]["service_fixture"], "unmeasured")
         self.assertEqual(result["preview_counts"], {"listener": 263, "compile_only": 11, "unmeasured": 38})
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])

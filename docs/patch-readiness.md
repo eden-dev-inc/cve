@@ -28,17 +28,19 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases` | Expected control counts. Zero refusals means ordinary requests only. |
 | `local.cli`, `local.cli_artifact_sha256` | Measured CLI result and executable digest, independent of listener status |
-| `local.preview` | A matching listener observation, compile-only check or no matching measurement |
+| `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
+| `local.preview` | A matching earlier image observation, compile-only check or no matching measurement |
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [released CLI record](../proof/cli-controls-2.41.1.json) and
+The [released CLI record](../proof/cli-routed-2.41.1.json) and
 [listener record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
 row requires a local pass with the same executable, cases, version and SDK.
-When the source or cases change, the report shows `unmeasured` for the
-listener until someone runs the new inputs on Sphinx. The earlier results
-stay available for their original revisions.
+When the source or cases change, the earlier image column shows `unmeasured`.
+The `service_fixture_counts` field summarizes the isolated tests. See
+[interruptions and scope](../projects/PREVIEW.md#service-fixture) before
+using this table. Both checks leave the publication status unchanged.
 [Verify the original CLI archive](../proof/README.md#verify-the-released-cli)
 when reproducing the offline run.
 
