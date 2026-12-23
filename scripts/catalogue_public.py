@@ -42,22 +42,27 @@ CLI_RECORD = local_projects.CLI_RECORD.name
 ORIGINAL_RELEASE = local_projects.ORIGINAL_RELEASE.name
 CONTROL_RELEASE = "cli-controls-2.41.1.json"
 CONTROL_CHECKS = "local-checks-2.41.1.csv"
+ROUTED_RELEASE = "cli-routed-2.41.1.json"
+ROUTED_CHECKS = "local-routed-2.41.1.csv"
+ROUTED_SERVICE = "service-checks-2.41.1.csv"
 RELEASE_RECORD = local_projects.RELEASE_RECORD.name
 # Each manifest stays pinned to its own revision. See proof/README.md.
 LISTENER_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
 CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
 ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
-CURRENT_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
+CURRENT_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
+ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
 CLI_SHA256 = "8ead69a45315ef2904aeb322cd534c7957e221f2362c45380356aecf0cfd0b64"
 ORIGINAL_SHA256 = "045ea13a6cffb79269b83072a862218af41da6d64988d6db17ef4fe33d9db40c"
 CONTROL_SHA256 = "9b323f66838e6bcfa06f76db51b1ccb6658bfe843d6624ece87f5206daff0506"
-RELEASE_SHA256 = "3c5078130c9369a292d3ac768d44502b17aee5d1e165d78827c7582ad3cff23a"
+RELEASE_SHA256 = "2199857c931c34ba88f6745807812def4e8e841e0d15cd6fe5541c965a032c9d"
+ROUTED_SHA256 = "3c5078130c9369a292d3ac768d44502b17aee5d1e165d78827c7582ad3cff23a"
 CLI_CSV = ("sdk-catalogue.csv", "local-controls.csv", local_projects.LOCAL_CHECKS.name)
 PREVIEW_CSV = (local_projects.PREVIEW_CHECKS.name, "sdk-control-results.csv", local_projects.PREVIEW.name)
-PROOF_CSV = (*CLI_CSV, *PREVIEW_CSV, CONTROL_CHECKS)
+PROOF_CSV = (*CLI_CSV, *PREVIEW_CSV, CONTROL_CHECKS, ROUTED_CHECKS, ROUTED_SERVICE)
 # The originals are recoverable at the recorded revisions. A shallow checkout
 # has the current indexes only. Never compare their bytes to an earlier run.
 ORIGINAL_INDEXES = {
@@ -86,10 +91,17 @@ def verify_preview_record(root, files):
     proof = root / "proof"
     hashes = {name: sha256(local_projects.read(proof / name)).hexdigest() for name in PROOF_CSV}
     current = {name: hashes[name] for name in CLI_CSV}
+    if hashes[ROUTED_SERVICE] != "7e19c3b5b4fa1fb9da6099a2b0b87fa3be8e82770ca62fc8832b6d589bb555cd":
+        raise ValueError(f"{ROUTED_SERVICE}: observations differ from the historical Service results")
+    routed = {
+        ROUTED_CHECKS: hashes[ROUTED_CHECKS],
+        "local-controls.csv": "139134381ff694f3b66f0dd5be60aefb5a97b8d814823d705c9ed4e244e97ad9",
+        "sdk-catalogue.csv": "4fbe7019022827e2ae5e714803e3a000d375f6d827ef83d0209a7b03af4a14a2",
+    }
     controls = {
         CONTROL_CHECKS: hashes[CONTROL_CHECKS],
         "local-controls.csv": "98f1bcfc35e45660a08680fad264dffb339f26cc3d9b90d22684de89fa73ef97",
-        "sdk-catalogue.csv": hashes["sdk-catalogue.csv"],
+        "sdk-catalogue.csv": routed["sdk-catalogue.csv"],
     }
     original = ORIGINAL_INDEXES | {local_projects.PREVIEW_CHECKS.name: hashes[local_projects.PREVIEW_CHECKS.name]}
     listener = original | {name: hashes[name] for name in PREVIEW_CSV}
@@ -98,6 +110,8 @@ def verify_preview_record(root, files):
     listener_inputs = files | {"manifest_sha256": LISTENER_PROJECTS}
     release = reviewed_record(proof, RELEASE_RECORD, RELEASE_SHA256, "eden.catalogue.local-release.v1",
                               files, current)
+    reviewed_record(proof, ROUTED_RELEASE, ROUTED_SHA256, "eden.catalogue.local-release.v1",
+                    files | {"manifest_sha256": ROUTED_PROJECTS}, routed)
     reviewed_record(proof, CONTROL_RELEASE, CONTROL_SHA256, "eden.catalogue.local-release.v1",
                     files | {"manifest_sha256": CONTROL_PROJECTS}, controls)
     first = reviewed_record(proof, ORIGINAL_RELEASE, ORIGINAL_SHA256, "eden.catalogue.local-release.v1",
@@ -105,6 +119,14 @@ def verify_preview_record(root, files):
     local = reviewed_record(proof, CLI_RECORD, CLI_SHA256, "eden.catalogue.local-preview.v1", cli_inputs, original)
     receipt = reviewed_record(proof, PREVIEW_RECORD, PREVIEW_SHA256, "eden.catalogue.preview.v1",
                               listener_inputs, listener)
+    table = local_projects.SPHINX_CHECKS.name
+    installed = reviewed_record(
+        proof, local_projects.SPHINX_RECORD.name, local_projects.SPHINX_SHA256,
+        "eden.catalogue.listener-release.v1", files,
+        {table: sha256(local_projects.read(proof / table)).hexdigest(),
+         local_projects.LOCAL_CHECKS.name: hashes[local_projects.LOCAL_CHECKS.name]})
+    if any(installed[k] != release[k] for k in ("cli", "sdk", "catalogue_revision")):
+        raise ValueError("The released image and offline results require the same CLI, SDK and projects")
     if (files["manifest_sha256"] != CURRENT_PROJECTS
             or release["cli"] != first["cli"] or release["sdk"] != first["sdk"]
             or release["sdk"] != local["sdk"] or local["sdk"] != receipt["sdk"]):
@@ -118,6 +140,7 @@ def verify_preview_record(root, files):
                 or any(signed[field] != matching[0][field] for field in ("patch_version", "artifact_sha256"))):
             raise ValueError("signed preview differs from the measured CLI executable")
     return {"cli": release["cli"]["version"], "listener_cli": receipt["cli"]["version"],
+            "sphinx_release": installed["sphinx"]["version"],
             "sphinx": receipt["sphinx"]["version"]}
 
 
@@ -296,7 +319,9 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     for name, (row, _) in records.items():
         verify_adapter(root / "cve" / name, row, evidence_files)
     proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,
-                   RELEASE_RECORD, ORIGINAL_RELEASE, CONTROL_RELEASE, local_projects.SERVICE_CHECKS.name, *PROOF_CSV}
+                   RELEASE_RECORD, ORIGINAL_RELEASE, CONTROL_RELEASE, ROUTED_RELEASE,
+                   local_projects.SPHINX_RECORD.name, local_projects.SPHINX_CHECKS.name,
+                   local_projects.SERVICE_CHECKS.name, *PROOF_CSV}
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)

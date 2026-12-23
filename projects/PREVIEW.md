@@ -1,17 +1,70 @@
 # Local CLI and Sphinx listener measurements
 
 [Project setup](README.md) · [Verify the released CLI](../proof/README.md#verify-the-released-cli) ·
-[Service fixture](#service-fixture) · [PyJWT listener](#separate-pyjwt-listener-check) · [Earlier image](#private-listener-run) ·
+[Released Sphinx](#released-sphinx-image) · [Service fixture](#service-fixture) · [Earlier image](#private-listener-run) ·
 [Signed PyJWT file](#test-a-signed-pyjwt-file)
+
+## Released Sphinx image
+
+We used the published Linux AMD64 Eden CLI 2.41.1 and the released
+Sphinx Full 0.13.0 image. The [release record](../proof/sphinx-released-0.13.0.json)
+identifies the exact CLI, SDK, engine, archive and Docker image. The
+[per-project results](../proof/sphinx-released-0.13.0.csv) cover 301 projects
+and 872 HTTP/1.1 cases. All six stages used the same cases in the same order.
+
+| Stage | PyJWT forwarded | PyJWT blocked | All forwarded | All blocked |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline through Sphinx | 20 | 0 | 872 | 0 |
+| Shadow | 20 | 0 | 872 | 0 |
+| Promoted to enforcement | 15 | 5 | 758 | 114 |
+| Removed | 20 | 0 | 872 | 0 |
+| Installed directly in enforcement | 15 | 5 | 758 | 114 |
+| Removed again | 20 | 0 | 872 | 0 |
+
+Shadow recorded five would-be refusals for PyJWT and 114 across the
+catalogue. Both enforcement paths returned HTTP 403 for those cases.
+No refused request reached the origin. Every other request returned
+HTTP 200 and reached the origin exactly once with the expected method,
+request target and body. There were no module worker errors. The 5,232
+requests exclude endpoint and interlay setup probes.
+
+One policy read returned HTTP 429 during direct installation for
+`CVE-2026-94127`. We excluded that incomplete attempt, then ran the
+ten remaining projects on a fresh test listener with paced management
+requests. Each project contributes one complete result. If a read is
+rate limited, wait before checking the installed revision and counters.
+Reconcile the state before repeating any change.
+
+To repeat the example, [build and test PyJWT](README.md#try-the-pyjwt-example),
+[connect to your test listener](../docs/sphinx-remediation.md#connect-to-the-test-service)
+and [run the six stages](#run-a-listener-comparison). Use the released CLI
+for installation as well as local testing. The test used the project
+directory, a running interlay named `web` and evidence policy `none`.
+Use a fresh test interlay if your existing one requires more evidence.
+
+The CLI ran on a Linux development host for local tests and on the
+Service’s loopback network for management commands. Both used the
+same executable. The test used an already acquired image, active
+test licensing and a synthetic counting origin. It did not exercise
+customer sign-in, managed image download, Registry publication or a
+vulnerable application. Checks compared method, target and body at the
+origin. Header preservation and complete response equivalence were
+outside this test.
+
+**Coverage matters.** 81 projects demonstrated both decisions. The
+other 220 demonstrated forwarding only. The [index](INDEX.md) identifies
+the 11 entries without a runnable local project. A successful case does
+not establish complete vulnerability coverage, a tier or a Lean proof.
+The older preview observations below are retained for comparison.
 
 ## Local CLI check
 
-On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-routed-2.41.1.json)
+On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-encoding-2.41.1.json)
 built and tested all 301 [local projects](INDEX.md) offline. PyJWT passed
 first with 15 continuations and five refusals. The
-[per-project results](../proof/local-routed-2.41.1.csv) cover 840 decisions,
-including 744 continuations and 96 refusals. All matched expectations.
-77 projects tested both outcomes. The 224 continuation-only projects
+[per-project results](../proof/local-encoding-2.41.1.csv) cover 872 decisions,
+including 758 continuations and 114 refusals. All matched expectations.
+81 projects tested both outcomes. The 220 continuation-only projects
 provide no evidence of refusal behavior.
 
 Every project reported `isolated_compatible`, `unsigned` and a null tier.
@@ -24,11 +77,18 @@ each case once. The run made no listener requests or Registry calls.
 The [first released CLI run](../proof/cli-2.41.1.json) and
 [private CLI preview](../proof/preview-2.41.0.json) matched the
 [original case and executable digests](../proof/local-checks-2.38.2.csv).
-Since then, eight callbacks changed and 38 projects gained cases.
-After a review of the body limit in the PAN-OS module, we retested that project and kept the results for 300 byte-identical projects.
-The [original image run](#private-listener-run) still matches 263 projects.
-The 38 updated projects are `unmeasured` in that column. All 301 local projects
-have separate [Service fixture results](#service-fixture) for their current cases.
+Since then, twelve callbacks changed and 42 projects gained cases.
+The incremental offline comparison retested the [bundled Brotli](bundled-brotli-stream-guard/README.md),
+[FrankenPHP](frankenphp-brotli-decoder-out-of-bounds-write-guard/README.md),
+[aiohttp](aiohttp-concatenated-stream-guard/README.md) and
+[Serv-U](solarwinds-serv-u-deflate-request-guard/README.md) modules. We reused
+the prior results for 297 projects with identical inputs. The size guards now
+read parsed headers. A plain-text body containing a header-like line passes.
+These controls test the encoded size policy. They do not test a decoder.
+The [original image run](#private-listener-run) still matches 259 projects.
+The 42 updated projects are `unmeasured` in that column. All 301 local projects
+have [released image results](#released-sphinx-image) and separate
+[Service fixture results](#service-fixture) for their current cases.
 [Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
 Eleven sources have no local project. Seven HTTP/3 modules need a semantic
@@ -44,20 +104,20 @@ HTTP/1.1 listener on a test build of the Sphinx 0.13.0 Service.
 An instrumented client checked responses and a counting origin verified
 the method, request target and body. The listener ran with evidence mode
 `none`. A read-only user’s attempt to change the configuration returned 403.
-The [results by advisory](../proof/service-checks-2.41.1.csv) bind each
+The [results by advisory](../proof/service-encoding-2.41.1.csv) bind each
 module to its source, executable and cases. We matched existing measurements
-for 263 projects and tested the 38 revised projects on the same engine revision.
+for 259 projects and tested the 42 revised projects on the same engine revision.
 
 | Action | Requests | Reached origin | HTTP 403 | Would refuse in shadow |
 | --- | ---: | ---: | ---: | ---: |
-| Start with no patch | 840 | 840 | 0 | — |
-| Install in shadow | 840 | 840 | 0 | 96 |
-| Promote to enforcement | 840 | 744 | 96 | — |
-| Remove after promotion | 840 | 840 | 0 | — |
-| Install directly | 840 | 744 | 96 | — |
-| Remove after direct installation | 840 | 840 | 0 | — |
+| Start with no patch | 872 | 872 | 0 | — |
+| Install in shadow | 872 | 872 | 0 | 114 |
+| Promote to enforcement | 872 | 758 | 114 | — |
+| Remove after promotion | 872 | 872 | 0 | — |
+| Install directly | 872 | 758 | 114 | — |
+| Remove after direct installation | 872 | 872 | 0 | — |
 
-Each row covers the same 840 cases. None of the 192 enforced
+Each row covers the same 872 cases. None of the 228 enforced
 refusals reached the origin. For [PyJWT](pyjwt-deeply-nested-token-header-guard/README.md)
 each enforcement path forwarded 15 requests and refused five.
 Only the listed inputs were tested. These checks establish neither coverage
@@ -66,6 +126,12 @@ of a vulnerable application nor qualification of a released Sphinx image.
 The totals use one completed comparison per project. Interrupted comparisons
 remain relevant to release testing.
 
+- The initial test origin decoded the empty Brotli stream before comparing
+  bytes and returned HTTP 400 with no patch installed. For all four content
+  coding checks the origin now compares the raw body and ordered content
+  codings. The same unmodified request passed the baseline. The gzip cases
+  check header classification with plain bytes because the CLI accepts
+  UTF-8 requests. They do not verify gzip decoding.
 - Tinyproxy’s original sample options produced HTTP 400 on an empty listener.
   The [updated cases](tinyproxy-connection-header-guard/vectors.json) use
   supported HTTP/1.1 connection options with the same 64 and 65 byte boundaries.

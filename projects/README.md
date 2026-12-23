@@ -11,16 +11,16 @@ license file, running Service or publisher key. Each uses the same [pinned SDK](
 | Observe a project on a running listener | [Install the directory in shadow mode](#try-a-module-on-a-test-listener) |
 | Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
 | Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
-| Check the recorded results | [Compare the released CLI check and private listener measurements](PREVIEW.md) |
+| Check the recorded results | [Compare the released CLI and Sphinx listener measurements](PREVIEW.md#released-sphinx-image) |
 
 ## Check your tools
 
 Use a trusted checkout and the [signed Eden CLI](https://eden.dev/docs/cli)
 for Linux AMD64 GNU. Verify the commands you need on your machine.
 If you already built this project, [retest or rebuild](#rebuild-a-project).
-The [released CLI check](PREVIEW.md#local-cli-check) covers offline
-projects. Check listener and publishing commands separately. Preview
-features may be absent from your signed release.
+The [release check](PREVIEW.md#released-sphinx-image) covers local builds,
+tests, installation, promotion and removal. Check availability of the
+publishing commands separately.
 
 ```sh
 eden --version
@@ -82,8 +82,8 @@ carry no usable login. Follow the [upstream advisory](https://github.com/jpadill
 when updating PyJWT.
 
 For another advisory, check the counts in its own README. The
-[recorded local run](PREVIEW.md#local-cli-check) includes 77 projects with
-both decisions and 224 with continuations only. The other 11 sources need
+[recorded local run](PREVIEW.md#local-cli-check) includes 81 projects with
+both decisions and 220 with continuations only. The other 11 sources need
 different checks or have a hold. See the [individual limits](INDEX.md)
 before using any result.
 
@@ -114,6 +114,12 @@ Use an authorized, isolated HTTP/1 interlay with a counting test origin.
 first. Substitute your saved context for `sphinx` and your interlay name or
 UUID for `web` throughout. Clear Service overrides in each new shell.
 Keep the application’s normal authentication in place.
+
+Use HTTPS for a remote management URL. The patch commands accept plain
+HTTP only on explicit loopback addresses such as `http://127.0.0.1:8000`.
+An internal Docker bridge address is a remote address to this check.
+This restriction applies to the management API. Send the test cases to
+the interlay’s separate HTTP listener.
 
 ```sh
 unset EDEN_CLI_SERVICE_URL EDEN_CLI_BEARER_TOKEN EDEN_CLI_ORGANIZATION

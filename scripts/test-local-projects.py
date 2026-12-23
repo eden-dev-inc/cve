@@ -33,14 +33,14 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
         checks = local.local_results(local.LOCAL_CHECKS, self.records)
         self.assertEqual(len(checks), 301)
-        self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 840)
-        self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 96)
-        self.assertEqual(sum(int(item["expected_refusals"]) > 0 for item in checks.values()), 77)
+        self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 872)
+        self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 114)
+        self.assertEqual(sum(int(item["expected_refusals"]) > 0 for item in checks.values()), 81)
         prior = local.check_rows(local.PREVIEW_CHECKS)
         observations = local.preview_results(local.PREVIEW, prior)
         changed = {name for name in checks if checks[name] != prior[name]}
-        self.assertEqual(len(changed), 38)
-        self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 8)
+        self.assertEqual(len(changed), 42)
+        self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         for name, item in reports.items():
             self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
             self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
@@ -115,6 +115,69 @@ class LocalProjects(unittest.TestCase):
         check = dict(**shared, cases_passed="20", expected_refusals="5", artifact_bytes="1",
                      decisions_sha256=local.digest(decisions))
         return observation, check
+
+    def test_serv_u_cases_cover_the_same_deflate_body_on_post_and_put(self):
+        folder = local.PROJECTS / self.records["CVE-2026-28318"][0]["module"]
+        cases = json.loads((folder / "vectors.json").read_bytes())
+        pairs = set()
+        for case in cases:
+            head, body = case["request"].encode().split(b"\r\n\r\n", 1)
+            if b"\r\nContent-Encoding: deflate\r\n" in head:
+                pairs.add((head.split()[0], body, case["expected"]))
+            if body.startswith(b"Content-Encoding: deflate\r\n"):
+                self.assertEqual(case["expected"], "continue")
+        self.assertTrue(any((b"PUT", body, "continue") in pairs
+                            for method, body, action in pairs if method == b"POST" and action == "refuse"))
+
+    def test_content_coding_cases_separate_fields_from_body_text(self):
+        for number in ("111497", "128014", "128131"):
+            name = f"CVE-2026-{number}"
+            folder = local.PROJECTS / self.records[name][0]["module"]
+            cases = json.loads((folder / "vectors.json").read_bytes())
+            limited = {b"br", b"gzip", b"deflate"} if number == "128131" else {b"br"}
+            seen = set()
+            for case in cases:
+                head, body = case["request"].encode().split(b"\r\n\r\n", 1)
+                if len(body) < 4096:
+                    continue
+                fields = [line.split(b":", 1)[1].strip().lower() for line in head.split(b"\r\n")
+                          if line.lower().startswith(b"content-encoding:")]
+                tokens = tuple(value.strip() for field in fields for value in field.split(b","))
+                seen.add((tokens, len(body), len(fields)))
+                if not fields:
+                    self.assertTrue(body.startswith(b"Content-Encoding: br\r\n"))
+                refuse = len(body) > 4096 and not limited.isdisjoint(tokens)
+                self.assertEqual(case["expected"], "refuse" if refuse else "continue", name)
+            for coding in limited:
+                for size in (4096, 4097):
+                    self.assertIn(((coding,), size, 1), seen)
+            self.assertIn(((), 4097, 0), seen)
+            self.assertIn(((b"bravo",), 4097, 1), seen)
+            for count in (1, 2):
+                self.assertIn(((b"example", b"br"), 4097, count), seen)
+
+    def test_released_listener_requires_a_matching_release_and_both_enforcement_paths(self):
+        checks = local.check_rows(local.LOCAL_CHECKS)
+        result = local.released_results(self.records, checks)
+        self.assertEqual(result[PYJWT], "both_decisions")
+        self.assertEqual(result.keys(), checks.keys())
+        with local.SPHINX_CHECKS.open() as source:
+            item = next(row for row in csv.DictReader(source) if row["advisory"] == PYJWT)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve() / local.SPHINX_CHECKS.name
+            with patch.object(local, "SPHINX_CHECKS", path):
+                path.write_bytes(local.SERVICE_CHECKS.read_bytes())
+                with self.assertRaisesRegex(ValueError, "observations differ"):
+                    local.released_results(self.records, checks)
+            for field in ("recorded_revision", "promoted_http_403", "direct_http_403", "worker_errors"):
+                changed = "0" * 40 if field == "recorded_revision" else "1"
+                with path.open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=item.keys())
+                    writer.writeheader()
+                    writer.writerow(item | {field: changed})
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "listener"):
+                    local.listener_results(path.read_bytes(), self.records, {PYJWT: checks[PYJWT]},
+                                           item["recorded_revision"])
 
     def test_service_fixture_requires_both_enforcement_paths_and_matching_inputs(self):
         checks = local.check_rows(local.LOCAL_CHECKS)

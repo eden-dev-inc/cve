@@ -112,8 +112,11 @@ class ReadinessTests(unittest.TestCase):
             proof = root / "proof"
             proof.mkdir()
             for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD,
+                         catalogue_public.local_projects.SPHINX_RECORD.name,
+                         catalogue_public.local_projects.SPHINX_CHECKS.name,
                          catalogue_public.CLI_RECORD, catalogue_public.ORIGINAL_RELEASE,
-                         catalogue_public.CONTROL_RELEASE, catalogue_public.RELEASE_RECORD):
+                         catalogue_public.CONTROL_RELEASE, catalogue_public.ROUTED_RELEASE,
+                         catalogue_public.RELEASE_RECORD):
                 (proof / name).write_bytes((ROOT / "proof" / name).read_bytes())
             check = catalogue_public.verify_preview_record
             versions = check(root, manifest)
@@ -123,9 +126,24 @@ class ReadinessTests(unittest.TestCase):
             release_path = proof / catalogue_public.RELEASE_RECORD
             original_release = release_path.read_bytes()
             release = json.loads(original_release)
+            installed_path = proof / catalogue_public.local_projects.SPHINX_RECORD.name
+            original_installed = installed_path.read_bytes()
+            installed = json.loads(original_installed)
             self.assertEqual(versions, {"cli": release["cli"]["version"],
+                                        "sphinx_release": installed["sphinx"]["version"],
                                         "listener_cli": listener["cli"]["version"],
                                         "sphinx": listener["sphinx"]["version"]})
+            self.assertEqual(installed["scope"], "isolated_released_image_http1")
+            installed_path.write_bytes((proof / catalogue_public.PREVIEW_RECORD).read_bytes())
+            with self.assertRaisesRegex(ValueError, "unreviewed identities"):
+                check(root, manifest)
+            wrong = installed | {"cli": listener["cli"]}
+            data = json.dumps(wrong).encode()
+            installed_path.write_bytes(data)
+            with (patch.object(catalogue_public.local_projects, "SPHINX_SHA256", sha256(data).hexdigest()),
+                  self.assertRaisesRegex(ValueError, "same CLI")):
+                check(root, manifest)
+            installed_path.write_bytes(original_installed)
             self.assertEqual(release["scope"], "offline_released_cli")
             self.assertEqual(release["project_files"], manifest)
             original = json.loads((proof / catalogue_public.ORIGINAL_RELEASE).read_bytes())
@@ -319,16 +337,20 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(sum(result["counts"].values()), len(rows))
         self.assertEqual(result["cli_counts"], {"passed": 301, "unavailable": 11})
         self.assertEqual(result["service_fixture_counts"], {"passed": 301, "unmeasured": 11})
+        self.assertEqual(result["sphinx_release_counts"],
+                         {"both_decisions": 81, "continuations_only": 220, "unmeasured": 11})
+        self.assertEqual(rows["CVE-2026-102265"]["local"]["sphinx_release"], "both_decisions")
+        self.assertEqual(rows["CVE-2026-116606"]["local"]["sphinx_release"], "unmeasured")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["service_fixture"], "passed")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["service_fixture"], "unmeasured")
-        self.assertEqual(result["preview_counts"], {"listener": 263, "compile_only": 11, "unmeasured": 38})
+        self.assertEqual(result["preview_counts"], {"listener": 259, "compile_only": 11, "unmeasured": 42})
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 312)
         self.assertEqual(result["counts"], {"needs_intake": 12, "held": 13, "awaiting_qualification": 287})
         self.assertEqual(result["local_counts"], {"local": 301, "edits": 2, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 840)
-        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 96)
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 872)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 114)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])

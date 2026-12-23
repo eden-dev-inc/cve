@@ -1,0 +1,37 @@
+{
+  "catalogue_revision": "9ac0577f9ffe692275a62d204431794096d481e1",
+  "cli": {
+    "archive_bytes": 12408671,
+    "archive_sha256": "0696602fc25ff02b73e623d98800855410948f13c7f2b0205c33237530726953",
+    "archive_url": "https://eden.dev/eden/releases/2.41.1/linux-amd64/eden-cli.tar.gz",
+    "executable_bytes": 39871312,
+    "executable_sha256": "14c421ae11adcda9f303f22ee7d3fae44ae436776ab718a5168e14bd2913ab93",
+    "platform": "linux-amd64",
+    "revision": "074a1781fd5c8df80e24a2e1177677be21abd54c",
+    "version": "2.41.1"
+  },
+  "project_files": {
+    "manifest_sha256": "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d",
+    "regular_files": 2434,
+    "sdk_links": 301
+  },
+  "proof_files_sha256": {
+    "local-encoding-2.41.1.csv": "eceff45bdb779d4eed81e494cab064b015469533554cfaff4a6a0a811f9483c4",
+    "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
+    "sdk-catalogue.csv": "a0f03ef0f2203bbe15763153b7cdd6192b27f8fad92681981df439613155e43e"
+  },
+  "schema": "eden.catalogue.local-release.v1",
+  "scope": "offline_released_cli",
+  "sdk": {
+    "archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+    "archive_url": "https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz",
+    "manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+    "rustc_sha256": "f6636ed825b134896bdbff0b433a0d064df766971b8b6610db5e18165d166aee",
+    "target": "x86_64-unknown-linux-gnu",
+    "toolchain": "nightly-2026-09-17",
+    "version": "1.0.0"
+  },
+  "test_dates_utc": {
+    "local": "2026-12-23"
+  }
+}

@@ -22,10 +22,10 @@ eden patch test "$project"
 ```
 
 Expect 20 cases and `runtime.status` of `isolated_compatible`.
-[Compare the released CLI results](projects/PREVIEW.md#local-cli-check) or
-[try shadow mode](projects/README.md#try-a-module-on-a-test-listener).
-The [private Sphinx listener run](projects/PREVIEW.md#private-listener-run)
-used a different CLI build. A local pass grants no tier or Lean evidence.
+[Compare the published CLI and Sphinx results](projects/PREVIEW.md#released-sphinx-image)
+or [try shadow mode](projects/README.md#try-a-module-on-a-test-listener).
+For PyJWT, enforcing the module blocked five requests and forwarded 15.
+These local checks grant no evidence tier or Lean verification.
 
 To compare model-generated patches, [run the pinned Sphinx evaluation](evals/README.md).
 You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.

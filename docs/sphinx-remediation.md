@@ -31,8 +31,14 @@ Registry account. For a running listener use a compatible single-node
 Linux AMD64 GNU Sphinx Full build, a direct cleartext HTTP/1 test interlay,
 a counting origin and no conflicting native deployment.
 
-Check the commands you need before using this preview. Stop if your signed
+Check the commands you need before starting. Stop if your signed
 release or selected image lacks the required capabilities.
+
+The [released image check](../projects/PREVIEW.md#released-sphinx-image)
+used an already running test Service. Use an HTTPS management URL or
+an explicit loopback HTTP address. For example, a CLI on the Service host
+can use `http://127.0.0.1:8000` if that port is bound to loopback.
+Keep the listener port separate from this management address.
 
 ```sh
 eden patch install --help

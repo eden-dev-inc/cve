@@ -24,23 +24,26 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_source`, `source_sha256` | Canonical callback path and digest checked against its plan |
 | `candidate_version`, `profile`, `abi_version` | Unsigned patch version, source profile and host ABI |
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
-| `measured_versions` | `cli` identifies the offline run. `listener_cli` and `sphinx` identify the separate listener run. For a new run, [check your tools](../projects/README.md#check-your-tools). |
+| `measured_versions` | `cli` and `sphinx_release` identify the released pair. `listener_cli` and `sphinx` identify the earlier preview. For a new run, [check your tools](../projects/README.md#check-your-tools). |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases` | Expected control counts. Zero refusals means ordinary requests only. |
 | `local.cli`, `local.cli_artifact_sha256` | Measured CLI result and executable digest, independent of listener status |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
+| `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |
 | `local.preview` | A matching earlier image observation, compile-only check or no matching measurement |
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [released CLI record](../proof/cli-routed-2.41.1.json) and
-[listener record](../proof/preview-2.38.2.json) bind the tables to the
+The [released CLI record](../proof/cli-encoding-2.41.1.json),
+[release listener record](../proof/sphinx-released-0.13.0.json) and
+[older preview record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
 row requires a local pass with the same executable, cases, version and SDK.
 When the source or cases change, the earlier image column shows `unmeasured`.
-The `service_fixture_counts` field summarizes the isolated tests. See
-[interruptions and scope](../projects/PREVIEW.md#service-fixture) before
-using this table. Both checks leave the publication status unchanged.
+Use `sphinx_release_counts` for the installed image and
+`service_fixture_counts` for the separate Service tests. See
+[release measurements and limits](../projects/PREVIEW.md#released-sphinx-image)
+before using this table. These checks leave publication status unchanged.
 [Verify the original CLI archive](../proof/README.md#verify-the-released-cli)
 when reproducing the offline run.
 
@@ -50,8 +53,8 @@ inputs before relying on the report.
 ## Local scope
 
 The [project index](../projects/INDEX.md) lists 301 local projects and
-11 standalone sources. Of the local projects, 77 include refusal controls
-and 224 check ordinary traffic only. Edit capability 15 exceeds the isolated
+11 standalone sources. Of the local projects, 81 include refusal controls
+and 220 check ordinary traffic only. Edit capability 15 exceeds the isolated
 profile. The seven HTTP/3 modules require their own semantic producer and
 have deployment holds. The Marimo guard has an authentication hold.
 The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.

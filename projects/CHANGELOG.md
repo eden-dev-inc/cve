@@ -22,11 +22,18 @@ imports. Nine modules passed 139 [isolated SDK controls](../proof/sdk-control-re
 The [Tomcat module](tomcat-partial-put-path-guard/README.md) now checks
 the upload path independently of the query. Seven query length guards
 now use the SDK request target so the HTTP version cannot count toward
-the final field's length. The catalogue adds 101 cases across 38 projects.
+the final field's length. Three size guards now read the SDK header
+index and compare complete content codings. The Serv-U guard now applies only to
+POST requests with deflate. The catalogue adds 133 cases across 42 projects.
 
-The [released CLI check](PREVIEW.md#local-cli-check) passed all 840
-[local cases](../proof/local-routed-2.41.1.csv) across 301 projects,
-with 744 continuations and 96 refusals. 77 projects test both outcomes.
+The [released CLI check](PREVIEW.md#local-cli-check) passed all 872
+[local cases](../proof/local-encoding-2.41.1.csv) across 301 projects,
+with 758 continuations and 114 refusals. 81 projects test both outcomes.
+The [released Sphinx image](PREVIEW.md#released-sphinx-image) ran all 301
+projects through 5,232 requests on isolated HTTP/1 listeners. Promotion
+and direct installation each blocked 114 requests before the test origin.
+The index distinguishes both decisions from continuation-only coverage.
+
 The [isolated Service fixture](PREVIEW.md#service-fixture) checked all 301
 projects through shadow, promotion, removal and direct installation. Tinyproxy
 now exercises its length limit with supported connection options. The index

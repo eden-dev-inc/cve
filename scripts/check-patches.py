@@ -140,6 +140,7 @@ def check(args):
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
             "cli_counts": dict(Counter(row["local"]["cli"] for row in rows.values())),
             "service_fixture_counts": dict(Counter(row["local"]["service_fixture"] for row in rows.values())),
+            "sphinx_release_counts": dict(Counter(row["local"]["sphinx_release"] for row in rows.values())),
             "preview_counts": dict(Counter(row["local"]["preview"] for row in rows.values())),
             "scope": "unsigned_sources",
             "counts": dict(Counter(entry["intake"] for entry in rows.values())),
@@ -178,6 +179,7 @@ def main():
     else:
         rows = report["advisories"]
         cli = report["measured_versions"]["cli"]
+        released = report["measured_versions"]["sphinx_release"]
         sphinx = report["measured_versions"]["sphinx"]
         listener_cli = report["measured_versions"]["listener_cli"]
         print("Checked unsigned sources across the catalogue.")
@@ -202,6 +204,7 @@ def main():
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
             print(f'Released CLI {cli} offline · {local["cli"]}')
+            print(f'Released Sphinx {released} with CLI {cli} · {local["sphinx_release"].replace("_", " ")}')
             print(f'Isolated Service test fixture · {local["service_fixture"]}')
             print(f'Sphinx {sphinx} preview with CLI {listener_cli} · {local["preview"].replace("_", " ")}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
@@ -218,6 +221,8 @@ def main():
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
             print(f"Released CLI {cli} offline · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
+            print(f"Released Sphinx {released} with CLI {cli} · " + "  ".join(
+                f'{count} {state.replace("_", " ")}' for state, count in sorted(report["sphinx_release_counts"].items())))
             print("Isolated Service test fixture · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["service_fixture_counts"].items())))
             print(f"Sphinx {sphinx} preview with CLI {listener_cli} · " + "  ".join(
