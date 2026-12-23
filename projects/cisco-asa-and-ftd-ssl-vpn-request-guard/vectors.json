@@ -10,5 +10,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-76418.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /+CSCOE+/display-preview HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 136\r\n\r\ncaption=displaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydi",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /+CSCOE+/display-preview HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 137\r\n\r\ncaption=displaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydis",
+    "expected": "refuse"
   }
 ]

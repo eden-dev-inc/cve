@@ -11,8 +11,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 3 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
-Read the information page with a short language preference.
+The [test file](vectors.json) contains 5 cases. One expected refusal.
+Check that a sample header value continues at 1024 bytes and is refused at 1025 bytes on the information page.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

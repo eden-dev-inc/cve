@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2023-54335.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /extplorer/index.php HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\nsample.txt",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /extplorer/index.php HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\nsample.php",
+    "expected": "refuse"
   }
 ]

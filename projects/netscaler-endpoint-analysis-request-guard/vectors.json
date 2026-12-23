@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-111334.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /epa?label=example0-example1-example2-example3-example4-example5-example6-example7-example8-example9-example10-example11-example12-example1&status=ready HTTP/1.1\r\nHost: control.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /epa?label=example0-example1-example2-example3-example4-example5-example6-example7-example8-example9-example10-example11-example12-example13&status=ready HTTP/1.1\r\nHost: control.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /epa?view=test&label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-d HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /epa?view=test&label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-di HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

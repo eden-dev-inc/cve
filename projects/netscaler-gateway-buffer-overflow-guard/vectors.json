@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-88772.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /nsgw/display-preview?label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-d&view=test HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /nsgw/display-preview?view=test&label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-d HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /nsgw/display-preview?label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-di&view=test HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /nsgw/display-preview?view=test&label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-di HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

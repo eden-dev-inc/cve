@@ -10,5 +10,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2023-49606.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: fixture-tag, fixture-format, fixture-version, fixture-request-id\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: fixture-mode, fixture-format, fixture-version, fixture-request-id\r\n\r\n",
+    "expected": "refuse"
   }
 ]

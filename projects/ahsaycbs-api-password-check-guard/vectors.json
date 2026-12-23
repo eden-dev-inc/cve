@@ -6,5 +6,13 @@
   {
     "expected": "continue",
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-105133.invalid\r\n\r\n"
+  },
+  {
+    "request": "OPTIONS /help/system HTTP/1.1\r\nHost: control.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "OPTIONS /cbsys/system/example HTTP/1.1\r\nHost: control.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

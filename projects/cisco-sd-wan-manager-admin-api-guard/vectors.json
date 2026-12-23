@@ -30,5 +30,9 @@
   {
     "expected": "continue",
     "request": "PUT /api/devices/config/child HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "request": "POST /api/devices/config HTTP/1.1\r\nHost: controls.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
   }
 ]

@@ -6,5 +6,17 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-67444.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: text/html\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: image/svg+xml\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
   }
 ]

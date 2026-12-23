@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-129258.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/upgrade HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/upgrade?upgradefile=sample.txt HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
   }
 ]

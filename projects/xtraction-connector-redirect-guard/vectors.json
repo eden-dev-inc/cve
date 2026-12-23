@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-106042.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/connectors/epmm HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 9\r\n\r\nurl=/docs",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/connectors/epmm HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 29\r\n\r\nurl=https://docs.invalid/docs",
+    "expected": "refuse"
   }
 ]

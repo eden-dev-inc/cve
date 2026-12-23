@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-3844.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/breeze/v1/save HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 25\r\n\r\n{\"filename\":\"sample.txt\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/breeze/v1/save HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 25\r\n\r\n{\"filename\":\"sample.php\"}",
+    "expected": "refuse"
   }
 ]

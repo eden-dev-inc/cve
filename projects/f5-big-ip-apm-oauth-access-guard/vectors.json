@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-94127.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /oauth2/display-preview?caption=displaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplayd&theme=light HTTP/1.1\r\nHost: controls.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /oauth2/display-preview?caption=displaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydi&theme=light HTTP/1.1\r\nHost: controls.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /oauth2/display-preview?view=test&label=sample-display-sample-display-sample-display-sample-display-samp HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /oauth2/display-preview?view=test&label=sample-display-sample-display-sample-display-sample-display-sampl HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

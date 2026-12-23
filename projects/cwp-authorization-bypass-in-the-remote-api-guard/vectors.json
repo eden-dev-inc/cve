@@ -30,5 +30,13 @@
   {
     "expected": "continue",
     "request": "PUT /api/v1/account/child HTTP/1.1\r\nhost: shop.example\r\ncontent-length: 0\r\n\r\n"
+  },
+  {
+    "request": "GET /api/v1/account HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/account HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
   }
 ]

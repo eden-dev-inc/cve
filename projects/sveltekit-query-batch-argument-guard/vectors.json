@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-128119.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /__remote HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 19\r\n\r\n[{\"call\":\"sample\"}]",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /__remote HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 37\r\n\r\n[{\"call\":\"sample\"},{\"call\":\"sample\"}]",
+    "expected": "refuse"
   }
 ]

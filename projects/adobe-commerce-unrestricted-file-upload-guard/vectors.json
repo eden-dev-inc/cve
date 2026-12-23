@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-48356.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /rest/V1/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 19\r\n\r\nfilename=sample.txt",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rest/V1/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 19\r\n\r\nfilename=sample.php",
+    "expected": "refuse"
   }
 ]

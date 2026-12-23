@@ -10,5 +10,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-107415.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /nf/otp HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 70\r\n\r\nlabel=example0-example1-example2-example3-example4-example5-example6-e",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /nf/otp HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 71\r\n\r\nlabel=example0-example1-example2-example3-example4-example5-example6-ex",
+    "expected": "refuse"
   }
 ]

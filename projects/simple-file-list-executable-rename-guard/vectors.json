@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2020-36847.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /wp-content/plugins/simple-file-list/rename.php HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\nsample.txt",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-content/plugins/simple-file-list/rename.php HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\nsample.php",
+    "expected": "refuse"
   }
 ]

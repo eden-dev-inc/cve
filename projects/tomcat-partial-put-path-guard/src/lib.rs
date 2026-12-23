@@ -1,76 +1,48 @@
 //! Tomcat Partial PUT Path Guard
 //!
-//! Gabriel case module: session-store collision refusal for CVE-2025-24813.
-//!
-//! Tier-2 remediation for the Tomcat CVE-2025-24813 delivery shape: on the
-//! upload routes, refuse only writes whose upload name collides with the
-//! serialized-session store (`.session` suffix — the deserialization sink).
-//! Ordinary uploads of any other name continue unchanged, preserving the
-//! write capability (zero false positives). This no_std module owns no
-//! storage, allocator, background work, or persistent state.
+//! Refuse PUT and POST writes below the literal /uploads/ prefix when the
+//! original path ends in .session. Query parameters are not part of a file
+//! name. This narrow control does not model a servlet's filesystem mapping
+//! or interpret encoded paths.
 
-use eden_gateway_remediation::message::Availability;
-use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE, RemediationModule};
 use eden_gateway_remediation::http1::Request;
+use eden_gateway_remediation::message::Availability;
+use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE};
 
 pub const STATE_BYTES: u32 = 0;
 pub const DECISIONS: u64 = CONTINUE | REFUSE | NEED_MORE;
 pub const REQUIRED_INPUTS: u64 = 0;
 
-/// Upload routes in scope (the write-enabled default servlet surface).
-const ROUTES: [&[u8]; 2] = [b"PUT /uploads/", b"POST /uploads/"];
-
-/// The store-collision suffix this module refuses on those routes.
-const SESSION_SUFFIX: &[u8] = b".session";
-
-/// Stateless rule: refuse .session-named writes on upload routes.
-struct TomcatPartialPutPathGuard;
-
-fn request_line(head: &[u8]) -> &[u8] {
-    let end = head.iter().position(|&b| b == b'\n').unwrap_or(head.len());
-    let end = if end > 0 && head[end - 1] == b'\r' { end - 1 } else { end };
-    &head[..end]
-}
-
-impl RemediationModule<Request<'_>> for TomcatPartialPutPathGuard {
-    /// Wait for the complete head, then refuse only session-collision names.
-    fn evaluate(&self, request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision, Failure> {
-        let _ = edits;
-        let _ = match request.header_count() {
-            Availability::Ready(count) => count,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
-        };
-        let message = request.message();
-        if !message.is_complete() {
-            return Ok(Decision::NeedMore);
-        }
-        let head = message.prefix();
-        let line = request_line(head);
-        let mut matched = false;
-        for route in ROUTES {
-            if line.has_prefix(route) {
-                matched = true;
-                break;
-            }
-        }
-        if !matched {
-            return Ok(Decision::Continue);
-        }
-        // The upload name is the path segment after /uploads/, up to the space
-        // that starts the HTTP-version token (never part of the name).
-        let rest = &line[b"/uploads/".len()..];
-        let name_len = rest.iter().position(|&b| b == b' ').unwrap_or(rest.len());
-        if rest[..name_len].has_suffix(SESSION_SUFFIX) {
-            return Ok(Decision::Refuse);
-        }
-        Ok(Decision::Continue)
+/// Use the HTTP/1 host's original method and request target without copying
+/// the message or interpreting a query as an upload name.
+pub fn evaluate(request: &Request<'_>, _edits: &mut Edits<'_>) -> Result<Decision, Failure> {
+    if !request.message().is_complete() {
+        return Ok(Decision::NeedMore);
     }
+    let method = match request.method()? {
+        Availability::Ready(method) => method,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Err(Failure),
+    };
+    if !method.equal_bytes(b"PUT") && !method.equal_bytes(b"POST") {
+        return Ok(Decision::Continue);
+    }
+    let target = match request.target()? {
+        Availability::Ready(target) => target,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Err(Failure),
+    };
+    let mut end = 0;
+    while end < target.len() && target[end] != b'?' {
+        end += 1;
+    }
+    let path = &target[..end];
+    if path.has_prefix(b"/uploads/") && path.has_suffix(b".session") {
+        return Ok(Decision::Refuse);
+    }
+    Ok(Decision::Continue)
 }
 
-pub fn evaluate(request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision, Failure> {
-    TomcatPartialPutPathGuard.evaluate(request, edits)
-}
 /// Compare only borrowed bytes. The native ABI does not supply libc comparison symbols.
 trait LocalByteComparison {
     fn equal_bytes(&self, other: &[u8]) -> bool;

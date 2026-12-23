@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-88771.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /nitro/display-preview?caption=displaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydi&theme=light HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /nitro/display-preview?caption=displaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydisplaydis&theme=light HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /nitro/display-preview?view=test&label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-d HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /nitro/display-preview?view=test&label=sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-display-sample-di HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]
