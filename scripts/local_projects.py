@@ -18,7 +18,7 @@ import sys
 import tempfile
 import tomllib
 
-from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name
+from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name, runtime_readme
 from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,8 +159,8 @@ def project_files(row, source, control, count, refused):
              .replace('path = "../.."', 'path = "sdk"'))
     limits = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
     example = read(PROJECTS / "epatch.example.toml.in").decode()
-    fields = {k: meta[k] for k in ("name", "version", "title", "summary", "advisory")}
-    fields.update(license="MIT", affected_component="REVIEW_COMPONENT",
+    fields = {k: meta[k] for k in ("name", "version", "title", "summary", "advisory", "license")}
+    fields.update(affected_component="REVIEW_COMPONENT",
                   affected_versions="REVIEW_VERSIONS", limitations=limits,
                   capabilities=row["required_capabilities"])
     for key, value in fields.items():
@@ -179,6 +179,7 @@ def project_files(row, source, control, count, refused):
     coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
     if not refused:
         coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."
+    notice = read(ROOT / "PATCH-LICENSE")
     about = f"""# {meta['title']}
 
 {meta['summary']}
@@ -190,7 +191,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 ## Check this module
 
-[Check your tools](../README.md#check-your-tools), then run `eden patch build .` and `eden patch test .` here.
+[Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
+To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
 The [test file](vectors.json) contains {count} {"case" if count == 1 else "cases"}. {coverage}
 {control['purpose']}
 
@@ -202,8 +204,8 @@ The private release example is inactive. Review all publisher and coverage field
         "patch.toml": PROFILE,
         "Cargo.toml": cargo.encode(),
         "rust-toolchain.toml": read(PROJECTS / "sdk/rust-toolchain.toml"),
-        "README.md": about.encode(),
-        "LICENSE": read(ROOT / "PATCH-LICENSE"),
+        "README.md": runtime_readme(about, notice),
+        "LICENSE": notice,
         "epatch.example.toml": example.encode(),
     }
 

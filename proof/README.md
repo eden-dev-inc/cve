@@ -46,12 +46,16 @@ release profile. No publisher credential or signed test file is distributed.
 
 Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
 both records with their reviewed digests and verify the checked-out inputs. An
-independent comparison follows. The [measured checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
-retains the original manifest. In this checkout, the 301 project READMEs
-now link to the [shared setup instructions](../projects/README.md#check-your-tools).
-All 2,133 other files and all 301 SDK links stayed the same. The checker
-pins the original record and the current manifest separately. The original
-measurements describe the recorded builds only.
+independent comparison follows. The [listener checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
+and [local CLI checkout](https://github.com/eden-dev-inc/cve/tree/654bffca57054eb65483fa711994a0e69c2ec8df)
+retain the inputs for their respective manifests. The checker pins each
+manifest separately from the current checkout.
+
+Only the 301 project READMEs changed among the measured inputs. All 2,133
+other files and all 301 SDK links stayed the same. The current READMEs
+include the complete [patch notice](../PATCH-LICENSE). Both source and
+Runtime archives include these bytes. Rebuild and verify both archives
+before signing. The existing records describe the recorded builds only.
 
 The comparison covers regular files under
 each project directory and the shared SDK. It excludes files directly in
@@ -85,8 +89,9 @@ for path in paths:
 actual = dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
 local = json.loads(Path("proof/preview-2.41.0.json").read_bytes())
 listener = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
-assert actual == local["project_files"]
-assert listener["project_files"]["manifest_sha256"] == "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
+assert actual == dict(regular_files=2434, sdk_links=301, manifest_sha256="c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07")
+assert local["project_files"] == actual | {"manifest_sha256": "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"}
+assert listener["project_files"] == actual | {"manifest_sha256": "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"}
 for receipt in (local, listener):
     for filename, expected in receipt["proof_files_sha256"].items():
         assert sha256((Path("proof") / filename).read_bytes()).hexdigest() == expected

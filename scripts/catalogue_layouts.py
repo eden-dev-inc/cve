@@ -38,6 +38,17 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
+def runtime_readme(body, notice):
+    """Carry the full patch notice in the Runtime README, whose LICENSE is only an identifier."""
+    preface = ("\n\n## Patch license\n\n"
+               "The following license covers the Eden-authored patch code. "
+               "The SDK and third-party components retain their own terms and notices.\n\n")
+    data = (body.rstrip("\n") + preface).encode("utf-8") + notice
+    if len(data) > 128 * 1024:
+        raise ValueError("Runtime README.md with the patch notice exceeds 128 KiB")
+    return data
+
+
 def eligibility(row):
     """Local test support and release intake are independent."""
     name = row["advisory"]
@@ -97,6 +108,7 @@ def authoring(row, title, summary, http3):
         f'advisory = {quote(row["advisory"])}',
         'kind = "rust_module"',
         'protocol = "http"',
+        'license = "MIT"',
         f'permissions = {quote(permissions)}',
         'signatures = []',
         '',

@@ -118,7 +118,7 @@ returns HTTP 200. Keep real users and credentials out of the test.
 If policy requires evidence, add `--evidence "$RECEIPT"` to each install
 with the signed receipt for that executable.
 
-1. Follow [the Linux setup](README.md#try-the-pyjwt-example). Run `eden patch build "$project"` and `eden patch test "$project"`. Compare the artifact digest and case count to the local results. Check the source and case files with `sha256sum "$project/src/lib.rs" "$project/vectors.json"`.
+1. Follow [the Linux setup](README.md#try-the-pyjwt-example). For a first build, run `eden patch build "$project"` and `eden patch test "$project"`. Otherwise [retest or rebuild](README.md#rebuild-a-project). Compare the artifact digest and case count to the local results. Check the source and case files with `sha256sum "$project/src/lib.rs" "$project/vectors.json"`.
 2. Run `eden --context sphinx interlay patch-policy get web` and check that the listener is running with no patches. As a baseline, send each recorded request to this test listener and confirm a single origin hit. Use the exact UTF-8 bytes of the decoded JSON string, including CRLF and body bytes. Keep the destination fixed to the test listener.
 3. Run `eden --context sphinx patch install web "$project" --name trial --shadow`. Check that the reported digest matches the build and that the mode is `shadow`. Send each case once. After each request, read `eden --context sphinx interlay patch-policy get web` until one decision appears. Compare that decision, the HTTP status and the origin count with the table below.
 4. Run `eden --context sphinx patch promote web trial`. Confirm a newer interlay revision, the same executable digest and mode `enforce`. Repeat the cases and compare the change in the counters for each request.
@@ -140,6 +140,10 @@ On 23 December 2026, we tested version `0.1.0` of the
 as the [local CLI result](../proof/local-checks-2.38.2.csv). The test used a
 temporary local publisher key that was erased after signing. An enrolled
 publisher uses a separately authorized identity for Registry distribution.
+
+The signed-file result applies only to that package. The current project
+README includes the full patch notice, which changes both archive digests.
+See the [input comparison](../proof/README.md#verify-the-preview-inputs).
 
 The listener forwarded to a test origin that returned HTTP 200 and counted
 requests. Each row below used the same 20 [project cases](pyjwt-deeply-nested-token-header-guard/vectors.json).

@@ -9,6 +9,8 @@ description: Build and check one defensive HTTP/1 callback with the Eden CLI and
 
 Use the [Linux setup](../../projects/README.md#try-the-pyjwt-example) and a trusted checkout. Prefer the existing module in the
 [project index](../../projects/INDEX.md). Check all release and guard limits.
+For an existing `patches/patch.bin`, [retest or rebuild](../../projects/README.md#rebuild-a-project).
+Run these commands for a first build.
 
 ```sh
 project=projects/pyjwt-deeply-nested-token-header-guard
@@ -31,7 +33,8 @@ cases expecting `continue` or `refuse`. It cannot validate request edits
 or HTTP/3. Use the [offline producer](../eden-patch-offline/SKILL.md)
 for standalone modules and document remaining host checks.
 
-Rebuild and run `eden patch test ./my-patch`. Keep synthetic test data
+Move the previous `patches/patch.bin` outside the project before rebuilding.
+Run `eden patch build ./my-patch` and `eden patch test ./my-patch`. Keep synthetic test data
 free of credentials. A local result confers no deployment or release authority.
 Follow [the contributor guide](../eden-cve-contributor/SKILL.md) for the
 catalogue and [publication review](../eden-patch-publish/SKILL.md) for releases.

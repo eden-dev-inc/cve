@@ -62,7 +62,11 @@ Omit `--compile` to inspect a project without building. Omit `--advisory`
 to prepare every entry. The producer verifies all 312 entries before selection,
 including each source digest, protocol, export and capabilities. The output
 contains an MIT source project, the unchanged Apache-2.0 SDK and an unsigned
-Runtime template. A compiled `patches/patch.bin` must be a little-endian
+Runtime template. The template sets `license = "MIT"`. The patch `LICENSE`
+and `README.md` both include the complete [MIT notice](../PATCH-LICENSE).
+The SDK retains its own license and notices.
+
+A compiled `patches/patch.bin` must be a little-endian
 x86-64 ELF shared object with the expected export and no dynamic imports.
 
 | Source profile | Build and test boundary |

@@ -201,7 +201,31 @@ class LocalProjects(unittest.TestCase):
                 self.assertEqual(release["version"], row["candidate_version"])
                 self.assertEqual(release["compatibility"]["sdk_requirement"], sdk["version"])
                 self.assertEqual(release["remediation"]["policy"]["sdk_sha256"], local.ARCHIVE)
-                self.assertIn("](../README.md#check-your-tools)", (folder / "README.md").read_text())
+                readme = (folder / "README.md").read_text()
+                self.assertIn("](../README.md#check-your-tools)", readme)
+                self.assertIn("](../README.md#rebuild-a-project)", readme)
+
+    def test_runtime_and_source_notices_keep_the_sdk_separate(self):
+        notice = (local.ROOT / "PATCH-LICENSE").read_bytes()
+        sdk_license = (local.PROJECTS / "sdk/LICENSE").read_bytes()
+        self.assertNotEqual(sdk_license, notice)
+        for marker in local.PROJECTS.glob("*/patch.toml"):
+            folder = marker.parent
+            with self.subTest(project=folder.name):
+                readme = (folder / "README.md").read_bytes()
+                self.assertEqual(readme.count(notice), 1)
+                self.assertLessEqual(len(readme), 128 * 1024)
+                self.assertEqual((folder / "LICENSE").read_bytes(), notice)
+                self.assertEqual((folder / "sdk/LICENSE").read_bytes(), sdk_license)
+                self.assertEqual(tomllib.loads((folder / "Cargo.toml").read_text())["package"]["license"], "MIT")
+                self.assertEqual(tomllib.loads((folder / "epatch.example.toml").read_text())["license"], "MIT")
+
+    def test_runtime_readme_limit_counts_bytes_including_the_notice(self):
+        notice = (local.ROOT / "PATCH-LICENSE").read_bytes()
+        remaining = 128 * 1024 - len(local.runtime_readme("", notice))
+        self.assertEqual(len(local.runtime_readme("a" * remaining, notice)), 128 * 1024)
+        with self.assertRaisesRegex(ValueError, "128 KiB"):
+            local.runtime_readme("a" * (remaining - 1) + "é", notice)
 
     def test_no_sdk_drift_or_redirect(self):
         with tempfile.TemporaryDirectory() as directory:

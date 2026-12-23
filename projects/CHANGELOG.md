@@ -10,6 +10,11 @@ The first kit contains 301 [local CLI projects](INDEX.md) and links to
 [protocol SDK](README.md#which-sdk-do-these-modules-use) have independent
 versions. Both the CLI and the offline producer require exact SDK bytes.
 
+Both project generators include the full MIT patch notice in the source
+`LICENSE` and in the README used by both archives. The SDK retains its
+own license. [Rebuild instructions](README.md#rebuild-a-project) explain
+how to preserve the existing executable.
+
 All 305 HTTP/1 callbacks and seven HTTP/3 adapters use protocol imports.
 All 11 standalone modules compiled with the expected ABI export and zero
 imports. Nine modules passed 139 [isolated SDK controls](../proof/sdk-control-results.csv).

@@ -39,10 +39,11 @@ CONTROL_FIELDS = ["advisory", "source_sha256", "artifact_sha256", "controls_pass
 
 PREVIEW_RECORD = local_projects.PREVIEW_RECORD.name
 CLI_RECORD = local_projects.CLI_RECORD.name
-# The local run used updated README links. The listener used the original files.
-# See proof/README.md for the independent comparison to the measured commit.
-MEASURED_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
-CURRENT_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
+# README bytes differ across the two measured checkouts and the notice update.
+# Each manifest stays pinned to its own revision. See proof/README.md.
+LISTENER_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
+CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
+CURRENT_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"
 # Select only independently reviewed measurements. A change to either requires a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
 CLI_SHA256 = "8ead69a45315ef2904aeb322cd534c7957e221f2362c45380356aecf0cfd0b64"
@@ -67,11 +68,13 @@ def reviewed_record(proof, name, pin, schema, files, tables):
 
 
 def verify_preview_record(root, files):
-    """The current CLI check and the listener preview have separate build identities."""
+    """The CLI and listener checks retain their own measured project identities."""
     proof = root / "proof"
-    local = reviewed_record(proof, CLI_RECORD, CLI_SHA256, "eden.catalogue.local-preview.v1", files, CLI_CSV)
-    measured = files | {"manifest_sha256": MEASURED_PROJECTS}
-    receipt = reviewed_record(proof, PREVIEW_RECORD, PREVIEW_SHA256, "eden.catalogue.preview.v1", measured, PROOF_CSV)
+    cli_inputs = files | {"manifest_sha256": CLI_PROJECTS}
+    listener_inputs = files | {"manifest_sha256": LISTENER_PROJECTS}
+    local = reviewed_record(proof, CLI_RECORD, CLI_SHA256, "eden.catalogue.local-preview.v1", cli_inputs, CLI_CSV)
+    receipt = reviewed_record(proof, PREVIEW_RECORD, PREVIEW_SHA256, "eden.catalogue.preview.v1",
+                              listener_inputs, PROOF_CSV)
     if files["manifest_sha256"] != CURRENT_PROJECTS or local["sdk"] != receipt["sdk"]:
         raise ValueError("preview inputs differ from the catalogue or SDK")
 

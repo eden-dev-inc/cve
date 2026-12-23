@@ -7,6 +7,7 @@ summary = "A memory error during Ruby string case conversion can corrupt the hea
 advisory = "GHSA-34m4-m9fh-gqp5"
 kind = "rust_module"
 protocol = "http"
+license = "MIT"
 permissions = ["refuse"]
 signatures = []
 

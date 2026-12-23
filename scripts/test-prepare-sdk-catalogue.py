@@ -52,6 +52,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertFalse(set(manifest) & {"artifact_bytes", "artifact_sha256", "readme_sha256",
                                                 "publisher", "namespace", "researchers", "evidence_tier"})
                 self.assertEqual(manifest["signatures"], [])
+                self.assertEqual(manifest["license"], "MIT")
                 self.assertIn(manifest["summary"], (adapter.parent / "README.md").read_text())
                 remediation = manifest["remediation"]
                 self.assertEqual(remediation["profile"], row["profile"])
@@ -94,7 +95,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_materialization_matches_the_checked_in_plan(self):
         files = {"examples/authored-http1/Cargo.toml": b'[package]\nname = "eden-authored-http1-example"\n',
-                 "rust-toolchain.toml": b'[toolchain]\n'}
+                 "rust-toolchain.toml": b'[toolchain]\n', "LICENSE": b"SDK notice\n", "NOTICE": b"Vendor notice\n"}
         with tempfile.TemporaryDirectory() as temp:
             for name in ("CVE-2026-102265", "CVE-2026-0342", "CVE-2025-29927", "CVE-2026-137827"):
                 row, source = self.records[name]
@@ -105,7 +106,11 @@ class CatalogueTests(unittest.TestCase):
                 self.assertFalse((project / "epatch.toml").exists())
                 self.assertEqual((project / "src/lib.rs").read_bytes(), source)
                 self.assertIn(name, (project / "README.md").read_text())
-                self.assertEqual((project / "LICENSE").read_bytes(), (ROOT / "PATCH-LICENSE").read_bytes())
+                notice = (ROOT / "PATCH-LICENSE").read_bytes()
+                self.assertEqual((project / "LICENSE").read_bytes(), notice)
+                self.assertEqual((project / "README.md").read_bytes().count(notice), 1)
+                for filename in ("LICENSE", "NOTICE"):
+                    self.assertEqual((project / "sdk" / filename).read_bytes(), files[filename])
                 self.assertEqual("Do not deploy" in (project / "README.md").read_text(),
                                  name in PREPARE["GUARD_HOLDS"])
                 if (package / "guard.md").exists():

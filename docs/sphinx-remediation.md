@@ -8,7 +8,9 @@ Use an approved build of each component. The catalogue has no release authority.
 
 Open the [project index](../projects/INDEX.md), confirm the affected software
 and read the advisory's limits. Read the version in the project manifest. Select the
-existing project directory for the module you want to test. From the repository root,
+existing project directory for the module you want to test. For an existing
+`patches/patch.bin`, [retest or rebuild](../projects/README.md#rebuild-a-project).
+Run the first build from the repository root.
 
 ```sh
 project=projects/pyjwt-deeply-nested-token-header-guard

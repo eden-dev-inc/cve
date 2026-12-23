@@ -16,7 +16,7 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
-from catalogue_layouts import GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name
+from catalogue_layouts import GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name, runtime_readme
 from catalogue_sdk import SDK_ARCHIVE, SDK_ARCHIVE_BYTES, SDK_MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,12 +184,11 @@ def materialize(root, row, source, files):
         limits.insert(0, "**Release held.**")
     if row["notice"]:
         limits.append(row["notice"])
-    (project / "README.md").write_text(
-        f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n\n"
-        + "Unsigned SDK build. " + " ".join(limits) + "\n" + notes,
-        encoding="utf-8",
-    )
-    (project / "LICENSE").write_bytes(read_file(ROOT / "PATCH-LICENSE"))
+    notice = read_file(ROOT / "PATCH-LICENSE")
+    about = (f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n\n"
+             + "Unsigned SDK build. " + " ".join(limits) + "\n" + notes)
+    (project / "README.md").write_bytes(runtime_readme(about, notice))
+    (project / "LICENSE").write_bytes(notice)
     for filename, data in files.items():
         target = project / "sdk" / filename
         target.parent.mkdir(parents=True, exist_ok=True)

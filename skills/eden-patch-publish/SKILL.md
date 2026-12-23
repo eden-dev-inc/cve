@@ -147,7 +147,10 @@ Release admission requires evidence bound to the current SDK inputs and artifact
 
 Use the [manifest guide](../../docs/epatch-standard.md#from-source-to-release)
 to complete `epatch.toml` from reviewed producer and publisher data.
-Include the exact README and `patches/patch.bin` in the project.
+Include the exact README and `patches/patch.bin` in the project. Verify
+the complete MIT patch notice in each Eden-authored patch README and source
+`LICENSE`. Keep [SDK and vendor notices](../../docs/epatch-standard.md#packaging-notices)
+under their original terms.
 
 ```sh
 eden patch build ./my-package --output runtime.tar

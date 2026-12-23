@@ -79,7 +79,9 @@ steps when packaging a new Eden-authored patch.
    source archive as `LICENSE`.
 2. Include that notice in the Runtime `README.md`. The generated Runtime
    `LICENSE` contains only the identifier and a newline. Keep the four
-   Runtime members and their order unchanged.
+   Runtime members and their order unchanged. The UTF-8 README, including
+   the notice, must fit in 128 KiB. The local and native project generators
+   include the exact patch notice automatically.
 3. Verify the vendored SDK against its pinned distribution, including its
    own `LICENSE` and any notices. Keep dependencies and third-party material
    under their original terms. Review the contents of both archives before

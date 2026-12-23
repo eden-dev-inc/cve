@@ -2,8 +2,8 @@
 
 Find your advisory in the [project index](INDEX.md). Start with the
 [PyJWT example](#try-the-pyjwt-example) or substitute another linked folder.
-You can build and test all 301 local projects without an account, license,
-Service or publisher key. Each uses the same [pinned SDK](#which-sdk-do-these-modules-use).
+You can build and test all 301 local projects without an account, Sphinx
+license file, running Service or publisher key. Each uses the same [pinned SDK](#which-sdk-do-these-modules-use).
 
 | Goal | Start here |
 | --- | --- |
@@ -17,6 +17,7 @@ Service or publisher key. Each uses the same [pinned SDK](#which-sdk-do-these-mo
 
 Use a trusted checkout and the [signed Eden CLI](https://eden.dev/docs/cli)
 for Linux AMD64 GNU. Verify the commands you need on your machine.
+If you already built this project, [retest or rebuild](#rebuild-a-project).
 The examples below include preview features that may be absent from
 your signed release.
 
@@ -49,7 +50,9 @@ From the repository root, run this once while connected. Rustup reads the projec
 (cd projects/pyjwt-deeply-nested-token-header-guard && rustup toolchain install --profile minimal)
 ```
 
-From the repository root, inspect [the advisory](../cve/CVE-2026-102265/README.md) and the [callback](pyjwt-deeply-nested-token-header-guard/src/lib.rs). Then run these commands offline.
+From the repository root, inspect [the advisory](../cve/CVE-2026-102265/README.md) and the [callback](pyjwt-deeply-nested-token-header-guard/src/lib.rs).
+For a first build, run these commands offline. If the project already has
+`patches/patch.bin`, [retest or rebuild](#rebuild-a-project).
 
 ```sh
 eden --version
@@ -82,6 +85,26 @@ For another advisory, check the counts in its own README. The
 both decisions and 262 with continuations only. The other 11 sources need
 different checks or have a hold. See the [individual limits](INDEX.md)
 before using any result.
+
+## Rebuild a project
+
+To repeat the check with the same executable, run `eden patch test "$project"`.
+The CLI rebuilds in temporary storage and compares the result to
+`patches/patch.bin`. It stops if the bytes differ.
+
+A new build refuses to overwrite `patches/patch.bin`. To rebuild after a
+source change, move that one file to a fresh directory outside the checkout.
+From the repository root with `project` set to the module directory, run
+
+```sh
+backup=$(mktemp -d) &&
+  mv "$project/patches/patch.bin" "$backup/patch.bin" &&
+  eden patch build "$project" &&
+  eden patch test "$project"
+```
+
+Keep the saved file until you have checked the new digest and decisions.
+For new packages use a fresh output directory and verify both archives.
 
 ## Try a module on a test listener
 
@@ -193,6 +216,9 @@ cp -n "$project/epatch.example.toml" "$project/epatch.toml"
   Match it to `targets.json`. Check the title, package name and version,
   advisory, README, limitations, source and license. Preserve all
   [packaging notices](../docs/epatch-standard.md#packaging-notices).
+  The complete [MIT notice](../PATCH-LICENSE) belongs in the source
+  `LICENSE` and the project README used by both archives. Preserve the SDK's
+  own license and notices separately.
 - Compare `compatibility.capabilities` with `runtime.capabilities` from the
   initial local test. Keep the exact SDK pin.
 
@@ -209,7 +235,10 @@ sha256sum "$project/dist/runtime.tar"
 Match the recorded digest to the release’s `sha256` and to the on-disk
 Runtime hash. Match `package.artifact_sha256` to the tested executable.
 The release creates the unsigned pair `dist/runtime.tar` and `dist/source.tar`.
-Keep both unchanged.
+Keep both unchanged. Check that both READMEs match the project README,
+the source `LICENSE` matches `PATCH-LICENSE` and the Runtime `LICENSE` contains
+only `MIT` and a newline. Any change to these inputs requires new archive
+digests and a fresh review.
 
 For an approved local signer, use the [enrolled key and independently checked pin](../skills/eden-patch-publish/SKILL.md#check-the-publisher-key).
 Set `COMMIT_URL` to the full GitHub or GitLab.com URL for the exact reviewed
@@ -249,7 +278,7 @@ follow the [signed bundle procedure](../docs/sphinx-epatch.md).
 
 | Symptom | Next step |
 | --- | --- |
-| Existing or stale `patch.bin` | Save the old artifact outside the project, then run build and test on the current source. |
+| Existing or stale `patch.bin` | [Retest or move the old artifact aside](#rebuild-a-project) before rebuilding. |
 | `SDK_RELEASE_MISMATCH` | Verify the CLI version, both SDK digests, the `sdk_sha256` declarations and the relative `sdk` link. Restore the project and SDK together from Git. |
 | Bubblewrap or namespace failure | Choose a Linux host that supports isolated local tests. Keep the sandbox enabled. |
 | HTTP 401 during a listener check | Sign in to that test Service again. Recheck the listener, patch list, revision and digest before continuing. Keep completed observations and repeat only the incomplete comparison from a known baseline. |

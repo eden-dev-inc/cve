@@ -125,7 +125,16 @@ class ReadinessTests(unittest.TestCase):
             self.assertNotIn("sphinx", local)
             self.assertNotIn("service", local)
             self.assertEqual(set(local["proof_files_sha256"]), set(catalogue_public.CLI_CSV))
+            # README edits change the package inputs. Neither recorded build can replace the checkout pin.
+            for record in (local, listener):
+                with self.assertRaisesRegex(ValueError, "preview inputs"):
+                    check(root, record["project_files"])
             current_local = local_path.read_bytes()
+            changed = (json.dumps(local | {"project_files": manifest}) + "\n").encode()
+            local_path.write_bytes(changed)
+            with (patch.object(catalogue_public, "CLI_SHA256", sha256(changed).hexdigest()),
+                  self.assertRaisesRegex(ValueError, "preview inputs")):
+                check(root, manifest)
             local_path.write_bytes((proof / catalogue_public.PREVIEW_RECORD).read_bytes())
             with self.assertRaisesRegex(ValueError, "unreviewed preview"):
                 check(root, manifest)
