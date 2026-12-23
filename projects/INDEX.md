@@ -4,7 +4,7 @@ Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
 Zero refusals means the examples only check continued traffic.
-The [local run](../proof/preview-2.41.0.json) and the [listener run](../proof/preview-2.38.2.json) used different CLI builds.
+The [offline check](../proof/cli-2.41.1.json) used the released CLI. The [listener run](../proof/preview-2.38.2.json) used a private preview.
 Their [CLI checks](../proof/local-checks-2.38.2.csv) matched for every measured case and executable.
 The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.
 Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.

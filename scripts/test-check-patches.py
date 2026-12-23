@@ -111,43 +111,58 @@ class ReadinessTests(unittest.TestCase):
             root = Path(tmp).resolve()
             proof = root / "proof"
             proof.mkdir()
-            for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD, catalogue_public.CLI_RECORD):
+            for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD,
+                         catalogue_public.CLI_RECORD, catalogue_public.RELEASE_RECORD):
                 (proof / name).write_bytes((ROOT / "proof" / name).read_bytes())
             check = catalogue_public.verify_preview_record
             versions = check(root, manifest)
             listener = json.loads((proof / catalogue_public.PREVIEW_RECORD).read_bytes())
             local_path = proof / catalogue_public.CLI_RECORD
             local = json.loads(local_path.read_bytes())
-            self.assertEqual(versions, {"cli": local["cli"]["version"],
+            release_path = proof / catalogue_public.RELEASE_RECORD
+            original_release = release_path.read_bytes()
+            release = json.loads(original_release)
+            self.assertEqual(versions, {"cli": release["cli"]["version"],
                                         "listener_cli": listener["cli"]["version"],
                                         "sphinx": listener["sphinx"]["version"]})
+            self.assertEqual(release["scope"], "offline_released_cli")
+            self.assertEqual(release["project_files"], manifest)
+            self.assertEqual(release["proof_files_sha256"], local["proof_files_sha256"])
+            self.assertNotIn("sphinx", release)
+            self.assertNotIn("service", release)
+            for field in ("archive_sha256", "executable_sha256"):
+                changed = release | {"cli": release["cli"] | {field: "0" * 64}}
+                release_path.write_text(json.dumps(changed, indent=2, sort_keys=True) + "\n")
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unreviewed identities"):
+                    check(root, manifest)
+            release_path.write_bytes(original_release)
             self.assertEqual(local["scope"], "isolated_private_cli_preview")
             self.assertNotIn("sphinx", local)
             self.assertNotIn("service", local)
             self.assertEqual(set(local["proof_files_sha256"]), set(catalogue_public.CLI_CSV))
             # README edits change the package inputs. Neither recorded build can replace the checkout pin.
             for record in (local, listener):
-                with self.assertRaisesRegex(ValueError, "preview inputs"):
+                with self.assertRaisesRegex(ValueError, "measured inputs"):
                     check(root, record["project_files"])
             current_local = local_path.read_bytes()
             changed = (json.dumps(local | {"project_files": manifest}) + "\n").encode()
             local_path.write_bytes(changed)
             with (patch.object(catalogue_public, "CLI_SHA256", sha256(changed).hexdigest()),
-                  self.assertRaisesRegex(ValueError, "preview inputs")):
+                  self.assertRaisesRegex(ValueError, "measured inputs")):
                 check(root, manifest)
             local_path.write_bytes((proof / catalogue_public.PREVIEW_RECORD).read_bytes())
-            with self.assertRaisesRegex(ValueError, "unreviewed preview"):
+            with self.assertRaisesRegex(ValueError, "unreviewed identities"):
                 check(root, manifest)
             local_path.write_bytes(current_local)
             for field, changed in (("manifest_sha256", "0" * 64), ("sdk_links", 300)):
-                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "preview inputs"):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "measured inputs"):
                     check(root, manifest | {field: changed})
             receipt = proof / catalogue_public.PREVIEW_RECORD
             current = receipt.read_bytes()
             record = json.loads(current)
             for field in ("cli", "service", "sphinx", "sdk", "test_dates_utc", "signed_file_check"):
                 receipt.write_text(json.dumps(record | {field: {}}, indent=2, sort_keys=True) + "\n")
-                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unreviewed preview"):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unreviewed identities"):
                     check(root, manifest)
             for field, value in (("artifact_sha256", "a" * 64), ("patch_version", "0.1.1"),
                                  ("profile", "native-http-proof-v1"), ("advisory", "CVE-2026-0342")):
@@ -163,7 +178,7 @@ class ReadinessTests(unittest.TestCase):
                 table = proof / name
                 original = table.read_bytes()
                 table.write_bytes(original + b"\n")
-                with self.subTest(table=name), self.assertRaisesRegex(ValueError, "preview observations"):
+                with self.subTest(table=name), self.assertRaisesRegex(ValueError, "observations differ"):
                     check(root, manifest)
                 table.write_bytes(original)
 

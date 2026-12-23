@@ -14,6 +14,7 @@ that revision. Use the current tables below for this checkout.
 | Input or result | What it binds |
 | --- | --- |
 | [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 301 projects |
+| [Released CLI](cli-2.41.1.json) | Original Linux AMD64 archive, executable and the project files used for the offline run |
 | [CLI checks](local-checks-2.38.2.csv) | Exact source, vectors, ordered decisions and executable for each measured local run |
 | [Sphinx preview](sphinx-preview-2.38.2.csv) | Listener counters or an explicit compile-only result |
 | [SDK control results](sdk-control-results.csv) | Nine freshly built modules and [their isolated controls](sdk-controls.rs) |
@@ -23,6 +24,50 @@ and the patch version before comparing results. A local pass verifies only
 the listed controls. A compile-only row has no listener counters. An
 observation for different inputs must be removed and measured again.
 
+## Verify the released CLI
+
+The [offline check](../projects/PREVIEW.md#local-cli-check) used the
+[original Linux AMD64 archive](https://eden.dev/eden/releases/2.41.1/linux-amd64/eden-cli.tar.gz)
+and [catalogue revision `7eb2d141`](https://github.com/eden-dev-inc/cve/tree/7eb2d1411629c629884afe917329775bed6664bc).
+For normal use, follow the [CLI installation guide](https://eden.dev/docs/cli).
+To identify a saved copy of that release, set `CLI_ARCHIVE` to its path.
+From the checkout root, run this with Python 3.11 or newer. It compares
+bytes without installing or executing the archive. The digest comparison
+does not verify a publisher signature.
+
+```sh
+python3 -B - "$CLI_ARCHIVE" <<'PY'
+from hashlib import file_digest
+from pathlib import Path
+import json, sys, tarfile
+
+cli = json.loads(Path("proof/cli-2.41.1.json").read_bytes())["cli"]
+path = Path(sys.argv[1])
+if path.stat().st_size != cli["archive_bytes"]:
+    raise SystemExit("CLI archive size mismatch")
+with path.open("rb") as archive:
+    if file_digest(archive, "sha256").hexdigest() != cli["archive_sha256"]:
+        raise SystemExit("CLI archive digest mismatch")
+    archive.seek(0)
+    with tarfile.open(fileobj=archive, mode="r:gz") as bundle:
+        member, = (item for item in bundle if item.name == "eden")
+        if not member.isfile() or member.size != cli["executable_bytes"]:
+            raise SystemExit("Unexpected CLI member")
+        with bundle.extractfile(member) as binary:
+            if file_digest(binary, "sha256").hexdigest() != cli["executable_sha256"]:
+                raise SystemExit("CLI executable digest mismatch")
+print("Matched CLI archive and executable", cli["version"], cli["platform"])
+PY
+```
+
+To compare one project, [build and test it](../projects/README.md#try-the-pyjwt-example)
+and find its advisory in the [local results](local-checks-2.38.2.csv).
+Compare `source_sha256`, `vectors_sha256`, `artifact_sha256`,
+`cases_passed` and `decisions_sha256` with the test report. Match
+`sdk_archive_sha256` in the row to `sdk_sha256` in the report and
+compare `sdk_manifest_sha256` in both. Each ordered decision contributes
+one byte to the decision digest, 0 for continue and 1 for refuse.
+
 ## Verify the preview inputs
 
 The [local CLI preview](preview-2.41.0.json) records the exact private
@@ -31,11 +76,11 @@ The [listener preview](preview-2.38.2.json) binds a different CLI build,
 the private Sphinx Full image and Service executable to their original
 inputs and dates. Both use the same [public SDK](../docs/sdk-catalogue.md#verify-the-sdk).
 
-The two runs produced byte-identical [local results](local-checks-2.38.2.csv).
-The local record pins the source index, independent case references and
-that table. The listener record additionally pins the SDK controls and
-listener table. See [what each run measured](../projects/PREVIEW.md).
-These records identify private preview builds. Use the
+Both previews and the [released CLI](cli-2.41.1.json) matched the same
+[local results](local-checks-2.38.2.csv). All three records pin the source
+index, independent case references and that table. The listener record
+also pins the SDK controls and listener table.
+See [what each run measured](../projects/PREVIEW.md). Use the
 [tool checks](../projects/README.md#check-your-tools) to determine what
 your signed release supports.
 
@@ -45,14 +90,15 @@ was temporary. The preview record identifies that executable and its
 release profile. No publisher credential or signed test file is distributed.
 
 Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
-both records with their reviewed digests and verify the checked-out inputs. An
+all three records with their reviewed digests and verify the checked-out inputs. An
 independent comparison follows. The [listener checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
 and [local CLI checkout](https://github.com/eden-dev-inc/cve/tree/654bffca57054eb65483fa711994a0e69c2ec8df)
 retain the inputs for their respective manifests. The checker pins each
 manifest separately from the current checkout.
 
-Only the 301 project READMEs changed among the measured inputs. All 2,133
-other files and all 301 SDK links stayed the same. The current READMEs
+Between the private previews and the released CLI run, only the 301
+project READMEs changed among the measured inputs. All 2,133 other files
+and all 301 SDK links stayed the same. The current READMEs
 include the complete [patch notice](../PATCH-LICENSE). Both source and
 Runtime archives include these bytes. Rebuild and verify both archives
 before signing. The existing records describe the recorded builds only.
@@ -87,12 +133,13 @@ for path in paths:
     manifest.update(f"{digest}  {path.as_posix()}\n".encode())
     files += 1
 actual = dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
+release = json.loads(Path("proof/cli-2.41.1.json").read_bytes())
 local = json.loads(Path("proof/preview-2.41.0.json").read_bytes())
 listener = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
-assert actual == dict(regular_files=2434, sdk_links=301, manifest_sha256="c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07")
+assert actual == release["project_files"]
 assert local["project_files"] == actual | {"manifest_sha256": "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"}
 assert listener["project_files"] == actual | {"manifest_sha256": "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"}
-for receipt in (local, listener):
+for receipt in (release, local, listener):
     for filename, expected in receipt["proof_files_sha256"].items():
         assert sha256((Path("proof") / filename).read_bytes()).hexdigest() == expected
 

@@ -11,15 +11,16 @@ license file, running Service or publisher key. Each uses the same [pinned SDK](
 | Observe a project on a running listener | [Install the directory in shadow mode](#try-a-module-on-a-test-listener) |
 | Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
 | Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
-| Understand the reported results | [Compare the local and listener measurements](PREVIEW.md) |
+| Check the recorded results | [Compare the released CLI check and private listener measurements](PREVIEW.md) |
 
 ## Check your tools
 
 Use a trusted checkout and the [signed Eden CLI](https://eden.dev/docs/cli)
 for Linux AMD64 GNU. Verify the commands you need on your machine.
 If you already built this project, [retest or rebuild](#rebuild-a-project).
-The examples below include preview features that may be absent from
-your signed release.
+The [released CLI check](PREVIEW.md#local-cli-check) covers offline
+projects. Check listener and publishing commands separately. Preview
+features may be absent from your signed release.
 
 ```sh
 eden --version

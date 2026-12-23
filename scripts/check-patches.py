@@ -200,7 +200,7 @@ def main():
                 print(f'eden patch test {local["path"]}')
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
-            print(f'Private CLI {cli} preview · {local["cli"]}')
+            print(f'Released CLI {cli} offline · {local["cli"]}')
             print(f'Sphinx {sphinx} preview with CLI {listener_cli} · {local["preview"].replace("_", " ")}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
             if row["notice"]:
@@ -214,7 +214,7 @@ def main():
             counts = report["local_counts"]
             print(f'Local projects {report["local_version"]} · ' +
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
-            print(f"Private CLI {cli} preview · " + "  ".join(
+            print(f"Released CLI {cli} offline · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
             print(f"Sphinx {sphinx} preview with CLI {listener_cli} · " + "  ".join(
                 f'{count} {state.replace("_", " ")}' for state, count in sorted(report["preview_counts"].items())))

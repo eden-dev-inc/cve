@@ -24,10 +24,11 @@ from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
-# The two reviewed runs share the same byte-for-byte local results. A new
+# The reviewed runs share the same byte-for-byte local results. A new
 # receipt must never retarget a reader merely by appearing in this directory.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
+RELEASE_RECORD = ROOT / "proof/cli-2.41.1.json"
 PREVIEW = ROOT / "proof/sphinx-preview-2.38.2.csv"
 LOCAL_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
 
@@ -300,7 +301,7 @@ def index(records, reports):
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
         "Zero refusals means the examples only check continued traffic.",
-        f"The [local run](../proof/{CLI_RECORD.name}) and the [listener run](../proof/{PREVIEW_RECORD.name}) used different CLI builds.",
+        f"The [offline check](../proof/{RELEASE_RECORD.name}) used the released CLI. The [listener run](../proof/{PREVIEW_RECORD.name}) used a private preview.",
         f"Their [CLI checks](../proof/{LOCAL_CHECKS.name}) matched for every measured case and executable.",
         "The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
         "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",

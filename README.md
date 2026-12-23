@@ -22,9 +22,10 @@ eden patch test "$project"
 ```
 
 Expect 20 cases and `runtime.status` of `isolated_compatible`.
-[Try shadow mode](projects/README.md#try-a-module-on-a-test-listener) or
-[compare the recorded Sphinx listener results](projects/PREVIEW.md). The local
-test checks the callback against the recorded decisions. It grants no tier or Lean evidence.
+[Compare the released CLI results](projects/PREVIEW.md#local-cli-check) or
+[try shadow mode](projects/README.md#try-a-module-on-a-test-listener).
+The [private Sphinx listener run](projects/PREVIEW.md#private-listener-run)
+used a different CLI build. A local pass grants no tier or Lean evidence.
 
 To compare model-generated patches, [run the pinned Sphinx evaluation](evals/README.md).
 You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.

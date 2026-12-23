@@ -32,11 +32,13 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [local record](../proof/preview-2.41.0.json) and
+The [released CLI record](../proof/cli-2.41.1.json) and
 [listener record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
 row requires a local pass with the same executable, cases, version and SDK.
 A CLI pass can stand alone before a listener comparison.
+[Verify the original CLI archive](../proof/README.md#verify-the-released-cli)
+when reproducing the offline run.
 
 A nonzero exit reports the failing stage and next action. Restore matching
 inputs before relying on the report.

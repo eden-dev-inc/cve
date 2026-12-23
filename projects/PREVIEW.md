@@ -1,34 +1,38 @@
 # Local CLI and Sphinx listener measurements
 
-[Project setup](README.md) · [Verify the inputs](../proof/README.md#verify-the-preview-inputs) ·
+[Project setup](README.md) · [Verify the released CLI](../proof/README.md#verify-the-released-cli) ·
 [PyJWT listener](#separate-pyjwt-listener-check) · [Catalogue listener](#private-listener-run) ·
 [Signed PyJWT file](#test-a-signed-pyjwt-file)
 
 ## Local CLI check
 
-On 23 December 2026 a [private Eden CLI 2.41.0 preview](../proof/preview-2.41.0.json)
-built and tested all 301 [local projects](INDEX.md) on Linux AMD64.
-PyJWT passed first with 15 continuations and five refusals. Across the
-catalogue all 739 decisions matched, including 695 continuations and 44
-refusals. Only 39 projects exercised both outcomes. The 262 continuation-only
-projects do not establish refusal behavior.
+On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-2.41.1.json)
+built and tested all 301 [local projects](INDEX.md) offline. PyJWT passed
+first with 15 continuations and five refusals. All 739 decisions matched
+across the catalogue, including 695 continuations and 44 refusals.
+Only 39 projects tested both outcomes. The 262 continuation-only projects
+provide no evidence of refusal behavior.
 
-Every executable and ordered decision digest matched the
-[per-project results](../proof/local-checks-2.38.2.csv). Both records bind
-the same table. The filename reflects the first run. The private CLI
-reported `isolated_compatible`, `unsigned` and a null tier. This run
-covered local builds and tests only. It did not install modules, sign
-packages or publish releases.
+Every project reported `isolated_compatible`, `unsigned` and a null tier.
+A second test with example packaging metadata reported
+`isolated_runtime_verified` for each project. The totals count each
+case once. The run made no listener requests or Registry calls.
+
+The [previous private CLI 2.41.0 preview](../proof/preview-2.41.0.json)
+and the released CLI matched every executable and ordered decision digest
+in the [per-project results](../proof/local-checks-2.38.2.csv). The filename
+identifies the first CLI build used for that table.
+[Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
 Eleven sources have no local project. Seven HTTP/3 modules need a semantic
 producer and remain on hold. Two HTTP/1 callbacks need edit capability 15.
 Marimo has a guard hold and Barracuda is withdrawn. See the
-[index](INDEX.md) for each reason. The CLI version here identifies a
-measured executable, with no claim that it is available as a signed release.
+[index](INDEX.md) for each reason. All eleven compiled separately.
+Compilation alone provides no listener evidence.
 
 ## Separate PyJWT listener check
 
-On 23 December 2026 the same unsigned [CLI 2.41.0 preview](../proof/preview-2.41.0.json)
+On 23 December 2026 an unsigned [CLI 2.41.0 preview](../proof/preview-2.41.0.json)
 installed the [PyJWT project](pyjwt-deeply-nested-token-header-guard/README.md)
 from source on an isolated Linux AMD64 Full development listener. It used
 unmodified Service 1.171.3 preview libraries and a synthetic origin with a
