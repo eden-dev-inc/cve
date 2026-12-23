@@ -11,7 +11,7 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 ## Check this module
 
-With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+[Check your tools](../README.md#check-your-tools), then run `eden patch build .` and `eden patch test .` here.
 The [test file](vectors.json) contains 5 cases. One expected refusal.
 Use ordinary display preferences to check one cookie, the eight-cookie allowance and the ninth-cookie refusal.
 

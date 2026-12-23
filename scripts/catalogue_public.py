@@ -37,27 +37,44 @@ CONTROL_FIELDS = ["advisory", "source_sha256", "artifact_sha256", "controls_pass
                   "controls_sha256", "sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
 
 
-PREVIEW_RECORD = "preview-2.38.2.json"
-# Verify this pin against the independent build and observation receipts before changing it.
+PREVIEW_RECORD = local_projects.PREVIEW_RECORD.name
+CLI_RECORD = local_projects.CLI_RECORD.name
+# The local run used updated README links. The listener used the original files.
+# See proof/README.md for the independent comparison to the measured commit.
+MEASURED_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
+CURRENT_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
+# Select only independently reviewed measurements. A change to either requires a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
-PROOF_CSV = ("sdk-catalogue.csv", "local-controls.csv", "sdk-control-results.csv",
-             local_projects.LOCAL_CHECKS.name, local_projects.PREVIEW.name)
+CLI_SHA256 = "8ead69a45315ef2904aeb322cd534c7957e221f2362c45380356aecf0cfd0b64"
+CLI_CSV = ("sdk-catalogue.csv", "local-controls.csv", local_projects.LOCAL_CHECKS.name)
+PROOF_CSV = (*CLI_CSV, "sdk-control-results.csv", local_projects.PREVIEW.name)
+
+
+def reviewed_record(proof, name, pin, schema, files, tables):
+    """Verify the selected run and only the inputs it actually measured."""
+    raw = local_projects.read(proof / name)
+    if sha256(raw).hexdigest() != pin:
+        raise ValueError(f"{name}: unreviewed preview identities or results")
+    receipt = json.loads(raw)
+    if (receipt["schema"] != schema or receipt["project_files"] != files
+            or receipt["sdk"]["archive_sha256"] != SDK_ARCHIVE
+            or receipt["sdk"]["manifest_sha256"] != SDK_MANIFEST):
+        raise ValueError(f"{name}: preview inputs differ from the catalogue or SDK")
+    hashes = {item: sha256(local_projects.read(proof / item)).hexdigest() for item in tables}
+    if receipt["proof_files_sha256"] != hashes:
+        raise ValueError(f"{name}: preview observations differ from the reviewed record")
+    return receipt
 
 
 def verify_preview_record(root, files):
-    """The reviewed preview identifies one build, one test window and its exact observations."""
+    """The current CLI check and the listener preview have separate build identities."""
     proof = root / "proof"
-    raw = local_projects.read(proof / PREVIEW_RECORD)
-    if sha256(raw).hexdigest() != PREVIEW_SHA256:
-        raise ValueError("unreviewed preview identities or results")
-    receipt = json.loads(raw)
-    if (receipt["schema"] != "eden.catalogue.preview.v1" or receipt["project_files"] != files
-            or receipt["sdk"]["archive_sha256"] != SDK_ARCHIVE
-            or receipt["sdk"]["manifest_sha256"] != SDK_MANIFEST):
+    local = reviewed_record(proof, CLI_RECORD, CLI_SHA256, "eden.catalogue.local-preview.v1", files, CLI_CSV)
+    measured = files | {"manifest_sha256": MEASURED_PROJECTS}
+    receipt = reviewed_record(proof, PREVIEW_RECORD, PREVIEW_SHA256, "eden.catalogue.preview.v1", measured, PROOF_CSV)
+    if files["manifest_sha256"] != CURRENT_PROJECTS or local["sdk"] != receipt["sdk"]:
         raise ValueError("preview inputs differ from the catalogue or SDK")
-    hashes = {name: sha256(local_projects.read(proof / name)).hexdigest() for name in PROOF_CSV}
-    if receipt["proof_files_sha256"] != hashes:
-        raise ValueError("preview observations differ from the reviewed record")
+
     signed = receipt.get("signed_file_check")
     if signed is not None:
         checks = csv.DictReader(io.StringIO(read(proof / local_projects.LOCAL_CHECKS.name)))
@@ -65,6 +82,8 @@ def verify_preview_record(root, files):
         if (len(matching) != 1 or signed["profile"] != "http1-sdk-isolated-v1"
                 or any(signed[field] != matching[0][field] for field in ("patch_version", "artifact_sha256"))):
             raise ValueError("signed preview differs from the measured CLI executable")
+    return {"cli": local["cli"]["version"], "listener_cli": receipt["cli"]["version"],
+            "sphinx": receipt["sphinx"]["version"]}
 
 
 def control_results(records, root=ROOT, *, projects=None):
@@ -199,6 +218,11 @@ def check_preview_authoring(root):
         raise ValueError("Sphinx 0.13 starter must use the protocol SDK")
 
 
+PRODUCT_VERSION = re.compile(
+    r"\b(?:CLI|Sphinx(?: Full)?|SDK|Registry(?: Data API)?)\s+v?\d+\.\d+(?:\.\d+)?\b", re.I,
+)
+
+
 def check_page(path, text, root):
     """Reject unbound digests and superseded instructions on current catalogue pages."""
     if RETIRED.search(text):
@@ -208,15 +232,22 @@ def check_page(path, text, root):
             raise ValueError(f"{path}: unbound signature on catalogue page")
         if set(re.findall(r"\b[0-9a-fA-F]{64}\b", text)) - {SDK_ARCHIVE, SDK_MANIFEST}:
             raise ValueError(f"{path}: unexpected digest on catalogue page")
-    if path.is_relative_to(root / "skills") or path.is_relative_to(root / "evals/skills"):
-        if "0.1.0" not in text or "2.38.2" not in text:
-            raise ValueError(f"{path}: review the CLI and patch version")
+    skill = path.is_relative_to(root / "skills") or path.is_relative_to(root / "evals/skills")
+    if skill and "projects/README.md#check-your-tools)" not in text:
+        raise ValueError(f"{path}: link to the shared tool check")
+    relative = path.relative_to(root)
+    if (skill or relative.parts[0] in {"README.md", "CONTRIBUTING.md", ".github"}
+            or relative in {Path("projects/README.md"), Path("projects/INDEX.md"), Path("docs/case-studies/TEMPLATE.md")}
+            or relative.match("projects/*/README.md") or relative.match("cve/*/*/epatch/README.md")
+            or (relative.parent == Path("docs") and relative.suffix == ".md")):
+        if PRODUCT_VERSION.search(text):
+            raise ValueError(f"{path}: use release metadata or the shared tool check for product versions")
 
 
 def verify_public_tree(records, evidence_files, projects, root=ROOT):
     """Check all maintained paths. The vendored SDK has a separate exact member check."""
     files = check_project_paths(root)
-    verify_preview_record(root, files)
+    measured = verify_preview_record(root, files)
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")
@@ -229,7 +260,7 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
         check_article(path, read(path), entry[0] if entry else None)
     for name, (row, _) in records.items():
         verify_adapter(root / "cve" / name, row, evidence_files)
-    proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, *PROOF_CSV}
+    proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD, *PROOF_CSV}
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)
@@ -251,3 +282,4 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
         text = read(path)
         check_page(path, text, root)
         check_links(path, text, root, anchors)
+    return measured

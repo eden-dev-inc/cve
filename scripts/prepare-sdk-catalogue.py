@@ -17,7 +17,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from catalogue_layouts import GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name
-from catalogue_sdk import SDK_ARCHIVE, SDK_ARCHIVE_BYTES, SDK_MANIFEST
+from catalogue_sdk import SDK_ARCHIVE, SDK_ARCHIVE_BYTES, SDK_MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "proof/sdk-catalogue.csv"
@@ -138,7 +138,7 @@ def sdk_files(archive):
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
         for member in tar:
             path = Path(member.name)
-            require(member.isfile() and path.parts[0] == "eden-epatch-sdk-1.0.0"
+            require(member.isfile() and path.parts[0] == f"eden-epatch-sdk-{sdk_version()}"
                     and ".." not in path.parts, "unexpected SDK archive entry")
             relative = str(path.relative_to(path.parts[0]))
             require(relative not in files, "duplicate SDK member")

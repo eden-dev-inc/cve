@@ -6,9 +6,8 @@ requires independent release admission for those exact inputs.
 
 ## Prepare a proof-backed release
 
-Use the Eden CLI 2.38.2 preview with the [pinned protocol SDK](sdk-catalogue.md)
-and a producer qualified for the exact Runtime profile. A new patch starts at
-`0.1.0`. Confirm that its name, version and publisher are available before
+Use the [current CLI](../projects/README.md#check-your-tools) with the [pinned protocol SDK](sdk-catalogue.md)
+and a producer qualified for the exact Runtime profile. Use the version in the patch manifest. Confirm that its name, version and publisher are available before
 selecting a release. The catalogue provides no signed inputs or current Lean
 registrations. Stop if proof, independent replay, admission or review is missing.
 Check the advisory's status, release coordinates, permitted redistribution,
@@ -54,20 +53,52 @@ and review before publication. Separately, the authorized publisher uses
 TARs and full source commit URL. Preserve the resulting detached statement.
 Keep the publisher key under its owner's control.
 
-For an authorized public release through an interactive publisher session,
-verify the selected identity, package name, full commit URL and audience.
-Rehearse with `--dry-run` first. Registration requires explicit publication authorization.
+## Preview an HTTP/1 upload
 
-```sh
-eden patch publish runtime.tar --package "$PACKAGE_NAME" --public \
-  --targets targets.json --source-commit "$SOURCE_COMMIT_URL" \
-  --publisher-source publisher-source.tar --publisher-statement publisher-statement.json \
-  --proof proof.json --build-inputs prepared/build-inputs.tar --bundle-signature bundle.json \
-  --proof-public-key trusted-proof-key.der --contract-sha256 "$PATCH_CONTRACT_SHA256"
+Use a publisher account with permission to release these exact files.
+Check the organization, package name, full commit URL, targets and audience.
+This example uses Bash to keep the arguments identical for both steps.
+For ordinary HTTP/1, use the proof public key when verifying the bundle
+above and downloading it below. During upload, the CLI checks the Contract
+digest and bundle contents. The Registry verifies both signatures against
+its authorized signer.
+
+```bash
+upload=(runtime.tar --package "$PACKAGE_NAME" --public
+  --targets targets.json --source-commit "$SOURCE_COMMIT_URL"
+  --publisher-source publisher-source.tar --publisher-statement publisher-statement.json
+  --proof proof.json --build-inputs prepared/build-inputs.tar --bundle-signature bundle.json
+  --contract-sha256 "$PATCH_CONTRACT_SHA256")
+eden patch publish "${upload[@]}" --dry-run
 ```
 
-Use the immutable version ID from the receipt for `eden patch pull` and
-`eden patch pull --bundle`. Verify each download using the same trust inputs
-and compare the bytes against the original Runtime and signed bundle
-respectively. Record only the matching result in the
+Check for `patch_publish_dry_run`, `published: false` and the expected digests.
+A preview makes no Registry request. Once approved for public release, check
+your identity and submit from the same shell.
+
+```bash
+eden patch whoami --public
+```
+
+If the publisher and organization match, run the following command once.
+
+```bash
+eden patch publish "${upload[@]}"
+```
+
+## Verify the registered bytes
+
+Set `VERSION_ID` to the immutable release UUID from the receipt.
+Use new output paths in your private working directory.
+
+```sh
+eden patch pull "$VERSION_ID" --output downloaded.tar
+cmp runtime.tar downloaded.tar
+eden patch pull "$VERSION_ID" --bundle --proof-public-key trusted-proof-key.der \
+  --contract-sha256 "$PATCH_CONTRACT_SHA256" --output downloaded.epatch
+cmp release.epatch downloaded.epatch
+```
+
+Both comparisons must finish successfully. Stop on any failure.
+Record only the matching result in the
 [publication ledger](epatch-migration.csv).

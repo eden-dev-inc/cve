@@ -1,4 +1,47 @@
-# Sphinx 0.13 preview with the protocol SDK
+# Local CLI and Sphinx listener measurements
+
+[Project setup](README.md) · [Verify the inputs](../proof/README.md#verify-the-preview-inputs) ·
+[Listener run](#private-listener-run) · [Signed PyJWT file](#test-a-signed-pyjwt-file)
+
+## Local CLI check
+
+On 23 December 2026 a [private Eden CLI 2.41.0 preview](../proof/preview-2.41.0.json)
+built and tested all 301 [local projects](INDEX.md) on Linux AMD64.
+PyJWT passed first with 15 continuations and five refusals. Across the
+catalogue all 739 decisions matched, including 695 continuations and 44
+refusals. Only 39 projects exercised both outcomes. The 262 continuation-only
+projects do not establish refusal behavior.
+
+Every executable and ordered decision digest matched the
+[per-project results](../proof/local-checks-2.38.2.csv). Both records bind
+the same table. The filename reflects the first run. The private CLI
+reported `isolated_compatible`, `unsigned` and a null tier. This run
+covered local builds and tests only. It did not install modules, sign
+packages or publish releases.
+
+Eleven sources have no local project. Seven HTTP/3 modules need a semantic
+producer and remain on hold. Two HTTP/1 callbacks need edit capability 15.
+Marimo has a guard hold and Barracuda is withdrawn. See the
+[index](INDEX.md) for each reason. The CLI version here identifies a
+measured executable, with no claim that it is available as a signed release.
+
+## Separate PyJWT listener check
+
+On 23 December 2026 the same unsigned CLI 2.41.0 preview installed the
+[PyJWT project](pyjwt-deeply-nested-token-header-guard/README.md) from
+source in shadow mode on an isolated Linux AMD64 Full listener using
+Service 1.171.3 preview libraries. After promotion, one ordinary request
+reached the origin exactly once. The module recorded one continuation,
+zero refusals and zero errors. It was then removed.
+
+The test origin counted health checks separately from application requests.
+Only the test fixture changed. This check exercised no refusal case.
+The 20 PyJWT cases above ran in the emulator. The full listener comparison
+below used a different Service and CLI.
+
+## Private listener run
+
+[Exact CLI, Service and image identities](../proof/preview-2.38.2.json)
 
 On 22 December 2026, all 301 [CLI projects](INDEX.md) passed their 739
 [local cases](../proof/local-checks-2.38.2.csv) with the Eden CLI 2.38.2
@@ -10,10 +53,6 @@ HTTP/1.1 listener for Linux AMD64 with Service 1.176.1. Each directory
 installation used the executable measured by its local CLI check.
 The [observations](../proof/sphinx-preview-2.38.2.csv) also identify 11
 standalone modules that passed only the compile check in this comparison.
-
-[Project setup](README.md) · [Exact preview builds](../proof/preview-2.38.2.json) ·
-[Verify this checkout](../proof/README.md#verify-the-preview-inputs) ·
-[Signed PyJWT file](#test-a-signed-pyjwt-file)
 
 ## What reached the origin
 
@@ -48,13 +87,18 @@ All [release and deployment holds](../docs/patch-readiness.md) still apply.
 
 ## Run a listener comparison
 
-Use a dedicated test interlay named `web`, an empty patch list and an isolated origin that returns HTTP 200 and counts requests. Keep real users and credentials out of the test. If your policy requires evidence, meet those requirements first.
+[Check your Service context](../docs/sphinx-remediation.md#connect-to-the-test-service)
+and substitute its name for `sphinx` below. Use a dedicated test interlay
+named `web`, an empty patch list and an isolated counting origin that
+returns HTTP 200. Keep real users and credentials out of the test.
+If policy requires evidence, add `--evidence "$RECEIPT"` to each install
+with the signed receipt for that executable.
 
 1. Follow [the Linux setup](README.md#try-the-pyjwt-example). Run `eden patch build "$project"` and `eden patch test "$project"`. Compare the artifact digest and case count to the local results. Check the source and case files with `sha256sum "$project/src/lib.rs" "$project/vectors.json"`.
-2. Run `eden interlay patch-policy get web` and check that the listener is running with no patches. As a baseline, send each recorded request to this test listener and confirm a single origin hit. Use the exact UTF-8 bytes of the decoded JSON string, including CRLF and body bytes. Keep the destination fixed to the test listener.
-3. Run `eden patch install web "$project" --name trial --shadow`. Check that the reported digest matches the build and that the mode is `shadow`. Send each case once. After each request, read `eden interlay patch-policy get web` until one decision appears. Compare that decision, the HTTP status and the origin count with the table below.
-4. Run `eden patch promote web trial`. Confirm a newer interlay revision, the same executable digest and mode `enforce`. Repeat the cases and compare the change in the counters for each request.
-5. Run `eden patch remove web trial --confirm`. Check that the patch list is empty before trying the next module. Recheck the baseline to confirm removal.
+2. Run `eden --context sphinx interlay patch-policy get web` and check that the listener is running with no patches. As a baseline, send each recorded request to this test listener and confirm a single origin hit. Use the exact UTF-8 bytes of the decoded JSON string, including CRLF and body bytes. Keep the destination fixed to the test listener.
+3. Run `eden --context sphinx patch install web "$project" --name trial --shadow`. Check that the reported digest matches the build and that the mode is `shadow`. Send each case once. After each request, read `eden --context sphinx interlay patch-policy get web` until one decision appears. Compare that decision, the HTTP status and the origin count with the table below.
+4. Run `eden --context sphinx patch promote web trial`. Confirm a newer interlay revision, the same executable digest and mode `enforce`. Repeat the cases and compare the change in the counters for each request.
+5. Run `eden --context sphinx patch remove web trial --confirm`. Check that the patch list is empty before trying the next module. Recheck the baseline to confirm removal.
 
 | Expected decision | Shadow status | Shadow origin hits | Enforced status | Enforced origin hits |
 | --- | ---: | ---: | ---: | ---: |
@@ -93,8 +137,8 @@ proof, Registry tier or publication approval.
 
 ### Repeat the signed-file check
 
-Use a dedicated test interlay called `web`, an empty patch list and an
-isolated counting origin. Follow the [PyJWT setup](README.md#try-the-pyjwt-example)
+[Verify your Service context](../docs/sphinx-remediation.md#connect-to-the-test-service).
+Use an empty test interlay called `web` and an isolated counting origin. Follow the [PyJWT setup](README.md#try-the-pyjwt-example)
 and [private packaging steps](README.md#optional-private-packaging) to create
 `dist/release.epatch`. Keep the signing key outside the project. Check
 `PUBLISHER_PIN` through an independent trusted channel and meet the
@@ -107,7 +151,7 @@ counts with the table. Repeat this comparison after **each** change below.
 ```sh
 project=projects/pyjwt-deeply-nested-token-header-guard
 file="$project/dist/release.epatch"
-eden interlay patch-policy get web
+eden --context sphinx interlay patch-policy get web
 ```
 
 Use direct enforcement only on an isolated test listener. Verify the
@@ -115,23 +159,23 @@ executable digest against the build and read the policy counters after
 each request.
 
 ```sh
-eden patch install web "$file" --name pyjwt-file --publisher-pin "$PUBLISHER_PIN"
-eden interlay patch-policy get web
+eden --context sphinx patch install web "$file" --name pyjwt-file --publisher-pin "$PUBLISHER_PIN"
+eden --context sphinx interlay patch-policy get web
 ```
 
 Remove the module and verify that all 20 requests reach the origin again.
 
 ```sh
-eden patch remove web pyjwt-file --confirm
-eden interlay patch-policy get web
+eden --context sphinx patch remove web pyjwt-file --confirm
+eden --context sphinx interlay patch-policy get web
 ```
 
 Install the same file in shadow mode. Wait for each decision before the
 next request. Confirm the same executable digest and five observed refusals.
 
 ```sh
-eden patch install web "$file" --name pyjwt-file --publisher-pin "$PUBLISHER_PIN" --shadow
-eden interlay patch-policy get web
+eden --context sphinx patch install web "$file" --name pyjwt-file --publisher-pin "$PUBLISHER_PIN" --shadow
+eden --context sphinx interlay patch-policy get web
 ```
 
 After checking the shadow results, promote the same installed module and
@@ -140,13 +184,13 @@ this run it changed from 3 to 4 while the executable digest and patch
 version `0.1.0` stayed the same.
 
 ```sh
-eden patch promote web pyjwt-file
-eden interlay patch-policy get web
+eden --context sphinx patch promote web pyjwt-file
+eden --context sphinx interlay patch-policy get web
 ```
 
 Remove it, confirm the patch list is empty and repeat the baseline.
 
 ```sh
-eden patch remove web pyjwt-file --confirm
-eden interlay patch-policy get web
+eden --context sphinx patch remove web pyjwt-file --confirm
+eden --context sphinx interlay patch-policy get web
 ```

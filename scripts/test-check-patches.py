@@ -111,10 +111,25 @@ class ReadinessTests(unittest.TestCase):
             root = Path(tmp).resolve()
             proof = root / "proof"
             proof.mkdir()
-            for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD):
+            for name in (*catalogue_public.PROOF_CSV, catalogue_public.PREVIEW_RECORD, catalogue_public.CLI_RECORD):
                 (proof / name).write_bytes((ROOT / "proof" / name).read_bytes())
             check = catalogue_public.verify_preview_record
-            check(root, manifest)
+            versions = check(root, manifest)
+            listener = json.loads((proof / catalogue_public.PREVIEW_RECORD).read_bytes())
+            local_path = proof / catalogue_public.CLI_RECORD
+            local = json.loads(local_path.read_bytes())
+            self.assertEqual(versions, {"cli": local["cli"]["version"],
+                                        "listener_cli": listener["cli"]["version"],
+                                        "sphinx": listener["sphinx"]["version"]})
+            self.assertEqual(local["scope"], "isolated_private_cli_preview")
+            self.assertNotIn("sphinx", local)
+            self.assertNotIn("service", local)
+            self.assertEqual(set(local["proof_files_sha256"]), set(catalogue_public.CLI_CSV))
+            current_local = local_path.read_bytes()
+            local_path.write_bytes((proof / catalogue_public.PREVIEW_RECORD).read_bytes())
+            with self.assertRaisesRegex(ValueError, "unreviewed preview"):
+                check(root, manifest)
+            local_path.write_bytes(current_local)
             for field, changed in (("manifest_sha256", "0" * 64), ("sdk_links", 300)):
                 with self.subTest(field=field), self.assertRaisesRegex(ValueError, "preview inputs"):
                     check(root, manifest | {field: changed})
@@ -162,6 +177,41 @@ class ReadinessTests(unittest.TestCase):
             for stale in ("pack-signature.json", "a" * 64, "epatch/prepared.rs"):
                 with self.subTest(page=page, stale=stale), self.assertRaises(ValueError):
                     catalogue_public.check_page(page, current + "\n" + stale, ROOT)
+
+    def test_ordinary_http1_publication_keeps_the_verifier_at_the_correct_steps(self):
+        guide = (ROOT / "docs/sphinx-epatch.md").read_text()
+        verify, _, publish = guide.partition("## Preview an HTTP/1 upload")
+        preview, _, download = publish.partition("## Verify the registered bytes")
+        self.assertIn("bundle verify release.epatch --proof-public-key", verify)
+        self.assertIn("--contract-sha256", preview)
+        self.assertIn("eden patch publish", preview)
+        self.assertIn("--dry-run", preview)
+        self.assertNotIn("--proof-public-key", preview)
+        self.assertIn("--bundle --proof-public-key", download)
+
+    def test_local_and_registry_examples_do_not_select_a_service(self):
+        for filename in ("projects/README.md", "projects/PREVIEW.md", "docs/sphinx-remediation.md",
+                         "skills/eden-patch-publish/SKILL.md"):
+            text = (ROOT / filename).read_text()
+            for command in re.findall(r"^eden .+$", text, re.MULTILINE):
+                if "--help" in command:
+                    continue
+                service = re.search(r"\b(?:interlay patch-policy|patch (?:install|promote|rollback|remove)|doctor)\b",
+                                    command)
+                with self.subTest(file=filename, command=command):
+                    self.assertEqual(command.startswith("eden --context sphinx "), bool(service))
+
+    def test_current_instructions_follow_release_metadata(self):
+        skill = ROOT / "skills/eden-patch-publish/SKILL.md"
+        link = "[Check the tools](../../projects/README.md#check-your-tools)"
+        catalogue_public.check_page(skill, link, ROOT)
+        with self.assertRaisesRegex(ValueError, "link to the shared"):
+            catalogue_public.check_page(skill, "Publish the project.", ROOT)
+        for product in ("Eden CLI", "Sphinx Full", "IP SDK", "Registry Data API"):
+            text = f"{link} with {product} v99.98.97"
+            with self.subTest(product=product), self.assertRaisesRegex(ValueError, "release metadata"):
+                catalogue_public.check_page(skill, text, ROOT)
+            catalogue_public.check_page(ROOT / "projects/PREVIEW.md", text, ROOT)
 
     def test_preview_only_uses_the_same_sdk_as_the_catalogue(self):
         with TemporaryDirectory() as tmp:
@@ -321,6 +371,7 @@ class ReadinessTests(unittest.TestCase):
         adapter = (template.parent / link[1]).resolve().parent
         row, _ = SDK["candidate"](adapter, None)
         self.assertEqual((row["profile"], row["candidate_version"]), (SDK["PROOF"], "0.1.0"))
+        self.assertIn("projects/README.md#check-your-tools", text)
         starter = text.split("```markdown\n", 1)[1].split("\n```", 1)[0]
         self.assertEqual(starter.split("\n\n")[2], "[Module and release limits](http-request-filter/README.md)")
 

@@ -4,7 +4,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from catalogue_sdk import SDK_ARCHIVE
+from catalogue_sdk import SDK_ARCHIVE, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -108,7 +108,7 @@ def authoring(row, title, summary, http3):
     lines.extend([
         f'remediation.policy.required_capabilities = {row["required_capabilities"]}',
         '',
-        'compatibility.sdk_requirement = "1.0.0"',
+        f'compatibility.sdk_requirement = {quote(sdk_version())}',
         'compatibility.stage = "request"',
         f'compatibility.capabilities = {row["required_capabilities"]}',
         'compatibility.required_inputs = 0',
@@ -140,7 +140,7 @@ def package_readme(row, state, action):
         lines.extend([
             "## Build and test locally", "",
             f"Start with the [CLI project](../../../../{project}/README.md).",
-            "From the repository root, run these commands with the Eden CLI 2.38.2 preview.", "",
+            "[Check your tools](../../../../projects/README.md#check-your-tools), then run these commands from the repository root.", "",
             "```sh", f"project={project}", 'eden patch build "$project"', 'eden patch test "$project"',
             "```", "",
             "Local checks need no sign-in, release manifest or proof bundle.",

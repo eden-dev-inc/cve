@@ -74,7 +74,7 @@ class LocalProjects(unittest.TestCase):
             dict(baseline_forwarded=739, shadow_forwarded=739, shadow_would_refuse=44,
                  enforced_forwarded=695, enforced_refused=44, refused_origin_hits=0, worker_errors=0),
         )
-        record = json.loads((local.ROOT / "proof/preview-2.38.2.json").read_bytes())
+        record = json.loads(local.PREVIEW_RECORD.read_bytes())
         release = json.loads((local.PROJECTS / "sdk/release.json").read_bytes())
         self.assertEqual(record["sdk"]["rustc_sha256"], release["rustc_sha256"])
         self.assertEqual(record["sdk"]["toolchain"], release["rust_version"])
@@ -189,6 +189,19 @@ class LocalProjects(unittest.TestCase):
                 self.assertEqual(manifest["package"]["version"], row["candidate_version"])
                 self.assertEqual(manifest["workspace"]["exclude"], ["sdk"])
                 self.assertEqual(manifest["dependencies"]["eden_gateway_remediation"]["path"], "sdk")
+
+    def test_generated_projects_use_the_pinned_sdk_and_shared_setup(self):
+        sdk = json.loads((local.PROJECTS / "sdk/release.json").read_bytes())
+        for name, (row, _) in self.records.items():
+            if local.eligibility(row)[0] != "local":
+                continue
+            with self.subTest(advisory=name):
+                folder = local.PROJECTS / row["module"]
+                release = tomllib.loads((folder / "epatch.example.toml").read_text())
+                self.assertEqual(release["version"], row["candidate_version"])
+                self.assertEqual(release["compatibility"]["sdk_requirement"], sdk["version"])
+                self.assertEqual(release["remediation"]["policy"]["sdk_sha256"], local.ARCHIVE)
+                self.assertIn("](../README.md#check-your-tools)", (folder / "README.md").read_text())
 
     def test_no_sdk_drift_or_redirect(self):
         with tempfile.TemporaryDirectory() as directory:

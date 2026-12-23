@@ -290,7 +290,7 @@ def stage_pack(advisory, ledger, args, inputs=None):
         import shutil
         resolved = shutil.which(str(eden))
         if not resolved:
-            return {"blocked": True, "missing": [f"--eden <approved Eden CLI 2.38.2> ({eden} not found)"]}
+            return {"blocked": True, "missing": [f"--eden <approved Eden CLI executable> ({eden} not found)"]}
         eden = Path(resolved)
     output = Path(args.output) / f"{advisory}.epatch"
     output.parent.mkdir(parents=True, mode=0o700, exist_ok=True)

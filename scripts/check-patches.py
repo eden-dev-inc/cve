@@ -107,7 +107,7 @@ def check(args):
         if errors:
             raise ValueError("\n".join(errors))
         stage = "public"
-        verify_public_tree(records, BUNDLES["REQUIRED_EVIDENCE_FILES"], projects)
+        measured = verify_public_tree(records, BUNDLES["REQUIRED_EVIDENCE_FILES"], projects)
         stage = "inventory"
         code, message = RELEASE["run"]([sys.executable, "-B", RELEASE["INVENTORY_CHECK"]])
         if code:
@@ -134,6 +134,7 @@ def check(args):
             "sdk_archive_sha256": SDK["SDK_ARCHIVE"],
             "sdk_manifest_sha256": SDK["SDK_MANIFEST"],
             "local_version": project_version,
+            "measured_versions": measured,
             "local_sdk_archive_sha256": local_projects.ARCHIVE,
             "local_sdk_manifest_sha256": local_projects.MANIFEST,
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
@@ -175,6 +176,9 @@ def main():
         print(f'{report["stage"]} check failed. {report["error"]}\n{report["next_action"]}', file=sys.stderr)
     else:
         rows = report["advisories"]
+        cli = report["measured_versions"]["cli"]
+        sphinx = report["measured_versions"]["sphinx"]
+        listener_cli = report["measured_versions"]["listener_cli"]
         print("Checked unsigned sources across the catalogue.")
         held = sum(row["guard_hold"] is not None for row in rows.values())
         if held:
@@ -196,8 +200,8 @@ def main():
                 print(f'eden patch test {local["path"]}')
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
-            print(f'CLI 2.38.2 result · {local["cli"]}')
-            print(f'Sphinx 0.13 preview record · {local["preview"].replace("_", " ")}')
+            print(f'Private CLI {cli} preview · {local["cli"]}')
+            print(f'Sphinx {sphinx} preview with CLI {listener_cli} · {local["preview"].replace("_", " ")}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
             if row["notice"]:
                 print(row["notice"])
@@ -210,9 +214,9 @@ def main():
             counts = report["local_counts"]
             print(f'Local projects {report["local_version"]} · ' +
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
-            print("CLI 2.38.2 results · " + "  ".join(
+            print(f"Private CLI {cli} preview · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
-            print("Sphinx 0.13 preview records · " + "  ".join(
+            print(f"Sphinx {sphinx} preview with CLI {listener_cli} · " + "  ".join(
                 f'{count} {state.replace("_", " ")}' for state, count in sorted(report["preview_counts"].items())))
             print("Use --advisory ID for the next step or --json for all records.")
         print("No build, proof replay, signing or Registry check performed.")

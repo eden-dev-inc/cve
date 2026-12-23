@@ -13,7 +13,7 @@ The profile uses HTTP/1.1 Rust callbacks on Sphinx Full for Linux AMD64. Packet 
 
 ## Local workspace
 
-Use Python 3.11+ and the Eden CLI 2.38.2 preview on Linux x86-64 GNU with Bash, coreutils, a system linker, rustup and Bubblewrap at `/usr/bin/bwrap`. Bubblewrap needs working unprivileged user namespaces. The compiler is `nightly-2026-09-17`. Use an isolated builder that permits these operations. Only compile trusted, reviewed source.
+Use Python 3.11+ and the [matching Eden CLI](../projects/README.md#check-your-tools) on Linux x86-64 GNU with Bash, coreutils, a system linker, rustup and Bubblewrap at `/usr/bin/bwrap`. Bubblewrap needs working unprivileged user namespaces. The compiler is `nightly-2026-09-17`. Use an isolated builder that permits these operations. Only compile trusted, reviewed source.
 
 To check the CLI itself, run the stock starter once.
 

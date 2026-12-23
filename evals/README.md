@@ -6,7 +6,7 @@ The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent T
 
 ## Try a Sphinx 0.13 workspace
 
-From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the Eden CLI 2.38.2 preview. Patch versions start at `0.1.0`. Add `--sdk FILE` for offline use.
+From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the [current CLI](../projects/README.md#check-your-tools). Use the patch version from the starter. Add `--sdk FILE` for offline use.
 
 ```sh
 python3 -IB bench.py workspace --case CVE-2021-43798 --out results/practice

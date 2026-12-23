@@ -5,12 +5,13 @@
 ## Source checks
 
 <!-- Link each local project or state the unsupported profile and next step. -->
-<!-- For CLI 2.38.2 record the SDK archive and manifest digests, source and artifact digests, total cases, expected refusals and runtime.status. -->
+<!-- Record the output of eden --version, the SDK archive and manifest digests, source and artifact digests, total cases, expected refusals and runtime.status. -->
+<!-- Compare the ordered decision digest and continuation/refusal counts with the recorded cases. -->
 <!-- Explain any missing refusal, partial-frame, edit or listener checks. Keep holds visible. -->
-<!-- For a listener run, include the exact image, input digests, decisions, origin hit counts, worker errors and removal check. -->
+<!-- For a listener run, include the separate CLI and image identities, input digests, decisions, origin hit counts, worker errors and removal check. -->
 
 <!-- Run python3 -B scripts/check-patches.py --base <comparison-commit> --advisory <ID> for each changed patch. -->
-<!-- Record the patch version (new modules start at 0.1.0), base, profile, target, source digest, intake status and next action. Identify any held or missing evidence. -->
+<!-- Record the patch version from the manifest, base, profile, target, source digest, intake status and next action. Identify any held or missing evidence. -->
 
 ## Evidence and release
 

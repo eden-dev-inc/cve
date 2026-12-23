@@ -24,6 +24,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_source`, `source_sha256` | Canonical callback path and digest checked against its plan |
 | `candidate_version`, `profile`, `abi_version` | Unsigned patch version, source profile and host ABI |
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
+| `measured_versions` | `cli` identifies the offline run. `listener_cli` and `sphinx` identify the separate listener run. For a new run, [check your tools](../projects/README.md#check-your-tools). |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases` | Expected control counts. Zero refusals means ordinary requests only. |
 | `local.cli`, `local.cli_artifact_sha256` | Measured CLI result and executable digest, independent of listener status |
@@ -31,7 +32,8 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [measurement record](../proof/preview-2.38.2.json) binds the tables to the
+The [local record](../proof/preview-2.41.0.json) and
+[listener record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
 row requires a local pass with the same executable, cases, version and SDK.
 A CLI pass can stand alone before a listener comparison.

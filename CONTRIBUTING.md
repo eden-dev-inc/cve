@@ -8,7 +8,7 @@ all active scope restrictions.
 ## Keep the package inputs current
 
 1. Reserve the unique lowercase hyphenated title in [patch-titles.json](cve/patch-titles.json).
-   Keep the CVE or GHSA in the advisory field. New patches start at `0.1.0`.
+   Keep the CVE or GHSA in the advisory field. Use the starter’s patch version.
    Confirm version availability and release authorization separately.
 2. Use the [advisory template](docs/case-studies/TEMPLATE.md). Place the source
    metadata in `cve/<ID>/http-request-filter/module.toml`. Keep a clear

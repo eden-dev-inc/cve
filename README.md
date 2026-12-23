@@ -7,8 +7,7 @@ using a module. A published version needs its own Registry receipt.
 
 ## Test a patch from your checkout
 
-Use the [Linux setup](projects/README.md) and Eden CLI 2.38.2 for the Sphinx
-0.13 preview. The checkout includes the [protocol SDK](projects/sdk/).
+[Check your CLI and Sphinx image](projects/README.md#check-your-tools) first. The checkout includes the [protocol SDK](projects/sdk/).
 All 305 HTTP/1 and seven HTTP/3 candidates use this exact build. The
 [project index](projects/INDEX.md) includes 301 directly runnable projects
 and explains the 11 exceptions. Try PyJWT from the root without signing in.
@@ -22,10 +21,10 @@ eden patch test "$project"
 
 Expect 20 cases and `runtime.status` of `isolated_compatible`.
 [Try shadow mode](projects/README.md#try-a-module-on-a-test-listener) or
-[compare the Sphinx 0.13 listener results](projects/PREVIEW.md). The local
+[compare the recorded Sphinx listener results](projects/PREVIEW.md). The local
 test checks the callback against the recorded decisions. It grants no tier or Lean evidence.
 
-To compare model-generated patches, [run the Sphinx 0.13 evaluation](evals/README.md).
+To compare model-generated patches, [run the pinned Sphinx evaluation](evals/README.md).
 You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.
 
 ## Check a catalogue entry
@@ -53,7 +52,7 @@ eden patch build ./my-patch
 eden patch test ./my-patch
 ```
 
-The starter patch version is `0.1.0`. Check release availability separately.
+Use the generated patch version. Check release availability separately.
 The output is an unsigned ELF in `my-patch/patches/patch.bin`. Use the
 [quickstart](skills/eden-patch-quickstart/SKILL.md) for offline setup.
 
@@ -136,7 +135,7 @@ source and Runtime requirements.
 
 ## Protocol SDK
 
-Use [SDK 1.0.0 at `dba977e6`](https://github.com/eden-dev-inc/cve/tree/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0).
+Use the [SDK shipped with these projects](projects/sdk/release.json).
 Verify [both SHA-256 digests](docs/sdk-catalogue.md#verify-the-sdk) before use.
-The starter version `0.1.0` belongs to the patch. Each release requires an
+The starter version belongs to the patch. Each release requires an
 independent review of its name, version, target and evidence.

@@ -9,7 +9,7 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 ## Check this module
 
-With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+[Check your tools](../README.md#check-your-tools), then run `eden patch build .` and `eden patch test .` here.
 The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
 Include both fields on the login form with empty values and no account data.
 

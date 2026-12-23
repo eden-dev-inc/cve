@@ -3,10 +3,11 @@ name: eden-patch-quickstart
 description: Build and check one defensive HTTP/1 callback with the Eden CLI and pinned protocol SDK.
 ---
 
+[Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+
 # Run a local HTTP/1 project
 
-Use the [Linux setup](../../projects/README.md#try-the-pyjwt-example), Eden CLI
-2.38.2 preview and a trusted checkout. Prefer the existing module in the
+Use the [Linux setup](../../projects/README.md#try-the-pyjwt-example) and a trusted checkout. Prefer the existing module in the
 [project index](../../projects/INDEX.md). Check all release and guard limits.
 
 ```sh
@@ -22,8 +23,7 @@ A successful test checks only the supplied inputs.
 
 ## Create an independent patch
 
-Run `eden patch init ./my-patch`. The patch starts at `0.1.0` with the
-protocol SDK 1.0.0. Keep the generated marker and exact SDK. Edit
+Run `eden patch init ./my-patch`. Read the patch version from the starter. Keep the generated marker and exact SDK. Edit
 `src/lib.rs` and review the independent expectations in `vectors.json`.
 Use `eden_gateway_remediation::http1::Request` and keep the declared decision
 mask aligned with the callback. The local emulator accepts complete HTTP/1.1

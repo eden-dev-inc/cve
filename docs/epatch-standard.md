@@ -1,15 +1,40 @@
 # The .epatch bundle standard
 
-Use the Eden CLI 2.38.2 preview with the [protocol SDK project kit](../projects/README.md).
+[Check your CLI and SDK](../projects/README.md#check-your-tools) before building.
 A proof-backed native release requires an independently qualified producer and
 evidence for the exact selected profile. Local tests grant no release authority.
 
 ## From source to release
 
+For a [local HTTP/1 project](../projects/README.md#try-the-pyjwt-example),
+start with `patch.toml` and the project’s cases. No account, release
+metadata, signing key or proof package is required. A direct directory
+install uses its own [Service authorization](sphinx-remediation.md).
+
+### Isolated HTTP/1 distribution
+
+Use the [private packaging guide](../projects/README.md#optional-private-packaging)
+for `http1-sdk-isolated-v1`. Complete a copy of `epatch.example.toml`,
+check the in-memory Runtime digest, then preserve the exact `runtime.tar`
+and `source.tar` pair. After an authorized signer provides the detached
+statement, `eden patch package` verifies the statement against the
+independent publisher pin and the original pair.
+
+The isolated `release.epatch` has two members in order,
+`publisher-statement.json` and `runtime.tar`. Keep `source.tar` separately
+for publication and review. The signed file has no proof or evidence tier.
+Neither its filename nor a missing proof selects this profile. The
+declaration must select it explicitly.
+
+### Proof-backed native distribution
+
+The advisory’s `epatch/epatch.toml.in` and `candidate.json` describe a
+separate native workflow. For this path use the following steps.
+
 1. Set `schema_version = 1`, namespace, remediation profile and compatibility
    in `epatch.toml`. Write the package `README.md`. Package schema, release,
    ABI and Patch Contract API versions are independent.
-2. The patch starts at `0.1.0`. Verify that the name and version are
+2. Read the patch version from the project manifest. Verify that the name and version are
    available before release. Use the [public SDK producer](sdk-catalogue.md)
    to prepare unsigned source and the verified native manifest inputs.
    The [isolated CLI project](../projects/README.md) uses its own profile.
@@ -24,7 +49,7 @@ See [catalogue preparation](sdk-catalogue.md) for local builds. Proofs and measu
 
 ## Bundle members
 
-The Registry serves `<name>-<version>.epatch` as `application/vnd.eden.epatch`.
+For a proof-backed bundle, the Registry serves `<name>-<version>.epatch` as `application/vnd.eden.epatch`.
 The uncompressed canonical USTAR contains exactly four files in this order.
 
 | Root member | Contents |
@@ -137,15 +162,20 @@ activation approval are separate steps.
 
 ## Publication and evidence tiers
 
-Upload the Runtime TAR, build inputs and proof companion with the bundle
+For a proof-backed release, upload the Runtime TAR, build inputs and proof companion with the bundle
 envelope attached. Supply target records where required. The publisher
 statement, full commit URL and source attachment travel separately. The
 publisher signature binds the Runtime digest, commit URL and source bytes.
 
-Eligible publishers can use `--without-lean` for a publisher-signed Runtime
-archive. The receipt reports `lean_verification: "absent"` with no evidence
-tier. Independent researchers and research organizations require verified
-proof. To request proof later where supported, choose `--defer-proof` and
+The [isolated organization path](../skills/eden-patch-publish/SKILL.md#identify-the-publisher-and-software)
+requires a Registry that explicitly accepts the selected publisher’s
+detached signature and `--without-lean`. The receipt reports
+`lean_verification: "absent"` and no tier. Independent researcher and
+research-organization publishing require verified proof. The `research_org`
+manifest value identifies an organization and cannot establish its
+eligibility. Managed signing requires a proof-backed release.
+
+Only for an eligible native profile, choose `--defer-proof` and
 keep the submission ID for `--pending-upload`. A pending submission has no
 published version. Proof-backed releases default to Tier 1. Installation
 has its own independent admission checks.

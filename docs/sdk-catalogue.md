@@ -24,24 +24,25 @@ have their own semantic profile and require a separate host.
 ## Verify the SDK
 
 Use Python 3.11+, Git and a trusted Linux x86-64 GNU checkout. The checkout
-contains the exact [SDK tree](../projects/sdk/) used by Eden CLI 2.38.2.
-The public offline producer verifies the **SDK 1.0.0** archive and manifest
+contains the exact [SDK tree](../projects/sdk/) for these projects. [Check your CLI](../projects/README.md#check-your-tools) before you start.
+The public offline producer verifies the SDK archive and manifest
 before writing a project. Obtain the archive once while connected.
 
 ```sh
 work=$(mktemp -d)
-sdk="$work/eden-epatch-sdk-1.0.0.tar.gz"
+sdk="$work/eden-epatch-sdk.tar.gz"
+printf '%s  %s\n' 43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac projects/sdk/release.json | sha256sum -c - || exit 1
+version=$(python3 -c 'import json; print(json.load(open("projects/sdk/release.json"))["version"])')
 curl --fail --location --output "$sdk" \
-  https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz
-printf '%s  %s\n' def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c "$sdk" | sha256sum -c -
-printf '%s  %s\n' 43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac projects/sdk/release.json | sha256sum -c -
-rustup toolchain install nightly-2026-09-17 --profile minimal
+  "https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/$version/eden-epatch-sdk-$version.tar.gz"
+printf '%s  %s\n' def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c "$sdk" | sha256sum -c - || exit 1
+(cd projects/pyjwt-deeply-nested-token-header-guard && rustup toolchain install --profile minimal)
 ```
 
 The archive is 42,066 bytes. The [release manifest](../projects/sdk/release.json)
 pins all members, their sizes, the compiler and the Linux target. The SDK
-archive digest belongs in `patch.toml` and the local Runtime policy. A patch
-starts at `0.1.0`. Its version is independent of the SDK, ABI and package schema.
+archive digest belongs in `patch.toml` and the local Runtime policy. The version of a patch
+comes from its manifest and is independent of the SDK, ABI and package schema.
 
 ## Build unsigned modules
 
@@ -116,4 +117,4 @@ update the advisory article and remove unmatched observations. Follow the
 [project rendering steps](../projects/README.md#maintain-the-catalogue) and
 [contributor checks](../CONTRIBUTING.md#run-the-public-check). A new source
 needs fresh proof and release review. An assigned package version requires
-a new version for changed bytes. Never infer availability from `0.1.0`.
+a new version for changed bytes. Check availability for the exact version in the manifest.

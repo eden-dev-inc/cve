@@ -19,13 +19,18 @@ import tempfile
 import tomllib
 
 from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name
-from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST
+from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
+# The two reviewed runs share the same byte-for-byte local results. A new
+# receipt must never retarget a reader merely by appearing in this directory.
+PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
+CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
 PREVIEW = ROOT / "proof/sphinx-preview-2.38.2.csv"
 LOCAL_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
+
 PIN_FIELDS = ["sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
 CHECK_FIELDS = [
     "advisory", "source_sha256", "vectors_sha256", "cases_passed", "expected_refusals",
@@ -59,7 +64,7 @@ def digest(data):
 def verify_sdk(root):
     """The pinned manifest names every other SDK member and its length."""
     raw = read(root / "release.json")
-    require(digest(raw) == MANIFEST, "Restore the shared SDK release.json for CLI 2.38.2")
+    require(digest(raw) == MANIFEST, "Restore the shared SDK release.json that matches the project pin")
     members = json.loads(raw)["files"]
     found = set()
     for path in root.rglob("*"):
@@ -167,6 +172,7 @@ def project_files(row, source, control, count, refused):
     require(manifest["visibility"] == "tenant_private" and
             manifest["remediation"]["profile"] == "http1-sdk-isolated-v1" and
             manifest["remediation"]["policy"]["sdk_sha256"] == ARCHIVE and
+            manifest["compatibility"]["sdk_requirement"] == sdk_version() and
             manifest["compatibility"]["capabilities"] == row["required_capabilities"],
             f"{name}: check the local release example")
     hold = "\n**Release held.** Resolve the advisory hold before release.\n" if row["migration"] == "blocked" else ""
@@ -184,7 +190,7 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 ## Check this module
 
-With the [Eden CLI 2.38.2 preview](../README.md), run `eden patch build .` and `eden patch test .` here.
+[Check your tools](../README.md#check-your-tools), then run `eden patch build .` and `eden patch test .` here.
 The [test file](vectors.json) contains {count} {"case" if count == 1 else "cases"}. {coverage}
 {control['purpose']}
 
@@ -292,11 +298,12 @@ def index(records, reports):
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
         "Zero refusals means the examples only check continued traffic.",
-        "The [CLI check](../proof/local-checks-2.38.2.csv) shows whether the local build passed those cases.",
-        "The [Sphinx 0.13 preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
+        f"The [local run](../proof/{CLI_RECORD.name}) and the [listener run](../proof/{PREVIEW_RECORD.name}) used different CLI builds.",
+        f"Their [CLI checks](../proof/{LOCAL_CHECKS.name}) matched for every measured case and executable.",
+        "The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.",
         "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
         "",
-        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Sphinx 0.13 preview | Ledger |",
+        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Sphinx preview | Ledger |",
         "| --- | --- | ---: | ---: | --- | --- | --- |",
     ]
     for name, (row, _) in records.items():

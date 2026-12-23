@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from catalogue_public import check_links
+
 
 SCRIPT = Path(__file__).with_name("prepare-sdk-catalogue.py")
 PREPARE = runpy.run_path(str(SCRIPT))
@@ -26,6 +28,7 @@ class CatalogueTests(unittest.TestCase):
         cls.records = PREPARE["catalogue"]()
 
     def test_all_layouts_match_their_source_and_profile(self):
+        anchors = {}
         self.assertEqual(PREPARE["layouts"](ROOT, self.records, PREPARE["candidate_bytes"],
                                             PREPARE["HTTP3"]), 0)
         for name, (row, source) in self.records.items():
@@ -79,9 +82,11 @@ class CatalogueTests(unittest.TestCase):
                     else:
                         self.assertNotIn("http1-sdk-isolated-v1", text)
                         self.assertNotIn("CLI project", text)
+                    check_links(base / "README.md", text, ROOT, anchors)
                     for link in re.findall(r"\]\(([^)]+)\)", text):
                         if not link.startswith("https://"):
-                            self.assertTrue((base / link).is_file(), link)
+                            filename = link.partition("#")[0] or "README.md"
+                            self.assertTrue((base / filename).is_file(), link)
                 # Dotted authoring keys allow appended release inputs without overriding pins.
                 tomllib.loads(fields + 'namespace = "researcher/example"\nremediation.policy.sha256 = "example"\n')
                 with self.assertRaises(tomllib.TOMLDecodeError):

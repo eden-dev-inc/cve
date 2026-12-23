@@ -13,7 +13,9 @@ Describe the affected component, the impact and a concrete scope limitation.
 
 See an [HTTP/1 module declaration](../../cve/CVE-2026-102265/http-request-filter/module.toml)
 and its [unsigned manifest inputs](../../cve/CVE-2026-102265/http-request-filter/epatch/epatch.toml.in).
-Use the [protocol SDK](../sdk-catalogue.md). New patch versions start at `0.1.0`.
+[Check your tools](../../projects/README.md#check-your-tools) and use the
+[protocol SDK](../sdk-catalogue.md). Read the patch version from the generated
+declaration. Verify name and version availability separately before release.
 Generate the advisory links and plan with `--write-layouts`.
 
 ## Advisory article
@@ -24,6 +26,12 @@ source, the advisory page and current restrictions. Link the actual CLI
 project if supported. Explain what the control cases cover and where the
 application still needs independent testing. For advisory-only material
 make the absence of a current module explicit.
+
+For a supported project, report the exact CLI build, SDK and source digests,
+case count and expected continuations and refusals in the review. Link the
+measurement record from the article. Explain any missing refusal cases or
+unsupported profile. Report a listener result only for an observed run on
+the specified image. Keep publication and enrollment records separate.
 
 Include vendor references, attribution, affected software versions,
 known fixes and severity where supported. Put evidence for a new contribution

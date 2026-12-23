@@ -3,10 +3,12 @@ name: eden-patch-offline
 description: Prepare and compile local catalogue inputs or verify an existing signed Sphinx patch using independent trust inputs.
 ---
 
+[Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+
 # Work with a pinned SDK offline
 
-Use Eden CLI 2.38.2 preview, Python 3.11+ and the [protocol SDK setup](../../docs/sdk-catalogue.md#verify-the-sdk).
-A new patch starts at `0.1.0`. The SDK is 1.0.0. Verify the entire archive
+Use the matching Eden CLI, Python 3.11+ and the [protocol SDK setup](../../docs/sdk-catalogue.md#verify-the-sdk).
+Record the patch version from the manifest. Verify the entire archive
 and manifest digests. Carry the approved archive, compiler and build tools
 into a trusted Linux x86-64 GNU environment.
 

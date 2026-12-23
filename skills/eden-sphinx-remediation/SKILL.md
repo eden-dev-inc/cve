@@ -3,19 +3,22 @@ name: eden-sphinx-remediation
 description: Review a current protocol SDK patch and verify its behavior on an authorized Sphinx test listener.
 ---
 
+[Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+
 # Verify a scoped HTTP module
 
 1. Select a module from the [project index](../../projects/INDEX.md).
    Confirm the affected application, route and protocol. Read the vendor
    advisory and module limitations. Stop for a hold or withdrawal.
-2. Use the Eden CLI 2.38.2 preview with the [pinned protocol SDK](../../docs/sdk-catalogue.md)
-   and Sphinx 0.13 preview running Service 1.176.1. A new patch starts at
-   `0.1.0`. Match the SDK, source, cases and artifact digests.
+2. Use the matching CLI, [protocol SDK](../../docs/sdk-catalogue.md) and Sphinx Full image.
+   Read the patch version from the project manifest. Match the SDK, source, cases and artifact digests.
 3. Follow [local testing](../eden-patch-quickstart/SKILL.md). Record the
    expected decisions. The local profile accepts HTTP/1 continuations and
    refusals. Edit and HTTP/3 modules require separate host verification.
 4. Follow the [listener procedure](../../docs/sphinx-remediation.md) only
-   with explicit authorization for that isolated test. Verify policy,
+   with explicit authorization for that isolated test. Clear Service overrides,
+   verify `eden --context sphinx doctor` and keep the chosen context on
+   every Service command. Verify policy,
    revision, required evidence, empty patch list and baseline origin counts.
 5. Start in shadow mode and compare decisions with origin activity.
    Wait for each counter change. Stop for missing decisions or worker errors.

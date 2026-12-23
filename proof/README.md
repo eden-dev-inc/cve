@@ -21,12 +21,19 @@ observation for different inputs must be removed and measured again.
 
 ## Verify the preview inputs
 
-The [preview record](preview-2.38.2.json) identifies the private Sphinx Full
-image, Service and CLI executables, their build revisions, test dates and
-[public SDK archive](../docs/sdk-catalogue.md#verify-the-sdk). Its five
-table digests bind the source index, case references and measured results.
-See the [listener comparison](../projects/PREVIEW.md) for the environment,
-what the counters mean and what remains untested.
+The [local CLI preview](preview-2.41.0.json) records the exact private
+executable, current project files, SDK and date of the offline run.
+The [listener preview](preview-2.38.2.json) binds a different CLI build,
+the private Sphinx Full image and Service executable to their original
+inputs and dates. Both use the same [public SDK](../docs/sdk-catalogue.md#verify-the-sdk).
+
+The two runs produced byte-identical [local results](local-checks-2.38.2.csv).
+The local record pins the source index, independent case references and
+that table. The listener record additionally pins the SDK controls and
+listener table. See [what each run measured](../projects/PREVIEW.md).
+These records identify private preview builds. Use the
+[tool checks](../projects/README.md#check-your-tools) to determine what
+your signed release supports.
 
 The separate [signed PyJWT check](../projects/PREVIEW.md#test-a-signed-pyjwt-file)
 used the same executable as its CLI result. The private signing identity
@@ -34,8 +41,15 @@ was temporary. The preview record identifies that executable and its
 release profile. No publisher credential or signed test file is distributed.
 
 Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
-the record with its reviewed digest and the exact checked-out bytes. An
-independent check of `project_files` follows. It covers regular files under
+both records with their reviewed digests and verify the checked-out inputs. An
+independent comparison follows. The [measured checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
+retains the original manifest. In this checkout, the 301 project READMEs
+now link to the [shared setup instructions](../projects/README.md#check-your-tools).
+All 2,133 other files and all 301 SDK links stayed the same. The checker
+pins the original record and the current manifest separately. The original
+measurements describe the recorded builds only.
+
+The comparison covers regular files under
 each project directory and the shared SDK. It excludes files directly in
 `projects/` and local build outputs. Each project SDK link must point to
 `../sdk` and is counted separately.
@@ -65,14 +79,20 @@ for path in paths:
     manifest.update(f"{digest}  {path.as_posix()}\n".encode())
     files += 1
 actual = dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
-receipt = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
-assert actual == receipt["project_files"]
+local = json.loads(Path("proof/preview-2.41.0.json").read_bytes())
+listener = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
+assert actual == local["project_files"]
+assert listener["project_files"]["manifest_sha256"] == "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
+for receipt in (local, listener):
+    for filename, expected in receipt["proof_files_sha256"].items():
+        assert sha256((Path("proof") / filename).read_bytes()).hexdigest() == expected
+
 print(actual)
 PY
 ```
 
-Update this record only after checking the affected inputs and measurements
-against fresh independent results. Review the new digest in
+Keep existing records immutable. After checking new measurements against
+their exact inputs, add a separate record and review its digest in
 [the public checker](../scripts/catalogue_public.py) with the record. A
 matching digest identifies the measured bytes and grants no deployment
 or publication approval.

@@ -4,11 +4,12 @@ Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
 Zero refusals means the examples only check continued traffic.
-The [CLI check](../proof/local-checks-2.38.2.csv) shows whether the local build passed those cases.
-The [Sphinx 0.13 preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.
+The [local run](../proof/preview-2.41.0.json) and the [listener run](../proof/preview-2.38.2.json) used different CLI builds.
+Their [CLI checks](../proof/local-checks-2.38.2.csv) matched for every measured case and executable.
+The [Sphinx preview](PREVIEW.md) column reports a listener check, a compile-only check or no matching measurement.
 Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.
 
-| Advisory | Local project or reason | Cases | Refusals | CLI check | Sphinx 0.13 preview | Ledger |
+| Advisory | Local project or reason | Cases | Refusals | CLI check | Sphinx preview | Ledger |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | [CVE-2014-8361](../cve/CVE-2014-8361/README.md) | [realtek-miniigd-newinternalclient-guard](realtek-miniigd-newinternalclient-guard/) | 2 | 0 | passed | listener | pending |
 | [CVE-2015-5468](../cve/CVE-2015-5468/README.md) | [wp-e-commerce-shop-styling-download-path-guard](wp-e-commerce-shop-styling-download-path-guard/) | 2 | 0 | passed | listener | pending |

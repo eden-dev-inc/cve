@@ -1,22 +1,52 @@
 # Run a patch from this checkout
 
-Use the [project index](INDEX.md) to find a CVE or GHSA. Each linked folder contains the module source, expected decisions and a reference to the same pinned SDK. Local testing requires neither sign-in nor a Sphinx license.
+Find your advisory in the [project index](INDEX.md). Start with the
+[PyJWT example](#try-the-pyjwt-example) or substitute another linked folder.
+You can build and test all 301 local projects without an account, license,
+Service or publisher key. Each uses the same [pinned SDK](#which-sdk-do-these-modules-use).
 
-Use the **Eden CLI 2.38.2 preview** on Linux x86-64 GNU. Listener checks require the matching Sphinx 0.13 preview with Service 1.176.1. Check `eden --version` and `eden patch install --help`. These are preview instructions, with no change to the published installer or Registry releases.
+| Goal | Start here |
+| --- | --- |
+| Check decisions offline | [Build and test a project](#try-the-pyjwt-example) |
+| Observe a project on a running listener | [Install the directory in shadow mode](#try-a-module-on-a-test-listener) |
+| Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
+| Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
+| Understand the reported results | [Compare the local and listener measurements](PREVIEW.md) |
 
-See the [recorded CLI results](../proof/local-checks-2.38.2.csv) and
-[exact test inputs](../proof/preview-2.38.2.json). A CLI pass checks only the
-specified local cases. The [private listener comparison](PREVIEW.md) records shadow and enforcement
-results for all 301 projects, with a separate signed-file check for PyJWT.
+## Check your tools
+
+Use a trusted checkout and the [signed Eden CLI](https://eden.dev/docs/cli)
+for Linux AMD64 GNU. Verify the commands you need on your machine.
+The examples below include preview features that may be absent from
+your signed release.
+
+```sh
+eden --version
+eden patch build --help
+eden patch test --help
+```
+
+If a command is missing, check the [CLI release notes](https://eden.dev/changelog/cli).
+Run `eden update` on a connected machine and check `eden --version` again.
+Stop at the last supported step if a command remains unavailable. A new
+source checkout cannot upgrade an installed CLI or a running listener.
+
+| What you need | Where to check |
+| --- | --- |
+| HTTP SDK | Compare `sdk_sha256` in `patch.toml` with the [archive digest](#which-sdk-do-these-modules-use). The [manifest](sdk/release.json) identifies the compiler, target and ABI. |
+| New project | Use `eden patch init my-patch` in a fresh directory. Keep the generated SDK and read the patch version from the example release declaration. |
+| IP module | Check `eden patch init --help` for `--ip`. Use the IP starter and its own SDK. An HTTP project cannot inspect IP packets. |
+| Running listener | Check the installed Sphinx Full image, supported protocols and minimum CLI against your release metadata. See [listener setup](../docs/sphinx-remediation.md#connect-to-the-test-service). |
+| Registry | Check the [publisher requirements](../skills/eden-patch-publish/SKILL.md) before preparing a distribution. |
 
 ## Try the PyJWT example
 
 Start from a trusted Git checkout that preserves symbolic links. Keep the `projects/sdk` directory next to the module folders. You need Bash, GNU coreutils, a system linker and rustup. The emulator also needs Bubblewrap at `/usr/bin/bwrap` and unprivileged user namespaces. Use an isolated Linux development environment that supports them.
 
-Run the toolchain installation once while connected. Skip it if the exact toolchain is already installed. If the build reports `rustup: command not found` even though your shell finds it, check where rustup is installed. The CLI looks in `/usr/bin`, `/bin`, `$CARGO_HOME/bin` and `$HOME/.cargo/bin`. For a custom Rust installation, set `CARGO_HOME` to the absolute path of the directory containing its `bin` folder.
+From the repository root, run this once while connected. Rustup reads the project's `rust-toolchain.toml`. Skip it if the exact toolchain is already installed. If the build reports `rustup: command not found` even though your shell finds it, check where rustup is installed. The CLI looks in `/usr/bin`, `/bin`, `$CARGO_HOME/bin` and `$HOME/.cargo/bin`. For a custom Rust installation, set `CARGO_HOME` to the absolute path of the directory containing its `bin` folder.
 
 ```sh
-rustup toolchain install nightly-2026-09-17 --profile minimal
+(cd projects/pyjwt-deeply-nested-token-header-guard && rustup toolchain install --profile minimal)
 ```
 
 From the repository root, inspect [the advisory](../cve/CVE-2026-102265/README.md) and the [callback](pyjwt-deeply-nested-token-header-guard/src/lib.rs). Then run these commands offline.
@@ -38,35 +68,75 @@ The build writes an unsigned `patches/patch.bin` in the project. The test rebuil
 | `tier` | `null` |
 | `sdk_sha256` | `def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c` |
 
-The five locations are a query parameter, an Authorization field, a cookie, a JSON body and a form body. Each has an ordinary example, punctuation inside quoted text and examples at depths 64 and 65. The first three must continue and the last must be refused. These inert strings exercise a module policy. They carry no usable login, and this test never calls your application. Review conservative refusals on your own traffic. Follow the [upstream advisory](https://github.com/jpadilla/pyjwt/security/advisories/GHSA-8wjv-2p76-3863) when updating PyJWT.
+Compare `artifact_sha256` in both reports and `sdk_manifest_sha256` with
+[the shared manifest](#which-sdk-do-these-modules-use). Expect `qualification`
+to be `unsigned`. The five locations are a query parameter, an Authorization
+field, a cookie, a JSON body and a form body. At each location ordinary and
+quoted values and the depth-64 example continue. The depth-65 example is
+refused. That gives **15 continuations and 5 refusals**. The inert examples
+carry no usable login. Follow the [upstream advisory](https://github.com/jpadilla/pyjwt/security/advisories/GHSA-8wjv-2p76-3863)
+when updating PyJWT.
 
-For another advisory, use its project path from the index and its own expected counts. A row with zero expected refusals only checks preservation of ordinary requests. A locally passing module can have incomplete coverage or a release hold. Read its case study before use.
+For another advisory, check the counts in its own README. The
+[recorded local run](PREVIEW.md#local-cli-check) includes 39 projects with
+both decisions and 262 with continuations only. The other 11 sources need
+different checks or have a hold. See the [individual limits](INDEX.md)
+before using any result.
 
 ## Try a module on a test listener
 
-Use an isolated, authorized Sphinx 0.13 HTTP/1 listener. Keep your application’s normal authentication in place. The following example assumes you have already connected the CLI to the Service, your test interlay is named `web`, and the patch name `pyjwt` is unused.
+Use an authorized, isolated HTTP/1 interlay with a counting test origin.
+[Connect to the intended Service](../docs/sphinx-remediation.md#connect-to-the-test-service)
+first. Substitute your saved context for `sphinx` and your interlay name or
+UUID for `web` throughout. Clear Service overrides in each new shell.
+Keep the application’s normal authentication in place.
 
 ```sh
-eden interlay patch-policy get web
-eden patch install web "$project" --name pyjwt --shadow
-eden interlay patch-policy get web
+unset EDEN_CLI_SERVICE_URL EDEN_CLI_BEARER_TOKEN EDEN_CLI_ORGANIZATION
+INTERLAY=web
+eden --context sphinx doctor
+eden --context sphinx interlay patch-policy get "$INTERLAY"
 ```
 
-Shadow mode lets traffic through while recording what the module would decide. Send one synthetic request at a time to a dedicated test listener. After each request, repeat `eden interlay patch-policy get web` and compare the counters with your origin log. Wait for one decision before continuing. A missing observation or an increase in `errors` leaves that request inconclusive. See [the preview comparison](PREVIEW.md) for the expected results.
-
-Check the revision and artifact digest before enforcing. On an interlay that requires a tier or Lean, provide the independently verified evidence for these exact bytes. A local pass grants neither.
+Check the organization, interlay UUID and `availability: running`. Start with
+an empty patch list, no conflicting native deployment and a verified baseline.
+Stop for any [hold](../docs/patch-readiness.md) or missing permission. If
+policy requires a tier or Lean, supply `--evidence "$RECEIPT"` on install
+with the original signed receipt for this exact executable. A local test
+grants neither. Installing the directory needs no Registry upload.
 
 ```sh
-eden patch promote web pyjwt
-eden interlay patch-policy get web
+eden --context sphinx patch install "$INTERLAY" "$project" --name pyjwt --shadow
+eden --context sphinx interlay patch-policy get "$INTERLAY"
 ```
 
-After promotion, confirm the interlay revision advanced and the executable digest stayed the same. Omitting `--shadow` applies a new installation immediately. To remove the example and verify the listener again, use
+Match the shadow `sha256` to the tested `artifact_sha256`. Send one
+existing case at a time and repeat the policy read after each request.
+Wait for one decision before continuing. Shadow mode forwards each request
+while recording what the module would do. Check `continued`, `refused` and
+`errors` against the [expected results](PREVIEW.md#what-reached-the-origin)
+and your origin log. Stop if a decision is missing or worker errors increase.
+
+With approval to enforce those decisions, promote the same installed module.
 
 ```sh
-eden patch remove web pyjwt --confirm
-eden interlay patch-policy get web
+eden --context sphinx patch promote "$INTERLAY" pyjwt
+eden --context sphinx interlay patch-policy get "$INTERLAY"
 ```
+
+Confirm that the interlay revision advanced and the executable digest
+stayed the same. Check the origin counts again. To remove the enforcing
+module, run the commands below. If you stopped before promotion, add
+`--shadow` to the remove command to select the shadow slot.
+
+```sh
+eden --context sphinx patch remove "$INTERLAY" pyjwt --confirm
+eden --context sphinx interlay patch-policy get "$INTERLAY"
+```
+
+Verify that the patch list is empty and the baseline has returned.
+[Rollback and removal](../docs/sphinx-remediation.md#enforce-and-remove)
+have different effects on a slot’s saved revisions.
 
 ## Keep the three formats straight
 
@@ -80,7 +150,7 @@ eden interlay patch-policy get web
 
 The [shared SDK](sdk/) exposes `eden_gateway_remediation::http1::Request` for HTTP/1.x. The host still exports `eden_http_proof_remediation_v1`. The seven HTTP/3 adapters use `http3` for decoded fields and the `eden_http3_remediation_v1` export. They require their own [compatibility build](../docs/sdk-catalogue.md#build-unsigned-modules).
 
-Both the local `patch.toml` and the private release example pin [the public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Compare these SHA-256 digests even when the version reads 1.0.0.
+Both the local `patch.toml` and the private release example pin [the public SDK archive](../docs/sdk-catalogue.md#verify-the-sdk). Compare these SHA-256 digests even when two SDKs display the same version.
 
 | File | SHA-256 |
 | --- | --- |
@@ -90,7 +160,7 @@ Both the local `patch.toml` and the private release example pin [the public SDK 
 The current CLI requires the exact `sdk_sha256` line in `patch.toml`.
 Start an independent HTTP/1 module with `eden patch init ./my-patch`.
 Use `http1::Request`, review its capability mask and supply its own cases.
-The patch starts at `0.1.0`. Check Registry availability and publisher policy
+Keep the generated patch version for the first build. Check Registry availability and publisher policy
 before selecting a release version. The SDK is [Apache-2.0](sdk/LICENSE) and the catalogue callback code is [MIT](../PATCH-LICENSE).
 
 ## Optional private packaging
@@ -102,46 +172,78 @@ using `native-http-proof-v1`. Both share the same HTTP/1 callback and
 protocol SDK. [Choose the workflow](../docs/sdk-catalogue.md#choose-the-workflow)
 before preparing a release.
 
-A directory install needs no distribution metadata. To prepare a private release for a publisher, work in a separate trusted checkout. Copy the project's `epatch.example.toml` to `epatch.toml` and supply the real publisher organization, researcher, affected component and versions. Review the name, version, scope, README, limitations and license. Keep private identifiers out of Git.
+For a private organization release, work in a separate trusted checkout.
+Follow the [publisher checklist](../skills/eden-patch-publish/SKILL.md#identify-the-publisher-and-software)
+to obtain the actual organization, submitting researcher and software IDs.
+Confirm distribution rights, name and version availability, approval and
+all [release limits](../docs/patch-readiness.md) before you sign.
+
+From the repository root, set `project` to the reviewed directory. Run the
+local build and test in this checkout first. Keep `patch.toml` unchanged.
+Copy the example once, then edit the new file.
 
 ```sh
-eden patch test "$project"
-eden patch release "$project"
+cp -n "$project/epatch.example.toml" "$project/epatch.toml"
 ```
 
-With complete isolated metadata the test checks packaging in memory and reports `isolated_runtime_verified`. The release writes `dist/runtime.tar` and `dist/source.tar` locally. They remain unsigned. Keep these files together and follow [publisher review](../skills/eden-patch-publish/SKILL.md) before signing or distributing. Proofs and Registry receipts apply only to their exact bytes.
+- Set `namespace`, `visibility`, `publisher.kind` and `publisher.id` from
+  `eden patch whoami`. Replace every `ORGANIZATION_UUID`, including
+  `tenant_id`, and use `researcher_id` for `RESEARCHER_UUID`.
+- Replace `REVIEW_COMPONENT` and `REVIEW_VERSIONS` with reviewed coverage.
+  Match it to `targets.json`. Check the title, package name and version,
+  advisory, README, limitations, source and license. Preserve all
+  [packaging notices](../docs/epatch-standard.md#packaging-notices).
+- Compare `compatibility.capabilities` with `runtime.capabilities` from the
+  initial local test. Keep the exact SDK pin.
 
-For an approved isolated release, the authorized publisher signs this exact
-pair and source revision. Use a private signer workspace. Keep the owner-only
-ML-DSA-65 PKCS#8 DER file outside the checkout and all package directories,
-with mode `0600`. Set `KEY_FILE` to its path and `KEY_ID` to the approved
-publisher key UUID. Use the canonical URL of the full source commit for
-`COMMIT_URL`. Choose a new statement path outside the project.
+Run `eden patch test "$project"` again. It checks packaging in memory.
+Continue only if all cases still pass and `runtime.status` is
+`isolated_runtime_verified`. Record `runtime.runtime_sha256` before
+creating the files.
+
+```sh
+eden patch release "$project"
+sha256sum "$project/dist/runtime.tar"
+```
+
+Match the recorded digest to the release’s `sha256` and to the on-disk
+Runtime hash. Match `package.artifact_sha256` to the tested executable.
+The release creates the unsigned pair `dist/runtime.tar` and `dist/source.tar`.
+Keep both unchanged.
+
+For an approved local signer, use the [enrolled key and independently checked pin](../skills/eden-patch-publish/SKILL.md#check-the-publisher-key).
+Set `COMMIT_URL` to the full GitHub or GitLab.com URL for the exact reviewed
+source commit and `STATEMENT` to a new private output path outside the
+project. The authorized signer runs the first command. The packager
+receives the detached statement and checks the pair against the trusted pin.
 
 ```sh
 eden patch sign "$project/dist/runtime.tar" --source "$project/dist/source.tar" \
   --key-id "$KEY_ID" --key "$KEY_FILE" --source-commit "$COMMIT_URL" \
   --output "$STATEMENT"
-```
-
-Only the detached statement goes back to the packager. Keep private keys
-and credentials out of Git, logs and handoffs. Obtain `PUBLISHER_PIN` from
-a trusted key record independently of the returned files. Its format is
-`UUID:SPKI`, with the public SPKI in unpadded base64url.
-
-```sh
 eden patch package "$project" --publisher-statement "$STATEMENT" \
   --publisher-pin "$PUBLISHER_PIN"
 ```
 
-The CLI checks the pair and writes `dist/release.epatch` for local distribution.
-The publisher signature identifies the signer. Deployment policy, independent
-qualification and Registry publication remain separate decisions.
+Expect `dist/release.epatch` with `signed: true` and `published: false`.
+The file hash covers a different container from the Runtime TAR.
+The [signed PyJWT example](PREVIEW.md#test-a-signed-pyjwt-file) used a
+temporary test publisher and established no Registry identity.
 
-The [signed PyJWT example](PREVIEW.md#test-a-signed-pyjwt-file) checks
-direct installation, removal, shadow decisions and promotion using the same
-file. Its disposable test key granted no Registry identity. Use the approved
-publisher process and an enrolled key before any Registry submission.
+## Distribute through the Registry
+
+The [private publication walkthrough](../skills/eden-patch-publish/SKILL.md#preview-the-isolated-release)
+uses the signed Runtime and source pair. It checks an offline preview before
+any authorized upload and compares the downloaded bytes with the original.
+A preview reserves no version. Publishing leaves the listener unchanged.
+
+For a signed isolated file, substitute its path for the project directory
+in the shadow install and add `--publisher-pin "$PUBLISHER_PIN"`. For a
+hosted release, use `--registry-version "$VERSION_ID"` instead of that path
+with the same independently verified pin and Registry read access.
+[Named self-hosted registries](https://eden.dev/docs/cyber/patch-registry)
+have separate context selection rules. For a proof-backed native upload,
+follow the [signed bundle procedure](../docs/sphinx-epatch.md).
 
 ## If a check stops
 
