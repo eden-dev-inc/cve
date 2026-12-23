@@ -7,6 +7,10 @@ The source index binds each of 312 advisory IDs to its single current
 callback, SHA-256, version, profile, capabilities and release intake.
 A blank migration cell means the advisory has no ledger entry.
 
+For audit or recovery, the [catalogue at `756ceba9`](https://github.com/eden-dev-inc/cve/tree/756ceba9f89e60b3d053aa41a90956d6a7156f9c)
+preserves retired records. They apply only to the source and tools at
+that revision. Use the current tables below for this checkout.
+
 | Input or result | What it binds |
 | --- | --- |
 | [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 301 projects |

@@ -112,10 +112,10 @@ eden --context sphinx interlay patch-policy get "$INTERLAY"
 
 Match the shadow `sha256` to the tested `artifact_sha256`. Send one
 existing case at a time and repeat the policy read after each request.
-Wait for one decision before continuing. Shadow mode forwards each request
-while recording what the module would do. Check `continued`, `refused` and
-`errors` against the [expected results](PREVIEW.md#what-reached-the-origin)
-and your origin log. Stop if a decision is missing or worker errors increase.
+Wait for one decision before continuing. A forwarded request can lack a
+shadow decision, as the [PyJWT listener check](PREVIEW.md#separate-pyjwt-listener-check)
+shows. Compare `continued`, `refused` and `errors` with your expected
+decisions and origin log. Stop if a decision is missing or errors increase.
 
 With approval to enforce those decisions, promote the same installed module.
 

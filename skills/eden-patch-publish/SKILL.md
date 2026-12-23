@@ -91,7 +91,7 @@ Use the reviewed `targets.json` from your private working directory.
 upload=("$project/dist/runtime.tar" --package "$PACKAGE" --targets targets.json
   --source-commit "$COMMIT_URL" --publisher-source "$project/dist/source.tar"
   --publisher-statement "$STATEMENT" --without-lean)
-eden patch publish "" --dry-run
+eden patch publish "${upload[@]}" --dry-run
 ```
 
 Check `published: false`, `mode: without_lean`, package, visibility, version,
@@ -105,7 +105,7 @@ With explicit upload authorization, recheck `eden patch whoami`. Submit
 the same inputs in the same Bash session, removing only `--dry-run`.
 
 ```bash
-eden patch publish ""
+eden patch publish "${upload[@]}"
 ```
 
 Stop on `MANAGED_PUBLISHER_APPROVAL_REQUIRED`. Do not retry an uncertain

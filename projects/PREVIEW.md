@@ -1,7 +1,8 @@
 # Local CLI and Sphinx listener measurements
 
 [Project setup](README.md) · [Verify the inputs](../proof/README.md#verify-the-preview-inputs) ·
-[Listener run](#private-listener-run) · [Signed PyJWT file](#test-a-signed-pyjwt-file)
+[PyJWT listener](#separate-pyjwt-listener-check) · [Catalogue listener](#private-listener-run) ·
+[Signed PyJWT file](#test-a-signed-pyjwt-file)
 
 ## Local CLI check
 
@@ -27,17 +28,40 @@ measured executable, with no claim that it is available as a signed release.
 
 ## Separate PyJWT listener check
 
-On 23 December 2026 the same unsigned CLI 2.41.0 preview installed the
-[PyJWT project](pyjwt-deeply-nested-token-header-guard/README.md) from
-source in shadow mode on an isolated Linux AMD64 Full listener using
-Service 1.171.3 preview libraries. After promotion, one ordinary request
-reached the origin exactly once. The module recorded one continuation,
-zero refusals and zero errors. It was then removed.
+On 23 December 2026 the same unsigned [CLI 2.41.0 preview](../proof/preview-2.41.0.json)
+installed the [PyJWT project](pyjwt-deeply-nested-token-header-guard/README.md)
+from source on an isolated Linux AMD64 Full development listener. It used
+unmodified Service 1.171.3 preview libraries and a synthetic origin with a
+test-only request counter. In an initial check, one ordinary request reached
+the origin once after promotion from shadow mode. The module recorded one
+continuation and zero errors before removal.
 
-The test origin counted health checks separately from application requests.
-Only the test fixture changed. This check exercised no refusal case.
-The 20 PyJWT cases above ran in the emulator. The full listener comparison
-below used a different Service and CLI.
+**Wait for each shadow decision.** An unpaced run forwarded all 21 requests
+but lost 18 shadow observations and recorded 18 errors. An origin arrival
+alone cannot confirm that the module evaluated a request.
+
+In a separate paced run, the CLI checked module identity and counters after
+each observation. The listener received the 20 project cases and one extra
+control at each of five stages, then one final removal check. Each active
+mode recorded 16 continuations, five refusal decisions and zero errors.
+Shadow mode forwarded all 21 requests.
+
+| Stage | Requests | Origin arrivals | HTTP 403 |
+| --- | ---: | ---: | ---: |
+| Empty baseline | 21 | 21 | 0 |
+| Shadow | 21 | 21 | 0 |
+| After promotion | 21 | 16 | 5 |
+| Direct enforcement | 21 | 16 | 5 |
+| After removal | 21 | 21 | 0 |
+| Additional removal check | 1 | 1 | 0 |
+| **Paced total** | **106** | **96** | **10** |
+
+The ten enforced refusals covered five cases in each enforcement mode.
+The totals exclude health checks and other fixture traffic. These observations
+cover only the listed controls on a development fixture. They establish no
+throughput target, production image qualification or protection against
+every variant. The 20 emulator cases above and the catalogue listener run
+below are separate measurements.
 
 ## Private listener run
 

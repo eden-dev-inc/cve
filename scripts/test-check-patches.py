@@ -189,6 +189,27 @@ class ReadinessTests(unittest.TestCase):
         self.assertNotIn("--proof-public-key", preview)
         self.assertIn("--bundle --proof-public-key", download)
 
+    def test_publish_example_preserves_all_arguments_after_preview(self):
+        guide = (ROOT / "skills/eden-patch-publish/SKILL.md").read_text()
+        section = guide.split("## Preview the isolated release", 1)[1].split("## Native release inputs", 1)[0]
+        preview, submit = re.findall(r"^```bash\n(.*?)^```", section, re.MULTILINE | re.DOTALL)
+
+        # Only expand the array and the two calls. No shell operators or command substitutions.
+        call = r'eden patch publish "[a-zA-Z0-9_$@{}\[\]]*"(?: --dry-run)?\n\Z'
+        self.assertRegex(preview, r'\Aupload=\([-A-Za-z0-9_./"$ \n]+\)\n' + call)
+        self.assertRegex(submit, r"\A" + call)
+        stub = r"""eden() { printf '%s\0' "$@"; printf '\n'; }"""
+        env = {"PATH": "/dev/null", "project": "workspace/patch project", "PACKAGE": "example",
+               "COMMIT_URL": "https://example.invalid/commit/stub", "STATEMENT": "review files/statement.json"}
+        result = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-euc", stub + "\n" + preview + submit],
+                                env=env, check=True, capture_output=True, text=True, timeout=5)
+        calls = [line.removesuffix("\0").split("\0") for line in result.stdout.splitlines()]
+        expected = ["patch", "publish", "workspace/patch project/dist/runtime.tar", "--package", "example",
+                    "--targets", "targets.json", "--source-commit", env["COMMIT_URL"],
+                    "--publisher-source", "workspace/patch project/dist/source.tar", "--publisher-statement",
+                    env["STATEMENT"], "--without-lean"]
+        self.assertEqual(calls, [expected + ["--dry-run"], expected])
+
     def test_local_and_registry_examples_do_not_select_a_service(self):
         for filename in ("projects/README.md", "projects/PREVIEW.md", "docs/sphinx-remediation.md",
                          "skills/eden-patch-publish/SKILL.md"):

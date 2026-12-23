@@ -106,8 +106,9 @@ eden --context sphinx interlay patch-policy get "$INTERLAY"
 Check the selected revision, mode, artifact digest and worker health. Repeat
 the existing cases one at a time. Shadow mode should forward them while
 the counters report the module's decisions. Wait for a matching decision
-before proceeding. Review unexpected refusals and any increase in worker
-errors. See the [comparison procedure](../projects/PREVIEW.md).
+before proceeding. Stop on missing decisions, unexpected refusals or an
+increase in worker errors. The [PyJWT listener check](../projects/PREVIEW.md#separate-pyjwt-listener-check)
+shows how a burst can reach the origin while shadow observations are lost.
 
 ## Enforce and remove
 
