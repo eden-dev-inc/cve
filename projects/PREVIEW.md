@@ -137,8 +137,9 @@ remain relevant to release testing.
   supported HTTP/1.1 connection options with the same 64 and 65 byte boundaries.
 - The listener returned HTTP 502 after removal for CVE-2026-124021. An earlier
   run also saw HTTP 502 after removal for CVE-2026-114604 and HTTP 503 after
-  promotion for CVE-2026-48710. The completed comparisons passed. The causes
-  remain open. Repeat these transitions on the release image.
+  promotion for CVE-2026-48710. All three transitions passed on the
+  [released image](#released-sphinx-image). The causes of the earlier
+  fixture errors remain unknown.
 
 ## Separate PyJWT listener check
 
