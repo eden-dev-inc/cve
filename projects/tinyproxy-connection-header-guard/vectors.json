@@ -12,11 +12,11 @@
     "expected": "continue"
   },
   {
-    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: fixture-tag, fixture-format, fixture-version, fixture-request-id\r\n\r\n",
+    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: keep-alive,  keep-alive,  keep-alive,   keep-alive,   keep-alive\r\n\r\n",
     "expected": "continue"
   },
   {
-    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: fixture-mode, fixture-format, fixture-version, fixture-request-id\r\n\r\n",
+    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: keep-alive,  keep-alive,  keep-alive,   keep-alive,    keep-alive\r\n\r\n",
     "expected": "refuse"
   }
 ]
