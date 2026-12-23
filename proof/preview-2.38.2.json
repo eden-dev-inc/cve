@@ -14,21 +14,42 @@
     "local-controls.csv": "789a406866c8e45e1100c06a6f9f68e68ea8db667633d01467871e7e403ad3d8",
     "sdk-catalogue.csv": "2359f741073a7657c2146e8e3d47d468cbcd843a22b2d503ee9de5fb76685fc1",
     "sdk-control-results.csv": "1e9bb03f2b4d54dc92d1fda78c8b1cf70f850bb22f550f72d76a8fc7f26488fe",
-    "sphinx-preview-2.38.2.csv": "c66035724bed11c8b1b6975ebf9d10b6309c42438a23726695c662537ed2f09f"
+    "sphinx-preview-2.38.2.csv": "5329720565a7f5df4889607d6f1e590ce5dcd7d430e131a45fce74d4beee6ca0"
   },
   "schema": "eden.catalogue.preview.v1",
-  "scope": "local_and_compile_only",
+  "scope": "isolated_private_preview",
   "sdk": {
     "archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
     "archive_url": "https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz",
     "manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+    "rustc_sha256": "f6636ed825b134896bdbff0b433a0d064df766971b8b6610db5e18165d166aee",
     "target": "x86_64-unknown-linux-gnu",
     "toolchain": "nightly-2026-09-17",
     "version": "1.0.0"
   },
+  "service": {
+    "executable_sha256": "974a0f0e22b41d5019a03bdf145fc4ae5acb1f77a64c823ad72e7ad99188e340",
+    "revision": "56b20e6b7e427bb95e3514e822e1d7c818eede17",
+    "version": "1.176.1"
+  },
+  "signed_file_check": {
+    "advisory": "CVE-2026-102265",
+    "artifact_sha256": "2eb6b5d3682f2eb129280bbc5afa3ddde396eb1c41d607de1d36ae17c2066f29",
+    "patch_version": "0.1.0",
+    "profile": "http1-sdk-isolated-v1",
+    "publisher": "temporary_local_test_identity"
+  },
+  "sphinx": {
+    "edition": "full",
+    "image_id": "sha256:bb1d8094963d67f5ad85a8df7dae614e9c56b1e16c4dbd9d2a30d3c043fc5c0b",
+    "platform": "linux/amd64",
+    "version": "0.13.0"
+  },
   "test_dates_utc": {
     "compile_only": "2026-12-22",
+    "listener": "2026-12-23",
     "local": "2026-12-22",
-    "sdk_controls": "2026-12-22"
+    "sdk_controls": "2026-12-22",
+    "signed_pyjwt": "2026-12-23"
   }
 }

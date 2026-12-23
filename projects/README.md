@@ -6,7 +6,8 @@ Use the **Eden CLI 2.38.2 preview** on Linux x86-64 GNU. Listener checks require
 
 See the [recorded CLI results](../proof/local-checks-2.38.2.csv) and
 [exact test inputs](../proof/preview-2.38.2.json). A CLI pass checks only the
-specified local cases. [Listener observations](PREVIEW.md) are measured separately.
+specified local cases. The [private listener comparison](PREVIEW.md) records shadow and enforcement
+results for all 301 projects, with a separate signed-file check for PyJWT.
 
 ## Try the PyJWT example
 
@@ -60,7 +61,7 @@ eden patch promote web pyjwt
 eden interlay patch-policy get web
 ```
 
-Omitting `--shadow` applies a new installation immediately. To remove the example and verify the listener again, use
+After promotion, confirm the interlay revision advanced and the executable digest stayed the same. Omitting `--shadow` applies a new installation immediately. To remove the example and verify the listener again, use
 
 ```sh
 eden patch remove web pyjwt --confirm
@@ -136,6 +137,11 @@ eden patch package "$project" --publisher-statement "$STATEMENT" \
 The CLI checks the pair and writes `dist/release.epatch` for local distribution.
 The publisher signature identifies the signer. Deployment policy, independent
 qualification and Registry publication remain separate decisions.
+
+The [signed PyJWT example](PREVIEW.md#test-a-signed-pyjwt-file) checks
+direct installation, removal, shadow decisions and promotion using the same
+file. Its disposable test key granted no Registry identity. Use the approved
+publisher process and an enrolled key before any Registry submission.
 
 ## If a check stops
 

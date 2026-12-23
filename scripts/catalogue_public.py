@@ -39,7 +39,7 @@ CONTROL_FIELDS = ["advisory", "source_sha256", "artifact_sha256", "controls_pass
 
 PREVIEW_RECORD = "preview-2.38.2.json"
 # Verify this pin against the independent build and observation receipts before changing it.
-PREVIEW_SHA256 = "b49de8c1265bf1aca18087851f3cde3daa50c14eb6147d65503854e452126898"
+PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
 PROOF_CSV = ("sdk-catalogue.csv", "local-controls.csv", "sdk-control-results.csv",
              local_projects.LOCAL_CHECKS.name, local_projects.PREVIEW.name)
 
@@ -58,6 +58,13 @@ def verify_preview_record(root, files):
     hashes = {name: sha256(local_projects.read(proof / name)).hexdigest() for name in PROOF_CSV}
     if receipt["proof_files_sha256"] != hashes:
         raise ValueError("preview observations differ from the reviewed record")
+    signed = receipt.get("signed_file_check")
+    if signed is not None:
+        checks = csv.DictReader(io.StringIO(read(proof / local_projects.LOCAL_CHECKS.name)))
+        matching = [row for row in checks if row["advisory"] == signed["advisory"]]
+        if (len(matching) != 1 or signed["profile"] != "http1-sdk-isolated-v1"
+                or any(signed[field] != matching[0][field] for field in ("patch_version", "artifact_sha256"))):
+            raise ValueError("signed preview differs from the measured CLI executable")
 
 
 def control_results(records, root=ROOT, *, projects=None):

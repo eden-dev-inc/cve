@@ -121,9 +121,18 @@ class ReadinessTests(unittest.TestCase):
             receipt = proof / catalogue_public.PREVIEW_RECORD
             current = receipt.read_bytes()
             record = json.loads(current)
-            for field in ("cli", "service", "sphinx", "sdk", "test_dates_utc"):
+            for field in ("cli", "service", "sphinx", "sdk", "test_dates_utc", "signed_file_check"):
                 receipt.write_text(json.dumps(record | {field: {}}, indent=2, sort_keys=True) + "\n")
                 with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unreviewed preview"):
+                    check(root, manifest)
+            for field, value in (("artifact_sha256", "a" * 64), ("patch_version", "0.1.1"),
+                                 ("profile", "native-http-proof-v1"), ("advisory", "CVE-2026-0342")):
+                changed = record | {"signed_file_check": record["signed_file_check"] | {field: value}}
+                raw = (json.dumps(changed, indent=2, sort_keys=True) + "\n").encode()
+                receipt.write_bytes(raw)
+                with (self.subTest(field=field),
+                      patch.object(catalogue_public, "PREVIEW_SHA256", sha256(raw).hexdigest()),
+                      self.assertRaisesRegex(ValueError, "signed preview")):
                     check(root, manifest)
             receipt.write_bytes(current)
             for name in catalogue_public.PROOF_CSV:

@@ -15,5 +15,10 @@ imports. Nine modules passed 139 [isolated SDK controls](../proof/sdk-control-re
 
 All 301 projects passed their 739 [CLI checks](../proof/local-checks-2.38.2.csv).
 Of these, 695 expect continuation and 44 expect refusal. Only 39 modules have
-both kinds. [Check the observation scope](PREVIEW.md) before relying on any
-result. No build or control grants a verification tier or publication approval.
+both kinds. On the [private Sphinx 0.13 preview](PREVIEW.md), all 739
+requests reached the origin once in shadow mode. Enforcement stopped all
+44 expected refusals before the origin without worker errors. No build or control grants a verification tier or publication approval.
+
+A separate [signed PyJWT check](PREVIEW.md#test-a-signed-pyjwt-file)
+confirmed the same five refusals under direct and promoted enforcement.
+Removing the module restored all 20 baseline responses on the test listener.

@@ -47,15 +47,16 @@ errors. See the [comparison procedure](../projects/PREVIEW.md).
 ## Enforce and remove
 
 Only with explicit authorization for that test interlay and the required
-evidence, promote the exact checked revision.
+evidence, promote the installed module you checked in shadow mode.
 
 ```sh
 eden patch promote web pyjwt
 eden interlay patch-policy get web
 ```
 
-Confirm the same digest and enforced mode. Check that continuations reach the
-origin once and refusals never reach it. Stop on an unexpected result.
+Confirm the interlay revision advanced and the module entered enforcement
+with the same executable digest. Check that continuations reach the origin
+once and refusals never reach it. Stop on an unexpected result.
 
 ```sh
 eden patch remove web pyjwt --confirm

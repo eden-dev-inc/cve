@@ -60,6 +60,32 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
 
+    def test_measured_listener_coverage_excludes_standalone_sources(self):
+        checks = local.local_results(local.LOCAL_CHECKS, self.records)
+        results = local.preview_results(local.PREVIEW, checks)
+        listeners = {name for name, item in results.items() if item["observation"] == "listener"}
+        standalone = {name for name, (row, _) in self.records.items() if local.eligibility(row)[0] != "local"}
+        self.assertEqual(listeners, checks.keys())
+        self.assertEqual(results.keys() - listeners, standalone)
+        self.assertEqual((len(listeners), len(standalone)), (301, 11))
+        self.assertEqual(sum(int(results[name]["enforced_refused"]) > 0 for name in listeners), 39)
+        self.assertEqual(
+            {key: sum(int(results[name][key]) for name in listeners) for key in local.PREVIEW_FIELDS[7:14]},
+            dict(baseline_forwarded=739, shadow_forwarded=739, shadow_would_refuse=44,
+                 enforced_forwarded=695, enforced_refused=44, refused_origin_hits=0, worker_errors=0),
+        )
+        record = json.loads((local.ROOT / "proof/preview-2.38.2.json").read_bytes())
+        release = json.loads((local.PROJECTS / "sdk/release.json").read_bytes())
+        self.assertEqual(record["sdk"]["rustc_sha256"], release["rustc_sha256"])
+        self.assertEqual(record["sdk"]["toolchain"], release["rust_version"])
+        self.assertEqual(record["sdk"]["target"], release["target"])
+        signed = record["signed_file_check"]
+        self.assertEqual(signed["advisory"], PYJWT)
+        example = tomllib.loads((self.project / "epatch.example.toml").read_text())
+        self.assertEqual(signed["profile"], example["remediation"]["profile"])
+        self.assertEqual(signed["artifact_sha256"], checks[PYJWT]["artifact_sha256"])
+        self.assertEqual(signed["patch_version"], example["version"])
+
     def observation_fixtures(self):
         """Exercise the reader without depending on published listener observations."""
         pins = dict(sdk_archive_sha256=local.ARCHIVE, sdk_manifest_sha256=local.MANIFEST,

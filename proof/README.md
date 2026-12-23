@@ -21,12 +21,17 @@ observation for different inputs must be removed and measured again.
 
 ## Verify the preview inputs
 
-The [preview record](preview-2.38.2.json) identifies the CLI executable,
-its build revision, test dates and the
+The [preview record](preview-2.38.2.json) identifies the private Sphinx Full
+image, Service and CLI executables, their build revisions, test dates and
 [public SDK archive](../docs/sdk-catalogue.md#verify-the-sdk). Its five
 table digests bind the source index, case references and measured results.
-The [preview guide](../projects/PREVIEW.md) separates local CLI checks
-from the additional observations required for a listener result.
+See the [listener comparison](../projects/PREVIEW.md) for the environment,
+what the counters mean and what remains untested.
+
+The separate [signed PyJWT check](../projects/PREVIEW.md#test-a-signed-pyjwt-file)
+used the same executable as its CLI result. The private signing identity
+was temporary. The preview record identifies that executable and its
+release profile. No publisher credential or signed test file is distributed.
 
 Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
 the record with its reviewed digest and the exact checked-out bytes. An
