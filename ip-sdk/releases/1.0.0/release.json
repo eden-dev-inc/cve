@@ -1,0 +1,104 @@
+{
+  "engine_revision": "56bd7bed370a18db4540d709fa971a539a2639ea",
+  "engine_version": "1.171.3",
+  "files": {
+    "LICENSE": {
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
+      "size_bytes": 10926
+    },
+    "NOTICE": {
+      "sha256": "e22f49a027a08194e98b182030a38309875a106f1a2ade28e392a5566bd7a14b",
+      "size_bytes": 430
+    },
+    "README.md": {
+      "sha256": "0d2053ba0705e168090dc151fd01274a5bd866432579ccd70f76ed7ccdf343f3",
+      "size_bytes": 2034
+    },
+    "driver.rs": {
+      "sha256": "081f2a62d05368373d0a37e53a79f28aa353560e907babf5a84574347e426e4d",
+      "size_bytes": 1640
+    },
+    "ip.toml": {
+      "sha256": "f31dcdca92554a388adba65713f9ed134a7d564f17e6ac398254fb8b0021b960",
+      "size_bytes": 629
+    },
+    "policy.rs": {
+      "sha256": "812d45c0b9bc906953a31f137a633837dcc838db7bdb491f4feefb87043e52cf",
+      "size_bytes": 1891
+    },
+    "sdk.sha256": {
+      "sha256": "d0fd648243ebc1792ab076e78144a6abebec0795359d22d722092bb0ed8d684f",
+      "size_bytes": 640
+    },
+    "vectors.json": {
+      "sha256": "472878f515014d12987e3c24688906867139826667ee3d27f0fe3f655cd848c8",
+      "size_bytes": 1588
+    }
+  },
+  "minimum_cli_version": "2.39.1",
+  "profile": "ip-native-borrowed-v1",
+  "targets": {
+    "linux/amd64": {
+      "artifacts": {
+        "emulator": {
+          "sha256": "081f2a62d05368373d0a37e53a79f28aa353560e907babf5a84574347e426e4d",
+          "size_bytes": 1640
+        },
+        "lean_obligations": {
+          "sha256": "fec384176465069432ea9db9e79f8e26013cb87c6f84877052e15893fa6194f5",
+          "size_bytes": 10240
+        },
+        "proof_schema": {
+          "sha256": "266e1fa6946ee7df778697819125ef92b150f0aa3411dc913158d7b12d571b66",
+          "size_bytes": 1302
+        },
+        "proof_toolchain": {
+          "sha256": "cd87327da0305cbd9d86b5c81a944e63f137849c866a6636524f0b94b57d3f24",
+          "size_bytes": 53494
+        },
+        "sdk": {
+          "sha256": "d0fd648243ebc1792ab076e78144a6abebec0795359d22d722092bb0ed8d684f",
+          "size_bytes": 640
+        }
+      },
+      "native_abi": {
+        "export": "eden_ip_remediation_v1",
+        "profile": "ip-native-borrowed-v1",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": 1
+      }
+    },
+    "linux/arm64": {
+      "artifacts": {
+        "emulator": {
+          "sha256": "081f2a62d05368373d0a37e53a79f28aa353560e907babf5a84574347e426e4d",
+          "size_bytes": 1640
+        },
+        "lean_obligations": {
+          "sha256": "72cd382ff2812fad9cac7d4ab695c9a5140aac9e7126a0cdc76fd4052ea36668",
+          "size_bytes": 10240
+        },
+        "proof_schema": {
+          "sha256": "266e1fa6946ee7df778697819125ef92b150f0aa3411dc913158d7b12d571b66",
+          "size_bytes": 1302
+        },
+        "proof_toolchain": {
+          "sha256": "cd87327da0305cbd9d86b5c81a944e63f137849c866a6636524f0b94b57d3f24",
+          "size_bytes": 53494
+        },
+        "sdk": {
+          "sha256": "d0fd648243ebc1792ab076e78144a6abebec0795359d22d722092bb0ed8d684f",
+          "size_bytes": 640
+        }
+      },
+      "native_abi": {
+        "export": "eden_ip_remediation_v1",
+        "profile": "ip-native-borrowed-v1",
+        "target": "aarch64-unknown-linux-gnu",
+        "version": 1
+      }
+    }
+  },
+  "type": "eden-ip-sdk",
+  "version": "1.0.0"
+}
