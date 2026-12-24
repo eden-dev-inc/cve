@@ -11,6 +11,8 @@ Work from a trusted checkout of `evals/`. Use the [Pi reference workflow](../../
 
 ## Compare first attempts and revisions
 
+For [request changes](../../COMPARATIVE.md#review-request-changes), run the offline quota control with `EVAL_TEST_SDK="$sdk" python3 -IB test_comparative.py` from the kit directory. Confirm that the tied scores expose both fixes and new false blocks. Compare all three step pairs by traffic class in `transitions.csv`. Keep missing observations separate and use the original kit when replaying an older history.
+
 For the [private comparative protocol](../../COMPARATIVE.md), freeze 200 ordinary requests, 200 valid lookalikes, 200 interventions and 40 incomplete samples per CVE. Validate independent answers and keep practice and hidden families disjoint. Preserve the twelve-case pilot separately from the fifty fresh blocking cases. Use five independent starts per full-study case and three attempts per start. Only practice diagnostics and up to five failed examples may reach revisions.
 
 Retain the trusted plan digest and score seal separately from the complete private history. Rebuild with `comparative.py report` before playing any trial. Keep the first attempts in all comparisons. Show false positives, missed interventions, recovery, regression, measured usage and paired uncertainty across CVEs. Report exact repairs separately. Local behavioral results cannot establish installation or application effects.
