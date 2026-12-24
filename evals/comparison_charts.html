@@ -197,7 +197,7 @@ const legend = items => `<div class="legend">${items.map(([css, label]) =>
     `<span><i class="swatch ${css}"></i>${escapeText(label)}</span>`).join("")}</div>`;
 
 let action = study.groups.refuse ? "refuse" : "edit";
-const independent = study.profile === "independent-100";
+const independent = ["independent-100", "advisory-100"].includes(study.profile);
 document.querySelector('[data-tab="scores"]').hidden = !independent;
 let tab = independent ? "scores" : "rates", attempt = independent ? 0 : 2, left = 0, right = 1, page = 0, criterion = 0, order = 0;
 const group = () => study.groups[action];
@@ -424,7 +424,7 @@ function render() {
     const n = Object.keys(group().cases).length;
     const starts = results(models[0])[0].scheduled / n;
     const count = (n, what) => `${n} ${what}${n === 1 ? "" : "s"}`;
-    byId("study").textContent = [study.cohort, labels[action], count(models.length, "model"),
+    byId("study").textContent = [study.cohort, study.profile, labels[action], count(models.length, "model"),
         count(n, "CVE"), count(starts, "start") + " per CVE", "Plan " + study.plan.slice(0, 10)].join(" · ");
     for (const btn of document.querySelectorAll("[data-group]")) btn.setAttribute("aria-pressed", btn.dataset.group === action);
     for (const btn of document.querySelectorAll("[data-tab]")) btn.setAttribute("aria-pressed", btn.dataset.tab === tab);

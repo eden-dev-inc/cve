@@ -16,6 +16,8 @@ STRATA = {
 }
 COUNTS = {"practice": 8, "hidden": 32}
 INDEPENDENT = "independent-100"
+ADVISORY = "advisory-100"
+SCORED = (INDEPENDENT, ADVISORY)
 LEGACY = "legacy-512"
 ROLES = ("good", "lookalike", "intervention")
 MAX_BYTES = 32 * 1024 * 1024
@@ -97,10 +99,16 @@ def validate(rows, answers, repair):
             for s in COUNTS}
 
 
-def check_suite(cohort, cases):
+def check_suite(cohort, cases, profile=LEGACY):
     require(type(cases) is dict and all(re.fullmatch(r"CVE-[0-9]{4}-[0-9]{4,}", k)
                                         for k in cases), "invalid case ID")
     pilot = b.SUITE["cases"]
+    require(profile == LEGACY or (profile in SCORED and cohort in ("full", "rehearsal")),
+            "invalid profile for cohort")
+    for spec in cases.values():
+        b.exact(spec, "category product versions context intervention" if profile == ADVISORY
+                else "category product brief intervention")
+        require(all(type(v) is str and v.strip() for v in spec.values()), "empty case attribute")
     if cohort == "pilot":
         require(cases.keys() == pilot.keys(), "pilot must use the twelve original cases")
     elif cohort == "full":
@@ -112,8 +120,10 @@ def check_suite(cohort, cases):
     else:
         require(cohort == "rehearsal" and cases, "unknown or empty cohort")
     for case, spec in cases.items():
-        b.exact(spec, "category product brief intervention")
-        require(all(type(v) is str and v.strip() for v in spec.values()), "empty case attribute")
+        if profile == ADVISORY:
+            require(case not in pilot and spec["intervention"] == "refuse",
+                    "advisory profile requires fresh blocking cases")
+            continue
         if case in pilot:
             original = pilot[case]
             require(spec["brief"] == original["brief"] and spec["product"] == original["product"],
@@ -157,18 +167,18 @@ def select_hidden(rows, case, seed):
 def samples(root, case, spec, profile=LEGACY, seed=4839):
     pack = validate(load(root / "requests" / (case + ".json")),
                     load(root / "answers" / (case + ".json")), spec["intervention"] == "edit")
-    if profile == INDEPENDENT:
+    if profile in SCORED:
         require(spec["intervention"] == "refuse", "independent profile requires blocking cases")
         pack["hidden"] = select_hidden(pack["hidden"], case, seed)
+    if profile == ADVISORY:
+        return {"hidden": pack["hidden"]}
     return pack
 
 
 def freeze(root, cohort, checkout, profile=LEGACY, seed=4839):
     import check_catalogue
-    cases = b.load(root / "cases.json")
-    check_suite(cohort, cases)
-    require(profile == LEGACY or (profile == INDEPENDENT and cohort in ("full", "rehearsal")),
-            "invalid profile for cohort")
+    cases = load(root / "cases.json")
+    check_suite(cohort, cases, profile)
     if cohort != "rehearsal":
         specs = {c: dict(product=s["product"], checks={s["intervention"]: []})
                  for c, s in cases.items()}
@@ -177,7 +187,7 @@ def freeze(root, cohort, checkout, profile=LEGACY, seed=4839):
     seen = set()
     for case, spec in sorted(cases.items()):
         pack = samples(root, case, spec, profile, seed)
-        if profile == INDEPENDENT:
+        if profile in SCORED:
             for split in pack.values():
                 for row in split:
                     digest = pin(row["request"])

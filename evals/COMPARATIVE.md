@@ -1,10 +1,54 @@
 # Compare first attempts and revisions
 
-Use this private research workflow to measure which requests a patch handles and whether practice feedback helps. A hidden pass means every local observation matched. Keep binary eligibility, blinded engineering review, [installed review](SUITE.md) and application effects separate. Existing generic, Pi and Fireworks histories retain their original protocols.
+Use this private research workflow to compare independently authored patches and track changes across submissions. A hidden pass means every local observation matched. Keep binary eligibility, blinded engineering review, [installed review](SUITE.md) and application effects separate. Existing generic, Pi and Fireworks histories retain their original protocols.
+
+## Advisory-only generation
+
+The full comparison defaults to `advisory-100`. Each model receives the CVE, affected software and versions, factual advisory context and the pinned [local authoring skill](rounds/advisory-tools.md). It infers the policy and writes its own patch. The runner supplies no starter, Eden case study, reference patch, test examples or prior session. Local checks use only the participant’s source and tests. No grader runs during authoring. Reserve synthetic policies for rehearsals.
+
+### Review and register
+
+Use a separate private bank with `cases.json` keyed by CVE ID. Each entry has exactly five nonempty text fields. Supply `product`, `versions` and `context` from the disclosure. The organizer alone sees `category` and `intervention` (refuse). Keep all relevant advisory facts. Exclude solution code, Eden policy instructions and generated briefs. The earlier synthetic cases cannot be promoted by renaming fields.
+
+An independent reviewer checks the [sample](#prepare-a-private-bank), answer key and the exact input in `advisory.task(case, spec)` before registration. Require a traceable advisory basis for every expectation. Exclude ambiguous cases and repeated exercises. Keep the review rationale and provenance privately. The reviewer supplies a JSON object keyed by every case ID. Each value includes distinct `author` and `reviewer` labels, `approved` set to true and these hashes computed from the reviewed material in the kit.
+
+```python
+import advisory
+import request_sets as sets
+
+cases, panels = sets.freeze(bank, cohort, checkout, sets.ADVISORY, seed)
+for case, spec in cases.items():
+    print(case, sets.pin(advisory.task(case, spec)), panels[case])
+```
+
+The two values after each ID are `input_sha256` and `panel_sha256`. Use absolute Path objects for bank and checkout, the registered cohort and the same seed (default 4839). Obtain the review file's SHA-256 independently. Missing, stale or self-approved entries prevent registration. A digest checks integrity. Confirm the reviewer identity and substance separately.
+
+Use a dedicated, unprivileged Linux AMD64 worker with a CPU, memory and storage limit. Use the [0.13 SDK archive](SPHINX-013.md#local-workspace) pinned in `bench.HTTP_013`, the [recorded CLI 2.41.1](../proof/cli-2.41.1.json), rustup with nightly-2026-09-17 in its default location, GCC, util-linux, Bubblewrap and working unprivileged namespaces. CLI and SDK checks run before generation. The author worker creates a fresh private filesystem and network namespace per operation. Its temporary namespace maps only the invoking user. It runs the CLI as a non-root identity with no new privileges. Only the required platform tools, CLI, pinned compiler, SDK files, the participant's source and their tests enter the build. No host home, checkout, SDK examples, grader or bank are mounted. Use a separate, resource-limited offline worker for hidden grading.
+
+```bash
+set -euo pipefail
+umask 077
+history="$private/advisory.casts"
+pin=$(python3 -IB comparative.py freeze --cohort full --profile advisory-100 \
+  --bank "$bank" --models "$models" --adapter "$adapter" --evaluator "$evaluator" \
+  --approval "$review" --approval-sha256 "$review_sha" --history "$history" | tail -1)
+python3 -IB comparative.py collect --history "$history" --pin "$pin" \
+  --sdk "$sdk013" --eden "$eden" --adapter "$adapter"
+seal=$(python3 -IB comparative.py score --history "$history" --pin "$pin" --evaluator "$evaluator")
+python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$seal" --out "$private/report"
+```
+
+### Author and replay
+
+Use a trusted stateless transport. It receives only the routing label `model` and `input`. Send the exact bytes of `bench.encode(input)` as a fresh turn with no hints, memory, tools, retrieval or chat history. The first turn contains exactly `cve`, `software`, `versions`, `context` and `skill`. Later turns can add `own_work` from the immediately preceding check or submission in the same start, including its last local check. Never insert a reference policy, feedback from a grader or another start. Audit the adapter and provider separately. Input receipts cannot attest to provider internals or prior training.
+
+Return the four fields in the skill, plus `input_sha256` for the bytes actually sent and the [usage record](#adapter-contract) including `active_ms`. Return one model call and zero provider tool calls. Report a malformed candidate as invalid, with empty source, scope and tests and action submit. Distinguish infrastructure failures from model outcomes. Only the runner can perform the two local actions. A test action builds before checking the agent’s own vectors. Each attempt allows two local checks with follow-up calls within the same time budget. The last call is final. The kit sums all calls and separately counts local checks. Unknown cost or duration stays unknown. Keep the three submission scores separate.
+
+The recording shows call and check events. The sibling `attempt.json` binds each reply, local output, input receipt and usage. Replay reconstructs the turns without running the CLI or either adapter. Use `EVAL_013_SDK="$sdk013" EVAL_ADVISORY_CLI="$eden" python3 -IB test_comparative.py Advisory` to exercise real local tools on scripted quota controls. Without the CLI variable, the protocol test uses a stand-in for the local checker.
 
 ## Independent generation
 
-The full comparison defaults to `--profile independent-100`. Use the same flag with `--cohort rehearsal` to check the protocol on a harmless example. Pilot and rehearsal otherwise retain `legacy-512`. Keep historical studies with their original kit. Pin the profile, seed and all materials before collection.
+The earlier rule-based study remains available with `--profile independent-100`. Use the same flag with `--cohort rehearsal` to check the protocol on a harmless example. Pilot and rehearsal otherwise retain `legacy-512`. Keep historical studies with their original kit. Pin the profile, seed and all materials before collection.
 
 Each fresh start gets only [the common callback contract](rounds/sphinx-002-independent.md) and the same behavior brief. Leave out existing solutions, tests, names, prior transcripts and advisory identifiers. Review the brief for leaks before freezing. The kit replaces the product name and rejects CVE or GHSA identifiers. The catalogue is used only for provenance. Source similarity never contributes to the score.
 
@@ -14,7 +58,7 @@ Return the usual source, scope and usage plus `input_sha256`, the SHA-256 of the
 
 ## Prepare a private bank
 
-Use Python 3.11+, the [pinned recording environment](README.md#record-and-replay-a-trial), the portable SDK 1.0.0 archive pinned in `bench.PROFILE` and both [catalogue snapshots](SUITE.md#verify-the-frozen-sources). Keep the bank, adapters, registration, history and reports outside the checkout and participant workspaces. Do not upload them as CI artifacts. A researcher supplies private examples and a separately validated answer key. Keep a record of how each answer was checked.
+Use Python 3.11+, the [pinned recording environment](README.md#record-and-replay-a-trial), the matching SDK 1.0.0 archive (`bench.HTTP_013` for advisory-only studies and `bench.PROFILE` for the other profiles) and both [catalogue snapshots](SUITE.md#verify-the-frozen-sources). Keep the bank, adapters, registration, history and reports outside the checkout and participant workspaces. Do not upload them as CI artifacts. A researcher supplies private examples and a separately validated answer key. Keep a record of how each answer was checked.
 
 | Per CVE | Practice | Hidden pool / legacy | Independent sample from pool |
 |---|---:|---:|---:|
@@ -23,9 +67,9 @@ Use Python 3.11+, the [pinned recording environment](README.md#record-and-replay
 | Required blocks (or legacy repairs) | 40 | 160 | 30 |
 | Incomplete observations | 8 | 32 | 10 |
 
-Both profiles validate the original 640 records. The independent profile freezes 128 practice and 100 hidden records. Only the first stratum has partials, so take ten matched triples there with their partials and five triples from each other stratum. Distribute each quota across its four families as evenly as possible. Rank families and variants by the hash of the versioned seed, case and label. Preserve the selected rows in source order. Verify distinct grader-visible observations separately if an adapter drops fields or hides data.
+All profiles validate the 640-record bank. The advisory profile freezes only the 100 hidden records and discards the practice split. The earlier independent profile freezes 128 practice and 100 hidden records. Only the first stratum has partials, so take ten matched triples there with their partials and five triples from each other stratum. Distribute each quota across its four families as evenly as possible. Rank families and variants by the hash of the versioned seed, case and label. Preserve the selected rows in source order. Verify distinct grader-visible observations separately if an adapter drops fields or hides data.
 
-The same 5,000 hidden observations are reused across participants, starts and attempts. With nine models that gives 675,000 scheduled decisions over 6,750 attempts. Keep the first 250 starts per model as the one-shot comparison. No feedback or prior submission enters that score. Report second and third attempts separately without selecting the best run.
+The same 5,000 hidden observations are reused across participants, starts and attempts. With nine models that gives 675,000 scheduled decisions over 6,750 attempts. Keep the first 250 starts per model as the one-shot comparison. Only the participant's own local checks may inform that first submission in advisory-only studies. Report second and third attempts separately without selecting the best run.
 
 - `pilot` uses the twelve published briefs with one fresh start each. Report its two repair tasks separately.
 - `full` uses 50 different blocking cases with five starts each. Use ten each from structured data, limits, routing, documents and application semantics. Keep a consistent product name and cap each product at two. Verify every source against the catalogue. A scoped policy and its synthetic inputs are different evidence from a real deployment.
@@ -33,7 +77,7 @@ The same 5,000 hidden observations are reused across participants, starts and at
 
 The bank contains three types of files.
 
-1. `cases.json` maps CVE IDs to objects with `product`, `category`, `brief` and `intervention` (refuse or edit). Category identifiers for the full study are `structured`, `limits`, `routing`, `document` and `semantics`. Copy pilot briefs exactly.
+1. Use the [advisory schema](#review-and-register) for advisory-100. For the two earlier profiles, `cases.json` maps CVE IDs to objects with `product`, `category`, `brief` and `intervention` (refuse or edit). Category identifiers for the full study are `structured`, `limits`, `routing`, `document` and `semantics`. Copy pilot briefs exactly.
 2. `requests/<CVE>.json` holds the array returned by `request_sets.generate(factory, seed)`. Supply a private factory receiving a stratum index 0–4, a family within it 0–4 and a variant 0–7. Return request objects by role (`good`, `lookalike`, `intervention`, plus `incomplete` in stratum 0). One family in each stratum is reserved for practice. Keep related transformations in a single family. A matched pair links a lookalike and its required intervention. Vary one relevant condition when possible.
 3. `answers/<CVE>.json` maps `request_sets.pin(request)` to the independent expected decision. Use `continue`, `refuse`, `need_more` or an object with one `edit` key containing the complete expected output as a nonempty string. Use the same lossless encoding for observed output. Preserve every unrelated byte.
 
@@ -43,9 +87,9 @@ The validator checks quota counts, family separation, input hashes, triples, act
 
 ## Collect
 
-The roster file is a JSON array of distinct model identifiers. Use a single frozen harness and each model's default reasoning setting. Pin dependency versions, provider snapshots or alias limitations, budget, disclosure and pricing separately. Record the plan hash outside the history. Confirm spending limits before collection. Nine models require 324 pilot generations and 6,750 full-study generations. Use the pilot to estimate the full budget.
+The roster file is a JSON array of distinct model identifiers. Use a single frozen harness and each model's default reasoning setting. Pin dependency versions, provider snapshots or alias limitations, budget, disclosure and pricing separately. Record the plan hash outside the history. Confirm spending limits before collection. Nine models require 324 pilot generations and 6,750 full-study submissions. An advisory-only study can make up to 20,250 model calls. Budget for follow-up calls and local checks.
 
-Run from `evals/`. In this example every path variable refers to an absolute private path. The last line of freeze output gives the plan hash.
+For advisory-only collection use [the full workflow](#review-and-register). For a legacy pilot run from `evals/`. In this example every path variable refers to an absolute private path. The last line of freeze output gives the plan hash.
 
 ```bash
 set -euo pipefail
@@ -63,10 +107,10 @@ python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$sea
 
 The organizer installs two trusted, pinned Python scripts. Each runs once per invocation under isolated Python in a fresh working directory, reading and writing one JSON object over standard streams. The default timeout is 900 seconds per invocation. Python isolated mode does **not** sandbox arbitrary code. Keep all model tools disabled. Run untrusted submissions only inside the evaluator's resource-limited, network-free sandbox. Never execute adapters supplied inside a received history. Only the generation adapter may dispatch a model.
 
-- Use [independent generation](#independent-generation) for the full study. Only the legacy adapter receives `model`, `task` (case, brief, category, product, intervention, instructions, API, starter and SDK sources), `previous` (source and scope) and `feedback`. Both latter fields start null. Both profiles return a complete `source` string, `scope` string and `usage` object. Return the prior source for an unchanged revision.
+- Use [advisory-only generation](#advisory-only-generation) for the full study. Only the legacy adapter receives `model`, `task` (case, brief, category, product, intervention, instructions, API, starter and SDK sources), `previous` (source and scope) and `feedback`. Both latter fields start null. Both profiles return a complete `source` string, `scope` string and `usage` object. Return the prior source for an unchanged revision.
 - Usage contains `status` from `bench.OUTCOMES`, `model_calls`, `tool_calls`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `reasoning_tokens` and `billed_usd`. Use one text-only provider turn and no tools or automatic retries. Use null for unknown counters. Distinguish a candidate timeout or budget failure from infrastructure failure. The collector measures duration.
 - The evaluation adapter receives `case`, `source` and `requests` in order, without answers, split or model identity. Return `eligible` (binary check, boolean or null), sanitized `diagnostics` (up to 4,096 characters) and `observed` (one decision per input). An explicit candidate error uses `error`. When compilation fails and observations are impossible, return false eligibility and null observations. A rejected binary can still have independent source observations. An evaluator outage must fail the process.
-- Practice feedback contains diagnostics and up to five examples with request, expected and observed output, taken in frozen order and rotated across classes. Hidden scoring starts only after the last generation. The order of CVEs, starts and models is seeded. Each model gets its own independent sequence with three attempts, even after success. Generation interruption preserves the original slot and stops the round. Keep that history and register a fresh repeat. Rerunning interrupted scoring verifies and reuses completed observations without repeating inference.
+- Only legacy-512 and independent-100 use practice feedback. It contains diagnostics and up to five examples with request, expected and observed output, taken in frozen order and rotated across classes. Hidden scoring starts only after the last generation. The order of CVEs, starts and models is seeded. Each model gets its own independent sequence with three attempts, even after success. Generation interruption preserves the original slot and stops the round. Keep that history and register a fresh repeat. Rerunning interrupted scoring verifies and reuses completed observations without repeating inference.
 
 For a no-spend example use `EVAL_TEST_SDK="$sdk" python3 -IB test_comparative.py`. The offline test collects and scores a synthetic quota task, moves the history, removes both adapters and reproduces the report byte for byte. It also checks the practice feedback and rejects changed observations, panels and recordings.
 
@@ -74,7 +118,7 @@ One control misses all 160 required blocks on its first attempt. Its second atte
 
 ## Verify and interpret
 
-Preserve the whole history with the matching kit revision, plan digest and score seal. Re-run only the report command on a moved copy. Check `sha256sum -c SHA256SUMS` inside the report and compare the rebuilt files. The seal detects changes relative to a trusted original. It cannot authenticate the originating machine. After verification, play a trial with `asciinema play -i 2 "$history/attempts/$case/$model/$start/$step/terminal.cast"`. Find its saved submission, practice observations and hidden measurements alongside the cast. The attempt table includes relative paths. Treat all reports as private.
+Preserve the whole history with the matching kit revision, plan digest and score seal. Re-run only the report command on a moved copy. Check `sha256sum -c SHA256SUMS` inside the report and compare the rebuilt files. The seal detects changes relative to a trusted original. It cannot authenticate the originating machine. After verification, play a trial with `asciinema play -i 2 "$history/attempts/$case/$model/$start/$step/terminal.cast"`. Find its saved submission, local checks or practice observations and hidden measurements alongside the cast. The attempt table includes relative paths. Treat all reports as private.
 
 For optional blinded [engineering review](RUBRIC.md#engineering-quality), export only the case, source, scope and opaque review key to reviewers, keeping timing, authorship and outcomes private. Retain rationales and reviewer usage independently. Supply `--reviews FILE --reviews-sha256 DIGEST` to report with a JSON object keyed by the attempt table's review key. Each value contains integer scores 0–2 for scope, boundaries, clarity and economy. Identical submissions may share a review. Unreviewed grades stay null.
 
@@ -98,8 +142,8 @@ Open `report.html` locally after verifying the report. It embeds the aggregate s
 
 | View | How to read it |
 |---|---|
-| **Scores** | Independent profile only. Open on the first attempt. Compare intelligence, price and speed on separate scales. Check raw cumulative means per start and strict passes. |
-| **Pass rates** | Compare first, second and final attempts on a common scale. Each start needs 100 correct decisions in the independent profile or 512 in legacy. **Requests + build** counts only submissions that also passed the binary check (`passed_eligible`). Stripes mark request passes missing that check (`passed_unverified`). A lower bound or dash replaces an incomplete rate. Check recorded build coverage below the chart. |
+| **Scores** | Both 100-request profiles. Open on the first attempt. Compare intelligence, price and speed on separate scales. Check raw cumulative means per start and strict passes. |
+| **Pass rates** | Compare first, second and final attempts on a common scale. Each start needs 100 correct decisions in either 100-request profile or 512 in legacy. **Requests + build** counts only submissions that also passed the binary check (`passed_eligible`). Stripes mark request passes missing that check (`passed_unverified`). A lower bound or dash replaces an incomplete rate. Check recorded build coverage below the chart. |
 | **Head to head** | Choose two models. Each CVE contributes one win, tie or loss based on request pass rates across starts. The dot shows the mean difference in percentage points with a paired 95% interval. Swap the models to reverse the comparison. |
 | **By CVE** | Select an attempt and a range of cases. Each cell shows perfect starts over scheduled starts. An asterisk marks incomplete observation coverage. Use `attempts.csv` to inspect individual starts. |
 | **Request errors** | Check ordinary false blocks, lookalike false blocks, intervention errors and wait errors separately. The lower chart always compares first to final on matched requests. Check for regressions even on a tie. |
@@ -121,4 +165,4 @@ Expand **Changes on the same hidden requests** in the report. Compare attempts 1
 
 Each comparison accounts for the hidden quotas in the selected profile. A measured error counts as wrong. If the observations exist, binary ineligibility alone has no effect on these counts. To inspect individual changes, match `misses.csv` on case, model, start, pair and role across two measured steps. Check measurement coverage in `attempts.csv` first. Only an observed refusal of valid traffic is a false block.
 
-Use a fresh registration for 0.9.0. It pins the independent contract, sampling logic, charts and report code. Reproduce existing histories with their original kit revision.
+Use a fresh registration for 0.10.0. It pins the authoring skill, local tools, sampling logic, charts and report code. Reproduce existing histories with their original kit revision.

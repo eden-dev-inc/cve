@@ -9,7 +9,9 @@ from pathlib import Path
 
 import bench as b
 
-ACTIVITY = {"call": "Model call", "usage": "Model response", "tool": "Tool call", "retry": "Retry"}
+ACTIVITY = {"call": "Model call", "usage": "Model response", "tool": "Tool call", "retry": "Retry",
+            "author_build": "Local check: eden patch build",
+            "author_test": "Local check: eden patch build and test"}
 HEADER = dict(version=2, width=96, height=24)
 
 

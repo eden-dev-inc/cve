@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.10.0
+
+[Compare advisory-only submissions](COMPARATIVE.md#advisory-only-generation) with independent review of the inputs and hidden outcomes. Models choose the policy, author the complete source and use only their own local build and test results. [EDEN-4857](https://linear.app/edendev/issue/EDEN-4857)
+
 ## Unreleased · 0.9.0
 
 [Evaluate independently authored patches](COMPARATIVE.md#independent-generation) on a fixed sample of 100 hidden decisions for each of 50 CVEs. Verify the model input for every start and revision. Compare behavior, price and speed independently. [EDEN-4852](https://linear.app/edendev/issue/EDEN-4852)
