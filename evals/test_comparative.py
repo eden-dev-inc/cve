@@ -155,6 +155,90 @@ def advisory_fixture(home):
     return args
 
 
+class SourceChecks(unittest.TestCase):
+    @staticmethod
+    def http_panel(home):
+        args = advisory_fixture(home)
+        rows, answers = panel()
+        expected = {}
+        for row in rows:
+            old = row["request"]
+            row["request"] = dict(method="GET", target="/counter", body_hex="",
+                                  headers=["Host:example.invalid", "X-Items:" + str(old["items"]),
+                                           f"X-Batch:{old['family']}-{old['variant']}"],
+                                  complete=old["complete"])
+            expected[sets.pin(row["request"])] = answers[sets.pin(old)]
+        (home/"requests"/f"{CASE}.json").write_bytes(b.encode(rows))
+        (home/"answers"/f"{CASE}.json").write_bytes(b.encode(expected))
+        review = b.load(args.approval)
+        review[CASE]["panel_sha256"] = sets.pin(sets.samples(
+            home, CASE, b.load(home/"cases.json")[CASE], args.profile, args.seed))
+        args.approval.write_bytes(b.encode(review))
+        args.approval_sha256 = b.digest(args.approval.read_bytes())
+        args.evaluator = b.ROOT/"sdk_evaluator.py"
+        return args
+
+    def test_supported_profile(self):
+        with tempfile.TemporaryDirectory() as d:
+            args = self.http_panel(Path(d))
+            args.pin = c.freeze(args)
+            plan = c.restore(args.history, args.pin)
+            rows = c.panel(args.history, plan, CASE)["hidden"]
+            self.assertEqual(plan["grader"], "sdk-http1-v1")
+            self.assertEqual(len(c.sdk_eval.validate_panel(rows)), 100)
+            with self.assertRaisesRegex(ValueError, "different HTTP"):
+                c.sdk_eval.validate_panel([rows[0]]*100)
+            with self.assertRaisesRegex(ValueError, "unsupported HTTP"):
+                c.sdk_eval.encode_request(dict(rows[0]["request"], target="/one|two"))
+            c.sdk_eval.check_source("#![no_std]\n")
+            for src in ("#![no_std]\n#![feature(example)]", "include_bytes!(\"unused\")"):
+                with self.assertRaisesRegex(ValueError, "unsupported SDK"):
+                    c.sdk_eval.check_source(src)
+            reply = dict(source="invalid", usage=dict(status="submitted"))
+            with unittest.mock.patch.object(c.sdk_eval, "compile_source", side_effect=OSError):
+                with self.assertRaises(OSError):
+                    c.evaluate(args, plan, CASE, reply, rows)
+
+    @unittest.skipUnless(os.getenv("EVAL_ADVISORY_CLI"), "needs isolated SDK worker")
+    def test_measured_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            args = self.http_panel(home)
+            args.models.write_bytes(b.encode(["a"]))
+            args.adapter.write_text(ADVISORY_ADAPTER.replace('source = """use',
+                                                            'source = """#![no_std]\nuse'))
+            args.pin = c.freeze(args)
+            plan = c.restore(args.history, args.pin)
+            rows = c.panel(args.history, plan, CASE)["hidden"]
+            reply = dict(source="pub fn broken() { let = ; }", usage=dict(status="submitted"))
+            error = c.evaluate(args, plan, CASE, reply, rows)
+            self.assertEqual(error, dict(eligible=None, diagnostics="source_compile_error",
+                                         observed=None))
+            c.collect(args, plan)
+            first = next(c.records(args, plan))[1]["response"]
+            ordinary = dict(first, source=first["source"].removeprefix("#![no_std]\n"))
+            decisions = c.evaluate(args, plan, CASE, ordinary, rows)["observed"]
+            self.assertEqual(decisions, ["continue"]*100)
+            with unittest.mock.patch.object(c.sdk_eval, "worker", side_effect=OSError):
+                with self.assertRaises(OSError):
+                    c.score(args, plan)
+            self.assertFalse((args.history/"scored.json").exists())
+            self.assertFalse(list(args.history.rglob("hidden.json")))
+            args.seal = c.score(args, plan)
+            reports.report(args, plan, c.records(args, plan))
+            with (args.out/"attempts.csv").open() as f:
+                results = list(csv.DictReader(f))
+            self.assertEqual(len(results), 15)
+            for r in results:
+                self.assertEqual((r["source_check"], r["eligible"], r["matches"],
+                                  r["missed_blocks"]), ("observed", "", "60", "30"))
+            args.history = args.history.rename(home/"relocated")
+            args.out = home/"second"
+            reports.report(args, c.restore(args.history, args.pin), c.records(args, plan))
+            for f in args.out.iterdir():
+                self.assertEqual(f.read_bytes(), (home/"first"/f.name).read_bytes())
+
+
 class Advisory(unittest.TestCase):
     def test_case_review(self):
         with tempfile.TemporaryDirectory() as d:

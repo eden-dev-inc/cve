@@ -29,14 +29,25 @@ Use a dedicated, unprivileged Linux AMD64 worker with a CPU, memory and storage 
 set -euo pipefail
 umask 077
 history="$private/advisory.casts"
+evaluator="$PWD/sdk_evaluator.py"
 pin=$(python3 -IB comparative.py freeze --cohort full --profile advisory-100 \
   --bank "$bank" --models "$models" --adapter "$adapter" --evaluator "$evaluator" \
   --approval "$review" --approval-sha256 "$review_sha" --history "$history" | tail -1)
 python3 -IB comparative.py collect --history "$history" --pin "$pin" \
   --sdk "$sdk013" --eden "$eden" --adapter "$adapter"
-seal=$(python3 -IB comparative.py score --history "$history" --pin "$pin" --evaluator "$evaluator")
+seal=$(python3 -IB comparative.py score --history "$history" --pin "$pin" --sdk "$sdk013" --evaluator "$evaluator")
 python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$seal" --out "$private/report"
 ```
+
+### Grade source offline
+
+Register `sdk_evaluator.py` for advisory studies. The plan pins the Python grader, its [driver](http-013/observe.rs), the SDK and the kit. Use a separate unprivileged Linux AMD64 worker with the toolchain above, Bubblewrap and prlimit. Only the source and SDK enter the compiler workspace alongside the driver. The executable receives the inputs on stdin in both orders with no build mounts or network. Keep the review and expected results outside both sandboxes.
+
+For this stateless profile, each private request is an object with `method`, `target`, `headers` (ordered text fields including the colon), `body_hex` (lowercase pairs) and `complete` (boolean). Text fields use printable ASCII without the pipe delimiter. Incomplete observations stop before the final header's CRLF and have an empty body. The grader validates all 100 distinct inputs at registration. Use a custom evaluator for offline rehearsal only.
+
+`attempts.csv` records `source_check` as `observed`, `compile_error` or `no_source`. The SDK check leaves binary eligibility unknown. A structured compiler error on the submission counts as a failed candidate. A supported but incorrect callback produces measured errors. Unsupported inputs, worker errors, missing results or timeouts stop scoring without a seal. Restore the worker and resume with the same pins. If the grader changes, register a new study. Keep older histories with their matching kit revision.
+
+To check real compilation, both forms of the source and offline replay, run `EVAL_013_SDK="$sdk013" EVAL_ADVISORY_CLI="$eden" python3 -IB test_comparative.py SourceChecks`.
 
 ### Author and replay
 

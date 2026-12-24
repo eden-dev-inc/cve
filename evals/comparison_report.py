@@ -307,6 +307,9 @@ def render(args, plan, records, seal, out):
                        cast_sha256=entry["cast_sha256"], history_path=str(path.relative_to(args.history)))
             if independent:
                 row.update(intelligence=intelligence(counts), input_sha256=response["input_sha256"])
+            if plan.get("grader") == "sdk-http1-v1":
+                row["source_check"] = ("no_source" if obs is None else
+                                       "observed" if obs["observed"] is not None else "compile_error")
             if writer is None:
                 writer = csv.DictWriter(attempts, list(row))
                 writer.writeheader()

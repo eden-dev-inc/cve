@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.12.0
+
+[Grade HTTP/1 callbacks with the pinned SDK](COMPARATIVE.md#grade-source-offline). Compile original source including `#![no_std]`, distinguish compiler errors from incorrect decisions and stop on unsupported inputs or worker failures. [EDEN-4864](https://linear.app/edendev/issue/EDEN-4864)
+
 ## Unreleased · 0.11.0
 
 [Record and verify a dedicated evaluation shell](README.md#record-the-evaluation-shell) alongside private trial history. Replay visible commands, responses and exit statuses. Identify progress-only recordings and omitted input. [EDEN-4861](https://linear.app/edendev/issue/EDEN-4861) · [#31](https://github.com/eden-dev-inc/cve/issues/31)
