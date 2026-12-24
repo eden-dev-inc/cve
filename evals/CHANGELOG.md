@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.6.0
+
+[Compare first attempts and revisions](COMPARATIVE.md) against fixed private samples. Researchers can replay a saved series and inspect false positives, missed interventions and regressions separately from build and installed evidence. [EDEN-4839](https://linear.app/edendev/issue/EDEN-4839)
+
 ## Unreleased · 0.5.0
 
 The [private recording history](README.md#keep-and-restore-a-private-history) now includes the plan and original attempt files alongside the casts. Use `pi-report --history` to verify a saved Pi or Fireworks study after moving it. Generic trials preserve the original generation separately from later evidence. [EDEN-4830](https://linear.app/edendev/issue/EDEN-4830)

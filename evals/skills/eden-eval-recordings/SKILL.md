@@ -13,6 +13,8 @@ Work from the trusted `evals/` revision used for collection. Before freezing a s
 - For Pi, retain `<study>.casts/`. For [Fireworks](../../FIREWORKS.md#inspect-retain-and-reproduce), retain the entire private run, including each model's history, registrations, probes, schedule, journals and start markers.
 - For [generic collection](../../README.md#try-the-generic-adapter-locally), give all systems in the same replication one private `--recordings DIR`. Start `manual` before handoff. Pass its original digest and directory to `record`. Keep later measurements separate from the first generation.
 
+For [comparative studies](../../COMPARATIVE.md), retain the panels, attempt files and recordings together. Check the saved plan digest and score seal with `comparative.py report` after moving the history. The attempt table locates each revision's `terminal.cast`. Preserve interrupted collections separately.
+
 ## At handoff
 
 1. Copy the [whole private history](../../README.md#keep-and-restore-a-private-history) to the authorized archive. Keep it for the lifetime of the run with the exact kit revision, SDK, round and independent review inputs. Exclude histories from Git, public reports, CI artifacts and uploads.
