@@ -152,6 +152,7 @@ td:first-child, th:first-child { text-align: left; overflow-wrap: anywhere }
   <div class="row" id="groups" role="group" aria-label="Case group"></div>
 </div>
 <nav aria-label="Comparison views" hidden>
+  <button data-tab="scores" hidden>Scores</button>
   <button data-tab="rates">Pass rates</button>
   <button data-tab="pairs">Head to head</button>
   <button data-tab="cases">By CVE</button>
@@ -160,7 +161,7 @@ td:first-child, th:first-child { text-align: left; overflow-wrap: anywhere }
 </nav>
 <div id="charts" aria-live="polite"></div>
 <noscript>Enable JavaScript for charts or expand the tables below.</noscript>
-<p>Each perfect result requires all 512 hidden decisions to match. Every scheduled start counts.
+<p>Each perfect result requires all <!--QUOTA--> hidden decisions to match. Every scheduled start counts.
 Binary eligibility is a separate observation. Installation is unverified. A dash means unavailable or inapplicable.</p>
 <details id="tables">
 <summary>Detailed results and request changes</summary>
@@ -196,7 +197,9 @@ const legend = items => `<div class="legend">${items.map(([css, label]) =>
     `<span><i class="swatch ${css}"></i>${escapeText(label)}</span>`).join("")}</div>`;
 
 let action = study.groups.refuse ? "refuse" : "edit";
-let tab = "rates", attempt = 2, left = 0, right = 1, page = 0, criterion = 0, order = 0;
+const independent = study.profile === "independent-100";
+document.querySelector('[data-tab="scores"]').hidden = !independent;
+let tab = independent ? "scores" : "rates", attempt = independent ? 0 : 2, left = 0, right = 1, page = 0, criterion = 0, order = 0;
 const group = () => study.groups[action];
 const results = model => group().models[model].steps;
 const heading = (title, note, controls = "") =>
@@ -275,6 +278,31 @@ function coverage(names) {
                 [s.builds_observed, s.scheduled, "first"]];
     });
 }
+function scores() {
+    const at = model => results(model)[attempt];
+    const names = models.slice().sort((a,b) => at(b).intelligence - at(a).intelligence || a.localeCompare(b));
+    const axes = [["Intelligence", "intelligence", "final"], ["Price", "price", "first"],
+        ["Speed", "speed", "second"]];
+    const rows = names.map(model => {
+        const s = at(model);
+        const detail = [fraction(s.passed, s.scheduled) + " perfect",
+            s.usd_per_start == null ? "Cost unavailable" : "$" + s.usd_per_start.toFixed(4) + " per start",
+            s.seconds_per_start == null ? "Time unavailable" : fmt(s.seconds_per_start) + " s per start"];
+        const cells = axes.map(([label, key, color], i) => {
+            const val = s[key];
+            return `<div><small class="mobile">${label}</small><strong>${val == null ? "—" : val.toFixed(2)}</strong>
+                ${val == null ? "" : track(mark(color, val / 100))}<small>${detail[i]}</small></div>`;
+        });
+        return `<div class="line fields">${modelLabel(model)}${cells.join("")}</div>`;
+    });
+    return `<section style="--fields:3">${heading("Independent scores",
+        "Each scale runs from 0 to 100. Sorted by intelligence alone. Higher price and speed scores mean cheaper and faster.", stepPicker())}
+        <div class="line fields axis"><span>Model</span><span>Intelligence</span><span>Price</span><span>Speed</span></div>
+        ${rows.join("")}
+        <p class="note">Intelligence balances correct blocks and valid requests, with credit for waiting.
+        Price and speed use cumulative usage through the selected attempt. $1 and 120 active seconds each score 50.
+        Check head to head for tradeoffs before recommending a model.</p></section>`;
+}
 function pairs() {
     if (models.length < 2) return "<section>Head to head requires two models in this study.</section>";
     const a = models[left], b = models[right];
@@ -287,12 +315,21 @@ function pairs() {
         const delta = reverse ? -s.delta : s.delta;
         const [lo, hi] = reverse ? [-s.ci95[1], -s.ci95[0]] : s.ci95;
         const pos = x => (1 + x) * 50;
+        let note = "";
+        if (pair.intelligence) {
+            const gap = pair.intelligence[key];
+            const [low, high] = reverse ? [-gap.ci95[1], -gap.ci95[0]] : gap.ci95;
+            const caution = gap.tradeoff == null ? "Incomplete observations." :
+                gap.tradeoff ? "Tradeoff between missed and false blocks. No winner." : "";
+            note = `<p>Intelligence gap ${(reverse ? -gap.delta : gap.delta).toFixed(2)} points ·
+                95% interval ${low.toFixed(2)} to ${high.toFixed(2)}. <strong>${caution}</strong></p>`;
+        }
         const bar = mark("first", wins/n) + mark("tied", s.ties/n) + mark("final", losses/n);
         return `<div class="line pair"><strong>${steps[i]}</strong>
             <div>${track(bar)}<p>A ahead on ${wins} · Tied on ${s.ties} · B ahead on ${losses}</p></div>
             <div><div class="interval" aria-hidden="true">
             <i style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></i><b style="left:${pos(delta)}%"></b></div>
-            <p><b>${points(delta)}</b> · 95% interval ${points(lo)} to ${points(hi)}</p></div></div>`;
+            <p><b>${points(delta)}</b> · 95% interval ${points(lo)} to ${points(hi)}</p>${note}</div></div>`;
     });
     return `<section>${heading("Matched CVEs", "Each CVE counts once. Compare request pass rates across its starts.")}
         <div class="row space">${select("left", "Model A", models, left)}${select("right", "Model B", models, right)}</div>
@@ -391,7 +428,7 @@ function render() {
         count(n, "CVE"), count(starts, "start") + " per CVE", "Plan " + study.plan.slice(0, 10)].join(" · ");
     for (const btn of document.querySelectorAll("[data-group]")) btn.setAttribute("aria-pressed", btn.dataset.group === action);
     for (const btn of document.querySelectorAll("[data-tab]")) btn.setAttribute("aria-pressed", btn.dataset.tab === tab);
-    byId("charts").innerHTML = {rates, pairs, cases, errors, tokens}[tab]();
+    byId("charts").innerHTML = {scores, rates, pairs, cases, errors, tokens}[tab]();
 }
 const nav = document.querySelector("nav");
 nav.hidden = false;

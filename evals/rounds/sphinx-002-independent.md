@@ -17,4 +17,8 @@ pub fn evaluate(request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision
 
 Treat the method, target, headers and body as observations. Wait for the complete head and required body. Use only continuation, refusal or waiting. No edits, persistent state or external effects are permitted.
 
-For the bounded HTTP/1.1 host, request.method()? and request.target()? expose the original bytes through Availability. request.header_count() returns the count as a u32 once the head is complete. request.header(index)? gives availability of an optional name and value pair. Preserve repeated fields. request.body_range() and request.message().bytes(range)? expose the body when available. Availability::Ready(value) supplies the observation, NeedMore indicates incomplete input and Unavailable indicates a missing optional capability.
+The bounded HTTP/1.1 host accepts Decision::Continue, Decision::Refuse and Decision::NeedMore. Availability::Ready(value) supplies the observation, NeedMore indicates incomplete input and Unavailable indicates a missing optional capability. These are the available observations after propagating any indicated failure.
+
+- `request.method()?` and `request.target()?` each yield `Availability<&[u8]>`.
+- `request.header_count()` yields `Availability<u32>`. For a u32 index, `request.header(index)?` yields `Availability<Option<(&[u8], &[u8])>>`. Preserve repeated fields.
+- `request.body_range()` yields `Availability<ByteRange>`. For a ready range, `request.message().bytes(range)?` yields `Availability<&[u8]>`.

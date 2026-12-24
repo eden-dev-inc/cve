@@ -46,7 +46,7 @@ def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
              "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
-             "suite.json", "PROMPT.md", "INDEPENDENT.md",
+             "suite.json", "PROMPT.md", "rounds/sphinx-002-independent.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
 
 
@@ -108,7 +108,7 @@ def independent_task(spec):
     product = re.escape(spec["product"])
     brief = re.sub(rf"(?<!\w){product}(?!\w)", "the service", spec["brief"], flags=re.I)
     require(not re.search(r"\b(?:CVE|GHSA)-", brief, re.I), "remove advisory IDs from the brief")
-    return dict(instructions=(b.ROOT / "INDEPENDENT.md").read_text(), brief=brief)
+    return dict(instructions=(b.ROOT / "rounds/sphinx-002-independent.md").read_text(), brief=brief)
 
 
 def independent_turn(model, task, prior=None, review=None):
