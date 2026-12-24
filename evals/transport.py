@@ -1,4 +1,5 @@
 """One trusted, pinned text adapter process per turn. Never retain raw process output."""
+import contextlib
 import json
 import os
 import secrets
@@ -90,7 +91,24 @@ def stop(process):
     process.wait()
 
 
-def dispatch(program, expected, packet, seconds, sessions, validate):
+@contextlib.contextmanager
+def operator_pipe(program, key, env):
+    """Only the kit's operator adapter may consume this one-shot credential pipe."""
+    if key is None:
+        yield ()
+        return
+    require(program.resolve() == b.ROOT / "openai_text.py" and
+            key.isascii() and key.isprintable() and 1 <= len(key) <= 4096 and
+            not any(c.isspace() for c in key), "unverified operator configuration")
+    reader, writer = os.pipe()
+    with os.fdopen(reader, "rb") as pipe:
+        with os.fdopen(writer, "wb") as output:
+            output.write(key.encode("ascii"))
+        env["EDEN_OPERATOR_FD"] = str(pipe.fileno())
+        yield (pipe.fileno(),)
+
+
+def dispatch(program, expected, packet, seconds, sessions, validate, *, openai_key=None):
     """Obtain a fresh-session acknowledgement before transmitting any user bytes."""
     require(b.digest(b.read(program)) == expected, "changed adapter")
     deadline = time.monotonic() + seconds
@@ -100,9 +118,10 @@ def dispatch(program, expected, packet, seconds, sessions, validate):
         with tempfile.TemporaryDirectory() as home:
             env = dict(HOME=home, TMPDIR=home, PATH=os.defpath, XDG_CONFIG_HOME=home,
                        XDG_CACHE_HOME=home, XDG_DATA_HOME=home, XDG_STATE_HOME=home)
-            with subprocess.Popen([sys.executable, "-IB", str(program.resolve())], cwd=home,
-                                  env=env, start_new_session=True, stdin=subprocess.PIPE,
-                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+            with operator_pipe(program, openai_key, env) as fds, subprocess.Popen(
+                    [sys.executable, "-IB", str(program.resolve())], cwd=home, pass_fds=fds,
+                    env=env, start_new_session=True, stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
                 try:
                     hello = dict(protocol=PROTOCOL, model=packet["model"],
                                  nonce=secrets.token_hex(16))

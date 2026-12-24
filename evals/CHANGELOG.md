@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.15.0
+
+Add an opt-in [OpenAI text adapter](COMPARATIVE.md#openai-access) and separate model inventory from inference. Existing adapters retain the same protocol. [EDEN-4871](https://linear.app/edendev/issue/EDEN-4871)
+
 ## Unreleased · 0.14.0
 
 [Register a separate advisory pilot](COMPARATIVE.md#review-and-register) with 12 cases and 100 observations each. Check overlap in both cohorts, bind the private review basis and keep control registrations offline. [EDEN-4866](https://linear.app/edendev/issue/EDEN-4866)
