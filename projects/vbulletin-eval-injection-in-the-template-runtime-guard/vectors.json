@@ -1,0 +1,10 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /vb5/template/runtime.php?pagenav%5Bpagenumber%5D=2 HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-61511.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

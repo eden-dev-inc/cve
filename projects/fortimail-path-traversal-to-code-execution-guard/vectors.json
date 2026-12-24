@@ -1,0 +1,10 @@
+[
+  {
+    "request": "GET /fortimail/api/export HTTP/1.1\r\nHost: cve-2026-126147.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126147.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

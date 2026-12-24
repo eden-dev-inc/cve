@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /public HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /admin HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-48710.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

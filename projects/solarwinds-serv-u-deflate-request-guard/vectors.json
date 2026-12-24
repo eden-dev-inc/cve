@@ -1,0 +1,38 @@
+[
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Encoding: deflate\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nx\u0001s\u0004\u0000\u0000B\u0000B",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\ncOnTeNt-EnCoDiNg: DeFlAtE\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nx\u0001s\u0004\u0000\u0000B\u0000B",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Encoding: example, deflate\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nx\u0001s\u0004\u0000\u0000B\u0000B",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Encoding: example\r\nContent-Encoding: deflate\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nx\u0001s\u0004\u0000\u0000B\u0000B",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Type: text/plain\r\nContent-Length: 33\r\n\r\nContent-Encoding: deflate\r\nReport",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Encoding: deflate\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nx\u0001s\u0004\u0000\u0000B\u0000B",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: cve-2026-28318.invalid\r\nContent-Encoding: example\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nReport",
+    "expected": "continue"
+  }
+]

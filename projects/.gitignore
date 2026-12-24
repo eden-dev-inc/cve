@@ -1,0 +1,11 @@
+# Keep system-specific builds, release inputs and signed outputs out of the catalogue.
+/*/Cargo.lock
+/*/target/
+/*/patches/
+/*/dist/
+/*/epatch.toml
+/*/.eden/
+/*/.env
+/*/*.epatch
+/*/*.pem
+/*/*.key

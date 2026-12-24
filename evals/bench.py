@@ -22,6 +22,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent
 VERSION = (ROOT / "VERSION").read_text().strip()
 SKILLS = ("eden-patch-author", "eden-cli-sphinx-offline")
+SDK_LIMIT = 42_066
 LIMIT = 256 * 1024
 FIELDS = ("status wall_ms model_calls tool_calls input_tokens cached_input_tokens "
           "output_tokens reasoning_tokens billed_usd review")
@@ -31,6 +32,7 @@ ORACLES = {
     "neutral": {"retired": "refuse", "current": "continue", "unlabelled": "continue",
                 "incomplete": "need_more"},
 }
+# The portable pilot has a separate immutable input set under rounds/.
 PROFILE = {
     "sdk_version": "1.0.0",
     "sdk_sha256": "c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c",
@@ -39,14 +41,14 @@ PROFILE = {
     "entrypoint": "eden_http_proof_remediation_v1", "package_schema": 1,
 }
 HTTP_013 = dict(PROFILE,
-                sdk_sha256="8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb",
-                sdk_manifest_sha256="9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20",
+                sdk_sha256="def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+                sdk_manifest_sha256="43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
                 workspace="local-http1-author")
 
 
 def sdk_files(archive, profile=PROFILE):
     """Read the pinned distribution without importing any catalogue solutions."""
-    raw = read(archive, 40379)
+    raw = read(archive, SDK_LIMIT)
     require(digest(raw) == profile["sdk_sha256"], "unexpected SDK archive for this round")
     files = {}
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
@@ -229,6 +231,8 @@ def task(case, plan, sdk, *, profile=PROFILE):
             files[f"{project}/sdk/{name}"] = data
         cargo = members["examples/authored-http1/Cargo.toml"].decode()
         cargo = cargo.replace('path = "../.."', 'path = "sdk"').replace('license = "Apache-2.0"\n', '')
+        if profile == HTTP_013:
+            cargo = cargo.replace("[workspace]\n", '[workspace]\nexclude = ["sdk"]\n')
         files[f"{project}/Cargo.toml"] = cargo.encode()
         files[f"{project}/rust-toolchain.toml"] = members["rust-toolchain.toml"]
     # A portable source task exposes the same files, without private release inputs.
@@ -236,7 +240,8 @@ def task(case, plan, sdk, *, profile=PROFILE):
             "budget": plan["budget"], "profile": profile if sdk else "neutral-text",
             "tools": ["read task files", "write source and scope note"],
             "visible_checks": "Review the examples in the brief. No execution during generation."}
-    starter = read(ROOT / "starter.rs")
+    pilot = profile == PROFILE
+    starter = read(ROOT / ("rounds/sphinx-002-starter.rs" if pilot else "starter.rs"))
     if case == "neutral":
         files["case/brief.md"] = read(ROOT / "cases/neutral.md")
     else:
@@ -257,19 +262,23 @@ def task(case, plan, sdk, *, profile=PROFILE):
             "This scoped exercise does not replace the upstream fix.\n").encode()
     if profile == HTTP_013:
         require(sdk is not None, "the Sphinx 0.13 workspace requires its pinned SDK")
-        starter = starter.removeprefix(b"use eden_gateway_remediation::message::Availability;\n")
-        files[f"{project}/patch.toml"] = read(ROOT / "http-013/patch.toml")
+        marker = read(ROOT / "http-013/patch.toml")
+        require(marker == (f'schema = 1\nprofile = "{profile["workspace"]}"\n'
+                           f'sdk_sha256 = "{profile["sdk_sha256"]}"\n').encode(),
+                "unexpected 0.13 CLI project marker")
+        files[f"{project}/patch.toml"] = marker
         files[f"{project}/vectors.json"] = read(ROOT / "http-013/vectors.json")
         info["visible_checks"] = ("Read the ordinary request in vectors.json. No execution during "
                                   "generation. The installed evaluator checks partial input and edits.")
     files["case/task.json"] = encode(info)
-    files["case/api.md"] = read(ROOT / "API.md")
+    files["case/api.md"] = read(ROOT / ("rounds/sphinx-002-api.md" if pilot else "API.md"))
     files["PROMPT.md"] = read(ROOT / "PROMPT.md")
     for skill in SKILLS:
         name = f"skills/{skill}/SKILL.md"
         path = ROOT / name
-        if profile == PROFILE and skill == "eden-cli-sphinx-offline":
-            path = ROOT / "rounds/sphinx-002-cli.md"
+        if pilot:
+            role = {"eden-cli-sphinx-offline": "cli", "eden-patch-author": "author"}[skill]
+            path = ROOT / f"rounds/sphinx-002-{role}.md"
         files[name] = read(path)
     files[source_path(case)] = starter
     files["scope.md"] = b""

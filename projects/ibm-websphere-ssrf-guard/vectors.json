@@ -1,0 +1,14 @@
+[
+  {
+    "request": "GET /ibm/api HTTP/1.1\r\nHost: cve-2026-9667.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ibm/api/fetch HTTP/1.1\r\nHost: cve-2026-9667.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-9667.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

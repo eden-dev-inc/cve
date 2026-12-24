@@ -1,23 +1,16 @@
-# Enforcement scope and recorded dispositions
+# HTTP request scope
 
-This document records advisories triaged against the current Eden HTTP remediation profile and the reason each remains outside the recorded case studies. It follows the portfolio's assessment rule: state the exact stage reached rather than relabeling a gap as coverage. As of 2026-11-13 the qualified profile is the 1.103.0 single-node HTTP/1 native MVP — a request/response interlay whose declarative policies and native modules see the HTTP method, target, headers, and body of traffic they front.
+These notes identify affected software and boundaries a request callback cannot evaluate. A component can need several controls. A module on one HTTP route provides no guarantee for a separate transport, client process or application state.
 
-The 30-day review closed on November 13, 2026. The review recorded dispositions for 292 distinct advisories. Waves 31 and 32 added 19 more. Wave 36 recorded 22 additional dispositions, bringing this annex to 333. Wave 37 recorded 62 additional dispositions, bringing this annex to 395. The 2026-11-18 cve.now critical-feed review added 15 more, bringing this annex to 410. The 2026-11-18 cve.now newest-list review (high/critical page 2) added 15 more, bringing this annex to 425. The 2026-11-19 Ruby release review (ruby2shell and siblings) added 6 more, bringing this annex to 431. The 2026-11-19 php2shell incident rollup review added 6 more (CVE-2026-126714 is patched separately), bringing this annex to 437. The 2026-11-19 cve.now critical-feed recheck added 12 more; CVE-2026-95643 and CVE-2026-95645 were subsequently patched in wave 43 (the vendor advisories disclose the exact input shapes — see their bundles), leaving 447 recorded dispositions. The 2026-11-19 cve.now newest-feed review (25 advisories beyond the patched pREST/RepoManager-delete/log-viewer/Paymenter entries) added 25 more, bringing this annex to 472. The 2026-11-19 late feed refresh added 29 more (Dolibarr CVE-2026-133476 is patched separately in wave 46), bringing this annex to 501. The 2026-11-19 critical-feed page rotation added 2 more (CVE-2026-130910/131054 rotated off the front page and remain recorded above), bringing this annex to 503. The 2026-11-20 newest-feed rotation added 29 more (ReviewX CVE-2026-129015 is patched separately in wave 47), bringing this annex to 532. The 2026-11-20 late rotation added 33 more (3 on the critical page rotation, 30 on the newest page — none HTTP-boundary patchable), bringing this annex to 565. The 2026-12-14 Python advisory review added one more: anyio CVE-2026-63374 is client-side TLS hostname validation (category C), bringing this annex to 566. PyJWT CVE-2026-102265, python-multipart CVE-2026-53539, dnspython CVE-2026-114605 and Starlette CVE-2026-48710 are patched separately in this portfolio (see their bundles).
+Consult the [source catalogue](../../cve/README.md) for available modules and their exact limits. Confirm each advisory with the vendor before use.
 
-## Why these advisories have no recorded remediation
-
-**Client-side execution (category A).** The exploitation primitive runs inside the victim's browser, document renderer, or endpoint application. The CVE-specific malicious bytes travel inside otherwise-legitimate content (a web page, a PDF, an email attachment); Eden fronts a server, not the victim's process, and refusing all such content is a blanket block rather than a CVE-specific control. These records name the affected component so a customer can confirm their patch state; they are not claims of Eden coverage.
-
-**Wire-protocol gaps (category B).** The vulnerable traffic is not HTTP/1 on a fronted port: DNS/DoH, SMB, iSCSI, SSH, SIP, TDS, PostgreSQL/MongoDB wire protocols, HTTP/2 framing below the interlay's line-based view, VPN/TLS handshake internals, or appliance-internal protocols (FGFM, OFTP, ICA, LSA, HA, syslog). The native MVP has no adapter for these protocols; several are tracked in the protocol-adapter backlog, and each becomes actionable when its adapter ships.
-
-**Local execution and host libraries (category C).** The primitive executes inside the host kernel, a setuid binary, a hypervisor transition, or a linked library after bytes reach the process by some non-HTTP means. No HTTP request carries the primitive across an interlay Eden could front for the affected component.
 
 ## Category A — client-side execution
 
 | Advisory | Component |
 | --- | --- |
 | CVE-2026-122244 | Budibase stored XSS in the Builder via broken HTML escaping in jsonFormatter.format() (executes in an admin/Builder browser; no HTTP request-boundary discriminator) |
-| CVE-2026-130813, CVE-2026-128323, CVE-2026-130812, CVE-2026-129075, CVE-2026-131797, CVE-2026-131740, CVE-2026-121572, CVE-2026-129327 | WordPress plugin/theme XSS family (GiveWP, CubeWP, LifterLMS, CubeWP Forms, Royal Elementor Addons, Gallery PhotoBlocks, rtMedia stored XSS, Apaczka guest-checkout stored XSS) — the injected script executes in a visiting/admin browser, not at the HTTP request boundary Eden fronts |
+| CVE-2026-130813, CVE-2026-128323, CVE-2026-130812, CVE-2026-129075, CVE-2026-131797, CVE-2026-131740, CVE-2026-121572, CVE-2026-129327 | WordPress plugin/theme XSS family (GiveWP, CubeWP, LifterLMS, CubeWP Forms, Royal Elementor Addons, Gallery PhotoBlocks, rtMedia stored XSS, Apaczka guest-checkout stored XSS) — the injected script executes in a visiting/admin browser, not at the HTTP request boundary |
 | CVE-2026-130158 | RepoManager stored XSS via host-reported package metadata (requires an administrator to browse the host inventory — the malicious DOM executes in the admin's browser; no HTTP request-boundary rule) |
 | CVE-2018-4200, CVE-2023-41974, CVE-2024-27834, CVE-2025-43520, CVE-2026-65400, CVE-2026-120808 | Apple platform components |
 | CVE-2018-4878 | Adobe Flash Player |
@@ -57,12 +50,12 @@ The 30-day review closed on November 13, 2026. The review recorded dispositions 
 
 | Advisory | Protocol / surface |
 | --- | --- |
-| CVE-2026-103933, CVE-2026-110780, CVE-2026-110779, CVE-2026-62318, CVE-2026-62319, CVE-2026-62320, CVE-2026-62321, CVE-2026-49387, CVE-2026-49388, CVE-2026-49389, CVE-2026-49390, CVE-2026-45354, CVE-2026-45355, CVE-2026-45356 | Netatalk afpd family — heap OOB read/write in AppleDouble/Spotlight RPC unmarshalling, DSI request smuggling (dsi_len truncation, dsi_doff validation), DHX2 UAM pre-auth UAF, and afp.conf quantum misconfiguration — all in the AFP-over-TCP file-server protocol parsing, below the HTTP boundary Eden fronts |
-| CVE-2026-133212 | @fastify/reply-from request smuggling via unsatisfied forwarded Content-Length (core http transport; fixed 12.9.1) — the vulnerable component is the app's own outgoing proxy plugin (a third-party forwarder, not the server Eden fronts); the smuggled bytes are written by the proxy, not received at our ingress |
+| CVE-2026-103933, CVE-2026-110780, CVE-2026-110779, CVE-2026-62318, CVE-2026-62319, CVE-2026-62320, CVE-2026-62321, CVE-2026-49387, CVE-2026-49388, CVE-2026-49389, CVE-2026-49390, CVE-2026-45354, CVE-2026-45355, CVE-2026-45356 | Netatalk afpd family — heap OOB read/write in AppleDouble/Spotlight RPC unmarshalling, DSI request smuggling (dsi_len truncation, dsi_doff validation), DHX2 UAM pre-auth UAF, and afp.conf quantum misconfiguration — all in the AFP-over-TCP file-server protocol parsing, below the HTTP boundary |
+| CVE-2026-133212 | @fastify/reply-from request smuggling via unsatisfied forwarded Content-Length (core http transport; fixed 12.9.1) — the vulnerable component is the app's own outgoing proxy plugin (a third-party forwarder, not the server |
 | CVE-2026-77329 | Tapo MCP smart-home DNS rebinding reaching unauthenticated device controls — device-cloud API surface + DNS rebinding (browser-to-LAN), not a request shape at the deployment's HTTP boundary |
 | CVE-2026-95824 | IPv6 Router Advertisement infinite loop when the RA omits the source link-layer address option — kernel/network-stack packet parsing, below any application boundary |
-| CVE-2026-107494 | OpenSSL QUIC stack unbounded RETIRE_CONNECTION_ID backlog — retransmitted NEW_CONNECTION_ID frames re-queued as originals, letting a remote peer exhaust memory (memory DoS inside the QUIC transport; below the HTTP request boundary Eden fronts; fixed 4.1.1/4.0.4/3.5.10) |
-| CVE-2026-61827, CVE-2026-63124, CVE-2026-61798, CVE-2026-61799 | Netty incubator OHTTP binary codec — varint/known-length parser limits, loop and overflow crashes, and key bytes leaked through toString()/exception messages (binary wire protocol inside the OHTTP relay, below the HTTP request boundary Eden fronts) |
+| CVE-2026-107494 | OpenSSL QUIC stack unbounded RETIRE_CONNECTION_ID backlog — retransmitted NEW_CONNECTION_ID frames re-queued as originals, letting a remote peer exhaust memory (memory DoS inside the QUIC transport; below the HTTP request boundary |
+| CVE-2026-61827, CVE-2026-63124, CVE-2026-61798, CVE-2026-61799 | Netty incubator OHTTP binary codec — varint/known-length parser limits, loop and overflow crashes, and key bytes leaked through toString()/exception messages (binary wire protocol inside the OHTTP relay, below the HTTP request boundary |
 | CVE-2026-129923, CVE-2026-129934, CVE-2026-129935 | Authentication identity confusion via NUL-byte injection in SASL PLAIN credentials (wire-protocol parsing inside the authentication mechanism; NUL-byte framing, not HTTP request structure) |
 | CVE-2026-129928, CVE-2026-129930, CVE-2026-129939 | Credential exposure via unmasked option values / connection strings in driver parse-error messages (client-side Go/Node/PHP/C driver output; the secret leaks into client-side error text, not through the HTTP request boundary) |
 | CVE-2026-129289 | PHP-FPM request smuggling through an unread `php://input` body on reused persistent FastCGI connections (front-end dependent — nginx `fastcgi_keep_conn`, Apache `enablereuse=on`; requires the app to open `php://input` without reading it) — the smuggled request crosses the FastCGI wire protocol, not an HTTP request boundary |
@@ -101,11 +94,7 @@ The 30-day review closed on November 13, 2026. The review recorded dispositions 
 | CVE-2026-85746, CVE-2026-85748, CVE-2026-92262 | MariaDB spatial conversion, cursor handling, and table-name encoding through database operations |
 | CVE-2026-128886 | D-Bus nonce-tcp authentication can stall new connections while waiting for a token |
 | CVE-2026-129431, CVE-2026-129432 | Ettercap SOCKS5/NFS dissector memory flaws — passive capture tool, not fronted HTTP |
-| CVE-2011-10042 | HTTP::Session for Perl passes an unfiltered session identifier to the Memcached text protocol. No fixture comparison was recorded. |
-
-The [aiohttp CVE-2026-128131 case study](CVE_2026_128131.md) tested an HTTP request body size rule. WebSocket frames and client response decoding remain outside that test.
-
-The [Apache mod_http2 case study for CVE-2026-119618](CVE_2026_119618.md) records a policy and module comparison on an HTTP/1.1 fixture. The HTTP/2 frame race in the affected Apache implementation remains outside that test.
+| CVE-2011-10042 | HTTP::Session for Perl passes an unfiltered session identifier to the Memcached text protocol |
 
 ## Category C — local execution and host libraries
 
@@ -179,13 +168,12 @@ The [Apache mod_http2 case study for CVE-2026-119618](CVE_2026_119618.md) record
 | CVE-2026-33264 | Apache Airflow serialized DAG import_string RCE — arrives via scheduler DagBag processing (DAG-author code path), not a frontable HTTP route; control surface is the DAG repo |
 | CVE-2026-45360 | Apache Airflow scheduler deadline-reference decoder — same DAG-author/scheduler path, not frontable HTTP |
 | CVE-2024-39877 | Apache Airflow doc_md code execution in scheduler context — DAG-author code path |
-| CVE-2026-68982 broker note | The direct forged-callback vector for CVE-2026-68982 rides the Redis/RabbitMQ Celery broker wire — a protocol gap; the HTTP callback-queueing surface is remediated in its case study |
-| CVE-2020-11981 broker note | Same broker-wire gap for CVE-2020-11981; the API queueing surface is remediated in its case study |
+| CVE-2026-68982 broker note | The direct forged-callback vector for CVE-2026-68982 rides the Redis/RabbitMQ Celery broker wire — a protocol gap |
+| CVE-2020-11981 broker note | Same broker-wire gap for CVE-2020-11981 |
 | CVE-2026-129261 | Kingston FURY CTRL through 2.0.66.0 exposes a local driver IOCTL with insufficient access control. |
+| CVE-2026-63374 | AnyIO TLSStream IDNA 2003 host name encoding (client-side TLS hostname validation; fixed 4.14.2) — the certificate-validation decision runs inside the outbound client process, not at an HTTP request boundary |
 
-| CVE-2026-63374 | AnyIO TLSStream IDNA 2003 host name encoding (client-side TLS hostname validation; fixed 4.14.2) — the certificate-validation decision runs inside the outbound client process, not at an HTTP request boundary Eden fronts |
-
-## Category D — application state, build output, and pending tests
+## Category D — application state, build output,
 
 | Advisory | Where the advisory applies |
 | --- | --- |
@@ -214,7 +202,7 @@ The [Apache mod_http2 case study for CVE-2026-119618](CVE_2026_119618.md) record
 | CVE-2026-130236 | Auth0 Authorization Extension API access with a disabled/absent access-control rule — SaaS-side extension; requires an authenticated tenant session AND a misconfigured rule (no boundary discriminator for tenant-side misconfiguration) |
 | CVE-2026-14879, CVE-2026-14880, CVE-2026-14885, CVE-2026-75801, CVE-2026-92906, CVE-2026-92907 | IBM watsonx.data multiple-vulnerability advisories — SaaS-side; no routes, parameters, or technical detail published; **revisit when IBM discloses** |
 | CVE-2026-82339 | IBM Guardium Data Protection missing authentication — appliance service, no request shape published |
-| CVE-2026-130157 | RepoManager command injection via an unsanitized RPM package filename when mirroring a repository — the payload arrives through the server-initiated mirror fetch of an attacker-controlled upstream repo, not through the HTTP request boundary Eden fronts (revisit if a proxy-mirroring interlay ships) |
+| CVE-2026-130157 | RepoManager command injection via an unsanitized RPM package filename when mirroring a repository — the payload arrives through the server-initiated mirror fetch of an attacker-controlled upstream repo, not through the HTTP request boundary |
 | CVE-2026-115565 | storyblok-backup path traversal via a component name planted in the source Storyblok SaaS CMS (the payload triggers at local backup time on the developer machine, not on any web request the deployment fronts) |
 | CVE-2026-81499 | Incus project-scoped network address-set write from a restricted client — container-daemon API surface, not an HTTP request boundary |
 | CVE-2026-86130 | WatchGuard Dimension improper authentication in the log collection service (unauthenticated SQL→RCE; PSIRT publishes no route or parameter shapes — revisit when disclosed) |
@@ -249,13 +237,13 @@ The [Apache mod_http2 case study for CVE-2026-119618](CVE_2026_119618.md) record
 | GHSA-pvgc-g7gj-pv6h | Ruby **out-of-bounds read** in case-insensitive backreference matching — matching a crafted string; no general request-boundary discriminator. Revisit when a default-config vector is published. |
 | CVE-2026-128121 | SvelteKit prerender crawler emits unescaped paths into generated routing rules |
 | CVE-2026-128122 | SvelteKit prerender crawler can inject rules into generated Cloudflare redirects |
-| CVE-2026-128117, CVE-2026-128123 | SvelteKit adapter-node crashes during route decoding or request handling. No fixture comparison was recorded. |
+| CVE-2026-128117, CVE-2026-128123 | SvelteKit adapter-node crashes during route decoding or request handling |
 | CVE-2026-128100 | Vault authorization depends on deployed ACLs and case-insensitive identity handling |
 | CVE-2026-68551 | Budget Board account linking depends on validation of the identity provider's verified-email claim |
-| CVE-2026-102489 | Zammad session hijacking leading to code execution. No fixture comparison was recorded. |
+| CVE-2026-102489 | Zammad session hijacking leading to code execution |
 | CVE-2026-105445 | Docker Hub account conversion and personal access token reassignment |
-| CVE-2026-96012 | IBM Db2 Mirror for i privilege escalation. No fixture comparison was recorded. |
-| CVE-2026-89078, CVE-2026-93577 | GitLab CI/CD regex parsing and compilation. The [related case study](CVE_2026_97229.md) documents a different CVE and a separately tested rule. No fixture comparison was recorded for these two advisories. |
+| CVE-2026-96012 | IBM Db2 Mirror for i privilege escalation |
+| CVE-2026-89078, CVE-2026-93577 | GitLab CI/CD regex parsing and compilation |
 | CVE-2026-129173 | Stirling-PDF workflow participant details session timeout |
 | CVE-2026-110189 | ContextForge jq filter can terminate workers or exhaust resources |
 | CVE-2026-110195 | ContextForge token exchange cache can reuse upstream credentials across credential contexts |
@@ -264,7 +252,7 @@ The [Apache mod_http2 case study for CVE-2026-119618](CVE_2026_119618.md) record
 | CVE-2026-109158, CVE-2026-114468 | IBM App Connect disclosure through logged errors and administrative HTTP calls from inside the running container |
 | CVE-2026-115788 | IBM App Connect log forging through resource creation |
 | CVE-2026-91868, CVE-2026-91869 | IBM QRadar EDR information disclosure and inadequate TOTP verification rate limiting |
-| CVE-2026-129429 | Frappe india-payroll tax-regime methods lack employee-level authorization. No fixture comparison was recorded. |
+| CVE-2026-129429 | Frappe india-payroll tax-regime methods lack employee-level authorization |
 | CVE-2026-17176 | TP-Link Deco BE11000 / M9 Plus TDDP module — binary device protocol, not frontable HTTP |
 | CVE-2026-86218 | N-able N-central RMM unauthenticated RCE — vendor route not published; revisit when disclosed |
 | CVE-2026-101113 | ELECOM WRC router OS command injection in the admin interface — JVN and vendor do not publish the injection parameter; blanket admin denial is not a CVE-specific control; revisit when disclosed |
@@ -318,7 +306,3 @@ The [Apache mod_http2 case study for CVE-2026-119618](CVE_2026_119618.md) record
 | CVE-2026-42897 | Microsoft Exchange XSS — victim interaction |
 | CVE-2026-0257 | PAN-OS GlobalProtect auth bypass — VPN protocol flow |
 | CVE-2026-129262 | Wubang Five-in-One Safety Production Management Information System through 3.5 allows remote unrestricted uploads in DiyFileUpload on /ws.asmx. HTTP enforcement has not been evaluated. |
-
-## Recording status
-
-Stage reached for every entry above: **triaged against the 1.103.0 HTTP/1 interlay; no fixture, policy, or module was recorded, and none is claimed.** Entries move out of this document only when a live case study exists (see the [case study index](README.md)). Protocol entries additionally track the adapter backlog; when a wire adapter ships and is qualified, the corresponding advisories return to the actionable queue.

@@ -1,31 +1,55 @@
 # The .epatch bundle standard
 
-This guide covers Proof V1 releases with Eden CLI 2.22.6. See the
-[previous specification](https://github.com/eden-dev-inc/cve/blob/f31e3a7bad9a0e3990289555c49396c527c7721c/docs/epatch-standard.md)
-for historical context.
+[Check your CLI and SDK](../projects/README.md#check-your-tools) before building.
+A proof-backed native release requires an independently qualified producer and
+evidence for the exact selected profile. Local tests grant no release authority.
 
 ## From source to release
+
+For a [local HTTP/1 project](../projects/README.md#try-the-pyjwt-example),
+start with `patch.toml` and the project’s cases. No account, release
+metadata, signing key or proof package is required. A direct directory
+install uses its own [Service authorization](sphinx-remediation.md).
+
+### Isolated HTTP/1 distribution
+
+Use the [private packaging guide](../projects/README.md#optional-private-packaging)
+for `http1-sdk-isolated-v1`. Complete a copy of `epatch.example.toml`,
+check the in-memory Runtime digest, then preserve the exact `runtime.tar`
+and `source.tar` pair. After an authorized signer provides the detached
+statement, `eden patch package` verifies the statement against the
+independent publisher pin and the original pair.
+
+The isolated `release.epatch` has two members in order,
+`publisher-statement.json` and `runtime.tar`. Keep `source.tar` separately
+for publication and review. The signed file has no proof or evidence tier.
+Neither its filename nor a missing proof selects this profile. The
+declaration must select it explicitly.
+
+### Proof-backed native distribution
+
+The advisory’s `epatch/epatch.toml.in` and `candidate.json` describe a
+separate native workflow. For this path use the following steps.
 
 1. Set `schema_version = 1`, namespace, remediation profile and compatibility
    in `epatch.toml`. Write the package `README.md`. Package schema, release,
    ABI and Patch Contract API versions are independent.
-2. For the HTTP/1 starter, `eden patch build ./my-patch --compile` writes
-   an unsigned ELF to `patches/patch.bin`. Supply its producer declaration
-   in `compatibility.native_manifest`. With a complete project, run
-   `eden patch build ./my-patch --output runtime.tar`. The CLI computes
-   artifact size and digests.
+2. Read the patch version from the project manifest. Verify that the name and version are
+   available before release. Use the [public SDK producer](sdk-catalogue.md)
+   to prepare unsigned source and the verified native manifest inputs.
+   The [isolated CLI project](../projects/README.md) uses its own profile.
+   Local build or test success never supplies native admission.
 3. Obtain the qualified Runtime TAR, signed `proof.json` and matching replay
    inputs. Use `eden patch bundle prepare` to assemble the build inputs and
    statement. The proof authority signs the statement. Use
    `eden patch bundle seal` to verify the signature and
    `eden patch bundle pack` to assemble the release.
 
-See [catalogue preparation](sdk-catalogue.md) for local builds. Historical
-proofs and measurements cover only the original artifact.
+See [catalogue preparation](sdk-catalogue.md) for local builds. Proofs and measurements must identify the exact artifact.
 
 ## Bundle members
 
-The Registry serves `<name>-<version>.epatch` as `application/vnd.eden.epatch`.
+For a proof-backed bundle, the Registry serves `<name>-<version>.epatch` as `application/vnd.eden.epatch`.
 The uncompressed canonical USTAR contains exactly four files in this order.
 
 | Root member | Contents |
@@ -55,7 +79,9 @@ steps when packaging a new Eden-authored patch.
    source archive as `LICENSE`.
 2. Include that notice in the Runtime `README.md`. The generated Runtime
    `LICENSE` contains only the identifier and a newline. Keep the four
-   Runtime members and their order unchanged.
+   Runtime members and their order unchanged. The UTF-8 README, including
+   the notice, must fit in 128 KiB. The local and native project generators
+   include the exact patch notice automatically.
 3. Verify the vendored SDK against its pinned distribution, including its
    own `LICENSE` and any notices. Keep dependencies and third-party material
    under their original terms. Review the contents of both archives before
@@ -97,9 +123,7 @@ relative path in ASCII order.
   `build-environment.json`, `runtime-config.json` and a `Cargo.lock` or
   `dependencies.lock` at the root. Use the qualified producer's exact
   `dependencies.lock`, proof and SDK inputs for Runtime-qualified builds.
-  The patch-only variant pins the compiled SDK with
-  `proof/abi-sdk-v1.sha256` instead of bundling SDK sources. Preserve the
-  signed solution export in its original raw or paired gzip form.
+  Preserve the signed solution export in its approved form.
 
 ## Optional Criterion measurements
 
@@ -140,15 +164,20 @@ activation approval are separate steps.
 
 ## Publication and evidence tiers
 
-Upload the Runtime TAR, build inputs and proof companion with the bundle
+For a proof-backed release, upload the Runtime TAR, build inputs and proof companion with the bundle
 envelope attached. Supply target records where required. The publisher
 statement, full commit URL and source attachment travel separately. The
 publisher signature binds the Runtime digest, commit URL and source bytes.
 
-Eligible publishers can use `--without-lean` for a publisher-signed Runtime
-archive. The receipt reports `lean_verification: "absent"` with no evidence
-tier. Independent researchers and research organizations require verified
-proof. To request proof later where supported, choose `--defer-proof` and
+The [isolated organization path](../skills/eden-patch-publish/SKILL.md#identify-the-publisher-and-software)
+requires a Registry that explicitly accepts the selected publisher’s
+detached signature and `--without-lean`. The receipt reports
+`lean_verification: "absent"` and no tier. Independent researcher and
+research-organization publishing require verified proof. The `research_org`
+manifest value identifies an organization and cannot establish its
+eligibility. Managed signing requires a proof-backed release.
+
+Only for an eligible native profile, choose `--defer-proof` and
 keep the submission ID for `--pending-upload`. A pending submission has no
 published version. Proof-backed releases default to Tier 1. Installation
 has its own independent admission checks.
@@ -159,7 +188,7 @@ has its own independent admission checks.
 | `t2_installed` | A signed activation receipt tying the pinned image, effective activation, negative controls and emulator parity to one installed process |
 | `t3_live_origin` | The Tier 2 receipt plus a signed reproduction pack and attestation binding the exact bundle, affected artifact and observed runs |
 
-## Published reproduction results
+## Reproduction requirements for new contributions
 
 For [new contributions](../CONTRIBUTING.md), put these records in
 `cve/<advisory>/<adapter>/evidence/`, outside the release archive.
@@ -173,7 +202,7 @@ For [new contributions](../CONTRIBUTING.md), put these records in
 | `pre-patch-capture.json`, `post-patch-capture.json` | Observed application effects before and after remediation |
 | `admission-receipt.json`, `module-decision-receipt.json` | ABI admission and per-request decisions and timings |
 | `runs.json`, `observations/` | Run identifiers and digest-bound observations |
-| `bindings.json`, `README.md` | File bindings, pending release identities and results summary |
+| `bindings.json`, `README.md` | File bindings, `candidate_sha256` of the exact unsigned plan, module, advisory and scope |
 
 Run `python3 scripts/check-bundles.py` from the repository root.
 CI uses `--base` to require evidence for new bundles. The checker compares

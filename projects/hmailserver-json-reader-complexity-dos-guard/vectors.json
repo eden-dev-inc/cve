@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 48\r\n\r\n{\"message\":\"Hello\",\"metadata\":{\"language\":\"en\"}}"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: cve-2026-126623.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126623.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

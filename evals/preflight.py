@@ -147,9 +147,11 @@ def image_info(path):
 def local_test(t, source, vectors_sha256, decisions):
     """Validate local CLI evidence without making a claim about installed behavior."""
     b.require(t["operation"] == "patch_test" and t["scope"] == "local_author"
-              and b.scalar(t["tier"], True) == 1 and t["qualification"] == "unsigned"
+              and t["tier"] is None and t["qualification"] == "unsigned"
               and b.scalar(t["cases_passed"], True) == len(decisions) and t["target"] == b.HTTP_013["target"]
-              and t["runtime"]["status"] == "blocked" and t["runtime"]["code"] == "NATIVE_ADMISSION_REQUIRED"
+              and t["runtime"]["status"] == "isolated_compatible"
+              and t["runtime"]["profile"] == "http1-sdk-isolated-v1"
+              and b.scalar(t["runtime"]["capabilities"], True) in (3, 11)
               and t["toolchain"] == "nightly-2026-09-17-x86_64-unknown-linux-gnu"
               and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", t["cli_version"]), "unexpected local CLI test")
     for name in ("sdk_version", "sdk_manifest_sha256", "sdk_sha256"):
@@ -167,6 +169,9 @@ def calibration(path, members):
     t = json.loads(raw, object_pairs_hook=b.unique)
     local_test(t, members["examples/authored-http1/src/lib.rs"],
                "afdba2f5b4c0748fd230e83da2b62fd7e6608fdda59dfc84e94ec5d37546b50a", bytes([0, 1]))
+    release = json.loads(members["release.json"])
+    b.require(t["runtime"]["capabilities"] == 11 and t["rustc_sha256"] == release["rustc_sha256"],
+              "calibration requires the unmodified starter and verified compiler")
     return t["cli_version"], b.digest(raw)
 
 

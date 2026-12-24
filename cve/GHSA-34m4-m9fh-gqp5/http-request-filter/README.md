@@ -1,22 +1,23 @@
 # Ruby2Shell Case Conversion Overflow Guard
 
 <!-- sdk-catalogue -->
-## [GHSA-34m4-m9fh-gqp5](../README.md) · HTTP/1 · unsigned 1.0.1
+## [GHSA-34m4-m9fh-gqp5](../README.md) · HTTP/1 · unsigned 0.1.0
 
-`ruby2shell-case-conversion-overflow-guard` uses `native-http-proof-v1` with ABI 1.
 **Blocked.** Resolve the recorded hold before release.
 
-- [Runtime manifest inputs](epatch/epatch.toml.in) and [SDK and source digests](epatch/candidate.json)
-- [Original source](src/lib.rs) and [original build metadata](patch.toml)
-- [Prepare this candidate](../../../docs/sdk-catalogue.md) with `--advisory GHSA-34m4-m9fh-gqp5`. See the [release format](../../../docs/epatch-standard.md).
+Start with the [CLI project](../../../projects/ruby2shell-case-conversion-overflow-guard/README.md).
+Build and test the callback locally without a proof bundle.
+Optional private packaging uses `http1-sdk-isolated-v1`.
+
+- [Source](../../../projects/ruby2shell-case-conversion-overflow-guard/src/lib.rs) · [Module declaration](module.toml)
+- Review the [case and refusal counts](../../../projects/INDEX.md) before use.
 - Look up `GHSA-34m4-m9fh-gqp5` in the [migration ledger](../../../docs/epatch-migration.csv).
 
-### Proofs and measurements
+Native release inputs use `native-http-proof-v1` with ABI 1.
+Use the [protocol SDK](../../../docs/sdk-catalogue.md) pinned in [candidate.json](epatch/candidate.json).
 
-These records describe earlier work. They do not qualify or benchmark this candidate.
+- [Native Runtime manifest](epatch/epatch.toml.in) and [offline build](epatch/README.md)
+- [Release format and evidence requirements](../../../docs/epatch-standard.md)
 
-- Lean sources include [EarlyScan](proof/EarlyScan.lean) and [RequestReadiness](proof/RequestReadiness.lean).
-- The [case study](../../../docs/case-studies/GHSA_34m4_m9fh_gqp5.md) describes the original test scope and limits.
-- Benign requests (Tier 2, client wall clock including the network hop, n=20) had mean 13.7 ms, p50 10.8 ms and p95 21.4 ms.
-- Refused requests (Tier 2, client wall clock including the network hop, n=15) had mean 0.5 ms, p50 0.5 ms and p95 0.6 ms.
+An unsigned build or a local test grants no proof, verification tier or publication approval.
 <!-- /sdk-catalogue -->

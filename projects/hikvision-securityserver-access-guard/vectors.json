@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /SecurityServer/users HTTP/1.1\r\nHost: cve-2017-7921.invalid\r\nAuthorization: Bearer offline-example\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /SecurityServer/users HTTP/1.1\r\nHost: cve-2017-7921.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2017-7921.invalid\r\n\r\n"
+  }
+]

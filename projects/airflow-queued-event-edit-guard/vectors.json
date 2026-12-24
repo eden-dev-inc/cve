@@ -1,0 +1,14 @@
+[
+  {
+    "request": "GET /api/v2/assets/asset1/queuedEvents/e1 HTTP/1.1\r\nHost: cve-2026-75157.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /api/v2/assets/asset1/queuedEvents/e1 HTTP/1.1\r\nHost: cve-2026-75157.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-75157.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

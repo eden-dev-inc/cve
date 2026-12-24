@@ -4,14 +4,14 @@ Run the batch from a clean checkout of the reviewed catalogue revision on Linux.
 Use the [signed package workflow](sphinx-epatch.md) for the exact CLI, Patch
 Contract, proof key and offline replay dependencies of each release profile.
 Tier 1 verifies the proof and exact artifact with offline CLI replay. Installed
-activation belongs to Tier 2. Legacy Registry schemas use the baseline path
-with the tier omitted.
+activation belongs to Tier 2. Each group requires explicit approval.
 
 ## Check coverage first
 
 Run `python3 -B scripts/check-patches.py --json` for a [read-only report](patch-readiness.md)
-covering all current SDK projects. The planner below works only on the original
-migration ledger. Keep new entries separate until reviewed for intake.
+covering all current SDK projects. The planner below works only on the 300 ledger entries.
+The other 12 require separate intake. No current module has a reviewed Lean
+binding. A plan alone cannot authorize a release.
 
 ## Plan the catalogue
 
@@ -30,7 +30,9 @@ The plan executes no package builds, replay, authentication or uploads.
 
 ## Publish a qualified group
 
-Use the reviewed pins for one profile at a time. Run the regular credential-free
+Use the reviewed pins for one profile at a time. Pass its exact Sphinx version
+and image digest explicitly on every verification or publication command.
+Run the regular credential-free
 `--dry-run` for the selected advisory group before opening the scoped public CLI
 publisher session. Keep the signer, trust files, source clearance and receipt
 review outside the checkout. Make the machine running the independent metadata

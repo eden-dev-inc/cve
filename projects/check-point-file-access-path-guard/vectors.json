@@ -1,0 +1,14 @@
+[
+  {
+    "request": "GET /clients/MyClient/ HTTP/1.1\r\nHost: cve-2024-24919.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /clients/MyClient/?file=conf/x.txt HTTP/1.1\r\nHost: cve-2024-24919.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2024-24919.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

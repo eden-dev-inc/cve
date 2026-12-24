@@ -1,0 +1,22 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /status HTTP/1.1\r\nHost: catalogue.invalid\r\nConnection: keep-alive\r\n\r\n"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: cve-2023-49606.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2023-49606.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: keep-alive,  keep-alive,  keep-alive,   keep-alive,   keep-alive\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: control.invalid\r\nConnection: keep-alive,  keep-alive,  keep-alive,   keep-alive,    keep-alive\r\n\r\n",
+    "expected": "refuse"
+  }
+]

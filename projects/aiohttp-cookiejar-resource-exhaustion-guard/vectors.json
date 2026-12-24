@@ -1,0 +1,22 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /page HTTP/1.1\r\nHost: catalogue.invalid\r\nCookie: locale=en\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /page HTTP/1.1\r\nHost: catalogue.invalid\r\nCookie: locale=en; theme=dark; density=compact; unit=metric; layout=grid; sort=date; order=asc; pageSize=20\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /page HTTP/1.1\r\nHost: catalogue.invalid\r\nCookie: locale=en; theme=dark; density=compact; unit=metric; layout=grid; sort=date; order=asc; pageSize=20; currency=USD\r\n\r\n"
+  },
+  {
+    "request": "GET /page HTTP/1.1\r\nHost: cve-2026-128125.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-128125.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

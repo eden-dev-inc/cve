@@ -1,0 +1,10 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /form HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 7\r\nConnection: close\r\n\r\na=1&b=2"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-53539.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

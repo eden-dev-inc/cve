@@ -1,0 +1,14 @@
+[
+  {
+    "request": "GET /wp-json/getpaid/v1 HTTP/1.1\r\nHost: cve-2026-123668.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/getpaid/v1/checkout HTTP/1.1\r\nHost: cve-2026-123668.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-123668.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

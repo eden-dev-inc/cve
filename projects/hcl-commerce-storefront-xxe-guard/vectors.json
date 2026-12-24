@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /wcs/resources/store/10001/productview/byId HTTP/1.1\r\nHost: cve-2026-107950.invalid\r\nContent-Type: application/xml\r\nContent-Length: 24\r\n\r\n<report>example</report>",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-107950.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

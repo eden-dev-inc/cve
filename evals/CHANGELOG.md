@@ -1,5 +1,13 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.3.1
+
+Sphinx 0.13 workspaces now use the [protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk)
+and the full CLI marker. A new patch starts at `0.1.0`. Calibration verifies
+the SDK and compiler, an isolated-compatible result and no verification tier.
+Use a fresh round for these inputs. Reproduce each frozen study with the exact
+kit revision named by its registration.
+
 ## Unreleased · 0.3.0
 
 Long Pi file reads now return pages with a continuation offset. Preflight identifies startup-only images and explains which labels the grading build needs. Fireworks checks the full study budget and routing window before collection. The scorer records independently verified installation failures, keeps missing evidence pending and reports blinded review coverage for all submitted sources. Use a fresh round with this kit and the original kit revision to reproduce previous studies.

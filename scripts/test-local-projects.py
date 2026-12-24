@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+"""Exercise local metadata without executing catalogue submissions."""
+
+import csv
+import json
+from pathlib import Path
+import runpy
+import shutil
+import tempfile
+import tomllib
+import unittest
+from unittest.mock import patch
+
+import local_projects as local
+
+SDK = runpy.run_path(str(Path(__file__).with_name("prepare-sdk-catalogue.py")))
+PYJWT = "CVE-2026-102265"
+
+
+class LocalProjects(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.records = SDK["catalogue"]()
+        cls.row, cls.source = cls.records[PYJWT]
+        cls.project = local.PROJECTS / cls.row["module"]
+        cls.control = local.controls(local.CONTROLS)[PYJWT]
+
+    def test_projects_are_independent_of_release_status(self):
+        reports = local.verify(self.records)
+        self.assertEqual(self.records.keys(), reports.keys())
+        self.assertEqual(reports[PYJWT]["path"], "projects/pyjwt-deeply-nested-token-header-guard")
+        self.assertEqual(reports[PYJWT]["cases"], 20)
+        self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
+        checks = local.local_results(local.LOCAL_CHECKS, self.records)
+        self.assertEqual(len(checks), 301)
+        self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 872)
+        self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 114)
+        self.assertEqual(sum(int(item["expected_refusals"]) > 0 for item in checks.values()), 81)
+        prior = local.check_rows(local.PREVIEW_CHECKS)
+        observations = local.preview_results(local.PREVIEW, prior)
+        changed = {name for name in checks if checks[name] != prior[name]}
+        self.assertEqual(len(changed), 42)
+        self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
+        for name, item in reports.items():
+            self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
+            self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
+            if name in changed:
+                self.assertEqual(item["preview"], "unmeasured")
+                self.assertIsNone(item["preview_artifact_sha256"])
+                self.assertEqual(prior[name]["expected_refusals"], "0")
+                self.assertGreater(item["refusal_cases"], 0)
+            else:
+                self.assertEqual(item["preview"], observations[name]["observation"])
+        self.assertEqual(reports["CVE-2026-116606"]["status"], "withdrawn")
+        self.assertIsNone(reports["CVE-2026-116606"]["path"])
+        self.assertEqual(SDK["SDK_ARCHIVE"], local.ARCHIVE)
+        self.assertEqual(SDK["SDK_MANIFEST"], local.MANIFEST)
+        for name, (row, _) in self.records.items():
+            result = reports[name]
+            if name in local.GUARD_HOLDS:
+                self.assertIsNone(result["path"])
+                self.assertIn(local.GUARD_HOLDS[name], result["next_step"])
+            elif row["required_capabilities"] & 4:
+                self.assertEqual(result["status"], "edits")
+                self.assertIsNone(result["path"])
+            elif result["path"]:
+                self.assertGreater(result["cases"], 0)
+                self.assertEqual(row["profile"], SDK["PROOF"])
+                if row["migration"] == "blocked":
+                    self.assertIn("Release held", (local.ROOT / result["path"] / "README.md").read_text())
+        self.assertEqual(reports["CVE-2026-0342"]["status"], "http3")
+        self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
+        self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
+
+    def test_measured_listener_coverage_excludes_standalone_sources(self):
+        checks = local.check_rows(local.PREVIEW_CHECKS)
+        results = local.preview_results(local.PREVIEW, checks)
+        with self.assertRaisesRegex(ValueError, "matching CLI result"):
+            local.preview_results(local.PREVIEW, local.local_results(local.LOCAL_CHECKS, self.records))
+        listeners = {name for name, item in results.items() if item["observation"] == "listener"}
+        standalone = {name for name, (row, _) in self.records.items() if local.eligibility(row)[0] != "local"}
+        self.assertEqual(listeners, checks.keys())
+        self.assertEqual(results.keys() - listeners, standalone)
+        self.assertEqual((len(listeners), len(standalone)), (301, 11))
+        self.assertEqual(sum(int(results[name]["enforced_refused"]) > 0 for name in listeners), 39)
+        self.assertEqual(
+            {key: sum(int(results[name][key]) for name in listeners) for key in local.PREVIEW_FIELDS[7:14]},
+            dict(baseline_forwarded=739, shadow_forwarded=739, shadow_would_refuse=44,
+                 enforced_forwarded=695, enforced_refused=44, refused_origin_hits=0, worker_errors=0),
+        )
+        record = json.loads(local.PREVIEW_RECORD.read_bytes())
+        release = json.loads((local.PROJECTS / "sdk/release.json").read_bytes())
+        self.assertEqual(record["sdk"]["rustc_sha256"], release["rustc_sha256"])
+        self.assertEqual(record["sdk"]["toolchain"], release["rust_version"])
+        self.assertEqual(record["sdk"]["target"], release["target"])
+        signed = record["signed_file_check"]
+        self.assertEqual(signed["advisory"], PYJWT)
+        example = tomllib.loads((self.project / "epatch.example.toml").read_text())
+        self.assertEqual(signed["profile"], example["remediation"]["profile"])
+        self.assertEqual(signed["artifact_sha256"], checks[PYJWT]["artifact_sha256"])
+        self.assertEqual(signed["patch_version"], example["version"])
+
+    def observation_fixtures(self):
+        """Exercise the reader without depending on published listener observations."""
+        pins = dict(sdk_archive_sha256=local.ARCHIVE, sdk_manifest_sha256=local.MANIFEST,
+                    patch_version=self.row["candidate_version"])
+        shared = dict(advisory=PYJWT, source_sha256=self.row["source_sha256"],
+                      vectors_sha256=self.control["vectors_sha256"], artifact_sha256="a" * 64, **pins)
+        observation = dict(**shared, module=self.row["module"], source_profile=self.row["profile"],
+                           observation="listener", baseline_forwarded="20", shadow_forwarded="20",
+                           shadow_would_refuse="5", enforced_forwarded="15", enforced_refused="5",
+                           refused_origin_hits="0", worker_errors="0")
+        expected = json.loads((self.project / "vectors.json").read_bytes())
+        decisions = bytes(entry["expected"] == "refuse" for entry in expected)
+        check = dict(**shared, cases_passed="20", expected_refusals="5", artifact_bytes="1",
+                     decisions_sha256=local.digest(decisions))
+        return observation, check
+
+    def test_serv_u_cases_cover_the_same_deflate_body_on_post_and_put(self):
+        folder = local.PROJECTS / self.records["CVE-2026-28318"][0]["module"]
+        cases = json.loads((folder / "vectors.json").read_bytes())
+        pairs = set()
+        for case in cases:
+            head, body = case["request"].encode().split(b"\r\n\r\n", 1)
+            if b"\r\nContent-Encoding: deflate\r\n" in head:
+                pairs.add((head.split()[0], body, case["expected"]))
+            if body.startswith(b"Content-Encoding: deflate\r\n"):
+                self.assertEqual(case["expected"], "continue")
+        self.assertTrue(any((b"PUT", body, "continue") in pairs
+                            for method, body, action in pairs if method == b"POST" and action == "refuse"))
+
+    def test_content_coding_cases_separate_fields_from_body_text(self):
+        for number in ("111497", "128014", "128131"):
+            name = f"CVE-2026-{number}"
+            folder = local.PROJECTS / self.records[name][0]["module"]
+            cases = json.loads((folder / "vectors.json").read_bytes())
+            limited = {b"br", b"gzip", b"deflate"} if number == "128131" else {b"br"}
+            seen = set()
+            for case in cases:
+                head, body = case["request"].encode().split(b"\r\n\r\n", 1)
+                if len(body) < 4096:
+                    continue
+                fields = [line.split(b":", 1)[1].strip().lower() for line in head.split(b"\r\n")
+                          if line.lower().startswith(b"content-encoding:")]
+                tokens = tuple(value.strip() for field in fields for value in field.split(b","))
+                seen.add((tokens, len(body), len(fields)))
+                if not fields:
+                    self.assertTrue(body.startswith(b"Content-Encoding: br\r\n"))
+                refuse = len(body) > 4096 and not limited.isdisjoint(tokens)
+                self.assertEqual(case["expected"], "refuse" if refuse else "continue", name)
+            for coding in limited:
+                for size in (4096, 4097):
+                    self.assertIn(((coding,), size, 1), seen)
+            self.assertIn(((), 4097, 0), seen)
+            self.assertIn(((b"bravo",), 4097, 1), seen)
+            for count in (1, 2):
+                self.assertIn(((b"example", b"br"), 4097, count), seen)
+
+    def test_released_listener_requires_a_matching_release_and_both_enforcement_paths(self):
+        checks = local.check_rows(local.LOCAL_CHECKS)
+        result = local.released_results(self.records, checks)
+        self.assertEqual(result[PYJWT], "both_decisions")
+        self.assertEqual(result.keys(), checks.keys())
+        with local.SPHINX_CHECKS.open() as source:
+            item = next(row for row in csv.DictReader(source) if row["advisory"] == PYJWT)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve() / local.SPHINX_CHECKS.name
+            with patch.object(local, "SPHINX_CHECKS", path):
+                path.write_bytes(local.SERVICE_CHECKS.read_bytes())
+                with self.assertRaisesRegex(ValueError, "observations differ"):
+                    local.released_results(self.records, checks)
+            for field in ("recorded_revision", "promoted_http_403", "direct_http_403", "worker_errors"):
+                changed = "0" * 40 if field == "recorded_revision" else "1"
+                with path.open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=item.keys())
+                    writer.writeheader()
+                    writer.writerow(item | {field: changed})
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "listener"):
+                    local.listener_results(path.read_bytes(), self.records, {PYJWT: checks[PYJWT]},
+                                           item["recorded_revision"])
+
+    def test_service_fixture_requires_both_enforcement_paths_and_matching_inputs(self):
+        checks = local.check_rows(local.LOCAL_CHECKS)
+        with local.SERVICE_CHECKS.open() as source:
+            reader = csv.DictReader(source)
+            item = next(row for row in reader if row["advisory"] == PYJWT)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder).resolve() / "fixture.csv"
+
+            def validate(rows):
+                with path.open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=item.keys())
+                    writer.writeheader()
+                    writer.writerows(rows)
+                # Exercise the row checks separately from the file digest.
+                with patch.object(local, "SERVICE_SHA256", local.digest(path.read_bytes())):
+                    return local.service_results(path, self.records, {PYJWT: checks[PYJWT]})
+
+            self.assertEqual(validate([item]), {PYJWT})
+            for field in item:
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    validate([item | {field: "1"}])
+            for rows in ([], [item, item]):
+                with self.assertRaises(ValueError):
+                    validate(rows)
+            with self.assertRaisesRegex(ValueError, "Restore the measured"):
+                local.service_results(path, self.records, checks)
+
+    def test_preview_is_bound_to_the_exact_inputs(self):
+        observation, _ = self.observation_fixtures()
+        report = dict(path=self.project, cases=20, refusal_cases=5)
+        vectors = self.control["vectors_sha256"]
+        recorded = self.row
+        self.assertEqual(local.preview_match(recorded, report, vectors, observation), "listener")
+        for field in ("module", "source_profile", "source_sha256", "vectors_sha256", *local.PIN_FIELDS):
+            with self.subTest(field=field):
+                changed = observation | {field: "b" * 64}
+                self.assertEqual(local.preview_match(recorded, report, vectors, changed), "unmeasured")
+        self.assertEqual(local.preview_match(recorded, report, vectors, None), "unmeasured")
+        self.assertEqual(local.preview_match(recorded, dict(path=None), vectors, observation), "unmeasured")
+        with self.assertRaisesRegex(ValueError, "counts differ"):
+            local.preview_match(recorded, report | {"refusal_cases": 4}, vectors, observation)
+
+    def test_preview_refuses_inconsistent_or_unmatched_records(self):
+        row, check = self.observation_fixtures()
+        published = local.check_rows(local.PREVIEW_CHECKS)
+        other = local.preview_results(local.PREVIEW, published)["CVE-2026-0342"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / "preview.csv"
+            checks = path.with_name("checks.csv")
+
+            def write(destination, fields, items):
+                with destination.open("w", newline="") as handle:
+                    writer = csv.DictWriter(handle, fields)
+                    writer.writeheader()
+                    writer.writerows(items)
+
+            write(checks, local.CHECK_FIELDS, [check])
+            measured = local.local_results(checks, self.records)
+            write(path, local.PREVIEW_FIELDS, [other])
+            self.assertEqual(local.preview_results(path, measured), {other["advisory"]: other})
+            self.assertEqual(measured, {PYJWT: check})
+            write(path, local.PREVIEW_FIELDS, [row])
+            with self.assertRaisesRegex(ValueError, "matching CLI result"):
+                local.preview_results(path, {})
+            self.assertEqual(local.preview_results(path, measured), {PYJWT: row})
+            for bad, reason in (
+                ([row, row], "complete preview record"),
+                ([row | {"artifact_sha256": "b" * 64}], "listener inputs"),
+                ([row | {"patch_version": "0.1.1"}], "listener inputs"),
+                ([row | {"sdk_archive_sha256": "0" * 64}], "wrong preview SDK"),
+                ([row | {"sdk_manifest_sha256": "0" * 64}], "wrong preview SDK"),
+                ([row | {"shadow_would_refuse": "0"}], "inconsistent"),
+                ([row | {"worker_errors": "1"}], "inconsistent"),
+                ([row | {"refused_origin_hits": "1"}], "inconsistent"),
+                ([row | {"observation": "installed"}], "invalid listener"),
+                ([other | {"baseline_forwarded": "0"}], "compile-only"),
+            ):
+                with self.subTest(reason=reason):
+                    write(path, local.PREVIEW_FIELDS, bad)
+                    with self.assertRaisesRegex(ValueError, reason):
+                        local.preview_results(path, measured)
+            write(path, local.PREVIEW_FIELDS, [])
+            for field, value in [("advisory", "CVE-2026-0342"), ("source_sha256", "b" * 64),
+                                 ("vectors_sha256", "b" * 64), ("decisions_sha256", "b" * 64),
+                                 ("cases_passed", "19"), ("expected_refusals", "0"),
+                                 ("artifact_sha256", "missing"), ("artifact_bytes", "0"),
+                                 ("sdk_archive_sha256", "0" * 64), ("sdk_manifest_sha256", "0" * 64),
+                                 ("patch_version", "0.1.1")]:
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    write(checks, local.CHECK_FIELDS, [check | {field: value}])
+                    local.local_results(checks, self.records)
+            write(checks, local.CHECK_FIELDS, [check, check])
+            with self.assertRaisesRegex(ValueError, "advisory IDs"):
+                local.local_results(checks, self.records)
+
+    def test_no_stale_projects_or_implicit_profile_downgrade(self):
+        for change in ({"profile": "future"}, {"abi_version": 3},
+                       {"required_capabilities": 27}, {"entrypoint": "other"}):
+            with self.assertRaisesRegex(ValueError, "unsupported"):
+                local.eligibility(self.row | change)
+        with self.assertRaisesRegex(ValueError, "invalid project name"):
+            local.project_name(self.row | {"module": "../sdk"})
+
+    def test_sdk_is_a_path_dependency_outside_each_workspace(self):
+        for name, (row, _) in self.records.items():
+            if local.eligibility(row)[0] != "local":
+                continue
+            with self.subTest(advisory=name):
+                path = local.PROJECTS / row["module"] / "Cargo.toml"
+                manifest = tomllib.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(manifest["package"]["name"], row["module"])
+                self.assertEqual(manifest["package"]["version"], row["candidate_version"])
+                self.assertEqual(manifest["workspace"]["exclude"], ["sdk"])
+                self.assertEqual(manifest["dependencies"]["eden_gateway_remediation"]["path"], "sdk")
+
+    def test_generated_projects_use_the_pinned_sdk_and_shared_setup(self):
+        sdk = json.loads((local.PROJECTS / "sdk/release.json").read_bytes())
+        for name, (row, _) in self.records.items():
+            if local.eligibility(row)[0] != "local":
+                continue
+            with self.subTest(advisory=name):
+                folder = local.PROJECTS / row["module"]
+                release = tomllib.loads((folder / "epatch.example.toml").read_text())
+                self.assertEqual(release["version"], row["candidate_version"])
+                self.assertEqual(release["compatibility"]["sdk_requirement"], sdk["version"])
+                self.assertEqual(release["remediation"]["policy"]["sdk_sha256"], local.ARCHIVE)
+                readme = (folder / "README.md").read_text()
+                self.assertIn("](../README.md#check-your-tools)", readme)
+                self.assertIn("](../README.md#rebuild-a-project)", readme)
+
+    def test_runtime_and_source_notices_keep_the_sdk_separate(self):
+        notice = (local.ROOT / "PATCH-LICENSE").read_bytes()
+        sdk_license = (local.PROJECTS / "sdk/LICENSE").read_bytes()
+        self.assertNotEqual(sdk_license, notice)
+        for marker in local.PROJECTS.glob("*/patch.toml"):
+            folder = marker.parent
+            with self.subTest(project=folder.name):
+                readme = (folder / "README.md").read_bytes()
+                self.assertEqual(readme.count(notice), 1)
+                self.assertLessEqual(len(readme), 128 * 1024)
+                self.assertEqual((folder / "LICENSE").read_bytes(), notice)
+                self.assertEqual((folder / "sdk/LICENSE").read_bytes(), sdk_license)
+                self.assertEqual(tomllib.loads((folder / "Cargo.toml").read_text())["package"]["license"], "MIT")
+                self.assertEqual(tomllib.loads((folder / "epatch.example.toml").read_text())["license"], "MIT")
+
+    def test_runtime_readme_limit_counts_bytes_including_the_notice(self):
+        notice = (local.ROOT / "PATCH-LICENSE").read_bytes()
+        remaining = 128 * 1024 - len(local.runtime_readme("", notice))
+        self.assertEqual(len(local.runtime_readme("a" * remaining, notice)), 128 * 1024)
+        with self.assertRaisesRegex(ValueError, "128 KiB"):
+            local.runtime_readme("a" * (remaining - 1) + "é", notice)
+
+    def test_no_sdk_drift_or_redirect(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = Path(directory).resolve() / "sdk"
+            shutil.copytree(local.PROJECTS / "sdk", sdk)
+            local.verify_sdk(sdk)
+            extra = sdk / "unexpected"
+            extra.touch()
+            with self.assertRaisesRegex(ValueError, "exact contents"):
+                local.verify_sdk(sdk)
+            extra.unlink()
+            member = sdk / "sdk/lib.rs"
+            member.write_bytes(member.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "pinned SDK member"):
+                local.verify_sdk(sdk)
+            member.unlink()
+            member.symlink_to(local.PROJECTS / "sdk/sdk/lib.rs")
+            with self.assertRaisesRegex(ValueError, "link"):
+                local.verify_sdk(sdk)
+
+    def test_sources_vectors_and_links_must_match(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory).resolve() / self.project.name
+            shutil.copytree(self.project, project, symlinks=True)
+
+            def verify(ctrl):
+                local.verify_project(project, self.row, self.source, ctrl)
+
+            verify(self.control)
+            with self.assertRaisesRegex(ValueError, "changed SDK source"):
+                verify(self.control | {"source_sha256": "f" * 64})
+            for name in ("src/lib.rs", "README.md", "patch.toml", "Cargo.toml",
+                         "LICENSE", "rust-toolchain.toml", "epatch.example.toml", "vectors.json"):
+                path = project / name
+                original = path.read_bytes()
+                path.write_bytes(original + b"\n")
+                with self.assertRaisesRegex(ValueError, "stale|vectors_sha256"):
+                    verify(self.control)
+                path.write_bytes(original)
+            marker = project / "patch.toml"
+            marker.write_bytes(b'schema = 1\nprofile = "local-http1-author"\n')
+            with self.assertRaisesRegex(ValueError, "stale"):
+                verify(self.control)
+            marker.write_bytes(local.PROFILE)
+            link = project / "sdk"
+            link.unlink()
+            link.symlink_to(local.PROJECTS / "sdk")
+            with self.assertRaisesRegex(ValueError, "restore sdk"):
+                verify(self.control)
+
+    def test_duplicate_case_bindings_or_unrelated_reference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / "index"
+            for rows in ([self.control, self.control],
+                         [self.control | {"reference": "cve/CVE-2025-24813/README.md"}],
+                         [self.control | {"reference": "../../README.md"}]):
+                with path.open("w", newline="") as handle:
+                    writer = csv.DictWriter(handle, local.HEADERS)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                with self.assertRaises(ValueError):
+                    local.controls(path)
+
+    def test_case_format_and_framing(self):
+        valid = dict(request="GET /books HTTP/1.1\r\nHost: library.invalid\r\n\r\n", expected="continue")
+        self.assertEqual(local.cases(json.dumps([valid]).encode(), PYJWT), (1, 0))
+        for rows in ([], [valid] * 65, [valid, valid], [valid | {"expected": "allow"}],
+                     [valid | {"extra": True}], [valid | {"expected": "refuse"}],
+                     [valid | {"request": valid["request"] + "leftover"}],
+                     [valid | {"request": valid["request"].replace("\r", "")}],
+                     [valid | {"request": "POST /route HTTP/1.1\r\nHost: lab\r\nX-Test: b\r\nContent-Length: 4\r\n\r\nbody"}]):
+            with self.assertRaises(ValueError):
+                local.cases(json.dumps(rows).encode(), PYJWT)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            local.cases(b'[{"request":"a","request":"b"}]', PYJWT)
+
+    def test_render_directory_cannot_replace_a_project(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            local.verify_project(self.project, self.row, self.source, self.control, root)
+            target = root / self.project.name / "src/lib.rs"
+            self.assertEqual(target.read_bytes(), self.source)
+            target.write_bytes(b"keep this change")
+            with self.assertRaises(FileExistsError):
+                local.verify_project(self.project, self.row, self.source, self.control, root)
+            self.assertEqual(target.read_bytes(), b"keep this change")
+
+
+if __name__ == "__main__":
+    unittest.main()

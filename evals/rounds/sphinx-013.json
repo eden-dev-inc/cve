@@ -31,8 +31,8 @@
   "target": {
     "version": "0.13.0", "edition": "sphinx-full", "platform": "linux/amd64",
     "workspace": "local-http1-author",
-    "sdk_sha256": "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb",
-    "sdk_manifest_sha256": "9bc54859502b371c6674629536a49746ede29e4b19200a653db456459cb83c20"
+    "sdk_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+    "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac"
   },
   "grading": { "cli_sha256": null, "evaluator_sha256": null, "image_archive_sha256": null }
 }

@@ -38,9 +38,9 @@ jobs:
           echo "c0189982773c404f42495eea59b6021227454815171cee808874d2ae01d45d1c  $RUNNER_TEMP/sdk.tar.gz" | sha256sum -c -
           echo "EVAL_TEST_SDK=$RUNNER_TEMP/sdk.tar.gz" >> "$GITHUB_ENV"
           curl --fail --silent --show-error --location --max-time 60 \
-            https://raw.githubusercontent.com/eden-dev-inc/cve/ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz \
+            https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz \
             -o "$RUNNER_TEMP/sdk-013.tar.gz"
-          echo "8cb1de445fff57f8a6d552326e3c4f668e9dc87b74d44424d6d1fcd5f271fbfb  $RUNNER_TEMP/sdk-013.tar.gz" | sha256sum -c -
+          echo "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c  $RUNNER_TEMP/sdk-013.tar.gz" | sha256sum -c -
           echo "EVAL_013_SDK=$RUNNER_TEMP/sdk-013.tar.gz" >> "$GITHUB_ENV"
       - name: Check collection, isolation and independent review
         run: |

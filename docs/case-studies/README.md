@@ -1,402 +1,393 @@
-# Project Gabriel case studies
+# Advisory references
 
-The reports record the application or fixture tested, the observed behavior, and the scope of the result.
-Advisories the current HTTP interlay cannot act on — client-side, wire-protocol, or local-execution —
-are dispositioned in [Enforcement scope and recorded dispositions](SCOPE-AND-DISPOSITIONS.md).
+Use the [source catalogue](../../cve/README.md) to find the current implementation and release limits.
+The [project index](../../projects/INDEX.md) shows available controls and observations.
+The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other controls.
 
-[Native module sources](modules/README.md)
+Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-- [CVE-2014-8361](CVE_2014_8361.md) — Realtek SDK miniigd: SOAP command execution via NewInternalClient
-- [CVE-2015-5468](CVE_2015_5468.md) — WP e-Commerce Shop Styling: directory traversal in the download handler
-- [CVE-2016-10972](CVE_2016_10972.md) — WordPress newspaper theme: unauthenticated options access via td_ajax_update_panel
-- [CVE-2017-5689](CVE_2017_5689.md) — Intel AMT: complete web authentication bypass via digest handling
-- [CVE-2017-7921](CVE_2017_7921.md) — Hikvision unauthenticated sensitive access (CVE-2017-7921)
-- [CVE-2019-7256](CVE_2019_7256.md) — Linear eMerge E3: unauthenticated command injection
-- [CVE-2020-11978](CVE_2020_11978.md) — authenticated command execution via example-DAG parameters (CVE-2020-11978) (CVE-2020-11978)
-- [CVE-2020-11978](CVE_2020_11978.md) — authenticated command execution via example-DAG parameters (CVE-2020-11978) (CVE-2020-11978)
-- [CVE-2020-11981](CVE_2020_11981.md) — broker command injection through the task queue (CVE-2020-11981) (CVE-2020-11981)
-- [CVE-2020-11981](CVE_2020_11981.md) — broker command injection through the task queue (CVE-2020-11981) (CVE-2020-11981)
-- [CVE-2020-13927](CVE_2020_13927.md) — unauthenticated Experimental API access (CVE-2020-13927) (CVE-2020-13927)
-- [CVE-2020-13927](CVE_2020_13927.md) — unauthenticated Experimental API access (CVE-2020-13927) (CVE-2020-13927)
-- [CVE-2020-36847](CVE_2020_36847.md) — rename-to-PHP remote code execution (CVE-2020-36847)
-- [CVE-2021-22204](CVE_2021_22204.md) — DjVu arbitrary code execution on crafted files (CVE-2021-22204)
-- [CVE-2021-38540](CVE_2021_38540.md) — unauthenticated variable import (CVE-2021-38540) (CVE-2021-38540)
-- [CVE-2021-38540](CVE_2021_38540.md) — unauthenticated variable import (CVE-2021-38540) (CVE-2021-38540)
-- [CVE-2021-43798](CVE_2021_43798.md) — Grafana plugin path traversal file read (CVE-2021-43798)
-- [CVE-2021-44228](CVE_2021_44228.md) — Log4j JNDI lookup (CVE-2021-44228) through Eden's API
-- [CVE-2022-24288](CVE_2022_24288.md) — OS command injection from web-UI params (CVE-2022-24288) (CVE-2022-24288)
-- [CVE-2022-24288](CVE_2022_24288.md) — OS command injection from web-UI params (CVE-2022-24288) (CVE-2022-24288)
-- [CVE-2022-25486](CVE_2022_25486.md) — CuppaCMS: local file inclusion via the url parameter
-- [CVE-2022-40127](CVE_2022_40127.md) — arbitrary commands via the run_id trigger parameter (CVE-2022-40127) (CVE-2022-40127)
-- [CVE-2022-40127](CVE_2022_40127.md) — arbitrary commands via the run_id trigger parameter (CVE-2022-40127) (CVE-2022-40127)
-- [CVE-2023-22884](CVE_2023_22884.md) — command injection in the MySQL Provider example DAG (CVE-2023-22884) (CVE-2023-22884)
-- [CVE-2023-22884](CVE_2023_22884.md) — command injection in the MySQL Provider example DAG (CVE-2023-22884) (CVE-2023-22884)
-- [CVE-2023-22894](CVE_2023_22894.md) — Strapi: sensitive-data inference through the admin query filter
-- [CVE-2023-27524](CVE_2023_27524.md) — forged sessions via the default SECRET_KEY (CVE-2023-27524)
-- [CVE-2023-34468](CVE_2023_34468.md) — Apache NiFi H2 connection URL code injection (CVE-2023-34468)
-- [CVE-2023-39780](CVE_2023_39780.md) — authenticated command injection via start_apply (CVE-2023-39780)
-- [CVE-2023-49606](CVE_2023_49606.md) — use-after-free in Connection header parsing (CVE-2023-49606)
-- [CVE-2023-54335](CVE_2023_54335.md) — eXtplorer: login bypass and PHP upload to remote code execution
-- [CVE-2024-23897](CVE_2024_23897.md) — Jenkins CLI arbitrary file read (CVE-2024-23897) through Eden's API
-- [CVE-2024-24919](CVE_2024_24919.md) — Check Point path traversal information disclosure (CVE-2024-24919)
-- [CVE-2024-5186](CVE_2024_5186.md) — privateGPT SSRF via file upload (CVE-2024-5186)
-- [CVE-2024-5196](CVE_2024_5196.md) — Arris VAP2500 command injection (CVE-2024-5196)
-- [CVE-2024-5204](CVE_2024_5204.md) — Swiss Toolkit admin auth bypass (CVE-2024-5204)
-- [CVE-2024-5205](CVE_2024_5205.md) — Videojs HTML5 shortcode XSS (CVE-2024-5205)
-- [CVE-2024-5218](CVE_2024_5218.md) — Reviews & Rating XSS via upload (CVE-2024-5218)
-- [CVE-2024-5220](CVE_2024_5220.md) — ND Shortcodes XSS via uploader (CVE-2024-5220)
-- [CVE-2024-5221](CVE_2024_5221.md) — Qi Blocks XSS via uploader (CVE-2024-5221)
-- [CVE-2024-5223](CVE_2024_5223.md) — PostX XSS via file upload (CVE-2024-5223)
-- [CVE-2024-5225](CVE_2024_5225.md) — LiteLLM SQLi via spend logs (CVE-2024-5225)
-- [CVE-2024-5227](CVE_2024_5227.md) — TP-Link PPTP VPN command injection (CVE-2024-5227)
-- [CVE-2024-5229](CVE_2024_5229.md) — Primary Addon for Elementor stored XSS (CVE-2024-5229)
-- [CVE-2024-5273](CVE_2024_5273.md) — Report-Info path traversal file read (CVE-2024-5273)
-- [CVE-2025-11201](CVE_2025_11201.md) — MLflow artifact path traversal RCE (CVE-2025-11201)
-- [CVE-2025-24016](CVE_2025_24016.md) — RCE via unsafe deserialization in the server API (CVE-2025-24016)
-- [CVE-2025-24813](CVE_2025_24813.md) — Tomcat partial-PUT path traversal (CVE-2025-24813) through Eden's API
-- [CVE-2025-28137](CVE_2025_28137.md) — pre-authentication command injection (CVE-2025-28137)
-- [CVE-2025-29927](CVE_2025_29927.md) — Next.js middleware authentication bypass (CVE-2025-29927) through Eden's API
-- [CVE-2025-3248](CVE_2025_3248.md) — Langflow: unauthenticated code execution in the validation API (CVE-2025-3248)
-- [CVE-2025-31161](CVE_2025_31161.md) — CrushFTP unauthenticated admin takeover (CVE-2025-31161)
-- [CVE-2025-32432](CVE_2025_32432.md) — unauthenticated remote code execution (CVE-2025-32432)
-- [CVE-2025-43867](CVE_2025_43867.md) — Johnson Controls FX Server: file access through a vulnerable component
-- [CVE-2025-43874](CVE_2025_43874.md) — JCI iSTAR: OS command injection on the device interface
-- [CVE-2025-49844](CVE_2025_49844.md) — Redis Lua-script sandbox escape (CVE-2025-49844) through Eden's API
-- [CVE-2025-55182](CVE_2025_55182.md) — React Server Components decoder (CVE-2025-55182) through Eden's API
-- [CVE-2025-8110](CVE_2025_8110.md) — Gogs contents API symlink following (CVE-2025-8110)
-- [CVE-2025-60021](CVE_2025_60021.md) — unauthenticated command injection in the builtin heap service (CVE-2025-60021)
-- [CVE-2025-61624](CVE_2025_61624.md) — FortiOS family: file write/delete via traversal in CLI arguments
-- [CVE-2025-69985](CVE_2025_69985.md) — FUXA: authentication bypass via Referer spoof to script execution
-- [CVE-2026-0300](CVE_2026_0300.md) — PAN-OS: buffer overflow RCE in the GlobalProtect captive portal
-- [CVE-2026-0322](CVE_2026_0322.md) — PAN-OS: management interface root code execution
-- [CVE-2026-3199](CVE_2026_3199.md) — Sonatype Nexus Repository: task component code execution
-- [CVE-2026-3844](CVE_2026_3844.md) — unauthenticated arbitrary file upload (CVE-2026-3844)
-- [CVE-2026-5430](CVE_2026_5430.md) — WSO2: authentication bypass via JWT algorithm confusion
-- [CVE-2026-5765](CVE_2026_5765.md) — PHP object injection in saved-search storage (CVE-2026-5765) (CVE-2026-5765)
-- [CVE-2026-6483](CVE_2026_6483.md) — Wavlink WL-WN530H4: OS command injection in internet.cgi
-- [CVE-2026-6973](CVE_2026_6973.md) — Ivanti EPMM: administrative input handling to remote code execution
-- [CVE-2026-7273](CVE_2026_7273.md) — Zyxel GS1900: stack overflow in the switch CGI program
-- [CVE-2026-8181](CVE_2026_8181.md) — authentication bypass to admin accounts (CVE-2026-8181)
-- [CVE-2026-8732](CVE_2026_8732.md) — unauthenticated privilege escalation via nopriv AJAX (CVE-2026-8732)
-- [CVE-2026-9440](CVE_2026_9440.md) — Edimax BR-6478AC: OS command injection in formAccept
-- [CVE-2026-9441](CVE_2026_9441.md) — Edimax BR-6478AC: OS command injection in formiNICbasic
-- [CVE-2026-9514](CVE_2026_9514.md) — TOTOLINK CA750-PoE: OS command injection in setNetworkDiag
-- [CVE-2026-9515](CVE_2026_9515.md) — TOTOLINK CA750-PoE: OS command injection in setUnloadUserData
-- [CVE-2026-9531](CVE_2026_9531.md) — TOTOLINK CA750-PoE: OS command injection in setUpgradeUboot
-- [CVE-2026-9532](CVE_2026_9532.md) — TOTOLINK CA750-PoE: OS command injection in setUploadUserData
-- [CVE-2026-9533](CVE_2026_9533.md) — TOTOLINK CA750-PoE: OS command injection in recvUpgradeNewFw
-- [CVE-2026-9534](CVE_2026_9534.md) — TOTOLINK CA750-PoE: OS command injection in setWiFiWpsConfig
-- [CVE-2026-12569](CVE_2026_12569.md) — Windchill: remote code execution through deserialization
-- [CVE-2026-8037](CVE_2026_8037.md) — Progress LoadMaster family: unauthenticated OS command injection via the API
-- [CVE-2026-9586](CVE_2026_9586.md) — Switchvox: unauthenticated SQL injection to RCE via the /pa endpoint
-- [CVE-2026-18053](CVE_2026_18053.md) — MemberDash: subscriber account takeover via IDOR
-- [CVE-2026-18556](CVE_2026_18556.md) — N-central: administrative account takeover via authentication bypass
-- [CVE-2026-18963](CVE_2026_18963.md) — Keycloak: unauthenticated account takeover in the reset-credentials flow
-- [CVE-2026-19907](CVE_2026_19907.md) — Shipo: admin impersonation via forged login cookies
-- [CVE-2026-20182](CVE_2026_20182.md) — Cisco SD-WAN: unauthenticated administrative takeover
-- [CVE-2026-20253](CVE_2026_20253.md) — Splunk: unauthenticated file write via the PostgreSQL sidecar endpoint
-- [CVE-2026-15733](CVE_2026_15733.md) — WGDashboard: authenticated OS command injection
-- [CVE-2026-23734](CVE_2026_23734.md) — XWiki: path traversal via the resources parameter in ssx/jsx
-- [CVE-2026-25939](CVE_2026_25939.md) — FUXA unauthenticated scheduler write (CVE-2026-25939)
-- [CVE-2026-27175](CVE_2026_27175.md) — MajorDoMo: shell command injection in the rc endpoint
-- [CVE-2026-27305](CVE_2026_27305.md) — path traversal to arbitrary file read (CVE-2026-27305)
-- [CVE-2026-27760](CVE_2026_27760.md) — OpenCATS: PHP code injection via installer AJAX endpoint
-- [CVE-2026-28318](CVE_2026_28318.md) — SolarWinds Serv-U: unauthenticated DoS via Content-Encoding: deflate
-- [CVE-2026-34908](CVE_2026_34908.md) — improper access control to unauthorized system changes (CVE-2026-34908)
-- [CVE-2026-34909](CVE_2026_34909.md) — path traversal reads underlying system files (CVE-2026-34909)
-- [CVE-2026-34910](CVE_2026_34910.md) — command injection via improper input validation (CVE-2026-34910)
-- [CVE-2026-35223](CVE_2026_35223.md) — improper access check in com_config webservice (CVE-2026-35223)
-- [CVE-2026-36356](CVE_2026_36356.md) — MeiG FORGE_SLT711: unauthenticated OS command injection via SetRemoteAccess
-- [CVE-2026-39813](CVE_2026_39813.md) — FortiSandbox: path traversal privilege escalation in the JRPC API
-- [CVE-2026-39987](CVE_2026_39987.md) — marimo terminal command execution (CVE-2026-39987)
-- [CVE-2026-40383](CVE_2026_40383.md) — local file inclusion in the HTMLView layout parameter (CVE-2026-40383)
-- [CVE-2026-40933](CVE_2026_40933.md) — Flowise: authenticated RCE via MCP adapters
-- [CVE-2026-41084](CVE_2026_41084.md) — bulk task-instance authorization against the wrong dag (CVE-2026-41084) (CVE-2026-41084)
-- [CVE-2026-41084](CVE_2026_41084.md) — bulk task-instance authorization against the wrong dag (CVE-2026-41084) (CVE-2026-41084)
-- [CVE-2026-41176](CVE_2026_41176.md) — Rclone: unauthenticated options/set enables auth bypass and RCE
-- [CVE-2026-41268](CVE_2026_41268.md) — Flowise: parameter-override bypass to RCE
-- [CVE-2026-41679](CVE_2026_41679.md) — Paperclip: unauthenticated RCE via import payload
-- [CVE-2026-41940](CVE_2026_41940.md) — cPanel and WHM login authentication bypass (CVE-2026-41940)
-- [CVE-2026-42252](CVE_2026_42252.md) — unquoted dag_run.conf template pattern to command injection (CVE-2026-42252) (CVE-2026-42252)
-- [CVE-2026-42252](CVE_2026_42252.md) — unquoted dag_run.conf template pattern to command injection (CVE-2026-42252) (CVE-2026-42252)
-- [CVE-2026-46817](CVE_2026_46817.md) — Oracle EBS: unauthenticated takeover of Oracle Payments file transmission
-- [CVE-2026-48282](CVE_2026_48282.md) — path traversal to code execution (CVE-2026-48282)
-- [CVE-2026-48907](CVE_2026_48907.md) — unauthenticated PHP upload to server takeover (CVE-2026-48907)
-- [CVE-2026-48939](CVE_2026_48939.md) — iCagenda: unauthenticated PHP upload to RCE
-- [CVE-2026-42208](CVE_2026_42208.md) — LiteLLM: SQL injection in proxy API key verification
-- [CVE-2026-42271](CVE_2026_42271.md) — LiteLLM: command execution via MCP stdio test endpoints
-- [CVE-2026-44578](CVE_2026_44578.md) — Next.js: SSRF via WebSocket URL in self-hosted mode
-- [CVE-2026-45434](CVE_2026_45434.md) — OFBiz: authentication bypass via password-change logic flaw
-- [CVE-2026-46442](CVE_2026_46442.md) — Flowise: host RCE via POST /api/v1/node-custom-function
-- [CVE-2026-48908](CVE_2026_48908.md) — SP Page Builder: unauthenticated RCE
-- [CVE-2026-56290](CVE_2026_56290.md) — unauthenticated executable upload (CVE-2026-56290)
-- [CVE-2026-56291](CVE_2026_56291.md) — unauthenticated PHP upload to RCE (CVE-2026-56291)
-- [CVE-2026-59774](CVE_2026_59774.md) — Gitea: server file read and code execution via the Org-mode renderer
-- [CVE-2026-61447](CVE_2026_61447.md) — PraisonAI: RCE via CodeAgent._execute_python
-- [CVE-2026-61511](CVE_2026_61511.md) — vBulletin template eval injection (CVE-2026-61511)
-- [CVE-2026-62071](CVE_2026_62071.md) — WordPress File Upload plugin: unauthenticated SQL injection
-- [CVE-2026-64849](CVE_2026_64849.md) — MLflow: unauthenticated SSRF in webhook delivery
-- [CVE-2026-66066](CVE_2026_66066.md) — Rails Active Storage: unsafe libvips image processing
-- [CVE-2026-67260](CVE_2026_67260.md) — scheduler module import via awaiting_input next_kwargs (CVE-2026-67260) (CVE-2026-67260)
-- [CVE-2026-67260](CVE_2026_67260.md) — scheduler module import via awaiting_input next_kwargs (CVE-2026-67260) (CVE-2026-67260)
-- [CVE-2026-67587](CVE_2026_67587.md) — Task SDK callback path module import (CVE-2026-67587) (CVE-2026-67587)
-- [CVE-2026-67587](CVE_2026_67587.md) — Task SDK callback path module import (CVE-2026-67587) (CVE-2026-67587)
-- [CVE-2026-68982](CVE_2026_68982.md) — forged Celery callbacks run code on every worker (CVE-2026-68982) (CVE-2026-68982)
-- [CVE-2026-68982](CVE_2026_68982.md) — forged Celery callbacks run code on every worker (CVE-2026-68982) (CVE-2026-68982)
-- [CVE-2026-71531](CVE_2026_71531.md) — PrestaShop: cross-shop access via Webservice API scope override
-- [CVE-2026-75157](CVE_2026_75157.md) — queued-asset deletion gated on READ instead of EDIT (CVE-2026-75157) (CVE-2026-75157)
-- [CVE-2026-75157](CVE_2026_75157.md) — queued-asset deletion gated on READ instead of EDIT (CVE-2026-75157) (CVE-2026-75157)
-- [CVE-2026-75869](CVE_2026_75869.md) — ManageEngine DDI Central: PowerShell injection via crafted DNS suffix values
-- [CVE-2026-76418](CVE_2026_76418.md) — Cisco ASA and FTD: crafted SSL VPN request reloads the device
-- [CVE-2026-67444](CVE_2026_67444.md) — Hubleys: stored XSS through attacker-chosen upload content type
-- [CVE-2026-68905](CVE_2026_68905.md) — Hugo Blog: unauthenticated AI proxy drains the operator's API quota
-- [CVE-2026-76460](CVE_2026_76460.md) — Cisco ISE: authentication bypass through a privileged API endpoint
-- [CVE-2026-76519](CVE_2026_76519.md) — Cisco Secure Email Gateway: arbitrary file write and root command execution
-- [CVE-2026-82078](CVE_2026_82078.md) — PaperCut: arbitrary Java execution through unapproved database drivers
-- [CVE-2026-82102](CVE_2026_82102.md) — DataStage: server-side request forgery via connector fields
-- [CVE-2026-82329](CVE_2026_82329.md) — Artifactory: authentication bypass to administrative access
-- [CVE-2026-82504](CVE_2026_82504.md) — VITEC EZ TV: unauthenticated ASPX upload to remote code execution
-- [CVE-2026-85706](CVE_2026_85706.md) — GitLab: unauthenticated file read through the commits API
-- [CVE-2026-86829](CVE_2026_86829.md) — scheduler deserialization of task-written XCom values (CVE-2026-86829) (CVE-2026-86829)
-- [CVE-2026-86829](CVE_2026_86829.md) — scheduler deserialization of task-written XCom values (CVE-2026-86829) (CVE-2026-86829)
-- [CVE-2026-88711](CVE_2026_88711.md) — root command execution via cross-site induced requests (CVE-2026-88711) (CVE-2026-88711)
-- [CVE-2026-88771](CVE_2026_88771.md) — NetScaler ADC and Gateway: unauthenticated code execution via improper input validation
-- [CVE-2026-88773](CVE_2026_88773.md) — NetScaler: security-control bypass via HTTP request smuggling
-- [CVE-2026-89037](CVE_2026_89037.md) — Dolibarr: ticket API exposes other companies' attachments
-- [CVE-2026-90970](CVE_2026_90970.md) — GitLab AI Gateway: prompt-template sandbox escape
-- [CVE-2026-92738](CVE_2026_92738.md) — Vault: MFA login completes after the pending request should have expired
-- [CVE-2026-93616](CVE_2026_93616.md) — Check Point Management Server: unauthenticated upload to arbitrary locations
-- [CVE-2026-93674](CVE_2026_93674.md) — Langflow OSS: code execution via special characters in OS commands
-- [CVE-2026-93952](CVE_2026_93952.md) — VeloCloud Orchestrator: unauthenticated reach of privileged internal functionality
-- [CVE-2026-94127](CVE_2026_94127.md) — F5 BIG-IP: APM OAuth Authorization Server takeover
-- [CVE-2026-76504](CVE_2026_76504.md) — Cisco SD-WAN Manager: authentication bypass to admin API access
-- [CVE-2026-88772](CVE_2026_88772.md) — NetScaler ADC and Gateway: memory overflow to code execution
-- [CVE-2026-88779](CVE_2026_88779.md) — NetScaler ADC and Gateway: denial of service
-- [CVE-2026-95643](CVE_2026_95643.md) — DDI Central Telnet IPv6 Scope Injection (CVE-2026-95643)
-- [CVE-2026-95645](CVE_2026_95645.md) — DDI Agent Blocked Domain Command Injection (CVE-2026-95645)
-- [CVE-2026-96654](CVE_2026_96654.md) — Plex Media Server: URL injection into plugin function calls via searchOne
-- [CVE-2026-96655](CVE_2026_96655.md) — Plex Media Server SSRF and the timeline fixture
-- [CVE-2026-96656](CVE_2026_96656.md) — Plex Media Server: arbitrary file write via TranscoderH264Options
-- [CVE-2026-97229](CVE_2026_97229.md) — GitLab CI/CD regex handling remote code execution
-- [CVE-2026-100109](CVE_2026_100109.md) — Security For WooCommerce unauth admin creation (CVE-2026-100109)
-- [CVE-2026-102657](CVE_2026_102657.md) — esm.sh web.NewHandler encoded dot-segment traversal (CVE-2026-102657)
-- [CVE-2026-102764](CVE_2026_102764.md) — BeyondTrust unvalidated message origin file operations (CVE-2026-102764)
-- [CVE-2026-102895](CVE_2026_102895.md) — GPUStack loopback trust via forged source-IP header (CVE-2026-102895)
-- [CVE-2026-129015](CVE_2026_129015.md) — ReviewX storefront SVG XXE (CVE-2026-129015)
-- [CVE-2026-130160](CVE_2026_130160.md) — RepoManager GPG Delete Injection (CVE-2026-130160)
-- [CVE-2026-130159](CVE_2026_130159.md) — RepoManager Logfile Path Traversal (CVE-2026-130159)
-- [CVE-2026-103026](CVE_2026_103026.md) — Paymenter Livewire Confirmed Action (CVE-2026-103026)
-- [CVE-2026-103980](CVE_2026_103980.md) — ideon SSRF protection bypass via IPv6 transition addresses (CVE-2026-103980)
-- [CVE-2026-104129](CVE_2026_104129.md) — pREST `_groupby` SQL injection (CVE-2026-104129)
-- [CVE-2026-104150](CVE_2026_104150.md) — AdonisJS: ReDoS via uncontrolled regex complexity (CVE-2026-104150)
-- [CVE-2026-104286](CVE_2026_104286.md) — FortiMail: unauthenticated file write via web request traversal
-- [CVE-2026-104935](CVE_2026_104935.md) — Ivanti Connect Secure: authentication bypass via certificate spoofing
-- [CVE-2026-105133](CVE_2026_105133.md) — AhsayCBS: authentication bypass in the API password check
-- [CVE-2026-105134](CVE_2026_105134.md) — AhsayCBS: OS command injection in the Replication Receiver
-- [CVE-2026-105948](CVE_2026_105948.md) — Octopus Server RBAC bypass (CVE-2026-105948)
-- [CVE-2026-106023](CVE_2026_106023.md) — Apache HTTP Server: mod_md NULL pointer dereference leads to child process crash (CVE-2026-106023)
-- [CVE-2026-106042](CVE_2026_106042.md) — Xtraction: connector credential capture via request redirect
-- [CVE-2026-106931](CVE_2026_106931.md) — SiteGuard Server Edition: privileged OS command injection
-- [CVE-2026-107412](CVE_2026_107412.md) — NetScaler ADC and Gateway: memory overflow DoS on gateway routes
-- [CVE-2026-107415](CVE_2026_107415.md) — NetScaler ADC and Gateway: memory overflow DoS in Email OTP authentication
-- [CVE-2026-107656](CVE_2026_107656.md) — FortiSandbox: authentication bypass through an alternate path
-- [CVE-2026-107718](CVE_2026_107718.md) — AdonisJS: open redirect via unencoded route parameters (CVE-2026-107718)
-- [CVE-2026-107950](CVE_2026_107950.md) — XML external entity in the Storefront REST API (CVE-2026-107950) (CVE-2026-107950)
-- [CVE-2026-109163](CVE_2026_109163.md) — Apache HTTP Server: mod_vhost_alias 1-byte stack buffer overwrite (CVE-2026-109163)
-- [CVE-2026-109618](CVE_2026_109618.md) — PHP request-shutdown memory defect (CVE-2026-109618) through Eden's API
-- [CVE-2026-109619](CVE_2026_109619.md) — PHP cross-request state confusion (CVE-2026-109619) through Eden's API
-- [CVE-2026-110178](CVE_2026_110178.md) — ContextForge: cross-tenant overwrite of public tools and credentials
-- [CVE-2026-110194](CVE_2026_110194.md) — ContextForge: server-side request forgery via tool fields
-- [CVE-2026-110279](CVE_2026_110279.md) — ContextForge: X-Upstream-Authorization header replaces managed credentials
-- [CVE-2026-110447](CVE_2026_110447.md) — Collabora Online: OS command injection in the CODE proxy
-- [CVE-2026-110264](CVE_2026_110264.md) — GitLab: code execution through the regex compiler
-- [CVE-2026-110697](CVE_2026_110697.md) — Red Hat Quay SQL LIKE wildcard injection in robot list (CVE-2026-110697)
-- [CVE-2026-111214](CVE_2026_111214.md) — pfSense CE: root command injection through QinQ parent-interface names
-- [CVE-2026-111334](CVE_2026_111334.md) — NetScaler ADC: memory overflow DoS in Endpoint Analysis
-- [CVE-2026-111497](CVE_2026_111497.md) — Bundled Brotli decoder: out-of-bounds write on crafted streams
-- [CVE-2026-111560](CVE_2026_111560.md) — Barracuda timezone-setting OS command injection (CVE-2026-111560)
-- [CVE-2026-111793](CVE_2026_111793.md) — Openwave Webtop transcoder file-type bypass (CVE-2026-111793)
-- [CVE-2026-114136](CVE_2026_114136.md) — Django REST framework: denial of service through byte-transform charsets
-- [CVE-2026-114509](CVE_2026_114509.md) — Laravel TokenGuard: authentication bypass via crafted non-string credentials
-- [CVE-2026-114604](CVE_2026_114604.md) — graphql-tools mergeIncrementalResult prototype pollution (CVE-2026-114604)
-- [CVE-2026-114625](CVE_2026_114625.md) — VeloCloud Orchestrator operator escalation (CVE-2026-114625)
-- [CVE-2026-114938](CVE_2026_114938.md) — Java4Shell: memory corruption in the OpenJDK Base64 decoder (CVE-2026-114938)
-- [CVE-2026-115560](CVE_2026_115560.md) — php2shell: session serializer mismatch to remote code execution (CVE-2026-115560)
-- [CVE-2026-116241](CVE_2026_116241.md) — pgAdmin 4: OS command execution through COPY TO PROGRAM in query export
-- [CVE-2026-116468](CVE_2026_116468.md) — WildFly deployment-handler RBAC bypass (CVE-2026-116468)
-- [CVE-2026-116606](CVE_2026_116606.md) — Barracuda ESG unauthenticated backup-restore auth bypass (CVE-2026-116606)
-- [CVE-2026-118527](CVE_2026_118527.md) — Ivanti Connect Secure: predictable-filename upload to a known location
-- [CVE-2026-119171](CVE_2026_119171.md) — WooCommerce paid-option surcharge bypass (CVE-2026-119171)
-- [CVE-2026-119302](CVE_2026_119302.md) — NotificationX unauth shortcode execution (CVE-2026-119302)
-- [CVE-2026-119618](CVE_2026_119618.md) — Apache HTTP Server: mod_http2 heap corruption and RCE in assign_headers (CVE-2026-119618)
-- [CVE-2026-119977](CVE_2026_119977.md) — WordPress Core: RCE through web-accessible upgrade staging paths
-- [CVE-2026-120209](CVE_2026_120209.md) — AJ-Report share-token RCE (CVE-2026-120209)
-- [CVE-2026-12062](CVE_2026_12062.md) — ADAudit Plus authenticated SQL injection (CVE-2026-12062)
-- [CVE-2026-120522](CVE_2026_120522.md) — Cloud Storage Manager for Fluent Forms: unauthenticated path traversal write
-- [CVE-2026-120869](CVE_2026_120869.md) — NetScaler Console: unauthenticated authentication bypass
-- [CVE-2026-121653](CVE_2026_121653.md) — Ivanti EPM: unauthenticated SQL injection in the Core
-- [CVE-2026-121683](CVE_2026_121683.md) — Ivanti CSA missing authentication (CVE-2026-121683)
-- [CVE-2026-123040](CVE_2026_123040.md) — TrueConf Server: privilege escalation with prior code execution (CVE-2026-123040)
-- [CVE-2026-123158](CVE_2026_123158.md) — SSH password authentication prerequisite removal (CVE-2026-123158)
-- [CVE-2026-123218](CVE_2026_123218.md) — IBM Aspera Faspex crafted-message authorization bypass (CVE-2026-123218)
-- [CVE-2026-123488](CVE_2026_123488.md) — Craft CMS search SQL injection (CVE-2026-123488)
-- [CVE-2026-123628](CVE_2026_123628.md) — webMethods Integration Server: unauthenticated environment disclosure
-- [CVE-2026-123659](CVE_2026_123659.md) — ProfilePress member-directory role bypass (CVE-2026-123659)
-- [CVE-2026-123668](CVE_2026_123668.md) — GetPaid payment bypass via fractional quantity (CVE-2026-123668)
-- [CVE-2026-123747](CVE_2026_123747.md) — pappl-retrofit directory traversal in add-ppdfi (CVE-2026-123747)
-- [CVE-2026-123790](CVE_2026_123790.md) — ComfyUI-Easy-Use: unauthenticated path traversal (CVE-2026-123790)
-- [CVE-2026-123807](CVE_2026_123807.md) — Signal K resources API traversal (CVE-2026-123807)
-- [CVE-2026-124020](CVE_2026_124020.md) — CWP: host header injection poisons password-reset links
-- [CVE-2026-124021](CVE_2026_124021.md) — CWP: authorization bypass in the remote API
-- [CVE-2026-124691](CVE_2026_124691.md) — Kendo UI for jQuery: XSS in the Gantt Parent dropdown (CVE-2026-124691)
-- [CVE-2026-124695](CVE_2026_124695.md) — Kendo UI for jQuery: XSS in Form item hints (CVE-2026-124695)
-- [CVE-2026-124696](CVE_2026_124696.md) — Kendo UI for jQuery: XSS in Spreadsheet sheet names (CVE-2026-124696)
-- [CVE-2026-124697](CVE_2026_124697.md) — Kendo UI for jQuery: XSS in the Chart shared tooltip (CVE-2026-124697)
-- [CVE-2026-124698](CVE_2026_124698.md) — Kendo UI for jQuery: XSS in the Chart default tooltip (CVE-2026-124698)
-- [CVE-2026-125117](CVE_2026_125117.md) — Mongoose data-merge prototype pollution (CVE-2026-125117)
-- [CVE-2026-125838](CVE_2026_125838.md) — webriti Quality theme: CSRF on theme options (CVE-2026-125838)
-- [CVE-2026-125839](CVE_2026_125839.md) — webriti ElitePress theme: CSRF on theme options (CVE-2026-125839)
-- [CVE-2026-125840](CVE_2026_125840.md) — webriti Rambo theme: CSRF on theme options (CVE-2026-125840)
-- [CVE-2026-125841](CVE_2026_125841.md) — webriti Heroic theme: CSRF on theme options (CVE-2026-125841)
-- [CVE-2026-125842](CVE_2026_125842.md) — webriti Wallstreet Agency theme: CSRF on theme options (CVE-2026-125842)
-- [CVE-2026-125843](CVE_2026_125843.md) — Spasalon theme: CSRF on theme options (CVE-2026-125843)
-- [CVE-2026-126082](CVE_2026_126082.md) — Rails Active Storage ImageMagick coder abuse (CVE-2026-126082)
-- [CVE-2026-126150](CVE_2026_126150.md) — FortiMail: IBE webmail account takeover via weak password recovery
-- [CVE-2026-126155](CVE_2026_126155.md) — FortiMail: IBE webmail session takeover via incorrect authorization
-- [CVE-2026-126147](CVE_2026_126147.md) — FortiMail: unauthenticated path traversal to code execution
-- [CVE-2026-126156](CVE_2026_126156.md) — FortiMail: IBE account takeover via user-controlled key
-- [CVE-2026-126157](CVE_2026_126157.md) — FortiMail: access to other users' secure email accounts
-- [CVE-2026-126164](CVE_2026_126164.md) — FortiMail: SQL injection to code execution
-- [CVE-2026-126170](CVE_2026_126170.md) — FortiManager and FortiAnalyzer: unauthenticated code execution via output encoding
-- [CVE-2026-126187](CVE_2026_126187.md) — React Server Components unauthenticated RCE (CVE-2026-126187) through Eden's API
-- [CVE-2026-126229](CVE_2026_126229.md) — FortiAnalyzer and FortiManager: VDOM authorization bypass
-- [CVE-2026-126251](CVE_2026_126251.md) — FortiAuthenticator: incorrect authorization to unauthorized access
-- [CVE-2026-126257](CVE_2026_126257.md) — FortiAuthenticator: unauthorized access via hard-coded password
-- [CVE-2026-126263](CVE_2026_126263.md) — FortiMail: authenticated SQL injection can lead to code execution
-- [CVE-2026-126613](CVE_2026_126613.md) — hMailServer REST unbounded JSON allocation (CVE-2026-126613)
-- [CVE-2026-126623](CVE_2026_126623.md) — hMailServer JSON-reader complexity DoS (CVE-2026-126623)
-- [CVE-2026-126714](CVE_2026_126714.md) — phpAfterShell: interrupted session writes to remote code execution (CVE-2026-126714)
-- [CVE-2026-126768](CVE_2026_126768.md) — OpsTree REMS authentication bypass on the reports API (CVE-2026-126768)
-- [CVE-2026-126769](CVE_2026_126769.md) — OpsTree REMS missing authentication on the config API (CVE-2026-126769)
-- [CVE-2026-126777](CVE_2026_126777.md) — Traccar authentication bypass via crafted email parameter (CVE-2026-126777)
-- [CVE-2026-126800](CVE_2026_126800.md) — Hydro @hydrooj/ui-default stored XSS via comment (CVE-2026-126800)
-- [CVE-2026-126804](CVE_2026_126804.md) — WWBN AVideo path traversal file read (CVE-2026-126804)
-- [CVE-2026-126806](CVE_2026_126806.md) — WWBN AVideo stored XSS via video name (CVE-2026-126806)
-- [CVE-2026-126997](CVE_2026_126997.md) — JeecgBoot: SSRF via flow-run endpoint (CVE-2026-126997)
-- [CVE-2026-126998](CVE_2026_126998.md) — JeecgBoot: request-filter fixture for the OpenAPI SSRF advisory (CVE-2026-126998)
-- [CVE-2026-127111](CVE_2026_127111.md) — Alinto SOGo: unauthenticated password recovery brute force (CVE-2026-127111)
-- [CVE-2026-127121](CVE_2026_127121.md) — Alinto SOGo: S/MIME certificate spoofing via UIxMailView (CVE-2026-127121)
-- [CVE-2026-127131](CVE_2026_127131.md) — Alinto SOGo: missing rate limiting on TOTP verification (CVE-2026-127131)
-- [CVE-2026-127135](CVE_2026_127135.md) — Alinto SOGo: Sieve script injection via notifications (CVE-2026-127135)
-- [CVE-2026-127141](CVE_2026_127141.md) — Alinto SOGo: DoS via auxiliary IMAP greeting wait (CVE-2026-127141)
-- [CVE-2026-127145](CVE_2026_127145.md) — Alinto SOGo: SSRF via web calendar subscriptions (CVE-2026-127145)
-- [CVE-2026-127202](CVE_2026_127202.md) — MLflow: path traversal via model_id in the log outputs API (CVE-2026-127202)
-- [CVE-2026-127203](CVE_2026_127203.md) — AppFlowy Cloud: stored XSS via blob upload Content-Type (CVE-2026-127203)
-- [CVE-2026-19868](CVE_2026_19868.md) — SonicOS SSLVPN SAML enforcement bypass via alternate authentication (CVE-2026-19868)
-- [CVE-2026-20320](CVE_2026_20320.md) — Cisco BroadWorks OCI XML parser file disclosure (CVE-2026-20320)
-- [CVE-2026-21589](CVE_2026_21589.md) — Atlassian Data Center unauthenticated root-directory file access (CVE-2026-21589)
-- [CVE-2026-21643](CVE_2026_21643.md) — FortiClientEMS 7.4.4: SQL injection (CVE-2026-21643)
-- [CVE-2026-21858](CVE_2026_21858.md) — n8n public-form file-provenance bypass (CVE-2026-21858) through Eden's API
-- [CVE-2026-33017](CVE_2026_33017.md) — Langflow stored-flow replacement (CVE-2026-33017) through Eden's API
-- [CVE-2026-33439](CVE_2026_33439.md) — OpenAM jato.clientSession pre-auth deserialization RCE (CVE-2026-33439)
-- [CVE-2026-40853](CVE_2026_40853.md) — Apache XML Graphics Batik: XSS via unencoded SVGFont metadata (CVE-2026-40853)
-- [CVE-2026-42016](CVE_2026_42016.md) — JFrog Artifactory token-scope confusion (CVE-2026-42016)
-- [CVE-2026-42356](CVE_2026_42356.md) — Apache CGI: limited RCE via internal redirects to non-CGI files (CVE-2026-42356)
-- [CVE-2026-42528](CVE_2026_42528.md) — Apache mod_dav: shared lock overflow (CVE-2026-42528)
-- [CVE-2026-42536](CVE_2026_42536.md) — Apache mod_xml2enc: heap overflow (CVE-2026-42536)
-- [CVE-2026-44185](CVE_2026_44185.md) — Apache mod_ssl: stack buffer over-read in OCSP send_request (CVE-2026-44185)
-- [CVE-2026-44929](CVE_2026_44929.md) — SSRF in Apache Batik (CVE-2026-44929)
-- [CVE-2026-46729](CVE_2026_46729.md) — Apache mod_heartmonitor: denial of service (CVE-2026-46729)
-- [CVE-2026-47360](CVE_2026_47360.md) — Apache mod_session: cookie not removed during internal redirect (CVE-2026-47360)
-- [CVE-2026-48005](CVE_2026_48005.md) — Apache mod_auth_digest: reauthentication attack (CVE-2026-48005)
-- [CVE-2026-48356](CVE_2026_48356.md) — Adobe Commerce unrestricted file upload (CVE-2026-48356)
-- [CVE-2026-48913](CVE_2026_48913.md) — Apache mod_http2: memory corruption when file handles exhausted (CVE-2026-48913)
-- [CVE-2026-49236](CVE_2026_49236.md) — Apache XML Graphics Batik: xml:base same-origin bypass (CVE-2026-49236)
-- [CVE-2026-49975](CVE_2026_49975.md) — Apache mod_http2: denial of service (CVE-2026-49975)
-- [CVE-2026-56153](CVE_2026_56153.md) — Apache mod_charset_lite: heap overflow in finish_partial_char (CVE-2026-56153)
-- [CVE-2026-56154](CVE_2026_56154.md) — Apache mod_rewrite: use-after-free via URL-encoded LA-U lookahead marker (CVE-2026-56154)
-- [CVE-2026-56449](CVE_2026_56449.md) — Apache mod_proxy_html: crash in dump_content (CVE-2026-56449)
-- [CVE-2026-57941](CVE_2026_57941.md) — Apache mod_http2: use-after-free via shared session bbtmp re-entrancy (CVE-2026-57941)
-- [CVE-2026-58415](CVE_2026_58415.md) — Apache mod_dav_fs: property database read access (CVE-2026-58415)
-- [CVE-2026-59685](CVE_2026_59685.md) — Apache HTTP Server: OOB write in ap_directory_walk (CVE-2026-59685)
-- [CVE-2026-59797](CVE_2026_59797.md) — Apache mod_ssl: SSLRequire allows .htaccess ap_expr file-function (CVE-2026-59797)
-- [CVE-2026-60004](CVE_2026_60004.md) — Gitea diffpatch API git-hook execution (CVE-2026-60004)
-- [CVE-2026-61526](CVE_2026_61526.md) — AdonisJS: reflected XSS through the exception handler (CVE-2026-61526)
-- [CVE-2026-63030](CVE_2026_63030.md) — WordPress REST batch route confusion chained to SQL injection (CVE-2026-63030)
-- [CVE-2026-63045](CVE_2026_63045.md) — Apache mod_proxy_ftp: PASV address handling (CVE-2026-63045)
-- [CVE-2026-63292](CVE_2026_63292.md) — Apache mod_vhost_alias: stack overflow (CVE-2026-63292)
-- [CVE-2026-63655](CVE_2026_63655.md) — tsparticles MCP unbounded request body (CVE-2026-63655)
-- [CVE-2026-63686](CVE_2026_63686.md) — Apache mod_xml2enc: crash on charset conversion failure (CVE-2026-63686)
-- [CVE-2026-63718](CVE_2026_63718.md) — Apache mod_proxy_uwsgi: Transfer-Encoding response smuggling (CVE-2026-63718)
-- [CVE-2026-67449](CVE_2026_67449.md) — Portabase unauthenticated path traversal in TUS web endpoint (CVE-2026-67449)
-- [CVE-2026-70642](CVE_2026_70642.md) — ToolJet: authorization bypass via app-environments init (CVE-2026-70642)
-- [CVE-2026-71395](CVE_2026_71395.md) — Apache FOP: unsafe deserialization in hyphenation loading (CVE-2026-71395)
-- [CVE-2026-72898](CVE_2026_72898.md) — Metabase: SQL injection through password reset (CVE-2026-72898)
-- [CVE-2026-73636](CVE_2026_73636.md) — Apache mod_auth_digest: one-time-nonce replay attack (CVE-2026-73636)
-- [CVE-2026-73637](CVE_2026_73637.md) — Apache mod_auth_digest: DoS attack (CVE-2026-73637)
-- [CVE-2026-75650](CVE_2026_75650.md) — Adobe Commerce template engine RCE (CVE-2026-75650)
-- [CVE-2026-76461](CVE_2026_76461.md) — Cisco Secure Email Gateway: SQL injection during email parsing (CVE-2026-76461)
-- [CVE-2026-76981](CVE_2026_76981.md) — ADAudit Plus second-order SQLi (CVE-2026-76981)
-- [CVE-2026-77604](CVE_2026_77604.md) — code-graph-rag MCP read_file pagination traversal (CVE-2026-77604)
-- [CVE-2026-77690](CVE_2026_77690.md) — Zoho ManageEngine Key Manager Plus command injection (CVE-2026-77690)
-- [CVE-2026-79768](CVE_2026_79768.md) — Apache mod_userdir: information disclosure (CVE-2026-79768)
-- [CVE-2026-82977](CVE_2026_82977.md) — Plesk Obsidian: cross-subscription disclosure in GoAccess statistics (CVE-2026-82977)
-- [CVE-2026-85632](CVE_2026_85632.md) — Unauthenticated Payment Status Manipulation in Sipay's WooCommerce module (CVE-2026-85632)
-- [CVE-2026-87902](CVE_2026_87902.md) — WordPress: path traversal in page-template resolution (CVE-2026-87902)
-- [CVE-2026-9082](CVE_2026_9082.md) — Drupal core: SQL injection on PostgreSQL sites (CVE-2026-9082)
-- [CVE-2026-9198](CVE_2026_9198.md) — IBM Langflow OSS: auto-login and code-validation chain (CVE-2026-9198)
-- [CVE-2026-93546](CVE_2026_93546.md) — Apache mod_dav_fs: namespace overflow (CVE-2026-93546)
-- [CVE-2026-95814](CVE_2026_95814.md) — Vaultwarden cross-org group binding (CVE-2026-95814)
-- [CVE-2026-96443](CVE_2026_96443.md) — Apache Doris JDBC URL RCE (CVE-2026-96443)
-- [CVE-2026-96455](CVE_2026_96455.md) — Reachy Mini unauth app-install RCE (CVE-2026-96455)
-- [CVE-2026-96651](CVE_2026_96651.md) — Plex Media Server url-parameter traversal (CVE-2026-96651)
-- [CVE-2026-96652](CVE_2026_96652.md) — Plex token SSRF to arbitrary destinations (CVE-2026-96652)
-- [CVE-2026-9667](CVE_2026_9667.md) — IBM WebSphere SSRF (CVE-2026-9667)
-- [CVE-2026-9668](CVE_2026_9668.md) — ZTE SCP SQL injection (CVE-2026-9668)
-- [CVE-2026-96775](CVE_2026_96775.md) — MLflow dspy pickle deserialization bypass (CVE-2026-96775)
-- [CVE-2026-9767](CVE_2026_9767.md) — WordPress School Management ERP SQL injection (CVE-2026-9767)
-- [CVE-2026-9852](CVE_2026_9852.md) — Hitachi RTU500 file upload traversal (CVE-2026-9852)
-- [CVE-2026-9859](CVE_2026_9859.md) — Mattermost board channelId permission bypass (CVE-2026-9859)
-- [CVE-2026-127213](CVE_2026_127213.md) — LearnPress: unauthenticated wishlist change via IDOR
-- [CVE-2026-127214](CVE_2026_127214.md) — Flowise: SSRF through the Custom Function sandbox via module subpaths
-- [CVE-2026-127215](CVE_2026_127215.md) — Kanbanz: broken access control in admin-ajax handlers
-- [CVE-2026-128014](CVE_2026_128014.md) — FrankenPHP: Brotli decoder out-of-bounds write
-- [CVE-2026-128023](CVE_2026_128023.md) — FrankenPHP dot-header trust spoof (CVE-2026-128023)
-- [CVE-2026-128027](CVE_2026_128027.md) — FrankenPHP: code execution through stale bundled libraries
-- [CVE-2026-128119](CVE_2026_128119.md) — SvelteKit: cross-function argument leak in query.batch
-- [CVE-2026-128120](CVE_2026_128120.md) — SvelteKit: denial of service in form data handling
-- [CVE-2026-128124](CVE_2026_128124.md) — aiohttp: request-stalling Host headers in add_domain masks
-- [CVE-2026-128125](CVE_2026_128125.md) — aiohttp: CookieJar resource exhaustion
-- [CVE-2026-128126](CVE_2026_128126.md) — aiohttp: denial of service in form posts
-- [CVE-2026-128127](CVE_2026_128127.md) — aiohttp: denial of service in multipart posts
-- [CVE-2026-128130](CVE_2026_128130.md) — aiohttp: parser buffer growth and replay in the pure-Python parser
-- [CVE-2026-127216](CVE_2026_127216.md) — Injection Guard: CSRF writes password hashes to a public file
-- [CVE-2026-127217](CVE_2026_127217.md) — Post to Google My Business: blind SSRF through the fetch parameter
-- [CVE-2026-128131](CVE_2026_128131.md) — aiohttp: CPU exhaustion in concatenated-stream decompression
-- [CVE-2026-129161](CVE_2026_129161.md) — account takeover via brute-forced reset codes (CVE-2026-129161)
-- [CVE-2026-129165](CVE_2026_129165.md) — file:// link read in report template preview (CVE-2026-129165)
-- [CVE-2026-129167](CVE_2026_129167.md) — absolute path traversal to RCE in the converter (CVE-2026-129167)
-- [CVE-2026-129171](CVE_2026_129171.md) — SQL injection on the stats route (CVE-2026-129171)
-- [CVE-2026-86863](CVE_2026_86863.md) — pgAdmin 4: webserver-authentication bypass via client-supplied identity header
-- [CVE-2026-129180](CVE_2026_129180.md) — Visitor Management System: unauthenticated SQL injection in actionpage.php
-- [CVE-2026-71519](CVE_2026_71519.md) — PrestaShop: cross-shop customer records via Webservice API
-- [CVE-2026-129250](CVE_2026_129250.md) — Edimax BR6478ACV2: buffer overflow in formPPTPSetup
-- [CVE-2026-129258](CVE_2026_129258.md) — Tenda AC18: unverified firmware install via the upgrade handler
-- [CVE-2026-129259](CVE_2026_129259.md) — VanBlog: stored XSS via the image upload endpoint
-- [CVE-2026-129260](CVE_2026_129260.md) — VanBlog: path traversal file read in the custom page handler
-- [CVE-2026-129428](CVE_2026_129428.md) — Pulse: authorization bypass in the AI approval API
-- [CVE-2026-129433](CVE_2026_129433.md) — Dokploy: OS command injection in Compose backup serviceName
-- [GHSA-34m4-m9fh-gqp5](GHSA_34m4_m9fh_gqp5.md) — Ruby2Shell: one-byte heap overflow in Ruby case conversion (GHSA-34m4-m9fh-gqp5; CVE pending)
-- [CVE-2026-133476](CVE_2026_133476.md) — Dolibarr USF SQL filters injection (CVE-2026-133476)
-- [CVE-2026-142748](CVE_2026_142748.md) — IIS/ASP.NET Framework: NemesIIS pre-auth RCE request-line breakout guard
-- [CVE-2026-137827](CVE_2026_137827.md) — Apache HTTP Server: Apache mod_http2 Concurrent Host Lookup Guard
-- [CVE-2026-138782](CVE_2026_138782.md) — Apache HTTP Server: Apache mod_http2 Method Pseudo-header Guard
-- [CVE-2026-130807](CVE_2026_130807.md) — Apache HTTP Server: Apache mod_ssl HTTP/2 Shutdown Guard
-- [CVE-2026-136280](CVE_2026_136280.md) — Apache HTTP Server: Apache Event MPM Keep-alive Churn Guard
-- [CVE-2026-137884](CVE_2026_137884.md) — Apache HTTP Server: Apache mod_http2 Mmap State Guard
-- [CVE-2026-138785](CVE_2026_138785.md) — Apache HTTP Server: Apache mod_http2 Request Burst Guard
-- [CVE-2026-0342](CVE_2026_0342.md) — PAN-OS: PAN-OS SAML Signature Validation Guard
-- [CVE-2026-102265](CVE_2026_102265.md) — PyJWT Deeply Nested Token Header Guard
-- [CVE-2026-53539](CVE_2026_53539.md) — Python-Multipart Semicolon Querystring Guard
-- [CVE-2026-114605](CVE_2026_114605.md) — dnspython Compression Pointer Chain Guard
-- [CVE-2026-48710](CVE_2026_48710.md) — Starlette Host Header Validation Guard
+## Current modules (312)
+
+- [CVE-2014-8361](CVE_2014_8361.md) · [realtek-miniigd-newinternalclient-guard](../../projects/realtek-miniigd-newinternalclient-guard/src/lib.rs)
+- [CVE-2015-5468](CVE_2015_5468.md) · [wp-e-commerce-shop-styling-download-path-guard](../../projects/wp-e-commerce-shop-styling-download-path-guard/src/lib.rs)
+- [CVE-2016-10972](CVE_2016_10972.md) · [wordpress-newspaper-theme-options-guard](../../projects/wordpress-newspaper-theme-options-guard/src/lib.rs)
+- [CVE-2017-5689](CVE_2017_5689.md) · [intel-amt-digest-authentication-guard](../../projects/intel-amt-digest-authentication-guard/src/lib.rs)
+- [CVE-2017-7921](CVE_2017_7921.md) · [hikvision-securityserver-access-guard](../../projects/hikvision-securityserver-access-guard/src/lib.rs)
+- [CVE-2019-7256](CVE_2019_7256.md) · [linear-emerge-e3-command-injection-guard](../../projects/linear-emerge-e3-command-injection-guard/src/lib.rs)
+- [CVE-2020-11978](CVE_2020_11978.md) · [airflow-example-dag-trigger-guard](../../projects/airflow-example-dag-trigger-guard/src/lib.rs)
+- [CVE-2020-11981](CVE_2020_11981.md) · [airflow-celery-queue-guard](../../projects/airflow-celery-queue-guard/src/lib.rs)
+- [CVE-2020-13927](CVE_2020_13927.md) · [airflow-experimental-api-guard](../../projects/airflow-experimental-api-guard/src/lib.rs)
+- [CVE-2020-36847](CVE_2020_36847.md) · [simple-file-list-executable-rename-guard](../../projects/simple-file-list-executable-rename-guard/src/lib.rs)
+- [CVE-2021-22204](CVE_2021_22204.md) · [exiftool-djvu-input-guard](../../projects/exiftool-djvu-input-guard/src/lib.rs)
+- [CVE-2021-38540](CVE_2021_38540.md) · [airflow-variable-import-guard](../../projects/airflow-variable-import-guard/src/lib.rs)
+- [CVE-2021-43798](CVE_2021_43798.md) · [grafana-plugin-path-traversal-file-read-guard](../../projects/grafana-plugin-path-traversal-file-read-guard/src/lib.rs)
+- [CVE-2021-44228](CVE_2021_44228.md) · [log4j-jndi-lookup-guard](../../cve/CVE-2021-44228/http-request-filter/src/lib.rs)
+- [CVE-2022-24288](CVE_2022_24288.md) · [airflow-example-dag-param-guard](../../projects/airflow-example-dag-param-guard/src/lib.rs)
+- [CVE-2022-25486](CVE_2022_25486.md) · [cuppacms-url-parameter-guard](../../projects/cuppacms-url-parameter-guard/src/lib.rs)
+- [CVE-2022-40127](CVE_2022_40127.md) · [airflow-run-id-trigger-guard](../../projects/airflow-run-id-trigger-guard/src/lib.rs)
+- [CVE-2023-22884](CVE_2023_22884.md) · [airflow-mysql-provider-trigger-guard](../../projects/airflow-mysql-provider-trigger-guard/src/lib.rs)
+- [CVE-2023-22894](CVE_2023_22894.md) · [strapi-admin-query-filter-guard](../../projects/strapi-admin-query-filter-guard/src/lib.rs)
+- [CVE-2023-27524](CVE_2023_27524.md) · [superset-session-forgery-guard](../../projects/superset-session-forgery-guard/src/lib.rs)
+- [CVE-2023-34468](CVE_2023_34468.md) · [apache-nifi-h2-connection-url-code-injection-guard](../../projects/apache-nifi-h2-connection-url-code-injection-guard/src/lib.rs)
+- [CVE-2023-39780](CVE_2023_39780.md) · [asus-rt-ax55-command-injection-via-start-apply-guard](../../projects/asus-rt-ax55-command-injection-via-start-apply-guard/src/lib.rs)
+- [CVE-2023-49606](CVE_2023_49606.md) · [tinyproxy-connection-header-guard](../../projects/tinyproxy-connection-header-guard/src/lib.rs)
+- [CVE-2023-54335](CVE_2023_54335.md) · [extplorer-login-bypass-and-php-upload-guard](../../projects/extplorer-login-bypass-and-php-upload-guard/src/lib.rs)
+- [CVE-2024-23897](CVE_2024_23897.md) · [jenkins-cli-file-read-guard](../../projects/jenkins-cli-file-read-guard/src/lib.rs)
+- [CVE-2024-24919](CVE_2024_24919.md) · [check-point-file-access-path-guard](../../projects/check-point-file-access-path-guard/src/lib.rs)
+- [CVE-2024-5186](CVE_2024_5186.md) · [privategpt-ssrf-via-file-upload-guard](../../projects/privategpt-ssrf-via-file-upload-guard/src/lib.rs)
+- [CVE-2024-5196](CVE_2024_5196.md) · [arris-vap2500-command-injection-guard](../../projects/arris-vap2500-command-injection-guard/src/lib.rs)
+- [CVE-2024-5204](CVE_2024_5204.md) · [swiss-toolkit-admin-auth-bypass-guard](../../projects/swiss-toolkit-admin-auth-bypass-guard/src/lib.rs)
+- [CVE-2024-5205](CVE_2024_5205.md) · [videojs-html5-shortcode-xss-guard](../../projects/videojs-html5-shortcode-xss-guard/src/lib.rs)
+- [CVE-2024-5218](CVE_2024_5218.md) · [reviews-rating-xss-via-upload-guard](../../projects/reviews-rating-xss-via-upload-guard/src/lib.rs)
+- [CVE-2024-5220](CVE_2024_5220.md) · [nd-shortcodes-xss-via-uploader-guard](../../projects/nd-shortcodes-xss-via-uploader-guard/src/lib.rs)
+- [CVE-2024-5221](CVE_2024_5221.md) · [qi-blocks-xss-via-uploader-guard](../../projects/qi-blocks-xss-via-uploader-guard/src/lib.rs)
+- [CVE-2024-5223](CVE_2024_5223.md) · [postx-xss-via-file-upload-guard](../../projects/postx-xss-via-file-upload-guard/src/lib.rs)
+- [CVE-2024-5225](CVE_2024_5225.md) · [litellm-sqli-via-spend-logs-guard](../../projects/litellm-sqli-via-spend-logs-guard/src/lib.rs)
+- [CVE-2024-5227](CVE_2024_5227.md) · [tp-link-pptp-vpn-command-injection-guard](../../projects/tp-link-pptp-vpn-command-injection-guard/src/lib.rs)
+- [CVE-2024-5229](CVE_2024_5229.md) · [primary-addon-for-elementor-stored-xss-guard](../../projects/primary-addon-for-elementor-stored-xss-guard/src/lib.rs)
+- [CVE-2024-5273](CVE_2024_5273.md) · [report-info-path-traversal-file-read-guard](../../projects/report-info-path-traversal-file-read-guard/src/lib.rs)
+- [CVE-2025-11201](CVE_2025_11201.md) · [mlflow-artifact-path-traversal-guard](../../projects/mlflow-artifact-path-traversal-guard/src/lib.rs)
+- [CVE-2025-24016](CVE_2025_24016.md) · [wazuh-server-api-deserialization-guard](../../projects/wazuh-server-api-deserialization-guard/src/lib.rs)
+- [CVE-2025-24813](CVE_2025_24813.md) · [tomcat-partial-put-path-guard](../../projects/tomcat-partial-put-path-guard/src/lib.rs)
+- [CVE-2025-28137](CVE_2025_28137.md) · [totolink-a810r-command-injection-guard](../../projects/totolink-a810r-command-injection-guard/src/lib.rs)
+- [CVE-2025-29927](CVE_2025_29927.md) · [next-js-middleware-header-guard](../../cve/CVE-2025-29927/http-request-filter/src/lib.rs)
+- [CVE-2025-31161](CVE_2025_31161.md) · [crushftp-admin-takeover-via-session-injection-guard](../../projects/crushftp-admin-takeover-via-session-injection-guard/src/lib.rs)
+- [CVE-2025-32432](CVE_2025_32432.md) · [craft-cms-remote-code-execution-guard](../../projects/craft-cms-remote-code-execution-guard/src/lib.rs)
+- [CVE-2025-43867](CVE_2025_43867.md) · [johnson-controls-fx-server-file-access-guard](../../projects/johnson-controls-fx-server-file-access-guard/src/lib.rs)
+- [CVE-2025-43874](CVE_2025_43874.md) · [johnson-controls-istar-command-input-guard](../../projects/johnson-controls-istar-command-input-guard/src/lib.rs)
+- [CVE-2025-60021](CVE_2025_60021.md) · [apache-brpc-heap-service-command-guard](../../projects/apache-brpc-heap-service-command-guard/src/lib.rs)
+- [CVE-2025-61624](CVE_2025_61624.md) · [fortios-cli-file-path-guard](../../projects/fortios-cli-file-path-guard/src/lib.rs)
+- [CVE-2025-69985](CVE_2025_69985.md) · [fuxa-referer-authentication-guard](../../projects/fuxa-referer-authentication-guard/src/lib.rs)
+- [CVE-2025-8110](CVE_2025_8110.md) · [gogs-contents-symlink-guard](../../projects/gogs-contents-symlink-guard/src/lib.rs)
+- [CVE-2026-0300](CVE_2026_0300.md) · [pan-os-globalprotect-captive-portal-guard](../../projects/pan-os-globalprotect-captive-portal-guard/src/lib.rs)
+- [CVE-2026-0322](CVE_2026_0322.md) · [pan-os-management-interface-root-code-execution-guard](../../projects/pan-os-management-interface-root-code-execution-guard/src/lib.rs)
+- [CVE-2026-0342](CVE_2026_0342.md) · [pan-os-saml-signature-validation-guard](../../cve/CVE-2026-0342/http-request-filter/src/lib.rs)
+- [CVE-2026-100109](CVE_2026_100109.md) · [security-for-woocommerce-unauth-admin-creation-guard](../../projects/security-for-woocommerce-unauth-admin-creation-guard/src/lib.rs)
+- [CVE-2026-102265](CVE_2026_102265.md) · [pyjwt-deeply-nested-token-header-guard](../../projects/pyjwt-deeply-nested-token-header-guard/src/lib.rs)
+- [CVE-2026-102657](CVE_2026_102657.md) · [esm-sh-encoded-path-guard](../../projects/esm-sh-encoded-path-guard/src/lib.rs)
+- [CVE-2026-102764](CVE_2026_102764.md) · [beyondtrust-file-operation-origin-guard](../../projects/beyondtrust-file-operation-origin-guard/src/lib.rs)
+- [CVE-2026-102895](CVE_2026_102895.md) · [gpustack-source-ip-header-guard](../../projects/gpustack-source-ip-header-guard/src/lib.rs)
+- [CVE-2026-103026](CVE_2026_103026.md) · [paymenter-livewire-confirmed-action-guard](../../projects/paymenter-livewire-confirmed-action-guard/src/lib.rs)
+- [CVE-2026-104129](CVE_2026_104129.md) · [prest-groupby-sql-injection-guard](../../projects/prest-groupby-sql-injection-guard/src/lib.rs)
+- [CVE-2026-104286](CVE_2026_104286.md) · [fortimail-file-write-via-web-request-traversal-guard](../../projects/fortimail-file-write-via-web-request-traversal-guard/src/lib.rs)
+- [CVE-2026-104935](CVE_2026_104935.md) · [ivanti-connect-secure-certificate-guard](../../projects/ivanti-connect-secure-certificate-guard/src/lib.rs)
+- [CVE-2026-105133](CVE_2026_105133.md) · [ahsaycbs-api-password-check-guard](../../projects/ahsaycbs-api-password-check-guard/src/lib.rs)
+- [CVE-2026-105134](CVE_2026_105134.md) · [ahsaycbs-replication-receiver-command-guard](../../projects/ahsaycbs-replication-receiver-command-guard/src/lib.rs)
+- [CVE-2026-105948](CVE_2026_105948.md) · [octopus-server-rbac-bypass-guard](../../projects/octopus-server-rbac-bypass-guard/src/lib.rs)
+- [CVE-2026-106023](CVE_2026_106023.md) · [apache-mod-md-request-guard](../../projects/apache-mod-md-request-guard/src/lib.rs)
+- [CVE-2026-106042](CVE_2026_106042.md) · [xtraction-connector-redirect-guard](../../projects/xtraction-connector-redirect-guard/src/lib.rs)
+- [CVE-2026-106931](CVE_2026_106931.md) · [siteguard-server-command-input-guard](../../projects/siteguard-server-command-input-guard/src/lib.rs)
+- [CVE-2026-107412](CVE_2026_107412.md) · [netscaler-gateway-request-guard](../../projects/netscaler-gateway-request-guard/src/lib.rs)
+- [CVE-2026-107415](CVE_2026_107415.md) · [netscaler-email-otp-request-guard](../../projects/netscaler-email-otp-request-guard/src/lib.rs)
+- [CVE-2026-107656](CVE_2026_107656.md) · [fortisandbox-alternate-route-authentication-guard](../../projects/fortisandbox-alternate-route-authentication-guard/src/lib.rs)
+- [CVE-2026-107950](CVE_2026_107950.md) · [hcl-commerce-storefront-xxe-guard](../../projects/hcl-commerce-storefront-xxe-guard/src/lib.rs)
+- [CVE-2026-109163](CVE_2026_109163.md) · [apache-mod-vhost-alias-host-header-guard](../../projects/apache-mod-vhost-alias-host-header-guard/src/lib.rs)
+- [CVE-2026-110178](CVE_2026_110178.md) · [contextforge-public-tool-ownership-guard](../../projects/contextforge-public-tool-ownership-guard/src/lib.rs)
+- [CVE-2026-110194](CVE_2026_110194.md) · [contextforge-tool-url-guard](../../projects/contextforge-tool-url-guard/src/lib.rs)
+- [CVE-2026-110264](CVE_2026_110264.md) · [gitlab-regex-compiler-input-guard](../../projects/gitlab-regex-compiler-input-guard/src/lib.rs)
+- [CVE-2026-110279](CVE_2026_110279.md) · [contextforge-upstream-authorization-header-guard](../../projects/contextforge-upstream-authorization-header-guard/src/lib.rs)
+- [CVE-2026-110447](CVE_2026_110447.md) · [collabora-code-proxy-command-guard](../../projects/collabora-code-proxy-command-guard/src/lib.rs)
+- [CVE-2026-111214](CVE_2026_111214.md) · [pfsense-qinq-interface-name-guard](../../projects/pfsense-qinq-interface-name-guard/src/lib.rs)
+- [CVE-2026-111334](CVE_2026_111334.md) · [netscaler-endpoint-analysis-request-guard](../../projects/netscaler-endpoint-analysis-request-guard/src/lib.rs)
+- [CVE-2026-111497](CVE_2026_111497.md) · [bundled-brotli-stream-guard](../../projects/bundled-brotli-stream-guard/src/lib.rs)
+- [CVE-2026-111560](CVE_2026_111560.md) · [barracuda-timezone-setting-os-command-injection-guard](../../projects/barracuda-timezone-setting-os-command-injection-guard/src/lib.rs)
+- [CVE-2026-111793](CVE_2026_111793.md) · [openwave-webtop-transcoder-file-type-bypass-guard](../../projects/openwave-webtop-transcoder-file-type-bypass-guard/src/lib.rs)
+- [CVE-2026-114136](CVE_2026_114136.md) · [django-rest-charset-guard](../../projects/django-rest-charset-guard/src/lib.rs)
+- [CVE-2026-114509](CVE_2026_114509.md) · [laravel-tokenguard-credential-type-guard](../../projects/laravel-tokenguard-credential-type-guard/src/lib.rs)
+- [CVE-2026-114604](CVE_2026_114604.md) · [graphql-tools-incremental-result-merge-guard](../../projects/graphql-tools-incremental-result-merge-guard/src/lib.rs)
+- [CVE-2026-114605](CVE_2026_114605.md) · [dnspython-compression-pointer-chain-guard](../../projects/dnspython-compression-pointer-chain-guard/src/lib.rs)
+- [CVE-2026-114625](CVE_2026_114625.md) · [velocloud-orchestrator-operator-escalation-guard](../../projects/velocloud-orchestrator-operator-escalation-guard/src/lib.rs)
+- [CVE-2026-114938](CVE_2026_114938.md) · [java4shell-base64-tail-guard](../../projects/java4shell-base64-tail-guard/src/lib.rs)
+- [CVE-2026-115560](CVE_2026_115560.md) · [php2shell-session-upload-progress-guard](../../projects/php2shell-session-upload-progress-guard/src/lib.rs)
+- [CVE-2026-116241](CVE_2026_116241.md) · [pgadmin-query-export-command-guard](../../projects/pgadmin-query-export-command-guard/src/lib.rs)
+- [CVE-2026-116468](CVE_2026_116468.md) · [wildfly-deployment-handler-rbac-bypass-guard](../../projects/wildfly-deployment-handler-rbac-bypass-guard/src/lib.rs)
+- [CVE-2026-116606](CVE_2026_116606.md) · [barracuda-esg-backup-restore-auth-bypass-guard](../../cve/CVE-2026-116606/http-request-filter/src/lib.rs)
+- [CVE-2026-118527](CVE_2026_118527.md) · [ivanti-connect-secure-predictable-upload-guard](../../projects/ivanti-connect-secure-predictable-upload-guard/src/lib.rs)
+- [CVE-2026-119171](CVE_2026_119171.md) · [woocommerce-paid-option-surcharge-bypass-guard](../../projects/woocommerce-paid-option-surcharge-bypass-guard/src/lib.rs)
+- [CVE-2026-119302](CVE_2026_119302.md) · [notificationx-unauth-shortcode-execution-guard](../../projects/notificationx-unauth-shortcode-execution-guard/src/lib.rs)
+- [CVE-2026-119618](CVE_2026_119618.md) · [apache-http-server-http-2-header-guard](../../projects/apache-http-server-http-2-header-guard/src/lib.rs)
+- [CVE-2026-119977](CVE_2026_119977.md) · [wordpress-upgrade-staging-path-guard](../../projects/wordpress-upgrade-staging-path-guard/src/lib.rs)
+- [CVE-2026-120209](CVE_2026_120209.md) · [aj-report-share-token-rce-guard](../../projects/aj-report-share-token-rce-guard/src/lib.rs)
+- [CVE-2026-120522](CVE_2026_120522.md) · [fluent-forms-cloud-storage-path-guard](../../projects/fluent-forms-cloud-storage-path-guard/src/lib.rs)
+- [CVE-2026-12062](CVE_2026_12062.md) · [adaudit-plus-sql-injection-guard](../../projects/adaudit-plus-sql-injection-guard/src/lib.rs)
+- [CVE-2026-120869](CVE_2026_120869.md) · [netscaler-console-authentication-bypass-guard](../../projects/netscaler-console-authentication-bypass-guard/src/lib.rs)
+- [CVE-2026-121653](CVE_2026_121653.md) · [ivanti-epm-core-api-sql-guard](../../projects/ivanti-epm-core-api-sql-guard/src/lib.rs)
+- [CVE-2026-121683](CVE_2026_121683.md) · [ivanti-csa-missing-authentication-guard](../../projects/ivanti-csa-missing-authentication-guard/src/lib.rs)
+- [CVE-2026-123218](CVE_2026_123218.md) · [ibm-aspera-faspex-message-authorization-guard](../../projects/ibm-aspera-faspex-message-authorization-guard/src/lib.rs)
+- [CVE-2026-123488](CVE_2026_123488.md) · [craft-cms-search-sql-injection-guard](../../projects/craft-cms-search-sql-injection-guard/src/lib.rs)
+- [CVE-2026-123628](CVE_2026_123628.md) · [webmethods-integration-server-environment-guard](../../projects/webmethods-integration-server-environment-guard/src/lib.rs)
+- [CVE-2026-123659](CVE_2026_123659.md) · [profilepress-member-directory-role-bypass-guard](../../projects/profilepress-member-directory-role-bypass-guard/src/lib.rs)
+- [CVE-2026-123668](CVE_2026_123668.md) · [getpaid-payment-bypass-via-fractional-quantity-guard](../../projects/getpaid-payment-bypass-via-fractional-quantity-guard/src/lib.rs)
+- [CVE-2026-123807](CVE_2026_123807.md) · [signal-k-resources-api-traversal-guard](../../projects/signal-k-resources-api-traversal-guard/src/lib.rs)
+- [CVE-2026-124020](CVE_2026_124020.md) · [cwp-password-reset-host-header-guard](../../projects/cwp-password-reset-host-header-guard/src/lib.rs)
+- [CVE-2026-124021](CVE_2026_124021.md) · [cwp-authorization-bypass-in-the-remote-api-guard](../../projects/cwp-authorization-bypass-in-the-remote-api-guard/src/lib.rs)
+- [CVE-2026-125117](CVE_2026_125117.md) · [mongoose-data-merge-prototype-pollution-guard](../../projects/mongoose-data-merge-prototype-pollution-guard/src/lib.rs)
+- [CVE-2026-12569](CVE_2026_12569.md) · [windchill-deserialization-guard](../../projects/windchill-deserialization-guard/src/lib.rs)
+- [CVE-2026-125838](CVE_2026_125838.md) · [webriti-quality-theme-csrf-on-theme-options-guard](../../projects/webriti-quality-theme-csrf-on-theme-options-guard/src/lib.rs)
+- [CVE-2026-125839](CVE_2026_125839.md) · [webriti-elitepress-theme-csrf-on-theme-options-guard](../../projects/webriti-elitepress-theme-csrf-on-theme-options-guard/src/lib.rs)
+- [CVE-2026-125840](CVE_2026_125840.md) · [webriti-rambo-theme-csrf-on-theme-options-guard](../../projects/webriti-rambo-theme-csrf-on-theme-options-guard/src/lib.rs)
+- [CVE-2026-125841](CVE_2026_125841.md) · [webriti-heroic-theme-csrf-on-theme-options-guard](../../projects/webriti-heroic-theme-csrf-on-theme-options-guard/src/lib.rs)
+- [CVE-2026-125842](CVE_2026_125842.md) · [webriti-wallstreet-agency-settings-guard](../../projects/webriti-wallstreet-agency-settings-guard/src/lib.rs)
+- [CVE-2026-125843](CVE_2026_125843.md) · [spasalon-theme-csrf-on-theme-options-guard](../../projects/spasalon-theme-csrf-on-theme-options-guard/src/lib.rs)
+- [CVE-2026-126082](CVE_2026_126082.md) · [rails-active-storage-imagemagick-coder-guard](../../projects/rails-active-storage-imagemagick-coder-guard/src/lib.rs)
+- [CVE-2026-126147](CVE_2026_126147.md) · [fortimail-path-traversal-to-code-execution-guard](../../projects/fortimail-path-traversal-to-code-execution-guard/src/lib.rs)
+- [CVE-2026-126150](CVE_2026_126150.md) · [fortimail-ibe-password-recovery-guard](../../projects/fortimail-ibe-password-recovery-guard/src/lib.rs)
+- [CVE-2026-126155](CVE_2026_126155.md) · [fortimail-ibe-session-authorization-guard](../../projects/fortimail-ibe-session-authorization-guard/src/lib.rs)
+- [CVE-2026-126156](CVE_2026_126156.md) · [fortimail-ibe-account-key-guard](../../projects/fortimail-ibe-account-key-guard/src/lib.rs)
+- [CVE-2026-126157](CVE_2026_126157.md) · [fortimail-secure-email-account-access-guard](../../projects/fortimail-secure-email-account-access-guard/src/lib.rs)
+- [CVE-2026-126164](CVE_2026_126164.md) · [fortimail-web-request-sql-guard](../../projects/fortimail-web-request-sql-guard/src/lib.rs)
+- [CVE-2026-126170](CVE_2026_126170.md) · [fortimanager-and-fortianalyzer-output-encoding-guard](../../projects/fortimanager-and-fortianalyzer-output-encoding-guard/src/lib.rs)
+- [CVE-2026-126187](CVE_2026_126187.md) · [react-server-component-payload-guard](../../projects/react-server-component-payload-guard/src/lib.rs)
+- [CVE-2026-126229](CVE_2026_126229.md) · [fortianalyzer-and-fortimanager-vdom-access-guard](../../projects/fortianalyzer-and-fortimanager-vdom-access-guard/src/lib.rs)
+- [CVE-2026-126251](CVE_2026_126251.md) · [fortiauthenticator-authorization-route-guard](../../projects/fortiauthenticator-authorization-route-guard/src/lib.rs)
+- [CVE-2026-126257](CVE_2026_126257.md) · [fortiauthenticator-hardcoded-password-guard](../../projects/fortiauthenticator-hardcoded-password-guard/src/lib.rs)
+- [CVE-2026-126263](CVE_2026_126263.md) · [fortimail-authenticated-request-sql-guard](../../projects/fortimail-authenticated-request-sql-guard/src/lib.rs)
+- [CVE-2026-126613](CVE_2026_126613.md) · [hmailserver-rest-unbounded-json-allocation-guard](../../projects/hmailserver-rest-unbounded-json-allocation-guard/src/lib.rs)
+- [CVE-2026-126623](CVE_2026_126623.md) · [hmailserver-json-reader-complexity-dos-guard](../../projects/hmailserver-json-reader-complexity-dos-guard/src/lib.rs)
+- [CVE-2026-126714](CVE_2026_126714.md) · [phpaftershell-session-upload-progress-guard](../../projects/phpaftershell-session-upload-progress-guard/src/lib.rs)
+- [CVE-2026-127213](CVE_2026_127213.md) · [learnpress-wishlist-change-via-idor-guard](../../projects/learnpress-wishlist-change-via-idor-guard/src/lib.rs)
+- [CVE-2026-127214](CVE_2026_127214.md) · [flowise-custom-function-module-subpath-guard](../../projects/flowise-custom-function-module-subpath-guard/src/lib.rs)
+- [CVE-2026-127215](CVE_2026_127215.md) · [kanbanz-admin-ajax-access-guard](../../projects/kanbanz-admin-ajax-access-guard/src/lib.rs)
+- [CVE-2026-127216](CVE_2026_127216.md) · [injection-guard-settings-request-guard](../../projects/injection-guard-settings-request-guard/src/lib.rs)
+- [CVE-2026-127217](CVE_2026_127217.md) · [post-to-google-my-business-fetch-url-guard](../../projects/post-to-google-my-business-fetch-url-guard/src/lib.rs)
+- [CVE-2026-128014](CVE_2026_128014.md) · [frankenphp-brotli-decoder-out-of-bounds-write-guard](../../projects/frankenphp-brotli-decoder-out-of-bounds-write-guard/src/lib.rs)
+- [CVE-2026-128023](CVE_2026_128023.md) · [frankenphp-dot-header-trust-spoof-in-php-guard](../../projects/frankenphp-dot-header-trust-spoof-in-php-guard/src/lib.rs)
+- [CVE-2026-128027](CVE_2026_128027.md) · [frankenphp-bundled-library-input-guard](../../projects/frankenphp-bundled-library-input-guard/src/lib.rs)
+- [CVE-2026-128119](CVE_2026_128119.md) · [sveltekit-query-batch-argument-guard](../../projects/sveltekit-query-batch-argument-guard/src/lib.rs)
+- [CVE-2026-128120](CVE_2026_128120.md) · [sveltekit-form-data-guard](../../projects/sveltekit-form-data-guard/src/lib.rs)
+- [CVE-2026-128124](CVE_2026_128124.md) · [aiohttp-host-header-mask-guard](../../projects/aiohttp-host-header-mask-guard/src/lib.rs)
+- [CVE-2026-128125](CVE_2026_128125.md) · [aiohttp-cookiejar-resource-exhaustion-guard](../../projects/aiohttp-cookiejar-resource-exhaustion-guard/src/lib.rs)
+- [CVE-2026-128126](CVE_2026_128126.md) · [aiohttp-form-post-guard](../../projects/aiohttp-form-post-guard/src/lib.rs)
+- [CVE-2026-128127](CVE_2026_128127.md) · [aiohttp-multipart-post-guard](../../projects/aiohttp-multipart-post-guard/src/lib.rs)
+- [CVE-2026-128130](CVE_2026_128130.md) · [aiohttp-python-parser-buffer-guard](../../projects/aiohttp-python-parser-buffer-guard/src/lib.rs)
+- [CVE-2026-128131](CVE_2026_128131.md) · [aiohttp-concatenated-stream-guard](../../projects/aiohttp-concatenated-stream-guard/src/lib.rs)
+- [CVE-2026-129015](CVE_2026_129015.md) · [reviewx-storefront-svg-xxe-guard](../../projects/reviewx-storefront-svg-xxe-guard/src/lib.rs)
+- [CVE-2026-129161](CVE_2026_129161.md) · [free-fs-password-reset-code-guard](../../projects/free-fs-password-reset-code-guard/src/lib.rs)
+- [CVE-2026-129165](CVE_2026_129165.md) · [tactical-rmm-report-preview-file-url-guard](../../projects/tactical-rmm-report-preview-file-url-guard/src/lib.rs)
+- [CVE-2026-129167](CVE_2026_129167.md) · [seadoc-absolute-path-traversal-guard](../../projects/seadoc-absolute-path-traversal-guard/src/lib.rs)
+- [CVE-2026-129171](CVE_2026_129171.md) · [nginxpulse-sql-injection-on-the-stats-route-guard](../../projects/nginxpulse-sql-injection-on-the-stats-route-guard/src/lib.rs)
+- [CVE-2026-129180](CVE_2026_129180.md) · [visitor-management-system-action-page-sql-guard](../../projects/visitor-management-system-action-page-sql-guard/src/lib.rs)
+- [CVE-2026-129250](CVE_2026_129250.md) · [edimax-br6478acv2-pptp-username-guard](../../projects/edimax-br6478acv2-pptp-username-guard/src/lib.rs)
+- [CVE-2026-129258](CVE_2026_129258.md) · [tenda-ac18-firmware-upgrade-request-guard](../../projects/tenda-ac18-firmware-upgrade-request-guard/src/lib.rs)
+- [CVE-2026-129259](CVE_2026_129259.md) · [vanblog-stored-xss-via-the-image-upload-endpoint-guard](../../projects/vanblog-stored-xss-via-the-image-upload-endpoint-guard/src/lib.rs)
+- [CVE-2026-129260](CVE_2026_129260.md) · [vanblog-custom-page-path-guard](../../projects/vanblog-custom-page-path-guard/src/lib.rs)
+- [CVE-2026-129428](CVE_2026_129428.md) · [pulse-ai-approval-request-guard](../../projects/pulse-ai-approval-request-guard/src/lib.rs)
+- [CVE-2026-129433](CVE_2026_129433.md) · [dokploy-backup-service-name-guard](../../projects/dokploy-backup-service-name-guard/src/lib.rs)
+- [CVE-2026-130159](CVE_2026_130159.md) · [repomanager-logfile-path-traversal-guard](../../projects/repomanager-logfile-path-traversal-guard/src/lib.rs)
+- [CVE-2026-130160](CVE_2026_130160.md) · [repomanager-gpg-delete-injection-guard](../../projects/repomanager-gpg-delete-injection-guard/src/lib.rs)
+- [CVE-2026-130807](CVE_2026_130807.md) · [apache-mod-ssl-http-2-shutdown-guard](../../cve/CVE-2026-130807/http-request-filter/src/lib.rs)
+- [CVE-2026-133476](CVE_2026_133476.md) · [dolibarr-usf-sql-filters-guard](../../projects/dolibarr-usf-sql-filters-guard/src/lib.rs)
+- [CVE-2026-136280](CVE_2026_136280.md) · [apache-event-mpm-keep-alive-churn-guard](../../cve/CVE-2026-136280/http-request-filter/src/lib.rs)
+- [CVE-2026-137827](CVE_2026_137827.md) · [apache-mod-http2-concurrent-host-lookup-guard](../../cve/CVE-2026-137827/http-request-filter/src/lib.rs)
+- [CVE-2026-137884](CVE_2026_137884.md) · [apache-mod-http2-mmap-state-guard](../../cve/CVE-2026-137884/http-request-filter/src/lib.rs)
+- [CVE-2026-138782](CVE_2026_138782.md) · [apache-mod-http2-method-pseudo-header-guard](../../cve/CVE-2026-138782/http-request-filter/src/lib.rs)
+- [CVE-2026-138785](CVE_2026_138785.md) · [apache-mod-http2-request-burst-guard](../../cve/CVE-2026-138785/http-request-filter/src/lib.rs)
+- [CVE-2026-142748](CVE_2026_142748.md) · [nemesiis-breakout-path-guard](../../projects/nemesiis-breakout-path-guard/src/lib.rs)
+- [CVE-2026-15733](CVE_2026_15733.md) · [wgdashboard-os-command-injection-guard](../../projects/wgdashboard-os-command-injection-guard/src/lib.rs)
+- [CVE-2026-18053](CVE_2026_18053.md) · [memberdash-subscriber-account-takeover-via-idor-guard](../../projects/memberdash-subscriber-account-takeover-via-idor-guard/src/lib.rs)
+- [CVE-2026-18556](CVE_2026_18556.md) · [n-central-admin-authentication-guard](../../projects/n-central-admin-authentication-guard/src/lib.rs)
+- [CVE-2026-18963](CVE_2026_18963.md) · [keycloak-reset-credentials-guard](../../projects/keycloak-reset-credentials-guard/src/lib.rs)
+- [CVE-2026-19868](CVE_2026_19868.md) · [sonicos-sslvpn-alternate-authentication-guard](../../projects/sonicos-sslvpn-alternate-authentication-guard/src/lib.rs)
+- [CVE-2026-19907](CVE_2026_19907.md) · [shipo-login-cookie-guard](../../projects/shipo-login-cookie-guard/src/lib.rs)
+- [CVE-2026-20182](CVE_2026_20182.md) · [cisco-sd-wan-administrative-takeover-guard](../../projects/cisco-sd-wan-administrative-takeover-guard/src/lib.rs)
+- [CVE-2026-20253](CVE_2026_20253.md) · [splunk-postgresql-sidecar-file-write-guard](../../projects/splunk-postgresql-sidecar-file-write-guard/src/lib.rs)
+- [CVE-2026-20320](CVE_2026_20320.md) · [cisco-broadworks-oci-xml-parser-file-disclosure-guard](../../projects/cisco-broadworks-oci-xml-parser-file-disclosure-guard/src/lib.rs)
+- [CVE-2026-21589](CVE_2026_21589.md) · [atlassian-data-center-root-directory-file-access-guard](../../projects/atlassian-data-center-root-directory-file-access-guard/src/lib.rs)
+- [CVE-2026-21858](CVE_2026_21858.md) · [n8n-public-form-file-provenance-guard](../../projects/n8n-public-form-file-provenance-guard/src/lib.rs)
+- [CVE-2026-23734](CVE_2026_23734.md) · [xwiki-ssx-jsx-resource-path-guard](../../projects/xwiki-ssx-jsx-resource-path-guard/src/lib.rs)
+- [CVE-2026-25939](CVE_2026_25939.md) · [fuxa-scheduler-write-guard](../../projects/fuxa-scheduler-write-guard/src/lib.rs)
+- [CVE-2026-27175](CVE_2026_27175.md) · [majordomo-rc-endpoint-command-guard](../../projects/majordomo-rc-endpoint-command-guard/src/lib.rs)
+- [CVE-2026-27305](CVE_2026_27305.md) · [coldfusion-file-read-path-guard](../../projects/coldfusion-file-read-path-guard/src/lib.rs)
+- [CVE-2026-27760](CVE_2026_27760.md) · [opencats-installer-ajax-payload-guard](../../projects/opencats-installer-ajax-payload-guard/src/lib.rs)
+- [CVE-2026-28318](CVE_2026_28318.md) · [solarwinds-serv-u-deflate-request-guard](../../projects/solarwinds-serv-u-deflate-request-guard/src/lib.rs)
+- [CVE-2026-3199](CVE_2026_3199.md) · [sonatype-nexus-task-component-guard](../../projects/sonatype-nexus-task-component-guard/src/lib.rs)
+- [CVE-2026-33017](CVE_2026_33017.md) · [langflow-stored-flow-replacement-guard](../../projects/langflow-stored-flow-replacement-guard/src/lib.rs)
+- [CVE-2026-33439](CVE_2026_33439.md) · [openam-jato-clientsession-deserialization-rce-guard](../../projects/openam-jato-clientsession-deserialization-rce-guard/src/lib.rs)
+- [CVE-2026-34908](CVE_2026_34908.md) · [unifi-os-configuration-request-guard](../../projects/unifi-os-configuration-request-guard/src/lib.rs)
+- [CVE-2026-34909](CVE_2026_34909.md) · [unifi-os-file-path-guard](../../projects/unifi-os-file-path-guard/src/lib.rs)
+- [CVE-2026-34910](CVE_2026_34910.md) · [unifi-os-command-input-guard](../../projects/unifi-os-command-input-guard/src/lib.rs)
+- [CVE-2026-35223](CVE_2026_35223.md) · [joomla-configuration-web-service-guard](../../projects/joomla-configuration-web-service-guard/src/lib.rs)
+- [CVE-2026-36356](CVE_2026_36356.md) · [meig-forge-slt711-remote-access-command-guard](../../projects/meig-forge-slt711-remote-access-command-guard/src/lib.rs)
+- [CVE-2026-3844](CVE_2026_3844.md) · [breeze-cache-upload-request-guard](../../projects/breeze-cache-upload-request-guard/src/lib.rs)
+- [CVE-2026-39813](CVE_2026_39813.md) · [fortisandbox-jrpc-path-guard](../../projects/fortisandbox-jrpc-path-guard/src/lib.rs)
+- [CVE-2026-39987](CVE_2026_39987.md) · [marimo-terminal-command-execution-guard](../../cve/CVE-2026-39987/http-request-filter/src/lib.rs)
+- [CVE-2026-40383](CVE_2026_40383.md) · [joomla-htmlview-layout-guard](../../projects/joomla-htmlview-layout-guard/src/lib.rs)
+- [CVE-2026-40853](CVE_2026_40853.md) · [apache-batik-svgfont-metadata-guard](../../projects/apache-batik-svgfont-metadata-guard/src/lib.rs)
+- [CVE-2026-40933](CVE_2026_40933.md) · [flowise-rce-via-mcp-adapters-guard](../../projects/flowise-rce-via-mcp-adapters-guard/src/lib.rs)
+- [CVE-2026-41084](CVE_2026_41084.md) · [airflow-bulk-task-instance-dag-guard](../../projects/airflow-bulk-task-instance-dag-guard/src/lib.rs)
+- [CVE-2026-41176](CVE_2026_41176.md) · [rclone-options-set-access-guard](../../projects/rclone-options-set-access-guard/src/lib.rs)
+- [CVE-2026-41268](CVE_2026_41268.md) · [flowise-parameter-override-bypass-guard](../../projects/flowise-parameter-override-bypass-guard/src/lib.rs)
+- [CVE-2026-41679](CVE_2026_41679.md) · [paperclip-rce-via-import-payload-guard](../../projects/paperclip-rce-via-import-payload-guard/src/lib.rs)
+- [CVE-2026-41940](CVE_2026_41940.md) · [cpanel-and-whm-login-flow-authentication-bypass-guard](../../projects/cpanel-and-whm-login-flow-authentication-bypass-guard/src/lib.rs)
+- [CVE-2026-42016](CVE_2026_42016.md) · [jfrog-artifactory-token-scope-confusion-guard](../../projects/jfrog-artifactory-token-scope-confusion-guard/src/lib.rs)
+- [CVE-2026-42208](CVE_2026_42208.md) · [litellm-proxy-api-key-sql-guard](../../projects/litellm-proxy-api-key-sql-guard/src/lib.rs)
+- [CVE-2026-42252](CVE_2026_42252.md) · [airflow-dagrun-conf-template-guard](../../projects/airflow-dagrun-conf-template-guard/src/lib.rs)
+- [CVE-2026-42271](CVE_2026_42271.md) · [litellm-mcp-stdio-test-request-guard](../../projects/litellm-mcp-stdio-test-request-guard/src/lib.rs)
+- [CVE-2026-44578](CVE_2026_44578.md) · [next-js-websocket-url-guard](../../projects/next-js-websocket-url-guard/src/lib.rs)
+- [CVE-2026-44929](CVE_2026_44929.md) · [ssrf-in-apache-batik-guard](../../projects/ssrf-in-apache-batik-guard/src/lib.rs)
+- [CVE-2026-45434](CVE_2026_45434.md) · [ofbiz-password-change-access-guard](../../projects/ofbiz-password-change-access-guard/src/lib.rs)
+- [CVE-2026-46442](CVE_2026_46442.md) · [flowise-node-custom-function-request-guard](../../projects/flowise-node-custom-function-request-guard/src/lib.rs)
+- [CVE-2026-46817](CVE_2026_46817.md) · [oracle-ebs-payments-file-transmission-guard](../../projects/oracle-ebs-payments-file-transmission-guard/src/lib.rs)
+- [CVE-2026-48282](CVE_2026_48282.md) · [coldfusion-code-execution-path-guard](../../projects/coldfusion-code-execution-path-guard/src/lib.rs)
+- [CVE-2026-48356](CVE_2026_48356.md) · [adobe-commerce-unrestricted-file-upload-guard](../../projects/adobe-commerce-unrestricted-file-upload-guard/src/lib.rs)
+- [CVE-2026-48710](CVE_2026_48710.md) · [starlette-host-header-validation-guard](../../projects/starlette-host-header-validation-guard/src/lib.rs)
+- [CVE-2026-48907](CVE_2026_48907.md) · [jce-executable-upload-guard](../../projects/jce-executable-upload-guard/src/lib.rs)
+- [CVE-2026-48908](CVE_2026_48908.md) · [sp-page-builder-rce-guard](../../projects/sp-page-builder-rce-guard/src/lib.rs)
+- [CVE-2026-48939](CVE_2026_48939.md) · [icagenda-php-upload-guard](../../projects/icagenda-php-upload-guard/src/lib.rs)
+- [CVE-2026-49236](CVE_2026_49236.md) · [apache-batik-xml-base-origin-guard](../../projects/apache-batik-xml-base-origin-guard/src/lib.rs)
+- [CVE-2026-53539](CVE_2026_53539.md) · [python-multipart-semicolon-querystring-guard](../../projects/python-multipart-semicolon-querystring-guard/src/lib.rs)
+- [CVE-2026-5430](CVE_2026_5430.md) · [wso2-jwt-algorithm-guard](../../projects/wso2-jwt-algorithm-guard/src/lib.rs)
+- [CVE-2026-56290](CVE_2026_56290.md) · [page-builder-ck-executable-upload-guard](../../projects/page-builder-ck-executable-upload-guard/src/lib.rs)
+- [CVE-2026-56291](CVE_2026_56291.md) · [balbooa-forms-executable-upload-guard](../../projects/balbooa-forms-executable-upload-guard/src/lib.rs)
+- [CVE-2026-5765](CVE_2026_5765.md) · [essential-real-estate-saved-search-object-injection-guard](../../projects/essential-real-estate-saved-search-object-injection-guard/src/lib.rs)
+- [CVE-2026-59774](CVE_2026_59774.md) · [gitea-org-mode-renderer-guard](../../projects/gitea-org-mode-renderer-guard/src/lib.rs)
+- [CVE-2026-60004](CVE_2026_60004.md) · [gitea-diffpatch-api-git-hook-execution-guard](../../projects/gitea-diffpatch-api-git-hook-execution-guard/src/lib.rs)
+- [CVE-2026-61447](CVE_2026_61447.md) · [praisonai-rce-via-codeagent-execute-python-guard](../../projects/praisonai-rce-via-codeagent-execute-python-guard/src/lib.rs)
+- [CVE-2026-61511](CVE_2026_61511.md) · [vbulletin-eval-injection-in-the-template-runtime-guard](../../projects/vbulletin-eval-injection-in-the-template-runtime-guard/src/lib.rs)
+- [CVE-2026-62071](CVE_2026_62071.md) · [wordpress-file-upload-plugin-sql-injection-guard](../../projects/wordpress-file-upload-plugin-sql-injection-guard/src/lib.rs)
+- [CVE-2026-63030](CVE_2026_63030.md) · [wordpress-rest-batch-route-and-sql-guard](../../projects/wordpress-rest-batch-route-and-sql-guard/src/lib.rs)
+- [CVE-2026-63655](CVE_2026_63655.md) · [tsparticles-mcp-unbounded-request-body-guard](../../projects/tsparticles-mcp-unbounded-request-body-guard/src/lib.rs)
+- [CVE-2026-6483](CVE_2026_6483.md) · [wavlink-wl-wn530h4-internet-cgi-command-guard](../../projects/wavlink-wl-wn530h4-internet-cgi-command-guard/src/lib.rs)
+- [CVE-2026-64849](CVE_2026_64849.md) · [mlflow-ssrf-in-webhook-delivery-guard](../../projects/mlflow-ssrf-in-webhook-delivery-guard/src/lib.rs)
+- [CVE-2026-66066](CVE_2026_66066.md) · [rails-active-storage-libvips-input-guard](../../projects/rails-active-storage-libvips-input-guard/src/lib.rs)
+- [CVE-2026-67260](CVE_2026_67260.md) · [airflow-awaiting-input-kwargs-guard](../../projects/airflow-awaiting-input-kwargs-guard/src/lib.rs)
+- [CVE-2026-67444](CVE_2026_67444.md) · [hubleys-upload-content-type-guard](../../projects/hubleys-upload-content-type-guard/src/lib.rs)
+- [CVE-2026-67587](CVE_2026_67587.md) · [airflow-task-sdk-callback-guard](../../projects/airflow-task-sdk-callback-guard/src/lib.rs)
+- [CVE-2026-68905](CVE_2026_68905.md) · [hugo-blog-ai-proxy-access-guard](../../projects/hugo-blog-ai-proxy-access-guard/src/lib.rs)
+- [CVE-2026-68982](CVE_2026_68982.md) · [airflow-celery-callback-guard](../../projects/airflow-celery-callback-guard/src/lib.rs)
+- [CVE-2026-6973](CVE_2026_6973.md) · [ivanti-epmm-administrative-input-guard](../../projects/ivanti-epmm-administrative-input-guard/src/lib.rs)
+- [CVE-2026-71395](CVE_2026_71395.md) · [apache-fop-hyphenation-deserialization-guard](../../projects/apache-fop-hyphenation-deserialization-guard/src/lib.rs)
+- [CVE-2026-71519](CVE_2026_71519.md) · [prestashop-webservice-customer-records-guard](../../projects/prestashop-webservice-customer-records-guard/src/lib.rs)
+- [CVE-2026-71531](CVE_2026_71531.md) · [prestashop-webservice-scope-override-guard](../../projects/prestashop-webservice-scope-override-guard/src/lib.rs)
+- [CVE-2026-7273](CVE_2026_7273.md) · [zyxel-gs1900-cgi-request-guard](../../projects/zyxel-gs1900-cgi-request-guard/src/lib.rs)
+- [CVE-2026-75157](CVE_2026_75157.md) · [airflow-queued-event-edit-guard](../../projects/airflow-queued-event-edit-guard/src/lib.rs)
+- [CVE-2026-75650](CVE_2026_75650.md) · [adobe-commerce-template-engine-rce-guard](../../projects/adobe-commerce-template-engine-rce-guard/src/lib.rs)
+- [CVE-2026-75869](CVE_2026_75869.md) · [manageengine-ddi-central-dns-suffix-guard](../../projects/manageengine-ddi-central-dns-suffix-guard/src/lib.rs)
+- [CVE-2026-76418](CVE_2026_76418.md) · [cisco-asa-and-ftd-ssl-vpn-request-guard](../../projects/cisco-asa-and-ftd-ssl-vpn-request-guard/src/lib.rs)
+- [CVE-2026-76460](CVE_2026_76460.md) · [cisco-ise-privileged-api-guard](../../projects/cisco-ise-privileged-api-guard/src/lib.rs)
+- [CVE-2026-76504](CVE_2026_76504.md) · [cisco-sd-wan-manager-admin-api-guard](../../projects/cisco-sd-wan-manager-admin-api-guard/src/lib.rs)
+- [CVE-2026-76519](CVE_2026_76519.md) · [cisco-secure-email-gateway-file-write-guard](../../projects/cisco-secure-email-gateway-file-write-guard/src/lib.rs)
+- [CVE-2026-76981](CVE_2026_76981.md) · [adaudit-plus-second-order-sqli-guard](../../projects/adaudit-plus-second-order-sqli-guard/src/lib.rs)
+- [CVE-2026-77604](CVE_2026_77604.md) · [code-graph-rag-mcp-file-read-path-guard](../../projects/code-graph-rag-mcp-file-read-path-guard/src/lib.rs)
+- [CVE-2026-77690](CVE_2026_77690.md) · [zoho-manageengine-key-manager-plus-command-guard](../../projects/zoho-manageengine-key-manager-plus-command-guard/src/lib.rs)
+- [CVE-2026-8037](CVE_2026_8037.md) · [progress-loadmaster-api-command-guard](../../projects/progress-loadmaster-api-command-guard/src/lib.rs)
+- [CVE-2026-8181](CVE_2026_8181.md) · [burst-statistics-privileged-request-guard](../../projects/burst-statistics-privileged-request-guard/src/lib.rs)
+- [CVE-2026-82078](CVE_2026_82078.md) · [papercut-database-driver-guard](../../projects/papercut-database-driver-guard/src/lib.rs)
+- [CVE-2026-82102](CVE_2026_82102.md) · [datastage-connector-url-guard](../../projects/datastage-connector-url-guard/src/lib.rs)
+- [CVE-2026-82329](CVE_2026_82329.md) · [artifactory-administrative-access-guard](../../projects/artifactory-administrative-access-guard/src/lib.rs)
+- [CVE-2026-82504](CVE_2026_82504.md) · [vitec-ez-tv-aspx-upload-guard](../../projects/vitec-ez-tv-aspx-upload-guard/src/lib.rs)
+- [CVE-2026-85632](CVE_2026_85632.md) · [sipay-woocommerce-payment-status-guard](../../projects/sipay-woocommerce-payment-status-guard/src/lib.rs)
+- [CVE-2026-85706](CVE_2026_85706.md) · [gitlab-commits-api-file-read-guard](../../projects/gitlab-commits-api-file-read-guard/src/lib.rs)
+- [CVE-2026-86829](CVE_2026_86829.md) · [airflow-xcom-deserialization-guard](../../projects/airflow-xcom-deserialization-guard/src/lib.rs)
+- [CVE-2026-86863](CVE_2026_86863.md) · [pgadmin-webserver-identity-header-guard](../../projects/pgadmin-webserver-identity-header-guard/src/lib.rs)
+- [CVE-2026-8732](CVE_2026_8732.md) · [wp-maps-pro-temporary-access-guard](../../projects/wp-maps-pro-temporary-access-guard/src/lib.rs)
+- [CVE-2026-88711](CVE_2026_88711.md) · [asus-router-cross-site-command-injection-guard](../../projects/asus-router-cross-site-command-injection-guard/src/lib.rs)
+- [CVE-2026-88771](CVE_2026_88771.md) · [netscaler-gateway-input-guard](../../projects/netscaler-gateway-input-guard/src/lib.rs)
+- [CVE-2026-88772](CVE_2026_88772.md) · [netscaler-gateway-buffer-overflow-guard](../../projects/netscaler-gateway-buffer-overflow-guard/src/lib.rs)
+- [CVE-2026-88773](CVE_2026_88773.md) · [netscaler-http-framing-guard](../../projects/netscaler-http-framing-guard/src/lib.rs)
+- [CVE-2026-88779](CVE_2026_88779.md) · [netscaler-gateway-denial-of-service-guard](../../projects/netscaler-gateway-denial-of-service-guard/src/lib.rs)
+- [CVE-2026-89037](CVE_2026_89037.md) · [dolibarr-ticket-attachment-access-guard](../../projects/dolibarr-ticket-attachment-access-guard/src/lib.rs)
+- [CVE-2026-90970](CVE_2026_90970.md) · [gitlab-ai-gateway-prompt-template-sandbox-escape-guard](../../projects/gitlab-ai-gateway-prompt-template-sandbox-escape-guard/src/lib.rs)
+- [CVE-2026-92738](CVE_2026_92738.md) · [vault-mfa-pending-login-guard](../../projects/vault-mfa-pending-login-guard/src/lib.rs)
+- [CVE-2026-93616](CVE_2026_93616.md) · [check-point-management-server-upload-path-guard](../../projects/check-point-management-server-upload-path-guard/src/lib.rs)
+- [CVE-2026-93674](CVE_2026_93674.md) · [langflow-os-command-input-guard](../../projects/langflow-os-command-input-guard/src/lib.rs)
+- [CVE-2026-93952](CVE_2026_93952.md) · [velocloud-orchestrator-internal-route-guard](../../projects/velocloud-orchestrator-internal-route-guard/src/lib.rs)
+- [CVE-2026-94127](CVE_2026_94127.md) · [f5-big-ip-apm-oauth-access-guard](../../projects/f5-big-ip-apm-oauth-access-guard/src/lib.rs)
+- [CVE-2026-9440](CVE_2026_9440.md) · [edimax-br-6478ac-formaccept-command-guard](../../projects/edimax-br-6478ac-formaccept-command-guard/src/lib.rs)
+- [CVE-2026-9441](CVE_2026_9441.md) · [edimax-br-6478ac-forminicbasic-command-guard](../../projects/edimax-br-6478ac-forminicbasic-command-guard/src/lib.rs)
+- [CVE-2026-9514](CVE_2026_9514.md) · [totolink-ca750-poe-network-diagnostics-guard](../../projects/totolink-ca750-poe-network-diagnostics-guard/src/lib.rs)
+- [CVE-2026-9515](CVE_2026_9515.md) · [totolink-ca750-poe-user-data-reset-guard](../../projects/totolink-ca750-poe-user-data-reset-guard/src/lib.rs)
+- [CVE-2026-9531](CVE_2026_9531.md) · [totolink-ca750-poe-bootloader-upgrade-guard](../../projects/totolink-ca750-poe-bootloader-upgrade-guard/src/lib.rs)
+- [CVE-2026-9532](CVE_2026_9532.md) · [totolink-ca750-poe-user-data-upload-guard](../../projects/totolink-ca750-poe-user-data-upload-guard/src/lib.rs)
+- [CVE-2026-9533](CVE_2026_9533.md) · [totolink-ca750-poe-firmware-receive-guard](../../projects/totolink-ca750-poe-firmware-receive-guard/src/lib.rs)
+- [CVE-2026-9534](CVE_2026_9534.md) · [totolink-ca750-poe-wps-configuration-guard](../../projects/totolink-ca750-poe-wps-configuration-guard/src/lib.rs)
+- [CVE-2026-95643](CVE_2026_95643.md) · [ddi-central-telnet-ipv6-scope-injection-guard](../../projects/ddi-central-telnet-ipv6-scope-injection-guard/src/lib.rs)
+- [CVE-2026-95645](CVE_2026_95645.md) · [ddi-agent-blocked-domain-command-injection-guard](../../projects/ddi-agent-blocked-domain-command-injection-guard/src/lib.rs)
+- [CVE-2026-95814](CVE_2026_95814.md) · [vaultwarden-cross-org-group-binding-guard](../../projects/vaultwarden-cross-org-group-binding-guard/src/lib.rs)
+- [CVE-2026-9586](CVE_2026_9586.md) · [switchvox-sql-injection-guard](../../projects/switchvox-sql-injection-guard/src/lib.rs)
+- [CVE-2026-96443](CVE_2026_96443.md) · [apache-doris-jdbc-url-rce-guard](../../projects/apache-doris-jdbc-url-rce-guard/src/lib.rs)
+- [CVE-2026-96455](CVE_2026_96455.md) · [reachy-mini-unauth-app-install-rce-guard](../../projects/reachy-mini-unauth-app-install-rce-guard/src/lib.rs)
+- [CVE-2026-96651](CVE_2026_96651.md) · [plex-media-server-url-parameter-traversal-guard](../../projects/plex-media-server-url-parameter-traversal-guard/src/lib.rs)
+- [CVE-2026-96652](CVE_2026_96652.md) · [plex-token-ssrf-to-arbitrary-destinations-guard](../../projects/plex-token-ssrf-to-arbitrary-destinations-guard/src/lib.rs)
+- [CVE-2026-96654](CVE_2026_96654.md) · [plex-plugin-search-url-guard](../../projects/plex-plugin-search-url-guard/src/lib.rs)
+- [CVE-2026-96655](CVE_2026_96655.md) · [plex-timeline-request-guard](../../projects/plex-timeline-request-guard/src/lib.rs)
+- [CVE-2026-96656](CVE_2026_96656.md) · [plex-transcoder-options-guard](../../projects/plex-transcoder-options-guard/src/lib.rs)
+- [CVE-2026-9667](CVE_2026_9667.md) · [ibm-websphere-ssrf-guard](../../projects/ibm-websphere-ssrf-guard/src/lib.rs)
+- [CVE-2026-9668](CVE_2026_9668.md) · [zte-scp-sql-injection-guard](../../projects/zte-scp-sql-injection-guard/src/lib.rs)
+- [CVE-2026-96775](CVE_2026_96775.md) · [mlflow-dspy-pickle-deserialization-bypass-guard](../../projects/mlflow-dspy-pickle-deserialization-bypass-guard/src/lib.rs)
+- [CVE-2026-97229](CVE_2026_97229.md) · [gitlab-ci-cd-regex-rule-guard](../../projects/gitlab-ci-cd-regex-rule-guard/src/lib.rs)
+- [CVE-2026-9767](CVE_2026_9767.md) · [wordpress-school-management-erp-sql-injection-guard](../../projects/wordpress-school-management-erp-sql-injection-guard/src/lib.rs)
+- [CVE-2026-9852](CVE_2026_9852.md) · [hitachi-rtu500-file-upload-traversal-guard](../../projects/hitachi-rtu500-file-upload-traversal-guard/src/lib.rs)
+- [CVE-2026-9859](CVE_2026_9859.md) · [mattermost-board-channelid-permission-bypass-guard](../../projects/mattermost-board-channelid-permission-bypass-guard/src/lib.rs)
+- [GHSA-34m4-m9fh-gqp5](GHSA_34m4_m9fh_gqp5.md) · [ruby2shell-case-conversion-overflow-guard](../../projects/ruby2shell-case-conversion-overflow-guard/src/lib.rs)
+
+## Advisory only (68)
+
+- [CVE-2025-3248](CVE_2025_3248.md) · Langflow: unauthenticated code execution in the validation API
+- [CVE-2025-49844](CVE_2025_49844.md) · Redis Lua-script sandbox escape
+- [CVE-2025-55182](CVE_2025_55182.md) · React Server Components decoder
+- [CVE-2026-103980](CVE_2026_103980.md) · ideon SSRF protection bypass via IPv6 transition addresses
+- [CVE-2026-104150](CVE_2026_104150.md) · AdonisJS: ReDoS via uncontrolled regex complexity
+- [CVE-2026-107718](CVE_2026_107718.md) · AdonisJS: open redirect via unencoded route parameters
+- [CVE-2026-109618](CVE_2026_109618.md) · PHP request-shutdown memory defect
+- [CVE-2026-109619](CVE_2026_109619.md) · PHP cross-request state confusion
+- [CVE-2026-110697](CVE_2026_110697.md) · Red Hat Quay SQL LIKE wildcard injection in robot list
+- [CVE-2026-123040](CVE_2026_123040.md) · TrueConf Server: privilege escalation with prior code execution
+- [CVE-2026-123158](CVE_2026_123158.md) · SSH password authentication prerequisite removal
+- [CVE-2026-123747](CVE_2026_123747.md) · pappl-retrofit directory traversal in add-ppdfi
+- [CVE-2026-123790](CVE_2026_123790.md) · ComfyUI-Easy-Use: unauthenticated path traversal
+- [CVE-2026-124691](CVE_2026_124691.md) · Kendo UI for jQuery: XSS in the Gantt Parent dropdown
+- [CVE-2026-124695](CVE_2026_124695.md) · Kendo UI for jQuery: XSS in Form item hints
+- [CVE-2026-124696](CVE_2026_124696.md) · Kendo UI for jQuery: XSS in Spreadsheet sheet names
+- [CVE-2026-124697](CVE_2026_124697.md) · Kendo UI for jQuery: XSS in the Chart shared tooltip
+- [CVE-2026-124698](CVE_2026_124698.md) · Kendo UI for jQuery: XSS in the Chart default tooltip
+- [CVE-2026-126768](CVE_2026_126768.md) · OpsTree REMS authentication bypass on the reports API
+- [CVE-2026-126769](CVE_2026_126769.md) · OpsTree REMS missing authentication on the config API
+- [CVE-2026-126777](CVE_2026_126777.md) · Traccar authentication bypass via crafted email parameter
+- [CVE-2026-126800](CVE_2026_126800.md) · Hydro @hydrooj/ui-default stored XSS via comment
+- [CVE-2026-126804](CVE_2026_126804.md) · WWBN AVideo path traversal file read
+- [CVE-2026-126806](CVE_2026_126806.md) · WWBN AVideo stored XSS via video name
+- [CVE-2026-126997](CVE_2026_126997.md) · JeecgBoot: SSRF via flow-run endpoint
+- [CVE-2026-126998](CVE_2026_126998.md) · JeecgBoot: OpenAPI SSRF advisory
+- [CVE-2026-127111](CVE_2026_127111.md) · Alinto SOGo: unauthenticated password recovery brute force
+- [CVE-2026-127121](CVE_2026_127121.md) · Alinto SOGo: S/MIME certificate spoofing via UIxMailView
+- [CVE-2026-127131](CVE_2026_127131.md) · Alinto SOGo: missing rate limiting on TOTP verification
+- [CVE-2026-127135](CVE_2026_127135.md) · Alinto SOGo: Sieve script injection via notifications
+- [CVE-2026-127141](CVE_2026_127141.md) · Alinto SOGo: DoS via auxiliary IMAP greeting wait
+- [CVE-2026-127145](CVE_2026_127145.md) · Alinto SOGo: SSRF via web calendar subscriptions
+- [CVE-2026-127202](CVE_2026_127202.md) · MLflow: path traversal via model_id in the log outputs API
+- [CVE-2026-127203](CVE_2026_127203.md) · AppFlowy Cloud: stored XSS via blob upload Content-Type
+- [CVE-2026-21643](CVE_2026_21643.md) · FortiClientEMS 7.4.4: SQL injection
+- [CVE-2026-42356](CVE_2026_42356.md) · Apache CGI: limited RCE via internal redirects to non-CGI files
+- [CVE-2026-42528](CVE_2026_42528.md) · Apache mod_dav: shared lock overflow
+- [CVE-2026-42536](CVE_2026_42536.md) · Apache mod_xml2enc: heap overflow
+- [CVE-2026-44185](CVE_2026_44185.md) · Apache mod_ssl: stack buffer over-read in OCSP send_request
+- [CVE-2026-46729](CVE_2026_46729.md) · Apache mod_heartmonitor: denial of service
+- [CVE-2026-47360](CVE_2026_47360.md) · Apache mod_session: cookie not removed during internal redirect
+- [CVE-2026-48005](CVE_2026_48005.md) · Apache mod_auth_digest: reauthentication attack
+- [CVE-2026-48913](CVE_2026_48913.md) · Apache mod_http2: memory corruption when file handles exhausted
+- [CVE-2026-49975](CVE_2026_49975.md) · Apache mod_http2: denial of service
+- [CVE-2026-56153](CVE_2026_56153.md) · Apache mod_charset_lite: heap overflow in finish_partial_char
+- [CVE-2026-56154](CVE_2026_56154.md) · Apache mod_rewrite: use-after-free via URL-encoded LA-U lookahead marker
+- [CVE-2026-56449](CVE_2026_56449.md) · Apache mod_proxy_html: crash in dump_content
+- [CVE-2026-57941](CVE_2026_57941.md) · Apache mod_http2: use-after-free via shared session bbtmp re-entrancy
+- [CVE-2026-58415](CVE_2026_58415.md) · Apache mod_dav_fs: property database read access
+- [CVE-2026-59685](CVE_2026_59685.md) · Apache HTTP Server: OOB write in ap_directory_walk
+- [CVE-2026-59797](CVE_2026_59797.md) · Apache mod_ssl: SSLRequire allows .htaccess ap_expr file-function
+- [CVE-2026-61526](CVE_2026_61526.md) · AdonisJS: reflected XSS through the exception handler
+- [CVE-2026-63045](CVE_2026_63045.md) · Apache mod_proxy_ftp: PASV address handling
+- [CVE-2026-63292](CVE_2026_63292.md) · Apache mod_vhost_alias: stack overflow
+- [CVE-2026-63686](CVE_2026_63686.md) · Apache mod_xml2enc: crash on charset conversion failure
+- [CVE-2026-63718](CVE_2026_63718.md) · Apache mod_proxy_uwsgi: Transfer-Encoding response smuggling
+- [CVE-2026-67449](CVE_2026_67449.md) · Portabase unauthenticated path traversal in TUS web endpoint
+- [CVE-2026-70642](CVE_2026_70642.md) · ToolJet: authorization bypass via app-environments init
+- [CVE-2026-72898](CVE_2026_72898.md) · Metabase: SQL injection through password reset
+- [CVE-2026-73636](CVE_2026_73636.md) · Apache mod_auth_digest: one-time-nonce replay attack
+- [CVE-2026-73637](CVE_2026_73637.md) · Apache mod_auth_digest: DoS attack
+- [CVE-2026-76461](CVE_2026_76461.md) · Cisco Secure Email Gateway: SQL injection during email parsing
+- [CVE-2026-79768](CVE_2026_79768.md) · Apache mod_userdir: information disclosure
+- [CVE-2026-82977](CVE_2026_82977.md) · Plesk Obsidian: cross-subscription disclosure in GoAccess statistics
+- [CVE-2026-87902](CVE_2026_87902.md) · WordPress: path traversal in page-template resolution
+- [CVE-2026-9082](CVE_2026_9082.md) · Drupal core: SQL injection on PostgreSQL sites
+- [CVE-2026-9198](CVE_2026_9198.md) · IBM Langflow OSS: auto-login and code-validation chain
+- [CVE-2026-93546](CVE_2026_93546.md) · Apache mod_dav_fs: namespace overflow

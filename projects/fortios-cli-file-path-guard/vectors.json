@@ -1,0 +1,10 @@
+[
+  {
+    "request": "GET /api/v2/cmdb/system HTTP/1.1\r\nHost: cve-2025-61624.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2025-61624.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

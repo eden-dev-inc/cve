@@ -1,12 +1,13 @@
 # Unsigned inputs. Append the reviewed release fields before building a Runtime TAR.
 schema_version = 1
 name = "ruby2shell-case-conversion-overflow-guard"
-version = "1.0.1"
+version = "0.1.0"
 title = "Ruby2Shell Case Conversion Overflow Guard"
-summary = "A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The recorded tests established memory corruption only. Verify the exact Ruby release and advisory mapping before use."
+summary = "A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The local controls cannot establish coverage on the affected product."
 advisory = "GHSA-34m4-m9fh-gqp5"
 kind = "rust_module"
 protocol = "http"
+license = "MIT"
 permissions = ["refuse"]
 signatures = []
 
@@ -23,7 +24,7 @@ compatibility.entrypoint = "eden_http_proof_remediation_v1"
 
 compatibility.native_manifest.version = 3
 compatibility.native_manifest.target = "x86_64-unknown-linux-gnu"
-compatibility.native_manifest.source_sha256 = "365711f6e08f088d2fe065a6ea5dabf0d6718bf3ba2c3979ce97d5c649574e14"
+compatibility.native_manifest.source_sha256 = "19469e78b8bee7946ccc18bf8c91de09ad1b0de310d04519849bf8fdca30aba0"
 compatibility.native_manifest.abi_symbol = "eden_http_proof_remediation_v1"
 compatibility.native_manifest.abi_version = 1
 compatibility.native_manifest.state_bytes = 0

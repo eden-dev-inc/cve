@@ -23,7 +23,7 @@ FIREWORKS = dict(temperature=1, top_p=1, top_k=0, reasoning_effort="low",
 SDK_URL = ("https://raw.githubusercontent.com/eden-dev-inc/cve/"
            "eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz")
 SDK_013_URL = ("https://raw.githubusercontent.com/eden-dev-inc/cve/"
-               "ba67abc7ad90c4af7a78dda86d1859502c73140b/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz")
+               "dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz")
 
 
 def check_cohort(spec, cases):
@@ -482,7 +482,7 @@ def main(argv):
             sdk = Path(tmp) / "sdk.tar.gz"
             url = SDK_013_URL if spec["schema"] == 3 else SDK_URL
             with urllib.request.urlopen(url, timeout=30) as response:
-                b.save(sdk, response.read(40380))
+                b.save(sdk, response.read(b.SDK_LIMIT + 1))
         common, cases = pin_round(spec, sdk)
         if command == "workspace":
             return workspace(args, common, cases)

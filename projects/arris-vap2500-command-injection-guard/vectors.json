@@ -1,0 +1,10 @@
+[
+  {
+    "request": "GET /tools_command.php?page=admin HTTP/1.1\r\nHost: cve-2024-5196.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2024-5196.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

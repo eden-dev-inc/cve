@@ -1,0 +1,18 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /status HTTP/1.1\r\nHost: app.weekly-reports.shipping.office-management.operations.northern-region.logistics.division.headquarters.company.example.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /status HTTP/1.1\r\nHost: apps.weekly-reports.shipping.office-management.operations.northern-region.logistics.division.headquarters.company.example.invalid\r\n\r\n"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: cve-2026-128124.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-128124.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+# Inactive example. Review the scope, license, version and README before sharing.
+# Supply the correct publisher and researcher IDs and replace both REVIEW fields.
+schema_version = 1
+namespace = "org/ORGANIZATION_UUID"
+name = "apache-mod-md-request-guard"
+version = "0.1.0"
+title = "Apache mod_md Request Guard"
+summary = "A crafted request can reach a null dereference in affected Apache mod_md request handling and crash a worker."
+visibility = "tenant_private"
+tenant_id = "ORGANIZATION_UUID"
+advisory = "CVE-2026-106023"
+affected_component = "REVIEW_COMPONENT"
+affected_versions = "REVIEW_VERSIONS"
+kind = "rust_module"
+protocol = "http"
+runtime_requirement = "sphinx-http1-isolated-v1"
+permissions = []
+limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+license = "MIT"
+
+[publisher]
+kind = "research_org"
+id = "ORGANIZATION_UUID"
+
+[[researchers]]
+researcher_id = "RESEARCHER_UUID"
+role = "author"
+
+[remediation]
+version = 1
+profile = "http1-sdk-isolated-v1"
+
+[remediation.policy]
+target = "x86_64-unknown-linux-gnu"
+sdk_sha256 = "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c"
+
+[compatibility]
+sdk_requirement = "1.0.0"
+stage = "request"
+capabilities = 11
+required_inputs = 0
+entrypoint = "eden_http_proof_remediation_v1"

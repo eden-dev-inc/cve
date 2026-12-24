@@ -1,0 +1,18 @@
+[
+  {
+    "request": "POST /webtop/transcode HTTP/1.1\r\nHost: cve-2026-111793.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-111793.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /webtop/transcode HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\nsample.pdf",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /webtop/transcode HTTP/1.1\r\nHost: control.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\nsample.exe",
+    "expected": "refuse"
+  }
+]
