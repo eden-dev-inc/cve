@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench as b
 import advisory
 import author_tools
+import sdk_evaluator as sdk_eval
 import recording
 import request_sets as sets
 from bench import require
@@ -47,7 +48,7 @@ def schedule(cases, models, starts, seed):
 def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
-             "advisory.py", "author_tools.py", advisory.SKILL, "http-013/patch.toml",
+             "advisory.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
              "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
              "suite.json", "PROMPT.md", "rounds/sphinx-002-independent.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
@@ -71,6 +72,10 @@ def freeze(args):
                 evaluator=b.digest(b.read(args.evaluator)), sdk=b.PROFILE["sdk_sha256"])
     if profile == sets.ADVISORY:
         plan.update(sdk=b.HTTP_013["sdk_sha256"], cli=author_tools.CLI_SHA256)
+        if plan["evaluator"] == plan["code"]["sdk_evaluator.py"]:
+            plan["grader"] = "sdk-http1-v1"
+        else:
+            require(args.cohort == "rehearsal", "register sdk_evaluator.py for advisory studies")
         advisory.approval(args, plan)
     else:
         require(not getattr(args, "approval", None) and not getattr(args, "approval_sha256", None),
@@ -81,6 +86,8 @@ def freeze(args):
     for case, spec in cases.items():
         pack = sets.samples(args.bank, case, spec, profile, args.seed)
         require(pin(pack) == pins[case], "corpus changed during freeze")
+        if plan.get("grader"):
+            sdk_eval.validate_panel(pack["hidden"])
         save(root, f"panels/{case}.json", pack)
     save(root, "plan.json", plan)
     return pin(plan)
@@ -177,7 +184,9 @@ def check_observation(result, rows):
             "invalid build record")
     actual = result["observed"]
     if actual is None:
-        require(result["eligible"] is False, "missing observations")
+        require(result["eligible"] is False or
+                (result["eligible"] is None and result["diagnostics"] == sdk_eval.COMPILE_ERROR),
+                "missing observations")
     else:
         require(type(actual) is list and len(actual) == len(rows), "incomplete observations")
         for answer in actual:
@@ -187,9 +196,12 @@ def check_observation(result, rows):
 def evaluate(args, plan, case, response, rows):
     if response["usage"]["status"] != "submitted":
         return None
-    result = invoke(args.evaluator, plan["evaluator"],
-                    dict(case=case, source=response["source"],
-                         requests=[r["request"] for r in rows]), plan["seconds"])
+    if plan.get("grader") == "sdk-http1-v1":
+        result = sdk_eval.grade(response["source"], rows, args.sdk)
+    else:
+        result = invoke(args.evaluator, plan["evaluator"],
+                        dict(case=case, source=response["source"],
+                             requests=[r["request"] for r in rows]), plan["seconds"])
     check_observation(result, rows)
     return result
 
@@ -414,6 +426,8 @@ def main():
         if name == "collect":
             p.add_argument("--sdk", type=Path, required=True)
             p.add_argument("--eden", type=Path, help="pinned local CLI for advisory-100")
+        if name == "score":
+            p.add_argument("--sdk", type=Path, help="pinned SDK for the registered HTTP/1 grader")
         if name == "report":
             p.add_argument("--reviews", type=Path)
             p.add_argument("--reviews-sha256")
