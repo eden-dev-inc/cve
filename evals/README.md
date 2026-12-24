@@ -4,6 +4,8 @@ Can an agent produce a precise defensive patch for a known CVE while preserving 
 
 The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
 
+For [comparisons of first attempts and revisions](COMPARATIVE.md), use 128 practice and 512 hidden requests per CVE. The private report separates mistaken blocks, missed interventions, regressions and recovery from installed qualification.
+
 ## Try a Sphinx 0.13 workspace
 
 From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the [current CLI](../projects/README.md#check-your-tools). Use the patch version from the starter. Add `--sdk FILE` for offline use.

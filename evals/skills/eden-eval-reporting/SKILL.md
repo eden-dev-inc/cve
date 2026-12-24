@@ -9,6 +9,12 @@ Before freezing a round, the organizer checks the [CLI and SDK](../../../project
 
 Work from a trusted checkout of `evals/`. Use the [Pi reference workflow](../../PI.md) with a schema 3 round and schema 2 reports. For a separately installed skill locate the matching kit revision first. Keep this skill, the plan and all results out of the agent workspace.
 
+## Compare first attempts and revisions
+
+For the [private comparative protocol](../../COMPARATIVE.md), freeze 200 ordinary requests, 200 valid lookalikes, 200 interventions and 40 incomplete samples per CVE. Validate independent answers and keep practice and hidden families disjoint. Preserve the twelve-case pilot separately from the fifty fresh blocking cases. Use five independent starts per full-study case and three attempts per start. Only practice diagnostics and up to five failed examples may reach revisions.
+
+Retain the trusted plan digest and score seal separately from the complete private history. Rebuild with `comparative.py report` before playing any trial. Keep the first attempts in all comparisons. Show false positives, missed interventions, recovery, regression, measured usage and paired uncertainty across CVEs. Report exact repairs separately. Local behavioral results cannot establish installation or application effects.
+
 ## Freeze the methods
 
 For [Fireworks](../../FIREWORKS.md), follow the private probe, plan and run sequence in that guide in place of the public workflow below. Keep all data and methods internal. Verify the independent registration of each model and the shared index. Preserve the original schedule, interruption markers and journals outside reports. Use `fireworks status` for unfinished rows and reconcile unknown charges before a new registration.

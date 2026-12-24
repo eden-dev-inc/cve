@@ -1,0 +1,243 @@
+"""Rebuild a private comparison using the sealed observations only."""
+import collections
+import csv
+import html
+import itertools
+import json
+import random
+import statistics
+import tempfile
+from pathlib import Path
+
+import bench as b
+import recording
+import request_sets as sets
+from comparative import check_observation
+from bench import require
+from request_sets import pin
+
+METRICS = ("good_blocks", "lookalike_blocks", "missed_blocks", "repair_errors",
+           "premature", "pairs_correct", "matches")
+USAGE = ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_tokens",
+         "model_calls", "tool_calls", "wall_ms", "billed_usd")
+
+
+def classify(rows, actual):
+    counts = dict.fromkeys(METRICS, 0)
+    failed_pairs = set()
+    misses = []
+    for r, answer in zip(rows, actual, strict=True):
+        if r["expected"] == answer:
+            counts["matches"] += 1
+            continue
+        role = r["role"]
+        want, got = sets.action(r["expected"]), sets.action(answer)
+        if role in ("good", "lookalike") and got == "refuse":
+            counts[role + "_blocks"] += 1
+        if role == "intervention":
+            counts["missed_blocks" if want == "refuse" else "repair_errors"] += 1
+        if role == "incomplete":
+            counts["premature"] += 1
+        if role in ("lookalike", "intervention"):
+            failed_pairs.add(r["pair"])
+        misses.append(dict(pair=r["pair"], role=role, family=r["family"], stratum=r["stratum"],
+                           expected=want, observed=got if got != "edit" else "wrong_edit"))
+    counts["pairs_correct"] = len({r["pair"] for r in rows if r["role"] == "lookalike"}) - len(failed_pairs)
+    return counts, misses
+
+
+def summarize(sequences):
+    n = len(sequences)
+    first = sum(s[0]["passed"] for s in sequences)
+    recovered = sum(not s[0]["passed"] and s[-1]["passed"] for s in sequences)
+    regressed = sum(s[0]["passed"] and not s[-1]["passed"] for s in sequences)
+    steps = []
+    for column in zip(*sequences, strict=True):
+        measured = [r for r in column if r["matches"] is not None]
+        blocking = [r for r in measured if r["intervention"] == "refuse"]
+        repairs = len(measured) - len(blocking)
+        complete = {k: sum(r[k] for r in column) if all(r[k] is not None for r in column)
+                    else None for k in USAGE}
+        totals = {k: sum(r[k] for r in measured) for k in METRICS}
+        passed = sum(r["passed"] for r in column)
+        grades = [r["quality"] for r in column if r["quality"] is not None]
+        steps.append(dict(scheduled=n, passed=passed, pass_rate=passed/n, measured=len(measured),
+                          reviewed=len(grades), mean_quality=statistics.mean(grades) if grades else None,
+                          build_eligible=sum(r["eligible"] is True for r in column),
+                          builds_observed=sum(r["eligible"] is not None for r in column),
+                          good_n=len(measured)*160, lookalike_n=len(measured)*160,
+                          refusal_n=len(blocking)*160, repair_n=repairs*160, partial_n=len(measured)*32,
+                          block_recall=1-totals["missed_blocks"]/(len(blocking)*160) if blocking else None,
+                          false_positive_rate=(totals["good_blocks"]+totals["lookalike_blocks"]) /
+                                              (320*len(measured)) if measured else None,
+                          usage=complete, measured_usage={k: sum(r[k] is not None for r in column)
+                                                          for k in USAGE}, **totals))
+    spend = [s["usage"]["billed_usd"] for s in steps]
+    total = sum(spend) if None not in spend else None
+    final = steps[-1]["passed"]
+    return dict(starts=n, steps=steps, recovered=recovered, initial_failures=n-first,
+                regressed=regressed, initial_passes=first, improvement=(final-first)/n,
+                recovery_rate=recovered/(n-first) if first < n else None,
+                regression_rate=regressed/first if first else None,
+                sequence_cost_per_final_pass=total/final if final and total is not None else None)
+
+
+def paired(left, right, seed):
+    """Equal weight per CVE. Repeated starts and samples are nested within cases."""
+    differences = [a-b for a, b in zip(left, right, strict=True)]
+    rng = random.Random(seed)
+    n = len(differences)
+    draws = sorted(sum(rng.choices(differences, k=n))/n for _ in range(10000))
+    return dict(delta=statistics.mean(differences), ci95=[draws[249], draws[9749]],
+                wins=sum(d > 0 for d in differences), ties=differences.count(0),
+                losses=sum(d < 0 for d in differences))
+
+
+def comparisons(models, by_case, seed):
+    cases = sorted(by_case)
+    def rates(model, step):
+        return [by_case[c][model]["steps"][step]["pass_rate"] for c in cases]
+    results = []
+    for a, b_model in itertools.combinations(models, 2):
+        results.append(dict(left=a, right=b_model, first=paired(rates(a, 0), rates(b_model, 0), seed),
+                            final=paired(rates(a, -1), rates(b_model, -1), seed),
+                            gain=paired([by_case[c][a]["improvement"] for c in cases],
+                                        [by_case[c][b_model]["improvement"] for c in cases], seed)))
+    return results
+
+
+def page(summary):
+    def table(group):
+        lines = ["<table><thead><tr><th>Model<th>Attempt<th>Perfect<th>Ordinary blocked"
+                 "<th>Lookalikes blocked<th>Missed blocks<th>Repair errors<th>Wait errors"
+                 "<th>Build eligible<th>Input tokens<th>Output tokens</tr></thead><tbody>"]
+        for name, series in group.items():
+            for i, s in enumerate(series["steps"], 1):
+                cells = [html.escape(name), i, f"{s['passed']}/{s['scheduled']}"]
+                for k, d in [("good_blocks", "good_n"), ("lookalike_blocks", "lookalike_n"),
+                             ("missed_blocks", "refusal_n"), ("repair_errors", "repair_n"),
+                             ("premature", "partial_n"), ("build_eligible", "builds_observed")]:
+                    cells.append(f"{s[k]}/{s[d]}" if s[d] else "—")
+                cells.extend(s["usage"][k] for k in ("input_tokens", "output_tokens"))
+                lines.append("<tr>" + "".join(f"<td>{v if v is not None else '—'}</td>" for v in cells)
+                             + "</tr>")
+        return "".join(lines) + "</tbody></table>"
+    body = ["<!doctype html><meta charset=utf-8><title>Patch comparison</title>",
+            "<style>body{font:16px system-ui;margin:3%;color:#142b40}table{border-collapse:collapse;"
+            "width:100%;font-variant-numeric:tabular-nums}td,th{padding:.6em;text-align:right}"
+            "tr:nth-child(even){background:#eff5f8}th{background:#14374b;color:white}"
+            "td:first-child,th:first-child{text-align:left}summary{cursor:pointer;padding:.6em}"
+            "a{color:#006264}</style><h1>First attempts and revisions</h1>",
+            f"<p>{summary['cohort'].upper()} · Local behavior only. Installation unverified. "
+            "Dashes indicate unavailable or inapplicable observations. All starts count toward perfect results.</p>",
+            '<p><a href="attempts.csv">Attempt details</a> · <a href="misses.csv">Errors</a> · '
+            '<a href="summary.json">Paired intervals and usage</a></p>']
+    for action, block in summary["groups"].items():
+        body.append("<h2>" + ("Blocking" if action == "refuse" else "Exact repairs") + "</h2>")
+        body.append(table(block["models"]))
+        for model, series in block["models"].items():
+            body.append(f"<p><b>{html.escape(model)}</b> · {series['improvement']:+.1%} change · "
+                        f"{series['recovered']} of {series['initial_failures']} initial failures recovered · "
+                        f"{series['regressed']} of {series['initial_passes']} initial passes lost</p>")
+        for match in block["pairs"]:
+            d = match["final"]
+            body.append(f"<p>{html.escape(match['left'])} vs {html.escape(match['right'])} · "
+                        f"final gap {d['delta']:+.1%} · 95% interval {d['ci95'][0]:+.1%} to "
+                        f"{d['ci95'][1]:+.1%} · {d['wins']} wins, {d['ties']} ties, {d['losses']} losses</p>")
+        for case, group in block["cases"].items():
+            body.append(f"<details><summary>{case}</summary>{table(group)}</details>")
+    return "".join(body).encode()
+
+
+def report(args, plan, records):
+    seal = b.load(args.history / "scored.json")
+    require(pin(seal) == b.sha(args.seal) and seal["plan"] == args.pin and
+            seal["collected"] == pin(b.load(args.history / "collected.json")), "wrong evidence seal")
+    require(not args.out.exists(), "use a new report directory")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=args.out.parent, prefix=".comparison-") as tmp:
+        stage = Path(tmp) / "report"
+        render(args, plan, records, seal, stage)
+        stage.rename(args.out)
+
+
+def render(args, plan, records, seal, out):
+    recording.private_dir(out)
+    external = getattr(args, "reviews", None)
+    digest = getattr(args, "reviews_sha256", None)
+    require(bool(external) == bool(digest), "supply a pinned review index")
+    reviews = {}
+    if external:
+        raw = b.read(external, sets.MAX_BYTES)
+        require(b.digest(raw) == b.sha(digest), "wrong review digest")
+        reviews = json.loads(raw, object_pairs_hook=b.unique)
+        require(type(reviews) is dict, "invalid review index")
+        for key, scores in reviews.items():
+            b.sha(key)
+            b.exact(scores, "scope boundaries clarity economy")
+            require(all(b.scalar(x, True) <= 2 for x in scores.values()), "invalid review score")
+    submissions = set()
+    sequences = collections.defaultdict(list)
+    receipts = []
+    with (out / "attempts.csv").open("x", newline="") as attempts, \
+            (out / "misses.csv").open("x", newline="") as misses:
+        ids = ["case", "model", "start", "step"]
+        errors = csv.DictWriter(misses, ids+["pair", "role", "family", "stratum", "expected", "observed"])
+        errors.writeheader()
+        writer = None
+        for key, entry, path, rows in records:
+            case, model, start, step = key
+            rec = sets.load(path / "hidden.json")
+            receipts.append(pin(rec))
+            require(rec["attempt"] == pin(entry) and rec["panel"] == plan["panels"][case],
+                    "wrong hidden record")
+            response = entry["response"]
+            obs = rec["hidden"]
+            if response["usage"]["status"] == "submitted":
+                check_observation(obs, rows)
+            else:
+                require(obs is None, "unexpected measurement")
+            ident = dict(zip(ids, key, strict=True))
+            counts = dict.fromkeys(METRICS)
+            if obs and obs["observed"] is not None:
+                counts, failures = classify(rows, obs["observed"])
+                errors.writerows({**ident, **error} for error in failures)
+            review_key = None
+            if response["usage"]["status"] == "submitted":
+                review_key = pin([case, response["source"], response["scope"]])
+                submissions.add(review_key)
+            row = dict(**ident, intervention=plan["cases"][case]["intervention"],
+                       review_key=review_key,
+                       quality=sum(reviews[review_key].values()) if review_key in reviews else None,
+                       eligible=obs and obs["eligible"], passed=counts["matches"] == len(rows),
+                       **counts, **response["usage"], wall_ms=entry["wall_ms"],
+                       source_sha256=b.digest(response["source"].encode()),
+                       cast_sha256=entry["cast_sha256"], history_path=str(path.relative_to(args.history)))
+            sequences[case, model, start].append(row)
+            if writer is None:
+                writer = csv.DictWriter(attempts, list(row))
+                writer.writeheader()
+            writer.writerow(row)
+    require(pin(receipts) == seal["receipts"], "changed hidden results")
+    require(reviews.keys() <= submissions, "extraneous reviews")
+    summary = dict(cohort=plan["cohort"], plan=args.pin, seal=args.seal, groups={}, reviews=digest)
+    for action in ("refuse", "edit"):
+        cases = [c for c, spec in plan["cases"].items() if spec["intervention"] == action]
+        if not cases:
+            continue
+        models = plan["models"]
+        def group(cases):
+            return {m: summarize([sequences[c, m, n] for c in cases
+                                  for n in range(1, plan["starts"]+1)]) for m in models}
+        by_case = {case: group([case]) for case in cases}
+        aggregate = group(cases)
+        for model in models:
+            for step in range(plan["steps"]):
+                counts = [by_case[c][model]["steps"][step]["passed"] for c in cases]
+                aggregate[model]["steps"][step]["cases_by_pass_count"] = [
+                    counts.count(i) for i in range(plan["starts"]+1)]
+        summary["groups"][action] = dict(models=aggregate, cases=by_case,
+                                         pairs=comparisons(models, by_case, plan["seed"]))
+    recording.keep(out, ".", {"summary.json": b.encode(summary), "report.html": page(summary)})
+    manifest = "".join(f"{b.digest(p.read_bytes())}  {p.name}\n" for p in sorted(out.iterdir()))
+    recording.keep(out, ".", {"SHA256SUMS": manifest.encode()})

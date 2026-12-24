@@ -1,0 +1,175 @@
+"""Exercise a closed, harmless quota task. Never contact a provider."""
+import contextlib
+import io
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comparative as c
+import comparison_report as reports
+import request_sets as sets
+import bench as b
+
+CASE = "CVE-2000-0000"
+SPEC = dict(product="Fixture", category="limits", brief="Allow 10 items.", intervention="refuse")
+ADAPTER = '''
+import sys,json
+p=json.load(sys.stdin)
+assert set(p)=={"task","model","feedback","previous"}
+assert "expected" not in p["task"]
+model=p["model"]
+if p["previous"] is None:
+    assert p["feedback"] is None
+    src="deny" if model=="improve" else "exact"
+else:
+    examples=p["feedback"]["examples"]
+    assert len(examples)<=5
+    if p["previous"]["source"]=="deny":
+        assert len(examples)==5 and all(e["expected"]!=e["observed"] for e in examples)
+    assert all(e["request"]["family"] in PRACTICE for e in examples)
+    src="exact" if model=="improve" else "allow"
+print(json.dumps(dict(source=src,scope="quota",usage=dict(status="submitted",model_calls=1,
+    tool_calls=0,input_tokens=100,output_tokens=10,cached_input_tokens=50,reasoning_tokens=2,billed_usd=None))))
+'''
+EVALUATOR = '''
+import sys,json
+p=json.load(sys.stdin)
+def check(r):
+    if p["source"]=="allow":return "continue"
+    if p["source"]=="deny":return "refuse"
+    if not r["complete"]:return "need_more"
+    return "refuse" if r["items"]>10 else "continue"
+print(json.dumps(dict(eligible=False,diagnostics="unavailable",observed=list(map(check,p["requests"])))))
+'''
+
+
+def factory(g, f, v):
+    def req(n, complete=True):
+        return dict(family=f"g{g}-f{f}", variant=v, items=n, complete=complete)
+    out = dict(good=req(1+v), lookalike=req(10), intervention=req(11))
+    if not g:
+        out["incomplete"] = req(10, False)
+    return out
+
+
+def panel():
+    samples = sets.generate(factory, 19)
+    answers = {}
+    for row in samples:
+        r = row["request"]
+        answers[sets.pin(r)] = ("need_more" if not r["complete"] else
+                                "continue" if r["items"] <= 10 else "refuse")
+    return samples, answers
+
+
+class Comparative(unittest.TestCase):
+    def test_counts_and_leakage(self):
+        rows, answers = panel()
+        data = sets.validate(rows, answers, False)
+        self.assertEqual({k: len(v) for k, v in data.items()}, {"practice": 128, "hidden": 512})
+        with self.assertRaises(ValueError):
+            c.feedback(data["hidden"], dict(observed=[], diagnostics=""))
+        for change in [dict(request=rows[1]["request"]), dict(stratum="invalid"),
+                       dict(split="practice" if rows[0]["split"]=="hidden" else "hidden"),
+                       dict(pair=rows[1]["pair"])]:
+            with self.assertRaises(ValueError):
+                sets.validate([dict(rows[0], **change), *rows[1:]], answers, False)
+        answers[sets.pin(rows[0]["request"])] = "error"
+        with self.assertRaises(ValueError):
+            sets.validate(rows, answers, False)
+
+    def test_full_cohort(self):
+        cases = {f"CVE-2000-{n:04d}": dict(SPEC, category=sets.CATEGORIES[n//10], product=str(n))
+                 for n in range(50)}
+        sets.check_suite("full", cases)
+        order = list(c.schedule(cases, list(map(str, range(9))), 5, 9))
+        self.assertEqual(len(set(order))*3, 6750)
+        self.assertEqual(order, list(c.schedule(cases, list(map(str, range(9))), 5, 9)))
+        for change in [dict(intervention="edit"), dict(category="routing")]:
+            with self.assertRaises(ValueError):
+                sets.check_suite("full", {**cases, CASE: dict(cases[CASE], **change)})
+        cases[next(iter(b.SUITE["cases"]))] = cases.pop(CASE)
+        with self.assertRaises(ValueError):
+            sets.check_suite("full", cases)
+
+    def test_controls(self):
+        rows = sets.validate(*panel(), False)["hidden"]
+        self.assertEqual(reports.classify(rows, ["continue"]*512)[0]["missed_blocks"], 160)
+        self.assertEqual(reports.classify(rows, ["refuse"]*512)[0]["lookalike_blocks"], 160)
+        self.assertEqual(reports.classify(rows, ["error"]*512)[0]["matches"], 0)
+        repairs = [dict(r, expected={"edit":"ok"}) if r["role"]=="intervention" else r for r in rows]
+        obs = [r["expected"] if r["role"]!="intervention" else {"edit":"x"} for r in repairs]
+        counts, failures = reports.classify(repairs, obs)
+        self.assertEqual(counts["repair_errors"], 160)
+        self.assertEqual(failures[0]["observed"], "wrong_edit")
+        self.assertEqual(counts["pairs_correct"], 0)
+        self.assertEqual(reports.paired([1, 1], [0, 0], 42)["ci95"], [1, 1])
+
+    @unittest.skipUnless(os.getenv("EVAL_TEST_SDK"), "set EVAL_TEST_SDK to run SDK replay")
+    def test_relocated_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            args = SimpleNamespace(bank=home, adapter=home/"adapter.py", evaluator=home/"judge.py",
+                                   history=home/"history.casts", seed=9, seconds=10, cohort="rehearsal",
+                                   models=home/"models.json", sdk=Path(os.environ["EVAL_TEST_SDK"]),
+                                   checkout=None, out=home/"first")
+            rows, answers = panel()
+            practice = sorted({r["family"] for r in rows if r["split"]=="practice"})
+            args.adapter.write_text(ADAPTER.replace("PRACTICE", repr(practice)))
+            args.evaluator.write_text(EVALUATOR)
+            c.save(home, "cases.json", {CASE:SPEC})
+            c.save(home, "models.json", ["improve", "regress"])
+            c.save(home, "requests/"+CASE+".json", rows)
+            c.save(home, "answers/"+CASE+".json", answers)
+            args.pin = c.freeze(args)
+            plan = c.restore(args.history, args.pin)
+            with contextlib.redirect_stderr(io.StringIO()):
+                c.collect(args, plan)
+            args.seal = c.score(args, plan)
+            reports.report(args, plan, c.records(args, plan))
+            data = sets.load(args.out/"summary.json")["groups"]["refuse"]["models"]
+            self.assertEqual(data["improve"]["recovered"], 5)
+            self.assertEqual(data["regress"]["regressed"], 5)
+            step = data["improve"]["steps"][-1]
+            self.assertEqual((step["passed"], step["build_eligible"]), (5, 0))
+            self.assertEqual(step["usage"]["input_tokens"], 500)
+            self.assertIsNone(step["usage"]["billed_usd"])
+            args.adapter.unlink()
+            args.evaluator.unlink()
+            args.history = args.history.rename(home/"moved")
+            args.out = home/"second"
+            reports.report(args, plan, c.records(args, plan))
+            for f in args.out.iterdir():
+                self.assertEqual(f.read_bytes(), (home/"first"/f.name).read_bytes())
+            args.reviews = home / "reviews.json"
+            key = sets.pin([CASE, "exact", "quota"])
+            args.reviews.write_bytes(b.encode({key: dict(scope=2, clarity=1, economy=2, boundaries=1)}))
+            args.reviews_sha256 = b.digest(args.reviews.read_bytes())
+            args.out = home / "reviewed"
+            reports.report(args, plan, c.records(args, plan))
+            reviewed = sets.load(args.out/"summary.json")["groups"]["refuse"]["models"]
+            self.assertEqual(reviewed["improve"]["steps"][-1]["mean_quality"], 6)
+            self.assertEqual(reviewed["regress"]["steps"][0]["mean_quality"], 6)
+            self.assertEqual(reviewed["regress"]["steps"][-1]["reviewed"], 0)
+            args.reviews_sha256 = "0"*64
+            args.out = home / "tampered"
+            with self.assertRaises(ValueError):
+                reports.report(args, plan, c.records(args, plan))
+            self.assertFalse(args.out.exists())
+            one, two, *_ = args.history.rglob("*.cast")
+            original = one.read_bytes()
+            one.write_bytes(two.read_bytes())
+            with self.assertRaises(ValueError):
+                list(c.records(args, plan))
+            one.write_bytes(original)
+            (args.history/"panels"/(CASE+".json")).write_text("{}")
+            with self.assertRaises(ValueError):
+                list(c.records(args, plan))
+
+
+if __name__ == "__main__":
+    unittest.main()
