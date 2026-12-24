@@ -69,6 +69,12 @@ jobs:
             --study "$study" --trial 1 --out "$RUNNER_TEMP/workspace"
           cmp "$study/attempts/CVE-2021-43798/1/src/lib.rs" "$RUNNER_TEMP/workspace/src/lib.rs"
           cmp "$study/attempts/CVE-2021-43798/1/scope.md" "$RUNNER_TEMP/workspace/scope.md"
+          history="$RUNNER_TEMP/relocated.casts"
+          mv "$study.casts" "$history"
+          python3 -IB bench.py pi-report --history "$history" --sdk "$EVAL_013_SDK" \
+            --out "$RUNNER_TEMP/from-history"
+          diff -r "$replay" "$RUNNER_TEMP/from-history"
+          test -z "$(find "$study" "$replay" -name '*.cast' -print -quit)"
       - name: Save the offline example report
         if: github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

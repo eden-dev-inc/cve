@@ -28,7 +28,7 @@ python3 -m pip install --require-hashes -r requirements.txt
 
 The runner records its own terminal output as it happens. Each cast identifies the study by a short plan digest, the case and the repetition. Pi displays model calls, responses, retries and tool calls. Generic adapters and manual trials supply counts at the end. The final lines show the outcome and a receipt for the trial.
 
-The writer accepts only these progress lines. It never records your shell, input, messages, reasoning, environment, private paths or provider details. No account or upload is needed. Keep the private recordings beside the study and give them only to authorized reviewers. Exclude them from public submissions, CI artifacts and model workspaces.
+The writer accepts only these progress lines. It never records your shell, input, messages, reasoning, environment, private paths or provider details. No account or upload is needed. The [recording skill](skills/eden-eval-recordings/SKILL.md) guides researchers through collection, retention and playback.
 
 Pi and Fireworks check the writer before consuming a registration. Generation stops if the recorder cannot start. Keep partial files after interruption. Start any authorized repeat in a fresh directory. The verifier checks the SHA-256, trial identity, output, event order and completion. Playback must cover the measured trial duration, allowing for timestamp rounding. Verify received studies before playing their files. A checksum cannot authenticate the researcher's machine.
 
@@ -51,6 +51,29 @@ asciinema play -i 2 results/rehearsal.casts/CVE-2021-43798-1.cast
 
 The default [0.13 rehearsal](rounds/sphinx-013.json) allows offline fixtures only. Expect 36 ungraded submissions. For disconnected runs supply `--sdk FILE` after installing the dependencies. A [real study](PI.md#collect-one-model) requires a frozen model snapshot and a separately approved round. To reproduce a registered trial, use the [frozen study inputs](SPHINX-013.md#frozen-studies).
 
+## Keep and restore a private history
+
+**Keep the entire `.casts/` directory for as long as you retain the run.** Starting with kit 0.5.0, it holds the original recordings, plan, source, scope notes and attempt records. The runner saves each attempt before moving on. Public reports contain no recordings. Keep histories outside Git, CI uploads and model workspaces. Share them only with authorized reviewers.
+
+For the Pi rehearsal above, save a copy to a fresh location in your private archive. Verify the copy with the same kit, round and SDK before retiring any scratch data. These commands also work after moving the archive to a different host with the same inputs.
+
+```sh
+umask 077
+archive="$HOME/private-evals"
+mkdir -p "$archive"
+saved="$archive/rehearsal.casts"
+test ! -e "$saved" && cp -R results/rehearsal.casts "$saved" &&
+  python3 -IB bench.py pi-report --history "$saved" --out "$archive/reproduced" &&
+  diff -r "$saved/study/report" "$archive/reproduced" &&
+  asciinema play -i 2 "$saved/CVE-2021-43798-1.cast"
+```
+
+For other Pi rounds add `--round FILE --sdk FILE`. Each `study/attempts/<case>/<trial>/attempt.json` pins the matching cast through `cast_sha256`. A completed run includes the checksummed report under `study/report/`. An interruption can leave a partial cast and no finished attempt. Preserve it with the earlier records. A slot skipped before dispatch has no cast. Never treat partial output as a completed trial.
+
+- **Fireworks** saves one history per model. Retain the [private run directory and billing evidence](FIREWORKS.md#inspect-retain-and-reproduce) as well. Each `study-N.casts/` works with `pi-report --history`.
+- **Generic and manual trials** use `--recordings DIR` or the default `<out>.casts` for `run`. Keep one private directory per plan and replication. Each `<case>-<system>-<trial>.cast` goes with `attempts/<case>/<system>/<trial>/`. Later `record` imports preserve the original and save each measured version under `records/<case>/<system>/<trial>/<attempt_sha256>/`. Use the digest printed by `record` to select it.
+- **Earlier studies** still need their original kit and files. For [0.4.0](https://github.com/eden-dev-inc/cve/tree/ad57c6d1e93a94656f5548354ceb0ce827031491/evals), retain the study and sibling recordings together. A report or checksum cannot restore a missing recording.
+
 ## Check the scorer
 
 The standard library suffices for this demo. No model account, Eden login or network is needed.
@@ -67,17 +90,18 @@ These commands use two labels and a deliberate abstention adapter so you can che
 
 ```sh
 work=$(mktemp -d)
+history="$work/pilot.casts"
 for id in blue gold
 do
   python3 -IB bench.py run --case neutral --plan examples/plan.json \
-    --system "$id" --trial 1 --work "$work/$id" --out "$work/$id-result" \
+    --system "$id" --trial 1 --recordings "$history" --work "$work/$id" --out "$work/$id-result" \
     -- "$(command -v python3)" -IB "$PWD/examples/offline_adapter.py"
 done
-python3 -IB bench.py compare --case neutral --plan examples/plan.json \
-  "$work/blue-result" "$work/gold-result"
+python3 -IB bench.py compare --case neutral --plan "$history/plan.json" --recordings "$history" \
+  "$history/attempts/neutral/blue/1" "$history/attempts/neutral/gold/1"
 ```
 
-Play the first attempt with `asciinema play "$work/blue-result.casts/neutral-blue-1.cast"`. Expect one attempt per label with zero passes. The two input digests match and no behavioral comparison is claimed. Review the files in `$work` before removing that temporary directory. For the test suite run `python3 -IB test_bench.py`. Set `EVAL_TEST_SDK` to the verified archive path to include the SDK integration check.
+Expect one attempt per label with zero passes. The two input digests match and no behavioral comparison is claimed. Copy the entire `pilot.casts/` directory to private storage and set `history` to the new path. Repeat `compare` before playing `asciinema play "$history/neutral-blue-1.cast"`. For the test suite run `python3 -IB test_bench.py`. Set `EVAL_TEST_SDK` to the verified archive path to include the SDK integration check.
 
 ## Collect comparable results
 

@@ -283,6 +283,10 @@ class Fireworks(unittest.TestCase):
         casts = list(out.glob("study-0.casts/*.cast"))
         self.assertEqual(len(casts), 1)
         self.assertIn(b"Interrupted", casts[0].read_bytes())
+        history = out / "study-0.casts/study"
+        self.assertEqual(b.load(history / "plan.json"), plan)
+        self.assertFalse(list(history.rglob("attempt.json")))
+        self.assertFalse((history / "report").exists())
         self.assertFalse((out / "study-0/report").exists())
 
     def test_stop_with_request_in_flight(self):
@@ -367,6 +371,8 @@ class Fireworks(unittest.TestCase):
                                 and a["status"] == "submitted" for a in s["slots"]))
             folder = out / f"study-{i}"
             plan, rows, bundle = study.reproduce(folder, common, cases)
+            self.assertEqual(study.reproduce(out / f"study-{i}.casts", common, cases, history=True),
+                             (plan, rows, bundle))
             studies.append((plan, rows, bundle))
             first = rows[0]
             starts.append(first)

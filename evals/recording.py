@@ -13,8 +13,38 @@ ACTIVITY = {"call": "Model call", "usage": "Model response", "tool": "Tool call"
 HEADER = dict(version=2, width=96, height=24)
 
 
-def location(study, case, trial):
-    return study.with_name(study.name + ".casts") / f"{case}-{trial}.cast"
+def history(study):
+    return study.with_name(study.name + ".casts")
+
+
+def location(study, case, trial, *, recordings=None):
+    return (recordings or history(study)) / f"{case}-{trial}.cast"
+
+
+def private_dir(path):
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    b.require(not path.is_symlink() and path.stat().st_mode & 0o077 == 0,
+              "use a private recording directory (0700)")
+
+
+def keep(root, relative, files):
+    """Save only runner-selected bytes. Never follow links or replace earlier records."""
+    private_dir(root)
+    for name, data in files.items():
+        path = root
+        item = Path(relative) / name
+        b.require(not item.is_absolute() and ".." not in item.parts, "invalid history path")
+        for part in item.parent.parts:
+            path /= part
+            private_dir(path)
+        dest = path / item.name
+        try:
+            with dest.open("xb") as handle:
+                os.fchmod(handle.fileno(), 0o600)
+                handle.write(data)
+        except FileExistsError:
+            b.require(b.read(dest, len(data)) == data and dest.stat().st_nlink == 1,
+                      "different history already exists, use a fresh recording directory")
 
 
 def title(plan_sha256, case, trial, system=None):
@@ -46,9 +76,7 @@ def writer_for(path):
     except ImportError:
         raise ValueError("install the recording dependency from evals/requirements.txt") from None
     b.require(asciinema.__version__ == "2.4.0", "install the pinned asciinema version")
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    b.require(not path.parent.is_symlink() and path.parent.stat().st_mode & 0o077 == 0,
-              "use a private recording directory (0700)")
+    private_dir(path.parent)
     # Reserve this name once. Never truncate a previous attempt, even after interruption.
     recorder = v2.writer(str(path), width=HEADER["width"], height=HEADER["height"])
     recorder.mode = "x"

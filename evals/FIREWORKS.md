@@ -85,7 +85,7 @@ python3 -IB bench.py pi-report --round "$ROUND" --sdk "$SDK" \
 diff -r "$WORK/run/study-0/report" "$WORK/replayed-0"
 ```
 
-Keep each private `study-N.casts/` beside its corresponding `study-N/`. Use [the case and trial number](PI.md#find-a-recording) to find a recording. Each neutral probe also writes `probe.cast` beside `calls.jsonl`. The planner checks both before registration. Preserve partial files on interruption.
+Keep each private `study-N.casts/` beside its corresponding `study-N/`. Each [history](README.md#keep-and-restore-a-private-history) includes the plan, completed attempts and any finished report. To verify a relocated copy, replace `"$WORK/run/study-0"` above with `--history "$WORK/run/study-0.casts"` and use a fresh output. Use [the case and trial number](PI.md#find-a-recording) to find a recording. Each neutral probe also writes `probe.cast` beside `calls.jsonl`. The planner checks both before registration. Preserve partial files on interruption.
 
 Repeat the reproduction for each study. Inspect the checksummed HTML, `summary.json` and all 36 rows in `trials.jsonl`. Retain the original source, scope and `attempt.json` for each trial. Record input tokens including hits, cached tokens as a subset, total output including reasoning, elapsed time, code size, stop reasons and cost basis. An absent reasoning counter stays unknown. This profile assumes no separate cache-write tariff and refuses nonzero write counts. Use the ordinary input rate for the two unused write positions under that assumption. Report provider invoices separately from estimates.
 

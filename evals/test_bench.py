@@ -475,6 +475,43 @@ class Pilot(unittest.TestCase):
         self.assertEqual(json.loads(result)["input_sha256"], bench.identity(self.files))
         self.assertIs(json.loads(result)["passed"], False)
         self.assertEqual(json.loads(result)["stage"], "abstained")
+        private = self.base / "attempt.casts"
+        self.assertEqual(bench.load(private / "plan.json"), bench.load(plan))
+        for name in bench.inventory(self.base / "attempt"):
+            self.assertEqual((private / "attempts/neutral/blue/1" / name).read_bytes(),
+                             (self.base / "attempt" / name).read_bytes())
+        self.assertFalse(list((self.base / "attempt").rglob("*.cast")))
+        self.assertFalse((self.base / "agent/skills/eden-eval-recordings").exists())
+
+    def test_private_history_rejects_changed_plan_and_linked_destination(self):
+        original = bench.encode(self.plan)
+        bench.recording.keep(self.casts, ".", {"plan.json": original})
+        with self.assertRaises(ValueError):
+            bench.recording.keep(self.casts, ".", {"plan.json": b"{}"})
+        self.assertEqual((self.casts / "plan.json").read_bytes(), original)
+        (self.casts / "attempts").symlink_to(self.work)
+        with self.assertRaises(ValueError):
+            bench.recording.keep(self.casts, "attempts/neutral", {"attempt.json": original})
+        self.assertFalse((self.work / "neutral").exists())
+
+    def test_compare_from_moved_history_only(self):
+        import shutil
+        cli = [sys.executable, "-IB", str(ROOT / "bench.py")]
+        for system in ("blue", "gold"):
+            workspace = self.base / "scratch"
+            subprocess.check_output(cli + ["run", "--case", "neutral", "--plan", str(ROOT / "examples/plan.json"),
+                "--system", system, "--trial", "1", "--recordings", str(self.casts),
+                "--work", str(workspace / "work"), "--out", str(workspace / "result"),
+                "--", sys.executable, "-IB", str(ROOT / "examples/offline_adapter.py")])
+            shutil.rmtree(workspace)
+        saved = self.casts.rename(self.base / "saved.casts")
+        command = cli + ["compare", "--case", "neutral", "--plan", str(saved / "plan.json"),
+                         "--recordings", str(saved), str(saved / "attempts/neutral/blue/1"),
+                         str(saved / "attempts/neutral/gold/1")]
+        rows = json.loads(subprocess.check_output(command))["attempts"]
+        self.assertEqual([r["stage"] for r in rows], ["abstained", "abstained"])
+        (saved / "neutral-blue-1.cast").write_bytes((saved / "neutral-gold-1.cast").read_bytes())
+        self.assertIn(b"changed terminal", subprocess.run(command, capture_output=True).stderr)
 
     def test_manual_recording_and_import(self):
         plan = self.base / "plan.json"
@@ -486,6 +523,9 @@ class Pilot(unittest.TestCase):
                    "--work", str(self.work), "--usage", str(usage),
                    "--recordings", str(self.casts)]
         pin = json.loads(subprocess.check_output(cli + ["manual", *options], input=b"\n"))["cast_sha256"]
+        original = self.casts / "attempts/neutral/blue/1/attempt.json"
+        self.assertEqual(bench.load(original)["cast_sha256"], pin)
+        self.assertEqual(original.stat().st_mode & 0o077, 0)
         cast = self.casts / "neutral-blue-1.cast"
         raw = cast.read_bytes()
         self.assertEqual(bench.digest(raw), pin)
@@ -508,7 +548,11 @@ class Pilot(unittest.TestCase):
         self.compare("blue", "gold")
         failed = cli + ["record", *options, "--out", str(self.base / "failed"), "--build-failed",
                         "--cast-sha256", pin]
-        self.assertEqual(json.loads(subprocess.check_output(failed))["stage"], "build_failed")
+        failed_row = json.loads(subprocess.check_output(failed))
+        self.assertEqual(failed_row["stage"], "build_failed")
+        saved = self.casts / "records/neutral/blue/1" / failed_row["attempt_sha256"]
+        self.assertEqual((saved / "attempt.json").read_bytes(), (self.base / "failed/attempt.json").read_bytes())
+        self.assertFalse(bench.load(original)["build_failed"])
         row = self.compare("failed", "gold")["attempts"][0]
         self.assertEqual(row["stage"], "build_failed")
         self.assertEqual(cast.read_bytes(), raw)
@@ -531,6 +575,8 @@ class Pilot(unittest.TestCase):
         cast = self.casts / "neutral-blue-1.cast"
         partial = cast.read_bytes()
         self.assertIn(b"Interrupted", partial)
+        self.assertEqual(bench.load(self.casts / "plan.json"), bench.load(ROOT / "examples/plan.json"))
+        self.assertFalse((self.casts / "attempts").exists())
         marker = self.base / "launched"
         run = cli + ["run", *common, "--work", str(self.base / "new"), "--out", str(self.base / "out"),
                      "--", sys.executable, "-c", "import pathlib,sys; pathlib.Path(sys.argv[1]).touch()", str(marker)]

@@ -221,14 +221,14 @@ def measures(plan, entry):
     return usage
 
 
-def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, delivery=None):
+def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, delivery=None, *, recordings=None):
     case, trial = slot
     profile = plan["round"]["pi"]
     key = dict(schema=2, kind=plan["kind"], plan_sha256=b.digest(b.encode(plan)),
                round_sha256=plan["round_sha256"], case=case, trial=trial, order=sequence,
                harness="pi", harness_version=profile["version"], adapter_sha256=profile["adapter_sha256"],
                runtime=plan["runtime"], model=plan["model"], input_sha256=plan["tasks"][case])
-    cast = recording.location(directory.parents[2], case, trial)
+    cast = recording.location(directory.parents[2], case, trial, recordings=recordings)
     name = recording.title(key["plan_sha256"], case, trial)
     if node:
         if stopped:
@@ -268,7 +268,9 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, de
         b.require(source.strip() and source != files[b.source_path(case)] and note.strip()
                   and len(note.decode().split()) <= 250, "not a valid submission")
     if node:
-        b.materialize({"attempt.json": b.encode(entry), "src/lib.rs": source, "scope.md": note}, directory)
+        saved = {"attempt.json": b.encode(entry), "src/lib.rs": source, "scope.md": note}
+        recording.keep(cast.parent, Path("study/attempts") / case / str(trial), saved)
+        b.materialize(saved, directory)
     usd, basis = pi.charges(usage, plan["pricing"])
     result = (dict(passed=None, stage="spend_limit") if stopped else b.assess(case, None, {}, status))
     if plan["model"]["provider"] == "fireworks":
@@ -284,7 +286,7 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, de
                 build=None, review=None, review_total=None)
 
 
-def collect(plan, cases, root, node=None, delivery=None):
+def collect(plan, cases, root, node=None, delivery=None, *, recordings=None):
     """Apply the same spending decisions during generation and independent replay."""
     remaining = Decimal(str(plan["max_usd"] or 0))
     reserve = Decimal((plan["reservation"] or {}).get("attempt_microusd", 0)) / 10**6
@@ -292,7 +294,8 @@ def collect(plan, cases, root, node=None, delivery=None):
     for n, slot in enumerate(roster(plan["round"]), 1):
         case, trial = slot
         folder = root / "attempts" / case / str(trial)
-        row = attempt(plan, cases[case], slot, n, folder, node, remaining < reserve, delivery)
+        row = attempt(plan, cases[case], slot, n, folder, node, remaining < reserve, delivery,
+                      recordings=recordings)
         rows.append(row)
         if node:
             prefix = f"{plan['study_id']} " if delivery else ""
@@ -305,6 +308,18 @@ def collect(plan, cases, root, node=None, delivery=None):
                 # Round up per attempt so rounding cannot create extra spending capacity.
                 remaining -= Decimal(str(cost)).quantize(Decimal("0.000001"), rounding=ROUND_CEILING)
     return rows
+
+
+def save_study(plan, cases, root, node, delivery=None):
+    """Keep each finished attempt even if the next dispatch never returns."""
+    history = recording.history(root)
+    registration = {"plan.json": b.encode(plan)}
+    recording.keep(history, "study", registration)
+    b.materialize(registration, root)
+    rows = collect(plan, cases, root, node, delivery)
+    report = reports.files(plan, rows)
+    recording.keep(history, "study/report", report)
+    b.materialize(report, root / "report")
 
 
 def generate(args, common, cases):
@@ -332,7 +347,7 @@ def generate(args, common, cases):
         print("Plan saved. Timestamp the digest before generation. No model calls.")
         return
     recording.preflight(args.out)
-    folder = args.out.with_name(args.out.name + ".casts")
+    folder = recording.history(args.out)
     b.require(not folder.exists() and not folder.is_symlink(), "use a fresh recording directory")
     control = dict(plan, model={"provider": "offline", "snapshot": "fixture-a"}, kind="dry_run")
     _, _, check = pi.execute(cases["neutral"], control, node)
@@ -345,21 +360,23 @@ def generate(args, common, cases):
         marker = args.registration.with_name(args.registration.name + ".started")
         b.require(not marker.exists(), "registration already started")
         b.save(marker, b.encode({"plan_sha256": b.digest(b.encode(plan)), "started": pi.now()}))
-    b.materialize({"plan.json": b.encode(plan)}, args.out)
-    rows = collect(plan, cases, args.out, node)
-    b.materialize(reports.files(plan, rows), args.out / "report")
+    save_study(plan, cases, args.out, node)
     print("Report saved. Independent review pending." if plan["kind"] == "research"
           else "Offline SDK rehearsal only. No ranking or provider spend.")
 
 
-def reproduce(path, common, cases):
+def reproduce(path, common, cases, *, history=False):
+    recordings = path if history else None
+    if history:
+        b.require(not path.is_symlink(), "linked history")
+        path /= "study"
     b.require(not path.is_symlink() and {f.name for f in path.iterdir()} == {"plan.json", "attempts", "report"},
               "unexpected study files")
     b.require_layout(path / "attempts", b.SUITE["cases"])
     plan = read_plan(path / "plan.json", common)
     for case in b.SUITE["cases"]:
         b.require_layout(path / "attempts" / case, {"1", "2", "3"})
-    rows = collect(plan, cases, path)
+    rows = collect(plan, cases, path, recordings=recordings)
     data = reports.files(plan, rows)
     b.require(b.inventory(path / "report") == set(data), "unexpected report files")
     for name, content in data.items():
@@ -479,6 +496,8 @@ def main(argv):
         parser.add_argument("--pricing", type=Path)
     elif command in ("pi-compare", "pi-report"):
         parser.add_argument("studies", type=Path, nargs="+" if command == "pi-compare" else 1)
+        if command == "pi-report":
+            parser.add_argument("--history", action="store_true", help="read a private .casts directory")
         if command == "pi-compare":
             parser.add_argument("--reviewed", type=Path, required=True)
             parser.add_argument("--reviewed-sha256", required=True)
@@ -503,9 +522,10 @@ def main(argv):
             return generate(args, common, cases)
         b.require(all(not args.out.resolve().is_relative_to(d.resolve()) for d in args.studies),
                   "use a fresh output outside each submission")
-        studies = [reproduce(path, common, cases) for path in args.studies]
         if command == "pi-report":
-            b.materialize(studies[0][2], args.out)
+            _, _, report = reproduce(args.studies[0], common, cases, history=args.history)
+            b.materialize(report, args.out)
             print("Reproduced all 36 records and checksums.")
         else:
+            studies = [reproduce(path, common, cases) for path in args.studies]
             reports.compare(args, common, studies)
