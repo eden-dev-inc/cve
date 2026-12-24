@@ -331,6 +331,9 @@ def generate(args, common, cases):
         b.save(args.out, b.encode(plan))
         print("Plan saved. Timestamp the digest before generation. No model calls.")
         return
+    recording.preflight(args.out)
+    folder = args.out.with_name(args.out.name + ".casts")
+    b.require(not folder.exists() and not folder.is_symlink(), "use a fresh recording directory")
     control = dict(plan, model={"provider": "offline", "snapshot": "fixture-a"}, kind="dry_run")
     _, _, check = pi.execute(cases["neutral"], control, node)
     b.require(check["usage"]["status"] == "abstained" and check["usage"]["tool_calls"] == 2,

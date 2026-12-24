@@ -454,7 +454,7 @@ def inspect_elf(path, expected, cli_sha256, profile):
 
 
 def evaluate(plan, systems, case, files, entry, source, note):
-    exact(entry, "version plan_sha256 binding system trial usage evidence cast_sha256")
+    exact(entry, "version plan_sha256 binding system trial usage evidence cast_sha256 build_failed")
     require(entry["version"] == VERSION and entry["plan_sha256"] == plan_id(plan),
             "another protocol or study plan")
     expected = binding(case, files, source)
@@ -476,6 +476,11 @@ def evaluate(plan, systems, case, files, entry, source, note):
         require(source.strip() and source != files[source_path(case)] and note.strip(),
                 "missing candidate")
     require(len(note.decode().split()) <= 250, "scope note too long")
+    require(type(entry["build_failed"]) is bool, "invalid build outcome")
+    if entry["build_failed"]:
+        require(status == "submitted", "a later build failure requires a submitted candidate")
+        status = "build_failed"
+        usage = dict(usage, status=status)
     result = assess(case, entry["evidence"], expected, status)
     build = (entry["evidence"] or {}).get("build")
     if build:
@@ -509,6 +514,7 @@ def record(args, plan, systems, files, usage, finish=None):
     entry = {"version": VERSION, "plan_sha256": plan_id(plan),
              "binding": binding(args.case, files, source), "system": args.system,
              "trial": args.trial, "usage": usage, "cast_sha256": None,
+             "build_failed": getattr(args, "build_failed", False),
              "evidence": load(args.evidence) if args.evidence else None}
     result = evaluate(plan, systems, args.case, files, entry, source, note)
     path, name = terminal(args.recordings, plan, args.case, args.system, args.trial)
@@ -649,7 +655,7 @@ def compare(args, plan, systems, files, reviews=None):
         row = evaluate(plan, systems, args.case, files, entry, read(path / "src/lib.rs"), note)
         folder = args.recordings or path.with_name(path.name + ".casts")
         cast, name = terminal(folder, plan, args.case, row["system"], row["trial"])
-        recording.verify(cast, entry["cast_sha256"], name, row["usage"], terminal_receipt(entry, note))
+        recording.verify(cast, entry["cast_sha256"], name, entry["usage"], terminal_receipt(entry, note))
         require(encode(row) == read(path / "result.json"), "altered result summary")
         row["attempt_sha256"] = digest(raw)
         if row["attempt_sha256"] in reviews:
@@ -922,6 +928,7 @@ def main():
         if command in ("manual", "record"):
             p.add_argument("--usage", type=Path, required=True)
         if command == "record":
+            p.add_argument("--build-failed", action="store_true", help="independently confirmed build failure")
             p.add_argument("--cast-sha256", required=True, help="digest printed by manual or run")
             p.add_argument("--evidence", type=Path)
         if command == "inspect":
@@ -932,6 +939,11 @@ def main():
         if command == "compare":
             p.add_argument("attempts", nargs="+", type=Path)
     args = cli.parse_args()
+    if args.cmd in ("manual", "record", "run"):
+        if args.recordings is None:
+            args.recordings = args.out.with_name(args.out.name + ".casts")
+        require(not args.recordings.resolve().is_relative_to(args.work.resolve()),
+                "keep recordings outside the model workspace")
     if args.cmd == "demo":
         result = demo()
     else:
@@ -948,7 +960,6 @@ def main():
         elif args.cmd == "manual":
             result = manual(args, plan, systems, files)
         elif args.cmd == "run":
-            args.recordings = args.recordings or args.out.with_name(args.out.name + ".casts")
             result = adapter_run(args, plan, systems, files)
         elif args.cmd == "inspect":
             result = inspect(args, files)

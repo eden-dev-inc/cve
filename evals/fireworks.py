@@ -209,12 +209,13 @@ def probe(item, node, runtime, directory, stop):
     with recording.capture(cast, name) as (activity, finish):
         source, note, record = dispatch(files, plan, node, 0, item, directory / "calls.jsonl", stop, activity)
         journal_pin = b.digest(b.read(directory / "calls.jsonl"))
-        cast_pin = finish(record["usage"], journal_pin)
-    recording.verify(cast, cast_pin, name, record["usage"], journal_pin, record["events"])
+        cast_pin = finish(record["usage"], journal_pin, interrupted=stop.is_set())
+    if cast_pin is not None:
+        recording.verify(cast, cast_pin, name, record["usage"], journal_pin, record["events"])
     verify_transport(plan, dict(record, order=0))
     usage = record["usage"]
     cost, basis = pi.charges(usage, item["pricing"])
-    ok = (usage["status"] == "submitted" and usage["tool_calls"] == 3
+    ok = (cast_pin is not None and usage["status"] == "submitted" and usage["tool_calls"] == 3
           and source.strip() == ("// " + nonce).encode() and note.strip() == nonce.encode()
           and cost is not None and cost <= study.quote(PROBE, item["pricing"], 1)["study_microusd"] / 1e6)
     return dict(ok=ok, usage=usage, usd=cost, cost_basis=basis, binding=binding(item),
@@ -260,7 +261,7 @@ def probe_key(models, runtime):
     return dict(schema=1, runtime=runtime, profile=study.FIREWORKS, budget=PROBE,
                 pi=b.load(preflight.TEMPLATE)["pi"],
                 code={name: b.digest(b.read(b.ROOT / name)) for name in
-                      ("fireworks.mjs", "fireworks.py", "pi_runtime.py")},
+                      ("fireworks.mjs", "fireworks.py", "pi_runtime.py", "recording.py")},
                 models_sha256=b.digest(b.encode(models)))
 
 
@@ -373,11 +374,15 @@ def collect_all(root, common, plans, cases, node, models=None):
         b.materialize({"plan.json": b.encode(plan)}, directory)
 
         def send(files, plan, node, order, activity):
-            if stop.is_set():
-                raise ValueError("collector stopped, retain this registration")
-            return dispatch(files, plan, node, order, models[n], journal / f"{order}.jsonl", stop, activity)
+            b.require(not stop.is_set(), "collection interrupted")
+            if models:
+                result = dispatch(files, plan, node, order, models[n], journal / f"{order}.jsonl", stop, activity)
+            else:
+                result = pi.execute(files, plan, node, cancelled=stop, activity=activity)
+            b.require(not stop.is_set(), "collection interrupted, retain the original journals")
+            return result
 
-        rows = study.collect(plan, cases, directory, node, send if models else None)
+        rows = study.collect(plan, cases, directory, node, send)
         b.materialize(reports.files(plan, rows), directory / "report")
         study.reproduce(directory, common, cases)
         return reports.read_report(directory / "report")
@@ -491,6 +496,8 @@ def command(args):
         return estimates(config(args.config, estimate=True))
     node, runtime = environment()
     b.require(not args.out.exists() and not args.out.is_symlink(), "use a fresh private output directory")
+    if args.action != "plan":
+        recording.preflight(args.out)
     if args.action == "probe":
         models = config(args.config, args.config_sha256, probe=True)
         return probe_all(args, models, node, runtime)

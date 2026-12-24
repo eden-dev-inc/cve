@@ -20,7 +20,7 @@ For a fileless or manually timed run, [start the recorder before handoff](README
 | billed_usd | Actual nonnegative USD charged, or null for estimated or unknown |
 | review | null or an independent review with integer fields scope, boundaries, economy, clarity, each 0–2 |
 
-The plan price array is ordered by ordinary input, cached input, then output. Rates are USD per million. Keep zero and unknown distinct. A results reviewer may add a blinded review to the usage record prior to final collection. Preserve the original generation report. When using `run`, reuse its `attempt.json` object's `usage` fields for final collection. Keep counters unchanged. Record a genuine compilation failure as `build_failed` only when a reference control confirmed the builder was functional.
+The plan price array is ordered by ordinary input, cached input, then output. Rates are USD per million. Keep zero and unknown distinct. A results reviewer may add a blinded review to the usage record prior to final collection. Preserve the original generation report. When using `run`, reuse its `attempt.json` object's `usage` fields for final collection. Keep counters unchanged. If a submitted candidate later fails compilation, keep the original usage and cast. Pass `--build-failed` to `record` without `--evidence` only after a reference control confirms that the builder works. The result counts the failure separately from the recorded generation outcome.
 
 ## Inspect a real build
 

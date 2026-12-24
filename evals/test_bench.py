@@ -22,7 +22,7 @@ class Pilot(unittest.TestCase):
         self.base = Path(temp.name)
         self.casts = self.base / "study.casts"
         self.plan = bench.load(ROOT / "examples/plan.json")
-        self.usage = bench.load(ROOT / "examples/usage.json")
+        self.usage = dict(bench.load(ROOT / "examples/usage.json"), wall_ms=0)
         self.pinned = {"cli_sha256": "b" * 64, "evaluator_sha256": "e" * 64}
         self.plan["grading"] = self.pinned
         self.case = "neutral"
@@ -480,8 +480,10 @@ class Pilot(unittest.TestCase):
         plan = self.base / "plan.json"
         plan.write_bytes(bench.encode(self.plan))
         cli = [sys.executable, "-IB", str(ROOT / "bench.py")]
+        usage = self.base / "usage.json"
+        usage.write_bytes(bench.encode(self.usage))
         options = ["--case", "neutral", "--plan", str(plan), "--system", "blue", "--trial", "1",
-                   "--work", str(self.work), "--usage", str(ROOT / "examples/usage.json"),
+                   "--work", str(self.work), "--usage", str(usage),
                    "--recordings", str(self.casts)]
         pin = json.loads(subprocess.check_output(cli + ["manual", *options], input=b"\n"))["cast_sha256"]
         cast = self.casts / "neutral-blue-1.cast"
@@ -504,9 +506,20 @@ class Pilot(unittest.TestCase):
         self.assertEqual(json.loads(subprocess.check_output(command + [pin]))["cast_sha256"], pin)
         self.record("gold", False)
         self.compare("blue", "gold")
+        failed = cli + ["record", *options, "--out", str(self.base / "failed"), "--build-failed",
+                        "--cast-sha256", pin]
+        self.assertEqual(json.loads(subprocess.check_output(failed))["stage"], "build_failed")
+        row = self.compare("failed", "gold")["attempts"][0]
+        self.assertEqual(row["stage"], "build_failed")
+        self.assertEqual(cast.read_bytes(), raw)
         cast.unlink()
         with self.assertRaisesRegex(ValueError, "missing or linked"):
             self.compare("blue", "gold")
+
+    def test_recording_must_cover_the_reported_duration(self):
+        self.usage["wall_ms"] = 24100
+        with self.assertRaisesRegex(ValueError, "shorter than"):
+            self.record()
 
     def test_unavailable_recorder_prevents_launch_and_preserves_interruption(self):
         cli = [sys.executable, "-IB", str(ROOT / "bench.py")]

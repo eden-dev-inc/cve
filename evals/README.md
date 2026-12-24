@@ -30,7 +30,7 @@ The runner records its own terminal output as it happens. Each cast identifies t
 
 The writer accepts only these progress lines. It never records your shell, input, messages, reasoning, environment, private paths or provider details. No account or upload is needed. Keep the private recordings beside the study and give them only to authorized reviewers. Exclude them from public submissions, CI artifacts and model workspaces.
 
-Generation stops if the recorder cannot start. Keep partial files after interruption. Start any authorized repeat in a fresh directory. The verifier checks the SHA-256, trial identity, output, event order and completion before accepting the trial. Verify received studies before playing their files. A checksum cannot authenticate the researcher's machine.
+Pi and Fireworks check the writer before consuming a registration. Generation stops if the recorder cannot start. Keep partial files after interruption. Start any authorized repeat in a fresh directory. The verifier checks the SHA-256, trial identity, output, event order and completion. Playback must cover the measured trial duration, allowing for timestamp rounding. Verify received studies before playing their files. A checksum cannot authenticate the researcher's machine.
 
 ## Start with Pi
 

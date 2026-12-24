@@ -194,6 +194,9 @@ class Studies(unittest.TestCase):
         shared = ["--sdk", SDK, "--round", str(ROOT / "rounds/sphinx-002.json")]
         with patch.object(pi, "execute") as run, contextlib.redirect_stdout(io.StringIO()):
             study.main(["pi-plan", *shared, "--model", "offline/fixture-a", "--out", str(registration)])
+            with patch.dict(sys.modules, {"asciinema": None}), self.assertRaisesRegex(ValueError, "dependency"):
+                study.main(["pi", *shared, "--registration", str(registration), "--out", str(self.root / "first")])
+            self.assertFalse((self.root / "registered.json.started").exists())
             run.assert_not_called()
             run.return_value = (b"", b"", {"usage": {"status": "abstained", "tool_calls": 2}})
             with patch.object(study, "collect", side_effect=RuntimeError("interrupted")):

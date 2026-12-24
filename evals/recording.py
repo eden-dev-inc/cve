@@ -2,8 +2,10 @@
 import json
 import os
 import sys
+import tempfile
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 import bench as b
 
@@ -37,9 +39,7 @@ def outcome(usage, binding):
             f"Receipt {b.sha(binding)}")
 
 
-@contextmanager
-def capture(path, name):
-    """Write the same lines to stderr and asciinema, never copying a process stream."""
+def writer_for(path):
     try:
         import asciinema
         from asciinema.asciicast import v2
@@ -52,7 +52,23 @@ def capture(path, name):
     # Reserve this name once. Never truncate a previous attempt, even after interruption.
     recorder = v2.writer(str(path), width=HEADER["width"], height=HEADER["height"])
     recorder.mode = "x"
-    with recorder as writer:
+    return recorder
+
+
+def preflight(output):
+    """Exercise the writer on the destination filesystem before consuming a registration."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        test = Path(tmp) / "probe.cast"
+        with writer_for(test) as writer:
+            writer.write_stdout(0, "Recorder ready\r\n")
+        b.require(b.read(test).count(b"\n") == 2, "terminal recorder unavailable")
+
+
+@contextmanager
+def capture(path, name):
+    """Write the same lines to stderr and asciinema, never copying a process stream."""
+    with writer_for(path) as writer:
         os.fchmod(writer.file.fileno(), 0o600)
         start = time.monotonic()
 
@@ -63,7 +79,10 @@ def capture(path, name):
         def activity(kind):
             display(ACTIVITY[kind])
 
-        def finish(usage, pin):
+        def finish(usage, pin, *, interrupted=False):
+            if interrupted:
+                display("Interrupted")
+                return None
             for line in outcome(usage, pin):
                 display(line)
             return b.digest(b.read(path))
@@ -88,9 +107,16 @@ def verify(path, expected, name, usage, binding, events=()):
     b.require(len(frames) == len(lines) + 2 and not frames[-1]
               and frames[0] == json.dumps(HEADER).encode(), "incomplete or invalid recording")
     last = 0
-    for raw_frame, line in zip(frames[1:-1], lines, strict=True):
+    started = 0
+    for i, (raw_frame, line) in enumerate(zip(frames[1:-1], lines, strict=True)):
         frame = json.loads(raw_frame)
         b.require(type(frame) is list and len(frame) == 3 and b.scalar(frame[0]) >= last
                   and raw_frame == json.dumps([frame[0], "o", line + "\r\n"]).encode(),
                   "unexpected terminal event or trial")
         last = frame[0]
+        if i == 1:
+            started = last
+        if i == len(lines) - 2:
+            # wall_ms rounds up to milliseconds and cast timestamps round to microseconds.
+            b.require((last - started) * 1000 + 1.001 >= b.scalar(usage["wall_ms"], True),
+                      "recording shorter than the measured trial")
