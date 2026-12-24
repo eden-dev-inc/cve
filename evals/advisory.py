@@ -37,13 +37,14 @@ def check_approval(plan):
         review = reviews[case]
         fields = "author reviewer approved input_sha256 panel_sha256"
         if plan["cohort"] != "rehearsal":
-            fields += " kind basis_sha256 cohorts_sha256"
+            fields += " kind basis_sha256 cohorts_sha256 evidence_sha256"
         b.exact(review, fields)
         if "basis_sha256" in review:
             require(review["kind"] == ("control" if plan["controls_only"] else "advisory"),
                     "wrong review kind for this registration")
             require(review["cohorts_sha256"] == plan["cohorts_sha256"], "review covers other cohorts")
             b.sha(review["basis_sha256"])
+            b.sha(review["evidence_sha256"])
         require(b.label(review["author"]).casefold() != b.label(review["reviewer"]).casefold()
                 and review["approved"] is True, "independent approval required")
         require(review["input_sha256"] == pin(task(case, spec)) and
@@ -54,13 +55,17 @@ def check_basis(root, plan, case, rows):
     """Keep citations and label rationale private. Freeze only their reviewed digest."""
     raw = b.read(root/"basis"/(case+".json"))
     require(b.digest(raw) == plan["approval"][case]["basis_sha256"], "changed review basis")
+    validate_basis(raw, plan["cases"][case], rows, plan["controls_only"])
+
+
+def validate_basis(raw, spec, rows, controls):
     basis = json.loads(raw, object_pairs_hook=b.unique)
     b.exact(basis, "source versions reasons")
     source = basis["source"]
     require(isinstance(source, str) and source.strip() and
-            (plan["controls_only"] or source.startswith("https://")),
+            (controls or source.startswith("https://")),
             "missing advisory reference")
-    require(basis["versions"] == plan["cases"][case]["versions"], "wrong affected versions")
+    require(basis["versions"] == spec["versions"], "wrong affected versions")
     keys = {pin([row["request"], row["expected"]]) for row in rows}
     reasons = basis["reasons"]
     require(type(reasons) is dict and reasons.keys() == keys and

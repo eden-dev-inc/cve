@@ -20,19 +20,24 @@ In the private bank put a `basis/<CVE>.json` file next to the requests and answe
 - `versions` is the exact affected version text in the participant input.
 - `reasons` maps each `sets.pin([row["request"], row["expected"]])` to a nonempty explanation supported by that source. Cover the selected 100 rows exactly. The runner checks coverage and identity. Only the reviewer can establish that an explanation is correct.
 
-The reviewer supplies one JSON object keyed by the selected cohort's CVE IDs. Each record contains distinct `author` and `reviewer` labels, `approved` set to true, `kind` set to `advisory`, and four digests computed from the reviewed material. The case basis stays private. Only its digest goes into the plan.
+The reviewer supplies one JSON object keyed by the selected cohort's CVE IDs. Each record contains distinct `author` and `reviewer` labels, `approved` set to true, `kind` set to `advisory`, and five digests computed from the reviewed material. [Audit the private evidence](#audit-the-private-evidence) first. Only digests of the basis and supporting records go into the plan.
 
 ```python
 import advisory
+import advisory_intake
 import bench
 import request_sets as sets
 
 groups = sets.load(bank / "cohorts.json")
+audit = advisory_intake.audit(bank, cohort, bank / "cohorts.json", seed, False)
+if audit["blocked"]:
+    raise ValueError("resolve missing evidence or disagreements")
 cases, panels = sets.freeze(bank, cohort, checkout, sets.ADVISORY, seed)
 for case, spec in cases.items():
     print(case, dict(
         input_sha256=sets.pin(advisory.task(case, spec)),
         panel_sha256=panels[case],
+        evidence_sha256=audit["cases"][case]["evidence_sha256"],
         cohorts_sha256=sets.pin(groups),
         basis_sha256=bench.digest(bench.read(bank / "basis" / (case + ".json")))))
 ```
@@ -56,6 +61,25 @@ python3 -IB comparative.py collect --history "$history" --pin "$pin" \
 seal=$(python3 -IB comparative.py score --history "$history" --pin "$pin" --sdk "$sdk013" --evaluator "$evaluator")
 python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$seal" --out "$private/$cohort-report"
 ```
+
+### Audit the private evidence
+
+Keep these inputs in the operator's private bank. The [intake checker](advisory_intake.py) reads local files only. The same checks run inside paired advisory registration before the history is created. Older plans require their original kit revision. No new fields enter the participant prompt.
+
+- Store the reviewed issuer extract at `disclosures/<CVE>.json`. Include `id` and `source` matching the case and HTTPS basis URL, plus the affected ranges and provenance needed to verify them. Pin the exact file bytes. Reconcile inconsistent scope before approval.
+- Keep each authorized offline outcome record in `records/<SHA256>` under its lowercase content digest. Use a bounded file of at most 32 MiB. Multiple outcomes in a file need separate, reproducible locations. Keep sensitive material out of the bank. Existing Eden outputs alone cannot establish correctness.
+- Create `support/<CVE>.json` with `kind` (`advisory` or `control`), `disclosure_sha256`, `rule` and `rows`. Describe the case's distinct behavior in `rule`. Key each of the 640 rows by `sets.pin(request)`. Supply exactly `record_sha256`, `locator`, `distinction` and `outcome` per row. Describe the actual behavioral difference. Each locator must identify a different record observation. Use the independently observed decision, one of `continue`, `refuse` or `need_more`. Preserve unresolved differences for review.
+- Have the independent reviewer record `reviewer` and `decisions` in `assessments/<CVE>.json`. Key the 100 selected decisions by request digest. Use the same reviewer identifier on the final approval. Keep approval separate. A partial assessment may document progress.
+- Run the audit before and after review. Save each report in a new private file. It exits unsuccessfully if any case is blocked. Each case reports validated counts, digests and disagreements by request hash. `before` compares support to all 640 proposed labels. `after` compares the reviewer's decisions to the selected 100. A null disagreement list means no comparison was possible. Missing or invalid material stops that case at its first failed check. Counts reflect completed checks only.
+
+```bash
+python3 -IB advisory_intake.py --bank "$bank" --cohort advisory-pilot \
+  --cohorts "$cohorts" --seed 4839 > "$private/intake-before.json"
+```
+
+Use the same inventory and seed at freeze. Repeat with the full bank and `--cohort full` only when its cases are ready. Use `--controls-only` for offline fixtures. The checker verifies every encoded observation, the 128/512 split, 25 disjoint families, matched sampling, unique evidence locations and declared distinctions. It flags repeated normalized rules within the cohort. Review semantic duplicates across both cohorts manually. A changed pool, disclosure, support record, assessment, basis, skill or inventory invalidates the corresponding approval. The reviewer must inspect the sources, outcome locations and behavioral distinctions. File checks alone cannot establish source truth, independence or meaningful variation.
+
+`python3 -IB test_comparative.py AdvisoryPilot` exercises a harmless 12-case registration, missing evidence, disagreements, changed practice material, self-review and the collection block. The fixtures use fictional counters and scripted review identities. Never transfer those choices into an advisory bank.
 
 ### Grade source offline
 

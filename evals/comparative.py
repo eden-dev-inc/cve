@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench as b
 import advisory
+import advisory_intake
 import transport
 import author_tools
 import sdk_evaluator as sdk_eval
@@ -49,7 +50,7 @@ def schedule(cases, models, starts, seed):
 def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
-             "advisory.py", "transport.py", "openai_text.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
+             "advisory.py", "advisory_intake.py", "transport.py", "openai_text.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
              "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
              "suite.json", "PROMPT.md", "rounds/sphinx-002-independent.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
@@ -79,6 +80,8 @@ def freeze(args):
         else:
             require(args.cohort == "rehearsal", "register sdk_evaluator.py for advisory studies")
         advisory.approval(args, plan)
+        if "cohorts" in plan:
+            advisory_intake.verify(args.bank, plan)
     else:
         require(not getattr(args, "approval", None) and not getattr(args, "approval_sha256", None),
                 "case approval requires advisory-100")

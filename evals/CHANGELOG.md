@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.16.0
+
+Require [independent supporting records](COMPARATIVE.md#audit-the-private-evidence) and check both splits before registering a paired advisory study. The new evidence digest changes the approval format. [EDEN-4872](https://linear.app/edendev/issue/EDEN-4872)
+
 ## Unreleased · 0.15.0
 
 Add an opt-in [OpenAI text adapter](COMPARATIVE.md#openai-access) and separate model inventory from inference. Existing adapters retain the same protocol. [EDEN-4871](https://linear.app/edendev/issue/EDEN-4871)
