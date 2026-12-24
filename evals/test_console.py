@@ -107,7 +107,7 @@ class ConsoleTest(unittest.TestCase):
         import recording
         cast = self.root / "old.cast"
         title = recording.title(STUDY, "neutral", 1)
-        usage = dict(status="submitted", input_tokens=25, output_tokens=3, wall_ms=0)
+        usage = dict(status="submitted", model_calls=1, tool_calls=0, wall_ms=0)
         with recording.capture(cast, title) as (_, finish):
             digest = finish(usage, STUDY)
         recording.verify(cast, digest, title, usage, STUDY)
