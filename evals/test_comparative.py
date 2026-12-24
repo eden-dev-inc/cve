@@ -16,6 +16,7 @@ import comparative as c
 import comparison_report as reports
 import request_sets as sets
 import bench as b
+from test_openai_text import OpenAI
 
 CASE = "CVE-2000-0000"
 SPEC = dict(product="Fixture", category="limits", brief="Allow 10 items.", intervention="refuse")

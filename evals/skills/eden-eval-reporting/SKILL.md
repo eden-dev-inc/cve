@@ -17,6 +17,8 @@ Before registration, [verify the paired inventory and review basis](../../COMPAR
 
 Run the [real CLI rehearsal](../../COMPARATIVE.md#author-and-replay) on the isolated worker. Verify a fresh home for every call, no SDK examples, and no access to the grader during authoring. Only a participant’s own work and local build or test results may inform revisions within its start. Check every input receipt and charge every model call, including those after local checks. Preserve the complete private history and use the matching kit to reproduce the report.
 
+For [OpenAI access](../../COMPARATIVE.md#openai-access), inventory exact IDs separately from signed-in models. Keep unverified access out of the benchmark. Use the offline transport tests first. Reserve `--online` for an authorized listing and `--openai` for separately funded and authorized collection. Keep keys outside recordings and participant workspaces.
+
 Verify the [text-only transport](../../COMPARATIVE.md#text-only-transport) can establish the actual settings before sending a task. Keep unverified clients unavailable. Review the dispatch ledger for explicit refusals, blocked tool use, partial usage and unknown counters. Keep every stopped cast. Resume only from a verified interruption with unchanged pins and a settled worker.
 
 Pin the [offline SDK grader](../../COMPARATIVE.md#grade-source-offline) and its HTTP/1 input format. Keep original source bytes including supported crate attributes. Report compilation, decisions and CLI builds separately. Stop on unsupported inputs or worker failure and preserve the receipts. Never score a broken worker as a model mistake.

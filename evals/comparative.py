@@ -49,7 +49,7 @@ def schedule(cases, models, starts, seed):
 def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
-             "advisory.py", "transport.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
+             "advisory.py", "transport.py", "openai_text.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
              "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
              "suite.json", "PROMPT.md", "rounds/sphinx-002-independent.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
@@ -309,7 +309,8 @@ def generate(args, plan, key, prompt, parent, tools=None, sessions=None, prior=N
                 def send(turn, remaining):
                     return transport.dispatch(args.adapter, plan["adapter"], turn, remaining,
                                               sessions, lambda reply, sent: advisory.check_reply(
-                                                  reply, sent, validate_response))
+                                                  reply, sent, validate_response),
+                                              openai_key=getattr(args, "openai_key", None))
                 response = advisory.author(prompt, send, tools, validate_response, activity,
                                            plan["seconds"], calls)
             else:
@@ -354,11 +355,23 @@ def load_entry(root, digest, key, parent, expected=None, unaided=False, sessions
     return entry
 
 
+def operator_key(args, plan):
+    trusted = args.adapter.resolve() == b.ROOT / "openai_text.py"
+    require(trusted == getattr(args, "openai", False), "OpenAI requires its kit adapter and --openai")
+    if trusted:
+        require(plan["profile"] == sets.ADVISORY and
+                plan["adapter"] == plan["code"]["openai_text.py"], "unregistered OpenAI adapter")
+        key = os.environ.pop("OPENAI_API_KEY", None)
+        require(key, "OpenAI API access is unverified")
+        return key
+
+
 def collect(args, plan):
     require(not plan.get("controls_only"), "offline control registration cannot collect")
     root = args.history
     unaided = plan["profile"] == sets.ADVISORY
     require(b.digest(b.read(args.adapter)) == plan["adapter"], "wrong adapter")
+    args.openai_key = operator_key(args, plan)
     tools = None
     if unaided:
         tools = author_tools.prepare(args.eden, args.sdk)
@@ -534,6 +547,7 @@ def main():
             p.add_argument("--evaluator", type=Path, required=name != "collect")
         if name == "collect":
             p.add_argument("--sdk", type=Path, required=True)
+            p.add_argument("--openai", action="store_true", help="authorize live OpenAI API inference")
             p.add_argument("--resume", help="verified advisory interruption digest")
             p.add_argument("--eden", type=Path, help="pinned local CLI for advisory-100")
         if name == "score":
