@@ -49,6 +49,7 @@ jobs:
         run: |
           node --test test_pi.mjs
           python3 -IB test_bench.py
+          python3 -IB test_console.py
           python3 -IB test_comparative.py
           python3 -IB test_pi.py
           python3 -IB test_fireworks.py

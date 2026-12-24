@@ -9,7 +9,8 @@ Work from the trusted `evals/` revision used for collection. Before freezing a s
 
 ## Before collection
 
-- [Activate the pinned recorder](../../README.md#record-and-replay-a-trial). Use a fresh private location per replication. Record only the runner's checked progress events. Never capture a shell, keystrokes, prompts or provider traffic.
+- [Activate the pinned recorder](../../README.md#record-and-replay-a-trial). Use a fresh private location per replication. Automatic trial casts show progress only. Never enable raw input logging or capture provider traffic.
+- For a command audit, start the [dedicated console](../../README.md#record-the-evaluation-shell) before the first shell command. Bind the public trial label to the registered study digest. Run commands separately for individual statuses. Keep secrets out of visible input and output. Pause with Ctrl-] at an idle prompt and wait for the marker before private work. Resume after output stops. Finish with `exit` and keep the printed receipt digest separately in the private run log.
 - For Pi, retain `<study>.casts/`. For [Fireworks](../../FIREWORKS.md#inspect-retain-and-reproduce), retain the entire private run, including each model's history, registrations, probes, schedule, journals and start markers.
 - For [generic collection](../../README.md#try-the-generic-adapter-locally), give all systems in the same replication one private `--recordings DIR`. Start `manual` before handoff. Pass its original digest and directory to `record`. Keep later measurements separate from the first generation.
 
@@ -20,5 +21,7 @@ For [comparative studies](../../COMPARATIVE.md), retain the panels, attempt file
 1. Copy the [whole private history](../../README.md#keep-and-restore-a-private-history) to the authorized archive. Keep it for the lifetime of the run with the exact kit revision, SDK, round and independent review inputs. Exclude histories from Git, public reports, CI artifacts and uploads.
 2. Verify the saved copy before cleanup. For Pi or Fireworks use `python3 -IB bench.py pi-report --history "$history" --round "$round" --sdk "$sdk" --out "$fresh"` and compare `"$history/study/report"` with `"$fresh"` using `diff -r`. For generic trials use `compare` or [`suite`](../../SUITE.md) with the archived plan, complete roster and `--recordings "$history"`.
 3. Match the verified attempt by study, case, system when applicable and trial. Play `asciinema play -i 2 "$history/$case-$trial.cast"` for Pi or Fireworks and `asciinema play -i 2 "$history/$case-$system-$trial.cast"` for generic trials. A public report alone cannot verify playback.
+
+4. For [console playback](../../README.md#verify-and-replay-a-console), also verify the restored `consoles/<trial>/console.cast` with `console.py verify`, the study digest and the separately saved receipt digest. Report omission markers and any gaps. Use `console.py identify` to distinguish older progress casts. Never claim earlier commands were recorded.
 
 If verification fails, keep the original and investigate the missing or changed evidence before playback. Preserve interrupted files as partial, leave unstarted trials without casts and reconcile pending Fireworks calls before any new registration. Never reconstruct a cast from summary metrics or overwrite an earlier run.

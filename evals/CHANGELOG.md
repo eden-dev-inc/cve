@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.11.0
+
+[Record and verify a dedicated evaluation shell](README.md#record-the-evaluation-shell) alongside private trial history. Replay visible commands, responses and exit statuses. Identify progress-only recordings and omitted input. [EDEN-4861](https://linear.app/edendev/issue/EDEN-4861) · [#31](https://github.com/eden-dev-inc/cve/issues/31)
+
 ## Unreleased · 0.10.0
 
 [Compare advisory-only submissions](COMPARATIVE.md#advisory-only-generation) with independent review of the inputs and hidden outcomes. Models choose the policy, author the complete source and use only their own local build and test results. [EDEN-4857](https://linear.app/edendev/issue/EDEN-4857)
