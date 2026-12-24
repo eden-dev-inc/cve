@@ -10,33 +10,51 @@ The full comparison defaults to `advisory-100`. Each model receives the CVE, aff
 
 Use a separate private bank with `cases.json` keyed by CVE ID. Each entry has exactly five nonempty text fields. Supply `product`, `versions` and `context` from the disclosure. The organizer alone sees `category` and `intervention` (refuse). Keep all relevant advisory facts. Exclude solution code, Eden policy instructions and generated briefs. The earlier synthetic cases cannot be promoted by renaming fields.
 
-An independent reviewer checks the [sample](#prepare-a-private-bank), answer key and the exact input in `advisory.task(case, spec)` before registration. Require a traceable advisory basis for every expectation. Exclude ambiguous cases and repeated exercises. Keep the review rationale and provenance privately. The reviewer supplies a JSON object keyed by every case ID. Each value includes distinct `author` and `reviewer` labels, `approved` set to true and these hashes computed from the reviewed material in the kit.
+Register `advisory-pilot` first and `full` separately. Use the same private `cohorts.json` for both registrations. It has exactly two keys, `advisory-pilot` (12 distinct CVE IDs) and `full` (50 distinct CVE IDs). The lists must be disjoint and exclude every original pilot ID. Use one start per model and case in the advisory pilot. Keep its scores separate from the five-start comparison. Verify that both plans and both reviews have the same `cohorts_sha256` before comparing studies. Changing membership requires fresh reviews.
+
+For each cohort, give the independent reviewer the exact prompt, affected versions, source disclosure and selected observations including their expected outcomes. Keep a private disposition for each case. Flag repeated behavior even when the product or request text differs. Exclude ambiguous cases and synthetic policies. Confirm that the advisory supports the required decisions and that the 30 ordinary, 30 valid lookalike, 30 required block and 10 incomplete observations test distinct inputs. Never give these materials to participants.
+
+In the private bank put a `basis/<CVE>.json` file next to the requests and answers directories. Each file contains exactly three fields.
+
+- `source` is the HTTPS disclosure reference. Check it independently.
+- `versions` is the exact affected version text in the participant input.
+- `reasons` maps each `sets.pin([row["request"], row["expected"]])` to a nonempty explanation supported by that source. Cover the selected 100 rows exactly. The runner checks coverage and identity. Only the reviewer can establish that an explanation is correct.
+
+The reviewer supplies one JSON object keyed by the selected cohort's CVE IDs. Each record contains distinct `author` and `reviewer` labels, `approved` set to true, `kind` set to `advisory`, and four digests computed from the reviewed material. The case basis stays private. Only its digest goes into the plan.
 
 ```python
 import advisory
+import bench
 import request_sets as sets
 
+groups = sets.load(bank / "cohorts.json")
 cases, panels = sets.freeze(bank, cohort, checkout, sets.ADVISORY, seed)
 for case, spec in cases.items():
-    print(case, sets.pin(advisory.task(case, spec)), panels[case])
+    print(case, dict(
+        input_sha256=sets.pin(advisory.task(case, spec)),
+        panel_sha256=panels[case],
+        cohorts_sha256=sets.pin(groups),
+        basis_sha256=bench.digest(bench.read(bank / "basis" / (case + ".json")))))
 ```
 
-The two values after each ID are `input_sha256` and `panel_sha256`. Use absolute Path objects for bank and checkout, the registered cohort and the same seed (default 4839). Obtain the review file's SHA-256 independently. Missing, stale or self-approved entries prevent registration. A digest checks integrity. Confirm the reviewer identity and substance separately.
+Obtain the approval file digest independently. A missing, altered or self-approved review blocks registration. Keep synthetic control reviews separate with `kind` set to `control`. Add `--controls-only` to the freeze command in that case and stop after registration. The runner refuses collection for such plans. The separate single-case `rehearsal` keeps the original five review fields without kind, inventory or basis. Preserve old histories with their matching kit version.
 
 Use a dedicated, unprivileged Linux AMD64 worker with a CPU, memory and storage limit. Use the [0.13 SDK archive](SPHINX-013.md#local-workspace) pinned in `bench.HTTP_013`, the [recorded CLI 2.41.1](../proof/cli-2.41.1.json), rustup with nightly-2026-09-17 in its default location, GCC, util-linux, Bubblewrap and working unprivileged namespaces. CLI and SDK checks run before generation. The author worker creates a fresh private filesystem and network namespace per operation. Its temporary namespace maps only the invoking user. It runs the CLI as a non-root identity with no new privileges. Only the required platform tools, CLI, pinned compiler, SDK files, the participant's source and their tests enter the build. No host home, checkout, SDK examples, grader or bank are mounted. Use a separate, resource-limited offline worker for hidden grading.
 
 ```bash
 set -euo pipefail
 umask 077
-history="$private/advisory.casts"
+cohort=advisory-pilot  # Use full for the separate 50-case registration.
+history="$private/$cohort.casts"
 evaluator="$PWD/sdk_evaluator.py"
-pin=$(python3 -IB comparative.py freeze --cohort full --profile advisory-100 \
+pin=$(python3 -IB comparative.py freeze --cohort "$cohort" --profile advisory-100 \
+  --cohorts "$bank/cohorts.json" \
   --bank "$bank" --models "$models" --adapter "$adapter" --evaluator "$evaluator" \
   --approval "$review" --approval-sha256 "$review_sha" --history "$history" | tail -1)
 python3 -IB comparative.py collect --history "$history" --pin "$pin" \
   --sdk "$sdk013" --eden "$eden" --adapter "$adapter"
 seal=$(python3 -IB comparative.py score --history "$history" --pin "$pin" --sdk "$sdk013" --evaluator "$evaluator")
-python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$seal" --out "$private/report"
+python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$seal" --out "$private/$cohort-report"
 ```
 
 ### Grade source offline
@@ -94,6 +112,7 @@ All profiles validate the 640-record bank. The advisory profile freezes only the
 
 The same 5,000 hidden observations are reused across participants, starts and attempts. With nine models that gives 675,000 scheduled decisions over 6,750 attempts. Keep the first 250 starts per model as the one-shot comparison. Only the participant's own local checks may inform that first submission in advisory-only studies. Report second and third attempts separately without selecting the best run.
 
+- `advisory-pilot` uses twelve separate advisory-only blocking cases, one start and three submissions each.
 - `pilot` uses the twelve published briefs with one fresh start each. Report its two repair tasks separately.
 - `full` uses 50 different blocking cases with five starts each. Use ten each from structured data, limits, routing, documents and application semantics. Keep a consistent product name and cap each product at two. Verify every source against the catalogue. A scoped policy and its synthetic inputs are different evidence from a real deployment.
 - `rehearsal` accepts a smaller private set with the same per-case quotas. Use this for offline adapter and control checks. Keep these results out of the comparison.
@@ -110,7 +129,7 @@ The validator checks quota counts, family separation, input hashes, triples, act
 
 ## Collect
 
-The roster file is a JSON array of distinct model identifiers. Use a single frozen harness and each model's default reasoning setting. Pin dependency versions, provider snapshots or alias limitations, budget, disclosure and pricing separately. Record the plan hash outside the history. Confirm spending limits before collection. Nine models require 324 pilot generations and 6,750 full-study submissions. An advisory-only study can make up to 20,250 model calls. Budget for follow-up calls and local checks.
+The roster file is a JSON array of distinct model identifiers. Use a single frozen harness and each model's default reasoning setting. Pin dependency versions, provider snapshots or alias limitations, budget, disclosure and pricing separately. Record the plan hash outside the history. Confirm spending limits before collection. Nine models require 324 submissions in each pilot and 6,750 full-study submissions. An advisory-only study can make up to 20,250 model calls. Budget for follow-up calls and local checks.
 
 For advisory-only collection use [the full workflow](#review-and-register). For a legacy pilot run from `evals/`. In this example every path variable refers to an absolute private path. The last line of freeze output gives the plan hash.
 

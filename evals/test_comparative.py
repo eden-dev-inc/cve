@@ -273,21 +273,120 @@ print(json.dumps(dict(event="reply"''')
             list(c.records(a, plan))
 
 
+def http_control(home, case, target):
+    rows, answers = panel()
+    expected = {}
+    for row in rows:
+        old = row["request"]
+        row["request"] = dict(method="GET", target=target, body_hex="",
+                              headers=["Host:example.invalid", "X-Items:" + str(old["items"]),
+                                       f"X-Batch:{old['family']}-{old['variant']}"],
+                              complete=old["complete"])
+        expected[sets.pin(row["request"])] = answers[sets.pin(old)]
+    (home/"requests"/f"{case}.json").write_bytes(b.encode(rows))
+    (home/"answers"/f"{case}.json").write_bytes(b.encode(expected))
+
+
+def pilot_controls(home, ids, full):
+    """Synthetic inventory exercise only. The runner must reject all collection."""
+    args = advisory_fixture(home)
+    args.cohort, args.profile, args.checkout = "advisory-pilot", None, b.ROOT.parent
+    args.evaluator = b.ROOT/"sdk_evaluator.py"
+    args.controls_only = True
+    args.cohorts = home/"cohorts.json"
+    groups = {"advisory-pilot": ids, "full": full}
+    args.cohorts.write_bytes(b.encode(groups))
+    args.adapter.write_text('raise RuntimeError("registration only")\n')
+    cases, reviews = {}, {}
+    for index, case in enumerate(ids):
+        spec = dict(product=f"Offline control {index}", category="limits", versions="fixture",
+                    context="Fictional counter with capacity ten. No advisory claims.",
+                    intervention="refuse")
+        cases[case] = spec
+        http_control(home, case, f"/counter/{index}")
+        sample = sets.samples(home, case, spec, sets.ADVISORY)
+        basis = dict(source="synthetic quota fixture", versions=spec["versions"],
+                     reasons={sets.pin([r["request"], r["expected"]]): "Ten-item counter control"
+                              for r in sample["hidden"]})
+        c.save(home, f"basis/{case}.json", basis)
+        reviews[case] = dict(author="fixture", reviewer="control", approved=True,
+                             kind="control", basis_sha256=sets.pin(basis),
+                             cohorts_sha256=sets.pin(groups),
+                             input_sha256=sets.pin(c.advisory.task(case, spec)),
+                             panel_sha256=sets.pin(sample))
+    (home/"cases.json").write_bytes(b.encode(cases))
+    args.approval.write_bytes(b.encode(reviews))
+    args.approval_sha256 = b.digest(args.approval.read_bytes())
+    return args
+
+
+class AdvisoryPilot(unittest.TestCase):
+    def setUp(self):
+        self.ids = [f"CVE-2000-{i:04d}" for i in range(12)]
+        self.full = [f"CVE-2001-{i:04d}" for i in range(50)]
+
+    def test_both_sides_of_partition(self):
+        def verify(ids, full, cohort):
+            groups = {"advisory-pilot": ids, "full": full}
+            selected = self.ids if cohort == "advisory-pilot" else self.full
+            sets.check_partition(dict(cohort=cohort, cases=dict.fromkeys(selected),
+                                      cohorts=groups, cohorts_sha256=sets.pin(groups),
+                                      controls_only=False))
+        for cohort in ("advisory-pilot", "full"):
+            verify(self.ids, self.full, cohort)
+            with self.assertRaisesRegex(ValueError, "overlaps"):
+                verify(self.ids, self.full[:-1]+[self.ids[0]], cohort)
+            with self.assertRaisesRegex(ValueError, "legacy"):
+                verify(self.ids[:-1]+[next(iter(b.SUITE["cases"]))], self.full, cohort)
+            for ids, full in [(self.ids[:-1], self.full), (self.ids, self.full[:-1]),
+                              (self.ids, self.full[:-1]+[self.full[0]])]:
+                with self.assertRaisesRegex(ValueError, "distinct"):
+                    verify(ids, full, cohort)
+
+    def test_control_registration(self):
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch("check_catalogue.verify"):
+            a = pilot_controls(Path(d), self.ids, self.full)
+            a.controls_only = False
+            with self.assertRaisesRegex(ValueError, "review kind"):
+                c.freeze(a)
+            a.controls_only = True
+            a.pin = c.freeze(a)
+            plan = c.restore(a.history, a.pin)
+            self.assertEqual((plan["starts"], plan["profile"]), (1, sets.ADVISORY))
+            self.assertEqual(len(plan["cases"]), 12)
+            self.assertEqual(sum(len(c.panel(a.history, plan, case)["hidden"])
+                                 for case in self.ids), 1200)
+            with self.assertRaisesRegex(ValueError, "cannot collect"):
+                c.collect(a, plan)
+            self.assertFalse((a.history/"attempts").exists())
+            review = plan["approval"][self.ids[0]]
+            for changes in (dict(reviewer="Fixture"), dict(approved=False),
+                            dict(panel_sha256="0"*64), dict(input_sha256="0"*64),
+                            dict(cohorts_sha256="0"*64), dict(basis_sha256="invalid")):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    c.advisory.check_approval(dict(plan, approval={
+                        **plan["approval"], self.ids[0]: dict(review, **changes)}))
+            case = self.ids[0]
+            rows = c.panel(a.history, plan, case)["hidden"]
+            file = a.bank/"basis"/f"{case}.json"
+            basis = b.load(file)
+            basis["reasons"].popitem()
+            file.write_bytes(b.encode(basis))
+            with self.assertRaisesRegex(ValueError, "changed review basis"):
+                c.advisory.check_basis(a.bank, plan, case, rows)
+            review["basis_sha256"] = sets.pin(basis)
+            with self.assertRaisesRegex(ValueError, "explain every"):
+                c.advisory.check_basis(a.bank, plan, case, rows)
+            del plan["approval"][self.ids[0]]
+            with self.assertRaisesRegex(ValueError, "review every"):
+                c.advisory.check_approval(plan)
+
+
 class SourceChecks(unittest.TestCase):
     @staticmethod
     def http_panel(home):
         args = advisory_fixture(home)
-        rows, answers = panel()
-        expected = {}
-        for row in rows:
-            old = row["request"]
-            row["request"] = dict(method="GET", target="/counter", body_hex="",
-                                  headers=["Host:example.invalid", "X-Items:" + str(old["items"]),
-                                           f"X-Batch:{old['family']}-{old['variant']}"],
-                                  complete=old["complete"])
-            expected[sets.pin(row["request"])] = answers[sets.pin(old)]
-        (home/"requests"/f"{CASE}.json").write_bytes(b.encode(rows))
-        (home/"answers"/f"{CASE}.json").write_bytes(b.encode(expected))
+        http_control(home, CASE, "/counter")
         review = b.load(args.approval)
         review[CASE]["panel_sha256"] = sets.pin(sets.samples(
             home, CASE, b.load(home/"cases.json")[CASE], args.profile, args.seed))

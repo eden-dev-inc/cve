@@ -35,6 +35,8 @@ def encode_request(request):
 
 def validate_panel(rows):
     lines = [encode_request(row["request"]) for row in rows]
+    require(all(r["request"]["complete"] == (r["role"] != "incomplete") for r in rows),
+            "observation completeness differs from review role")
     require(len(lines) == len(set(lines)) == 100, "expected 100 different HTTP observations")
     return lines
 

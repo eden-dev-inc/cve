@@ -60,17 +60,18 @@ def freeze(args):
     require(type(models) is list and 1 <= len(models) <= 100 and
             len({b.label(m) for m in models}) == len(models), "invalid roster")
     profile = getattr(args, "profile", None) or (
-        sets.ADVISORY if args.cohort == "full" else sets.LEGACY)
+        sets.ADVISORY if args.cohort in ("full", "advisory-pilot") else sets.LEGACY)
     cases, pins = sets.freeze(args.bank, args.cohort, args.checkout, profile, args.seed)
     if profile == sets.INDEPENDENT:
         for spec in cases.values():
             independent_task(spec)
-    starts = 1 if args.cohort == "pilot" else 5
+    starts = 1 if args.cohort in ("pilot", "advisory-pilot") else 5
     require(0 < args.seconds <= 3600, "invalid time budget")
     plan = dict(schema=2, profile=profile, cohort=args.cohort, cases=cases, panels=pins, models=models,
                 seed=args.seed, seconds=args.seconds, starts=starts, steps=STEPS,
                 code=code_pins(), adapter=b.digest(b.read(args.adapter)),
                 evaluator=b.digest(b.read(args.evaluator)), sdk=b.PROFILE["sdk_sha256"])
+    sets.register_partition(args, plan)
     if profile == sets.ADVISORY:
         plan.update(sdk=b.HTTP_013["sdk_sha256"], cli=author_tools.CLI_SHA256)
         if plan["evaluator"] == plan["code"]["sdk_evaluator.py"]:
@@ -89,6 +90,8 @@ def freeze(args):
         require(pin(pack) == pins[case], "corpus changed during freeze")
         if plan.get("grader"):
             sdk_eval.validate_panel(pack["hidden"])
+            if "cohorts" in plan:
+                advisory.check_basis(args.bank, plan, case, pack["hidden"])
         save(root, f"panels/{case}.json", pack)
     save(root, "plan.json", plan)
     return pin(plan)
@@ -100,6 +103,8 @@ def restore(root, expected):
     require(plan["code"] == code_pins(), "use the matching kit revision")
     sets.check_suite(plan["cohort"], plan["cases"], plan["profile"])
     if plan["profile"] == sets.ADVISORY:
+        if plan["cohort"] != "rehearsal":
+            sets.check_partition(plan)
         advisory.check_approval(plan)
     return plan
 
@@ -350,6 +355,7 @@ def load_entry(root, digest, key, parent, expected=None, unaided=False, sessions
 
 
 def collect(args, plan):
+    require(not plan.get("controls_only"), "offline control registration cannot collect")
     root = args.history
     unaided = plan["profile"] == sets.ADVISORY
     require(b.digest(b.read(args.adapter)) == plan["adapter"], "wrong adapter")
@@ -510,9 +516,12 @@ def main():
             p.add_argument("--bank", type=Path, required=True)
             p.add_argument("--models", type=Path, required=True)
             p.add_argument("--checkout", type=Path, default=b.ROOT.parent)
-            p.add_argument("--cohort", choices=["rehearsal", "pilot", "full"], required=True)
+            p.add_argument("--cohort", choices=["rehearsal", "pilot", "advisory-pilot", "full"], required=True)
             p.add_argument("--profile", choices=[sets.ADVISORY, sets.INDEPENDENT, sets.LEGACY],
-                           help="defaults to advisory-100 for full, legacy-512 otherwise")
+                           help="advisory-100 for full and advisory-pilot, legacy-512 otherwise")
+            p.add_argument("--cohorts", type=Path, help="joint advisory-pilot and full ID lists")
+            p.add_argument("--controls-only", action="store_true",
+                           help="freeze an offline control registration that cannot collect")
             p.add_argument("--approval", type=Path)
             p.add_argument("--approval-sha256")
             p.add_argument("--seed", type=int, default=4839)

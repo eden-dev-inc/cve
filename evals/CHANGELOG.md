@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.14.0
+
+[Register a separate advisory pilot](COMPARATIVE.md#review-and-register) with 12 cases and 100 observations each. Check overlap in both cohorts, bind the private review basis and keep control registrations offline. [EDEN-4866](https://linear.app/edendev/issue/EDEN-4866)
+
 ## Unreleased · 0.13.0
 
 [Check session isolation before advisory dispatch](COMPARATIVE.md#text-only-transport). Record sanitized interruptions and cumulative usage. Resume a verified checkpoint without replacing a completed reply. [EDEN-4865](https://linear.app/edendev/issue/EDEN-4865)
