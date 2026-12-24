@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.13.0
+
+[Check session isolation before advisory dispatch](COMPARATIVE.md#text-only-transport). Record sanitized interruptions and cumulative usage. Resume a verified checkpoint without replacing a completed reply. [EDEN-4865](https://linear.app/edendev/issue/EDEN-4865)
+
 ## Unreleased · 0.12.0
 
 [Grade HTTP/1 callbacks with the pinned SDK](COMPARATIVE.md#grade-source-offline). Compile original source including `#![no_std]`, distinguish compiler errors from incorrect decisions and stop on unsupported inputs or worker failures. [EDEN-4864](https://linear.app/edendev/issue/EDEN-4864)

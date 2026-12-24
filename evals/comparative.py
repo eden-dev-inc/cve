@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench as b
 import advisory
+import transport
 import author_tools
 import sdk_evaluator as sdk_eval
 import recording
@@ -48,7 +49,7 @@ def schedule(cases, models, starts, seed):
 def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
-             "advisory.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
+             "advisory.py", "transport.py", "author_tools.py", "sdk_evaluator.py", sdk_eval.DRIVER, advisory.SKILL, "http-013/patch.toml",
              "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
              "suite.json", "PROMPT.md", "rounds/sphinx-002-independent.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
@@ -232,38 +233,102 @@ def address(case, model, start, step):
     return f"attempts/{case}/{model}/{start}/{step}"
 
 
-def generate(args, plan, key, prompt, parent, tools=None):
+def stopped_folder(folder, number):
+    return folder.with_name(f"{folder.name}.stop-{number}")
+
+
+def verify_stop(folder, entry, digest, key, parent, prompt):
+    require(entry["key"] == list(key) and entry["parent"] == parent and
+            entry["prompt_sha256"] == pin(prompt) and entry["response"]["usage"]["status"] == "infra",
+            "wrong interrupted attempt")
+    fault = entry["failure"]
+    b.exact(fault, "reason session sent usage")
+    require(fault["reason"] in transport.FAILURES and type(fault["sent"]) is bool,
+            "unknown interruption")
+    b.exact(fault["usage"], " ".join(transport.COUNTERS))
+    for name, value in fault["usage"].items():
+        if value is not None:
+            b.scalar(value, name != "billed_usd")
+    usage = dict(entry["response"]["usage"], wall_ms=entry["wall_ms"])
+    recording.verify(folder/"terminal.cast", entry["cast_sha256"], title(digest, *key),
+                     usage, recording.receipt(entry), entry["events"])
+
+
+def verify_prefix(old, calls):
+    """Only a still-pending local result can change during recovery."""
+    require(len(old) <= len(calls), "lost completed reply")
+    for i, call in enumerate(old):
+        copy = dict(calls[i])
+        if i == len(old)-1 and call["result"] is None:
+            copy["result"] = None
+        require(copy == call, "replaced completed reply")
+
+
+def check_stops(folder, entry, digest, key, parent, prompt, sessions):
+    prefix = []
+    for i, item in enumerate(entry["interruptions"], 1):
+        path = stopped_folder(folder, i)
+        old = sets.load(path/"attempt.json")
+        require(pin(old) == item["digest"] and old["failure"] == item["failure"] and
+                old["interruptions"] == entry["interruptions"][:i-1], "changed interruption")
+        verify_stop(path, old, digest, key, parent, prompt)
+        verify_prefix(prefix, old["calls"])
+        prefix = old["calls"]
+        if old["failure"]["session"] is not None:
+            transport.remember(old["failure"]["session"], sessions)
+    verify_prefix(prefix, entry["calls"])
+    for call in entry["calls"]:
+        transport.remember(call["session"], sessions)
+    return len(prefix), bool(prefix and prefix[-1]["result"] is None)
+
+
+def generate(args, plan, key, prompt, parent, tools=None, sessions=None, prior=None):
     root = args.history
     folder = root / address(*key)
     recording.private_dir(folder)
-    with recording.capture(folder / "terminal.cast", title(args.pin, *key)) as (activity, finish):
+    with recording.capture(folder / "terminal.cast", title(args.pin, *key)) as (write, finish):
         started = time.monotonic()
-        calls = []
+        events = []
+        def activity(kind):
+            events.append(dict(type=kind))
+            write(kind)
+
+        calls, interruptions = [], []
+        if prior:
+            interruptions = prior["interruptions"] + [
+                dict(digest=pin(prior), failure=prior["failure"])]
+            calls = prior["calls"]
+        failure = None
         try:
             if plan["profile"] == sets.ADVISORY:
                 def send(turn, remaining):
-                    return invoke(args.adapter, plan["adapter"], turn, remaining, fresh=True)
+                    return transport.dispatch(args.adapter, plan["adapter"], turn, remaining,
+                                              sessions, lambda reply, sent: advisory.check_reply(
+                                                  reply, sent, validate_response))
                 response = advisory.author(prompt, send, tools, validate_response, activity,
                                            plan["seconds"], calls)
             else:
                 response = invoke(args.adapter, plan["adapter"], prompt, plan["seconds"],
                                   fresh="input" in prompt)
                 validate_response(response, prompt.get("input"))
-        except (subprocess.SubprocessError, ValueError, OSError, TypeError):
-            # A broken transport is never a model loss. Preserve the slot and unknown usage.
+        except (subprocess.SubprocessError, ValueError, OSError, TypeError, transport.Interrupted) as exc:
             response = dict(source="", scope="", usage=dict.fromkeys(USAGE.split()))
             response["usage"]["status"] = "infra"
+            failure = (exc.record if isinstance(exc, transport.Interrupted)
+                       else transport.Interrupted("local_resource").record)
         usage = dict(response["usage"], wall_ms=math.ceil((time.monotonic() - started) * 1000))
         entry = dict(key=list(key), parent=parent, prompt_sha256=pin(prompt),
                      response=response, wall_ms=usage["wall_ms"])
         if plan["profile"] == sets.ADVISORY:
-            entry["calls"] = calls
+            entry.update(calls=calls, interruptions=interruptions)
+            if failure:
+                entry.update(failure=failure, events=events)
         entry["cast_sha256"] = finish(usage, recording.receipt(entry))
         save(folder, "attempt.json", entry)
     return entry
 
 
-def load_entry(root, digest, key, parent, expected=None, unaided=False):
+def load_entry(root, digest, key, parent, expected=None, unaided=False, sessions=None):
     folder = root / address(*key)
     entry = sets.load(folder / "attempt.json")
     require(entry["key"] == list(key) and entry["parent"] == parent, "changed revision chain")
@@ -271,7 +336,10 @@ def load_entry(root, digest, key, parent, expected=None, unaided=False):
         require(entry["prompt_sha256"] == pin(expected), "unexpected model context")
     events = []
     if unaided:
-        response, events = advisory.replay(expected, entry["calls"], validate_response)
+        restored, pending = check_stops(folder, entry, digest, key, parent, expected,
+                                        sessions if sessions is not None else set())
+        response, events = advisory.replay(expected, entry["calls"], validate_response,
+                                           restored, pending)
         require(response == entry["response"], "changed author history")
     else:
         validate_response(entry["response"], expected["input"] if expected is not None else None)
@@ -292,7 +360,13 @@ def collect(args, plan):
         require(args.evaluator and b.digest(b.read(args.evaluator)) == plan["evaluator"], "wrong adapter")
         b.sdk_files(args.sdk)
     recording.preflight(root / "attempts")
-    require(not (root / "attempts").exists(), "use a fresh history for a repeat")
+    resume = getattr(args, "resume", None)
+    sessions = set()
+    if resume:
+        require(unaided and not (root/"collected.json").exists(), "cannot resume this collection")
+        b.sha(resume)
+    else:
+        require(not (root / "attempts").exists(), "use a fresh history for a repeat")
     # Check the entire inventory before starting any provider call.
     for case in plan["cases"]:
         panel(root, plan, case)
@@ -314,7 +388,31 @@ def collect(args, plan):
                 prompt = independent_turn(model, initial, previous, review)
             else:
                 prompt = dict(model=model, task=initial, previous=previous, feedback=review)
-            entry = generate(args, plan, key, prompt, parent, tools)
+            prior = None
+            if resume:
+                folder = root/address(*key)
+                require((folder/"attempt.json").is_file(), "missing interrupted receipt")
+                existing = sets.load(folder/"attempt.json")
+                if "failure" not in existing:
+                    entry = load_entry(root, args.pin, key, parent, prompt, True, sessions)
+                    previous = advisory.previous(entry["calls"])
+                    parent = pin(entry)
+                    receipts.append(parent)
+                    continue
+                require(resume == pin([args.pin, receipts, pin(existing)]), "wrong resume digest")
+                check_stops(folder, existing, args.pin, key, parent, prompt, sessions)
+                verify_stop(folder, existing, args.pin, key, parent, prompt)
+                if existing["failure"]["session"] is not None:
+                    transport.remember(existing["failure"]["session"], sessions)
+                target = stopped_folder(folder, len(existing["interruptions"])+1)
+                require(not target.exists(), "interrupted history already exists")
+                folder.rename(target)
+                prior, resume = existing, None
+            entry = generate(args, plan, key, prompt, parent, tools, sessions, prior)
+            if unaided and "failure" in entry:
+                checkpoint = pin([args.pin, receipts, pin(entry)])
+                raise ValueError(f"collection stopped ({entry['failure']['reason']}). "
+                                 f"Keep the history and use --resume {checkpoint}")
             response = entry["response"]
             require(response["usage"]["status"] != "infra", "interrupted collection, retain history")
             if unaided:
@@ -328,12 +426,14 @@ def collect(args, plan):
                 review = feedback(rows, result)
                 previous = {k: response[k] for k in ("source", "scope")}
             receipts.append(parent)
+    require(not resume, "no interrupted attempt")
     save(root, "collected.json", dict(plan=args.pin, receipts=pin(receipts)))
 
 
 def records(args, plan):
     root = args.history
     unaided = plan["profile"] == sets.ADVISORY
+    sessions = set()
     collected = b.load(root / "collected.json")
     receipts = []
     for case, model, start in schedule(plan["cases"], plan["models"], plan["starts"], plan["seed"]):
@@ -349,7 +449,7 @@ def records(args, plan):
             path = root / address(*key)
             if unaided:
                 expected = advisory.prompt(model, initial, previous)
-                entry = load_entry(root, args.pin, key, parent, expected, unaided=True)
+                entry = load_entry(root, args.pin, key, parent, expected, unaided=True, sessions=sessions)
                 previous = advisory.previous(entry["calls"])
                 parent = pin(entry)
                 receipts.append(parent)
@@ -425,6 +525,7 @@ def main():
             p.add_argument("--evaluator", type=Path, required=name != "collect")
         if name == "collect":
             p.add_argument("--sdk", type=Path, required=True)
+            p.add_argument("--resume", help="verified advisory interruption digest")
             p.add_argument("--eden", type=Path, help="pinned local CLI for advisory-100")
         if name == "score":
             p.add_argument("--sdk", type=Path, help="pinned SDK for the registered HTTP/1 grader")

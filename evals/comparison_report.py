@@ -11,6 +11,7 @@ from pathlib import Path
 
 import bench as b
 import recording
+import transport
 import request_sets as sets
 from comparative import check_observation
 from bench import require
@@ -233,6 +234,18 @@ def page(summary):
     # goes into the chart payload. Escape "<" even in a non-executable script block.
     template = b.read(b.ROOT / "comparison_charts.html").decode()
     template = template.replace("<!--QUOTA-->", str(summary.get("hidden_per_case", 512)))
+    if "dispatch" in summary:
+        notice = ("<details><summary>All dispatches including interruptions</summary>"
+                  "<p>The score charts cover completed attempts. These totals include interrupted "
+                  "calls. Counts in parentheses show calls without a usage receipt.</p>"
+                  "<table><thead><tr><th>Model<th>Dispatched<th>Known input<th>Known output"
+                  "</tr></thead><tbody>")
+        for model, row in summary["dispatch"].items():
+            notice += f"<tr><td>{html.escape(model)}<td>{row['calls']}"
+            for metric in ("input_tokens", "output_tokens"):
+                notice += f"<td>{row[metric]['known']:,} ({row[metric]['unknown']} unknown)"
+            notice += "</tr>"
+        template = template.replace("<main>", "<main>" + notice + "</tbody></table></details>")
     payload = b.encode(summary).decode().replace("<", "\\u003c")
     return template.replace("<!--TABLES-->", "".join(body)).replace("<!--DATA-->", payload).encode()
 
@@ -266,6 +279,7 @@ def render(args, plan, records, seal, out):
             b.exact(scores, "scope boundaries clarity economy")
             require(all(b.scalar(x, True) <= 2 for x in scores.values()), "invalid review score")
     submissions = set()
+    dispatches = []
     sequences = collections.defaultdict(list)
     receipts = []
     with (out / "attempts.csv").open("x", newline="") as attempts, \
@@ -290,6 +304,8 @@ def render(args, plan, records, seal, out):
             else:
                 require(obs is None, "unexpected measurement")
             ident = dict(zip(ids, key, strict=True))
+            if plan["profile"] == sets.ADVISORY:
+                dispatches.extend({**ident, **item} for item in transport.ledger(entry))
             counts = dict.fromkeys(METRICS)
             if obs and obs["observed"] is not None:
                 counts, failures = classify(rows, obs["observed"])
@@ -331,6 +347,18 @@ def render(args, plan, records, seal, out):
     require(reviews.keys() <= submissions, "extraneous reviews")
     summary = dict(cohort=plan["cohort"], plan=args.pin, seal=args.seal, groups={}, reviews=digest,
                    profile=plan["profile"], hidden_per_case=100 if independent else 512)
+    if dispatches:
+        with (out/"dispatch.csv").open("x", newline="") as file:
+            writer = csv.DictWriter(file, list(dispatches[0]))
+            writer.writeheader()
+            writer.writerows(dispatches)
+        summary["dispatch"] = {}
+        for model in plan["models"]:
+            sent = [r for r in dispatches if r["model"] == model and r["sent"]]
+            summary["dispatch"][model] = dict(calls=len(sent), **{
+                key: dict(known=sum(r[key] or 0 for r in sent),
+                          unknown=sum(r[key] is None for r in sent))
+                for key in transport.COUNTERS})
     for action in ("refuse", "edit"):
         cases = [c for c, spec in plan["cases"].items() if spec["intervention"] == action]
         if not cases:
