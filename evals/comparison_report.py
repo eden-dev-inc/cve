@@ -20,6 +20,24 @@ METRICS = ("good_blocks", "lookalike_blocks", "missed_blocks", "repair_errors",
            "premature", "pairs_correct", "matches")
 USAGE = ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_tokens",
          "model_calls", "tool_calls", "wall_ms", "billed_usd")
+CHANGES = ("fixed", "regressed", "still_wrong", "still_correct", "unmeasured")
+
+
+def transitions(rows, before, after):
+    """Both vectors use the same sealed panel order. Missing observations are not errors."""
+    counts = {role: dict.fromkeys(CHANGES, 0) for role in sets.STRATA}
+    if before is None or after is None:
+        for row in rows:
+            counts[row["role"]]["unmeasured"] += 1
+        return counts
+    for row, old, new in zip(rows, before, after, strict=True):
+        expected = row["expected"]
+        if old == expected:
+            change = "still_correct" if new == expected else "regressed"
+        else:
+            change = "fixed" if new == expected else "still_wrong"
+        counts[row["role"]][change] += 1
+    return counts
 
 
 def classify(rows, actual):
@@ -52,7 +70,13 @@ def summarize(sequences):
     recovered = sum(not s[0]["passed"] and s[-1]["passed"] for s in sequences)
     regressed = sum(s[0]["passed"] and not s[-1]["passed"] for s in sequences)
     steps = []
+    changes = {}
     for column in zip(*sequences, strict=True):
+        for span, counts in column[0]["changes"].items():
+            changes[span] = {
+                role: {k: sum(r["changes"][span][role][k] for r in column) for k in CHANGES}
+                for role in counts
+            }
         measured = [r for r in column if r["matches"] is not None]
         blocking = [r for r in measured if r["intervention"] == "refuse"]
         repairs = len(measured) - len(blocking)
@@ -75,7 +99,7 @@ def summarize(sequences):
     spend = [s["usage"]["billed_usd"] for s in steps]
     total = sum(spend) if None not in spend else None
     final = steps[-1]["passed"]
-    return dict(starts=n, steps=steps, recovered=recovered, initial_failures=n-first,
+    return dict(starts=n, steps=steps, transitions=changes, recovered=recovered, initial_failures=n-first,
                 regressed=regressed, initial_passes=first, improvement=(final-first)/n,
                 recovery_rate=recovered/(n-first) if first < n else None,
                 regression_rate=regressed/first if first else None,
@@ -121,7 +145,17 @@ def page(summary):
                 cells.extend(s["usage"][k] for k in ("input_tokens", "output_tokens"))
                 lines.append("<tr>" + "".join(f"<td>{v if v is not None else '—'}</td>" for v in cells)
                              + "</tr>")
-        return "".join(lines) + "</tbody></table>"
+        lines.append("</tbody></table><details><summary>Changes on the same hidden requests</summary>"
+                     "<p>Each pair follows one request within one start. An unavailable observation "
+                     "on either attempt leaves that pair unmeasured.</p>"
+                     "<table><thead><tr><th>Model<th>Attempts<th>Traffic<th>Fixed<th>Regressed"
+                     "<th>Still wrong<th>Still correct<th>Unmeasured</tr></thead><tbody>")
+        for name, series in group.items():
+            for span, counts in series["transitions"].items():
+                for role, values in counts.items():
+                    cells = [html.escape(name), span, role, *(values[k] for k in CHANGES)]
+                    lines.append("<tr>" + "".join(f"<td>{v}" for v in cells) + "</tr>")
+        return "".join(lines) + "</tbody></table></details>"
     body = ["<!doctype html><meta charset=utf-8><title>Patch comparison</title>",
             "<style>body{font:16px system-ui;margin:3%;color:#142b40}table{border-collapse:collapse;"
             "width:100%;font-variant-numeric:tabular-nums}td,th{padding:.6em;text-align:right}"
@@ -131,6 +165,7 @@ def page(summary):
             f"<p>{summary['cohort'].upper()} · Local behavior only. Installation unverified. "
             "Dashes indicate unavailable or inapplicable observations. All starts count toward perfect results.</p>",
             '<p><a href="attempts.csv">Attempt details</a> · <a href="misses.csv">Errors</a> · '
+            '<a href="transitions.csv">Request changes by start</a> · '
             '<a href="summary.json">Paired intervals and usage</a></p>']
     for action, block in summary["groups"].items():
         body.append("<h2>" + ("Blocking" if action == "refuse" else "Exact repairs") + "</h2>")
@@ -180,8 +215,11 @@ def render(args, plan, records, seal, out):
     sequences = collections.defaultdict(list)
     receipts = []
     with (out / "attempts.csv").open("x", newline="") as attempts, \
-            (out / "misses.csv").open("x", newline="") as misses:
+            (out / "misses.csv").open("x", newline="") as misses, \
+            (out / "transitions.csv").open("x", newline="") as changes:
         ids = ["case", "model", "start", "step"]
+        pairs = csv.DictWriter(changes, ids[:3]+["from_step", "to_step", "role", *CHANGES])
+        pairs.writeheader()
         errors = csv.DictWriter(misses, ids+["pair", "role", "family", "stratum", "expected", "observed"])
         errors.writeheader()
         writer = None
@@ -213,11 +251,23 @@ def render(args, plan, records, seal, out):
                        **counts, **response["usage"], wall_ms=entry["wall_ms"],
                        source_sha256=b.digest(response["source"].encode()),
                        cast_sha256=entry["cast_sha256"], history_path=str(path.relative_to(args.history)))
-            sequences[case, model, start].append(row)
             if writer is None:
                 writer = csv.DictWriter(attempts, list(row))
                 writer.writeheader()
             writer.writerow(row)
+            # records() yields consecutive steps for each start. Retain only this start's vectors.
+            if step == 1:
+                earlier = {}
+            current = obs and obs["observed"]
+            row["changes"] = {}
+            for previous, vector in earlier.items():
+                counts = transitions(rows, vector, current)
+                row["changes"][f"{previous}-{step}"] = counts
+                for role, values in counts.items():
+                    pairs.writerow(dict(case=case, model=model, start=start, from_step=previous,
+                                        to_step=step, role=role, **values))
+            earlier[step] = current
+            sequences[case, model, start].append(row)
     require(pin(receipts) == seal["receipts"], "changed hidden results")
     require(reviews.keys() <= submissions, "extraneous reviews")
     summary = dict(cohort=plan["cohort"], plan=args.pin, seal=args.seal, groups={}, reviews=digest)

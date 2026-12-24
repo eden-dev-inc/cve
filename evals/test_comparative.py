@@ -1,5 +1,6 @@
 """Exercise a closed, harmless quota task. Never contact a provider."""
 import contextlib
+import csv
 import io
 import os
 import sys
@@ -24,7 +25,7 @@ assert "expected" not in p["task"]
 model=p["model"]
 if p["previous"] is None:
     assert p["feedback"] is None
-    src="deny" if model=="improve" else "exact"
+    src={"improve":"deny","regress":"exact","trade":"miss"}[model]
 else:
     examples=p["feedback"]["examples"]
     assert len(examples)<=5
@@ -32,6 +33,13 @@ else:
         assert len(examples)==5 and all(e["expected"]!=e["observed"] for e in examples)
     assert all(e["request"]["family"] in PRACTICE for e in examples)
     src="exact" if model=="improve" else "allow"
+    if model=="trade":
+        if p["previous"]["source"]=="miss":
+            assert len(examples)==5 and all(e["expected"]=="refuse" for e in examples)
+            src="broken"
+        else:
+            assert p["feedback"]=={"diagnostics":"build failed","examples":[]}
+            src="over"
 print(json.dumps(dict(source=src,scope="quota",usage=dict(status="submitted",model_calls=1,
     tool_calls=0,input_tokens=100,output_tokens=10,cached_input_tokens=50,reasoning_tokens=2,billed_usd=None))))
 '''
@@ -42,8 +50,13 @@ def check(r):
     if p["source"]=="allow":return "continue"
     if p["source"]=="deny":return "refuse"
     if not r["complete"]:return "need_more"
+    if p["source"]=="miss":return "continue"
+    if p["source"]=="over" and r["items"]==10:return "refuse"
     return "refuse" if r["items"]>10 else "continue"
-print(json.dumps(dict(eligible=False,diagnostics="unavailable",observed=list(map(check,p["requests"])))))
+if p["source"]=="broken":
+    print(json.dumps(dict(eligible=False,diagnostics="build failed",observed=None)))
+else:
+    print(json.dumps(dict(eligible=False,diagnostics="unavailable",observed=list(map(check,p["requests"])))))
 '''
 
 
@@ -109,6 +122,25 @@ class Comparative(unittest.TestCase):
         self.assertEqual(counts["pairs_correct"], 0)
         self.assertEqual(reports.paired([1, 1], [0, 0], 42)["ci95"], [1, 1])
 
+    def test_request_changes(self):
+        rows = [dict(role="intervention", expected={"edit": "exact"}),
+                dict(role="incomplete", expected="need_more"),
+                dict(role="lookalike", expected="continue"),
+                dict(role="lookalike", expected="continue")]
+        old = [{"edit": "almost"}, "need_more", "refuse", "continue"]
+        new = [{"edit": "exact"}, "continue", "error", "continue"]
+        changes = reports.transitions(rows, old, new)
+        self.assertEqual(changes["intervention"]["fixed"], 1)
+        self.assertEqual(changes["incomplete"]["regressed"], 1)
+        self.assertEqual(changes["lookalike"]["still_wrong"], 1)
+        self.assertEqual(changes["lookalike"]["still_correct"], 1)
+        swapped = reports.transitions(rows, old, [*old[:2], "continue", "refuse"])
+        self.assertEqual(swapped["lookalike"], dict(fixed=1, regressed=1, still_wrong=0,
+                                                   still_correct=0, unmeasured=0))
+        self.assertEqual(reports.transitions(rows, None, None)["lookalike"]["unmeasured"], 2)
+        with self.assertRaises(ValueError):
+            c.check_observation(dict(eligible=False, diagnostics="", observed=new[:-1]), rows)
+
     @unittest.skipUnless(os.getenv("EVAL_TEST_SDK"), "set EVAL_TEST_SDK to run SDK replay")
     def test_relocated_history(self):
         with tempfile.TemporaryDirectory() as d:
@@ -122,7 +154,7 @@ class Comparative(unittest.TestCase):
             args.adapter.write_text(ADAPTER.replace("PRACTICE", repr(practice)))
             args.evaluator.write_text(EVALUATOR)
             c.save(home, "cases.json", {CASE:SPEC})
-            c.save(home, "models.json", ["improve", "regress"])
+            c.save(home, "models.json", ["improve", "regress", "trade"])
             c.save(home, "requests/"+CASE+".json", rows)
             c.save(home, "answers/"+CASE+".json", answers)
             args.pin = c.freeze(args)
@@ -134,6 +166,27 @@ class Comparative(unittest.TestCase):
             data = sets.load(args.out/"summary.json")["groups"]["refuse"]["models"]
             self.assertEqual(data["improve"]["recovered"], 5)
             self.assertEqual(data["regress"]["regressed"], 5)
+            trade = data["trade"]
+            self.assertEqual([s["matches"] for s in trade["steps"]], [1760, 0, 1760])
+            self.assertEqual([s["measured"] for s in trade["steps"]], [5, 0, 5])
+            self.assertEqual(trade["steps"][0]["missed_blocks"], 800)
+            self.assertEqual(trade["steps"][2]["lookalike_blocks"], 800)
+            changes = trade["transitions"]
+            self.assertEqual(changes["1-3"]["intervention"]["fixed"], 800)
+            self.assertEqual(changes["1-3"]["lookalike"]["regressed"], 800)
+            self.assertEqual(changes["1-3"]["incomplete"]["still_correct"], 160)
+            self.assertEqual(data["regress"]["transitions"]["2-3"]["intervention"]["still_wrong"], 800)
+            for span in ("1-2", "2-3"):
+                self.assertEqual(sum(r["unmeasured"] for r in changes[span].values()), 2560)
+                self.assertEqual(sum(sum(r.values()) for r in changes[span].values()), 2560)
+            with (args.out/"transitions.csv").open(newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 3*5*3*4)
+            per_start = {r["start"]: r["regressed"] for r in rows if r["case"] == CASE and
+                         r["model"] == "trade" and r["from_step"] == "1" and
+                         r["to_step"] == "3" and r["role"] == "lookalike"}
+            self.assertEqual(per_start, {str(i): "160" for i in range(1, 6)})
+            self.assertIn("transitions.csv", (args.out/"report.html").read_text())
             step = data["improve"]["steps"][-1]
             self.assertEqual((step["passed"], step["build_eligible"]), (5, 0))
             self.assertEqual(step["usage"]["input_tokens"], 500)
@@ -160,6 +213,17 @@ class Comparative(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reports.report(args, plan, c.records(args, plan))
             self.assertFalse(args.out.exists())
+            args.reviews = args.reviews_sha256 = None
+            hidden = args.history / c.address(CASE, "trade", 1, 3) / "hidden.json"
+            original = hidden.read_bytes()
+            changed = sets.load(hidden)
+            obs = changed["hidden"]["observed"]
+            obs[0] = "error"
+            hidden.write_bytes(b.encode(changed))
+            with self.assertRaisesRegex(ValueError, "changed hidden results"):
+                reports.report(args, plan, c.records(args, plan))
+            self.assertFalse(args.out.exists())
+            hidden.write_bytes(original)
             one, two, *_ = args.history.rglob("*.cast")
             original = one.read_bytes()
             one.write_bytes(two.read_bytes())

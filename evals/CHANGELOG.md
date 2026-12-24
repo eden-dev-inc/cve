@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.7.0
+
+[Compare the same hidden requests](COMPARATIVE.md#review-request-changes) across revisions. The report now shows fixes and new mistakes even when scores tie. Each start has a separate record of unmeasured comparisons. [EDEN-4841](https://linear.app/edendev/issue/EDEN-4841)
+
 ## Unreleased · 0.6.0
 
 [Compare first attempts and revisions](COMPARATIVE.md) against fixed private samples. Researchers can replay a saved series and inspect false positives, missed interventions and regressions separately from build and installed evidence. [EDEN-4839](https://linear.app/edendev/issue/EDEN-4839)

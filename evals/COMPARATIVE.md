@@ -54,7 +54,9 @@ The organizer installs two trusted, pinned Python scripts. Each runs once per in
 - The evaluation adapter receives `case`, `source` and `requests` in order, without answers, split or model identity. Return `eligible` (binary check, boolean or null), sanitized `diagnostics` (up to 4,096 characters) and `observed` (one decision per input). An explicit candidate error uses `error`. When compilation fails and observations are impossible, return false eligibility and null observations. A rejected binary can still have independent source observations. An evaluator outage must fail the process.
 - Practice feedback contains diagnostics and up to five examples with request, expected and observed output, taken in frozen order and rotated across classes. Hidden scoring starts only after the last generation. The order of CVEs, starts and models is seeded. Each model gets its own independent sequence with three attempts, even after success. Generation interruption preserves the original slot and stops the round. Keep that history and register a fresh repeat. Rerunning interrupted scoring verifies and reuses completed observations without repeating inference.
 
-For a no-spend example use `EVAL_TEST_SDK="$sdk" python3 -IB test_comparative.py`. The synthetic comparison includes a recovery and a regression.
+For a no-spend example use `EVAL_TEST_SDK="$sdk" python3 -IB test_comparative.py`. The offline test collects and scores a synthetic quota task, moves the history, removes both adapters and reproduces the report byte for byte. It also checks the practice feedback and rejects changed observations, panels and recordings.
+
+One control misses all 160 required blocks on its first attempt. Its second attempt fails to build. The third blocks all 160 valid lookalikes and fixes all 160 misses. Both measured attempts match 352 of 512 requests. Verify 160 fixes and 160 regressions between those attempts per start. Comparisons with the second attempt have 512 unmeasured requests each. The separate repair control requires an exact match for the whole edit.
 
 ## Verify and interpret
 
@@ -67,3 +69,19 @@ Each step counts all starts, including candidate failures and abstentions. Repor
 Read the first and third steps side by side. Recovery uses initial failures and regression uses initial passes. Inspect independent starts to distinguish consistency from a single successful sample. The summary includes per-CVE results and the distribution of successful starts. Head-to-head counts compare pass rates per CVE. The paired 95% intervals resample whole CVEs 10,000 times with the registered seed. Related examples are not independent trials. Intervals on a small pilot are descriptive. Treat protection versus false-positive tradeoffs as unresolved. A change across revisions alone does not isolate the causal effect of feedback.
 
 Cached input and reasoning output are subsets. Missing measurements keep totals null. Sequence cost per final pass divides the billed sum over all three steps by the final pass count. Never infer deployed protection from these results.
+
+## Review request changes
+
+Expand **Changes on the same hidden requests** in the report. Compare attempts 1–2, 2–3 and 1–3 within a single case, model and start. The summary groups these counts by model and by case under `transitions`. The `transitions.csv` file preserves each start. Each row covers one traffic class. Read `intervention` according to the case's refusal or exact repair requirement.
+
+| Column | Earlier answer | Later answer |
+|---|---|---|
+| `fixed` | Wrong | Correct |
+| `regressed` | Correct | Wrong |
+| `still_wrong` | Wrong | Wrong, even if the mistake changed |
+| `still_correct` | Correct | Correct |
+| `unmeasured` | Either or both observations unavailable | Excluded from change rates |
+
+Each complete comparison accounts for 160 ordinary, 160 lookalike, 160 intervention and 32 incomplete requests per start. A measured error counts as wrong. If the observations exist, binary ineligibility alone has no effect on these counts. To inspect individual changes, match `misses.csv` on case, model, start, pair and role across two measured steps. Check measurement coverage in `attempts.csv` first. Only an observed refusal of valid traffic is a false block.
+
+Keep an earlier pilot with its original kit, including 0.6.0 histories. Report code is pinned at registration. Use a fresh registration for 0.7.0.
