@@ -15,6 +15,7 @@ import bench as b
 import pi_runtime as pi
 import pi_reports as reports
 import preflight
+import recording
 import software
 
 FIREWORKS = dict(temperature=1, top_p=1, top_k=0, reasoning_effort="low",
@@ -227,25 +228,31 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, de
                round_sha256=plan["round_sha256"], case=case, trial=trial, order=sequence,
                harness="pi", harness_version=profile["version"], adapter_sha256=profile["adapter_sha256"],
                runtime=plan["runtime"], model=plan["model"], input_sha256=plan["tasks"][case])
+    cast = recording.location(directory.parents[2], case, trial)
+    name = recording.title(key["plan_sha256"], case, trial)
     if node:
         if stopped:
             source, note, stamp = files[b.source_path(case)], b"", pi.now()
             usage = pi.reduce_events([], "spend_limit", 0, plan["round"]["budget"])
-            telemetry = dict(started=stamp, finished=stamp, events=[], usage=usage)
+            entry = dict(key, started=stamp, finished=stamp, events=[], usage=usage,
+                         source_sha256=b.digest(source), scope_sha256=b.digest(note), cast_sha256=None)
             if plan["model"]["provider"] == "fireworks":
-                telemetry["transport"] = []
-        elif delivery:
-            source, note, telemetry = delivery(files, plan, node, sequence)
+                entry["transport"] = []
         else:
-            source, note, telemetry = pi.execute(files, plan, node)
-        entry = dict(key, **telemetry, source_sha256=b.digest(source), scope_sha256=b.digest(note))
+            with recording.capture(cast, name) as (activity, finish):
+                if delivery:
+                    source, note, telemetry = delivery(files, plan, node, sequence, activity)
+                else:
+                    source, note, telemetry = pi.execute(files, plan, node, activity=activity)
+                entry = dict(key, **telemetry, source_sha256=b.digest(source), scope_sha256=b.digest(note))
+                entry["cast_sha256"] = finish(entry["usage"], recording.receipt(entry))
     else:
         b.require(b.inventory(directory) == {"attempt.json", "src/lib.rs", "scope.md"},
                   "unexpected attempt contents")
         entry = b.load(directory / "attempt.json")
         source, note = b.read(directory / "src/lib.rs"), b.read(directory / "scope.md", 8192)
         extra = " transport" if plan["model"]["provider"] == "fireworks" else ""
-        b.exact(entry, " ".join(key) + " source_sha256 scope_sha256 started finished events usage" + extra)
+        b.exact(entry, " ".join(key) + " source_sha256 scope_sha256 started finished events usage cast_sha256" + extra)
         b.require(b.encode({k: entry[k] for k in key}) == b.encode(key)
                   and entry["source_sha256"] == b.digest(source) and entry["scope_sha256"] == b.digest(note)
                   and b.encode(entry) == b.read(directory / "attempt.json"), "attempt binding mismatch")
@@ -253,7 +260,10 @@ def attempt(plan, files, slot, sequence, directory, node=None, stopped=False, de
     status = usage["status"]
     b.require((status == "spend_limit") == stopped, "incorrect spending stop")
     if stopped:
-        b.require(source == files[b.source_path(case)] and not note, "unstarted attempt has outputs")
+        b.require(source == files[b.source_path(case)] and not note and entry["cast_sha256"] is None
+                  and not cast.exists() and not cast.is_symlink(), "unstarted attempt has outputs")
+    else:
+        recording.verify(cast, entry["cast_sha256"], name, usage, recording.receipt(entry), entry["events"])
     if status == "submitted":
         b.require(source.strip() and source != files[b.source_path(case)] and note.strip()
                   and len(note.decode().split()) <= 250, "not a valid submission")
@@ -321,6 +331,9 @@ def generate(args, common, cases):
         b.save(args.out, b.encode(plan))
         print("Plan saved. Timestamp the digest before generation. No model calls.")
         return
+    recording.preflight(args.out)
+    folder = args.out.with_name(args.out.name + ".casts")
+    b.require(not folder.exists() and not folder.is_symlink(), "use a fresh recording directory")
     control = dict(plan, model={"provider": "offline", "snapshot": "fixture-a"}, kind="dry_run")
     _, _, check = pi.execute(cases["neutral"], control, node)
     b.require(check["usage"]["status"] == "abstained" and check["usage"]["tool_calls"] == 2,

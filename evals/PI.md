@@ -4,12 +4,13 @@ One submission covers 12 cases × 3 repetitions. You can contribute a single mod
 
 ## Rehearse for free
 
-From `evals/`, use Python 3.11+, Node.js 22.19+ and npm on a POSIX host. The [0.13 rehearsal](rounds/sphinx-013.json) uses the project copy of [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0). A global Pi installation is unnecessary.
+From `evals/`, use Python 3.11+, Node.js 22.19+ and npm on a POSIX host. The [0.13 rehearsal](rounds/sphinx-013.json) uses the project copy of [Pi 1.10.0](https://github.com/earendil-works/pi/releases/tag/v1.10.0). A global Pi installation is unnecessary. [Install and activate the recorder](README.md#record-and-replay-a-trial) before collecting.
 
 ```sh
 npm ci --ignore-scripts
 python3 -IB bench.py pi --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
+asciinema play -i 2 results/rehearsal.casts/CVE-2021-43798-1.cast
 ```
 
 Expect 36 rows with `kind=dry_run`. The offline provider runs through the real Pi SDK, reads a task and writes a marked starter and note. The alternative `offline/fixture-a` exercises abstention. Neither can be ranked. The runner fetches the public SDK archive and verifies its pinned digest. Supply `--sdk /path/to/eden-epatch-sdk-1.0.0.tar.gz` to any Pi command to use verified local bytes instead. Once npm dependencies are installed this lets you rehearse without network access.
@@ -69,6 +70,12 @@ The adapter checks model capacity and bounds the serialized request in UTF-8 byt
 - Every run starts with an offline neutral calibration. Every attempt gets a fresh SDK session with in-memory settings, no discovery, no session reuse, no compaction and no automatic retries. Only the provided task files are readable. Writes are limited to the designated source and note. The two authoring skills enter the prompt once. The model has no shell, publishing, network or grading tool.
 - The round digest binds the case and prompt bytes, tool profile, dependency pins, SDK, budgets, task order, grading inputs and scoring code. The study digest additionally binds the model, runtime, collection kind and price source. New harness versions or graded inputs require new rounds.
 - Time runs from process launch through exit, including Pi startup. UTC timestamps support audit. A monotonic clock measures elapsed milliseconds. Any recovery run belongs in a fresh study. Preserve the original directory even if the process stopped early.
+
+## Find a recording
+
+For a study at `results/my-study`, keep `results/my-study.casts/<case>-<trial>.cast` private. Each started trial has a separate output-only asciicast v2 file. Its `attempt.json` holds `cast_sha256`. A slot stopped before dispatch by the spending limit has a null digest and no recording. Keep any interrupted cast for investigation.
+
+Use `pi-report` to verify a received study with its sibling recordings. Both reproduction and comparison reject missing, incomplete, mismatched or altered recordings. Give a reviewer the casts separately through a private channel. The public `read-report` command only checks the exported report. Reproduce older rounds with the original kit revision.
 
 ## Read the report
 

@@ -257,7 +257,7 @@ class Fireworks(unittest.TestCase):
         node, runtime = self.sdk()
         for name in ("changed", "missing", "dropped"):
             directory = self.root / name
-            directory.mkdir()
+            directory.mkdir(mode=0o700)
             r = fw.probe(model(name), node, runtime, directory, threading.Event())
             self.assertFalse(r["ok"])
             self.assertIsNone(r["usd"])
@@ -265,6 +265,25 @@ class Fireworks(unittest.TestCase):
             self.assertEqual(r["usage"]["model_calls"], 1)
             self.assertEqual(r["usage"]["completed_calls"], 0)
             self.assertEqual(len((directory / "calls.jsonl").read_text().splitlines()), 1)
+
+    @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "needs the pinned Sphinx 0.13 SDK")
+    def test_rehearsal_stop_keeps_partial_cast_and_stops_dispatch(self):
+        common, cases = study.pin_round(self.spec, Path(os.environ["EVAL_013_SDK"]))
+        node, runtime = self.sdk()
+        plan = study.plan_for(common, "offline/fixture-b", runtime, None)
+        out = self.root / "cancelled"
+
+        def cancel(*args, cancelled, activity):
+            activity("call")
+            cancelled.set()
+
+        with patch.object(fw.pi, "execute", side_effect=cancel) as run, self.assertRaisesRegex(ValueError, "interrupted"):
+            fw.collect_all(out, common, [plan], cases, node)
+        self.assertEqual(run.call_count, 1)
+        casts = list(out.glob("study-0.casts/*.cast"))
+        self.assertEqual(len(casts), 1)
+        self.assertIn(b"Interrupted", casts[0].read_bytes())
+        self.assertFalse((out / "study-0/report").exists())
 
     def test_stop_with_request_in_flight(self):
         node, runtime = self.sdk()
@@ -287,6 +306,8 @@ class Fireworks(unittest.TestCase):
         self.assertIsNone(r["usd"])
         self.assertEqual(r["usage"]["status"], "infra")
         self.assertEqual(json.loads(journal.read_text())["event"], {"type": "call"})
+        self.assertIn(b"Interrupted", (self.root / "probe.cast").read_bytes())
+        self.assertIsNone(r["cast_sha256"])
 
     @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "needs the pinned Sphinx 0.13 SDK")
     def test_parallel_probe_register_run_reproduce_and_refuse_restart(self):
@@ -315,6 +336,9 @@ class Fireworks(unittest.TestCase):
             fw.main(stage)
             launch = ["run", *args, *inputs, "--plans", str(plans), "--registered-sha256"]
             approved = b.digest((plans / "index.json").read_bytes())
+            with patch.dict(sys.modules, {"asciinema": None}), self.assertRaisesRegex(ValueError, "dependency"):
+                fw.main([*launch, approved, "--out", str(out)])
+            self.assertFalse((plans / "index.json.started").exists())
             with self.assertRaisesRegex(ValueError, "independent registration"):
                 fw.main([*launch, "0" * 64, "--out", str(out)])
             index = plans / "index.json"
@@ -360,6 +384,9 @@ class Fireworks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "response"):
                 study.measures(plan, entry)
         self.assertEqual(len(keys), 3)
+        self.assertEqual(len(list(out.glob("study-*.casts/*.cast"))), 108)
+        self.assertFalse(list(out.glob("study-*/report/*.cast")))
+        self.assertEqual(len({b.digest(p.read_bytes()) for p in out.glob("study-*.casts/*.cast")}), 108)
         self.check_comparison(common, studies)
         reports.check_first_requests(starts)
         with self.assertRaisesRegex(ValueError, "different first"):

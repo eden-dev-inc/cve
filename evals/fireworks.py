@@ -16,6 +16,7 @@ import bench as b
 import pi_reports as reports
 import pi_runtime as pi
 import pi_study as study
+import recording
 import preflight
 
 PROBE = dict(seconds=120, model_calls=5, tool_calls=3, context_tokens=16384,
@@ -179,14 +180,14 @@ def durable(path, data):
         os.close(fd)
 
 
-def dispatch(files, plan, node, order, item, journal, stop):
+def dispatch(files, plan, node, order, item, journal, stop, activity):
     """Only the SDK child receives a private resource mapping and the selected provider key."""
     b.require(binding(item) == plan["model"]["binding"], "different Fireworks mapping")
     durable(journal, b"")
     with journal.open("a+b") as log:
         private = dict(**mapping(item), fd=log.fileno(), parent=os.getpid(),
                        cache_key=cache_key(plan["study_id"], order))
-        return pi.execute(files, plan, node, fire=private, cancelled=stop)
+        return pi.execute(files, plan, node, fire=private, cancelled=stop, activity=activity)
 
 
 def probe(item, node, runtime, directory, stop):
@@ -203,16 +204,23 @@ def probe(item, node, runtime, directory, stop):
                 model=dict(provider="fireworks", snapshot=item["alias"], binding=binding(item)),
                 round=dict(pi=profile, budget=PROBE, thinking=study.FIREWORKS["reasoning_effort"]),
                 code={"fireworks.mjs": b.digest(b.read(b.ROOT / "fireworks.mjs"))})
-    source, note, record = dispatch(files, plan, node, 0, item, directory / "calls.jsonl", stop)
+    name = recording.title(digest(plan["study_id"]), "neutral", 0)
+    cast = directory / "probe.cast"
+    with recording.capture(cast, name) as (activity, finish):
+        source, note, record = dispatch(files, plan, node, 0, item, directory / "calls.jsonl", stop, activity)
+        journal_pin = b.digest(b.read(directory / "calls.jsonl"))
+        cast_pin = finish(record["usage"], journal_pin, interrupted=stop.is_set())
+    if cast_pin is not None:
+        recording.verify(cast, cast_pin, name, record["usage"], journal_pin, record["events"])
     verify_transport(plan, dict(record, order=0))
     usage = record["usage"]
     cost, basis = pi.charges(usage, item["pricing"])
-    ok = (usage["status"] == "submitted" and usage["tool_calls"] == 3
+    ok = (cast_pin is not None and usage["status"] == "submitted" and usage["tool_calls"] == 3
           and source.strip() == ("// " + nonce).encode() and note.strip() == nonce.encode()
           and cost is not None and cost <= study.quote(PROBE, item["pricing"], 1)["study_microusd"] / 1e6)
     return dict(ok=ok, usage=usage, usd=cost, cost_basis=basis, binding=binding(item),
                 study_id=plan["study_id"], started=record["started"], finished=record["finished"],
-                journal_sha256=b.digest(b.read(directory / "calls.jsonl")))
+                journal_sha256=journal_pin, cast_sha256=cast_pin)
 
 
 def run_parallel(items, work):
@@ -253,7 +261,7 @@ def probe_key(models, runtime):
     return dict(schema=1, runtime=runtime, profile=study.FIREWORKS, budget=PROBE,
                 pi=b.load(preflight.TEMPLATE)["pi"],
                 code={name: b.digest(b.read(b.ROOT / name)) for name in
-                      ("fireworks.mjs", "fireworks.py", "pi_runtime.py")},
+                      ("fireworks.mjs", "fireworks.py", "pi_runtime.py", "recording.py")},
                 models_sha256=b.digest(b.encode(models)))
 
 
@@ -287,7 +295,7 @@ def verify_probes(path, models, runtime):
               and type(traces) is list and len(traces) == len(models), "different neutral probe inputs")
     initial = set()
     for item, row in zip(models, traces):
-        b.exact(row, "ok usage usd cost_basis binding study_id started finished journal_sha256")
+        b.exact(row, "ok usage usd cost_basis binding study_id started finished journal_sha256 cast_sha256")
         b.require(row["ok"] is True and row["binding"] == binding(item)
                   and row["usage"]["status"] == "submitted" and row["usage"]["tool_calls"] == 3
                   and row["usage"]["completed_calls"] == row["usage"]["model_calls"] > 0
@@ -298,6 +306,9 @@ def verify_probes(path, models, runtime):
                   "missing private probe journal")
         with log.open("rb") as fd:
             events, details = journal_events(fd.fileno(), row["journal_sha256"])
+        recording.verify(directory / "probe.cast", row["cast_sha256"],
+                         recording.title(digest(row["study_id"]), "neutral", 0),
+                         row["usage"], row["journal_sha256"], events)
         plan = dict(study_id=row["study_id"], kind="probe", round=dict(budget=PROBE),
                     model=dict(provider="fireworks", binding=binding(item)))
         usage = study.measures(plan, dict(row, events=events, transport=details, order=0))
@@ -362,12 +373,16 @@ def collect_all(root, common, plans, cases, node, models=None):
         journal.mkdir()
         b.materialize({"plan.json": b.encode(plan)}, directory)
 
-        def send(files, plan, node, order):
-            if stop.is_set():
-                raise ValueError("collector stopped, retain this registration")
-            return dispatch(files, plan, node, order, models[n], journal / f"{order}.jsonl", stop)
+        def send(files, plan, node, order, activity):
+            b.require(not stop.is_set(), "collection interrupted")
+            if models:
+                result = dispatch(files, plan, node, order, models[n], journal / f"{order}.jsonl", stop, activity)
+            else:
+                result = pi.execute(files, plan, node, cancelled=stop, activity=activity)
+            b.require(not stop.is_set(), "collection interrupted, retain the original journals")
+            return result
 
-        rows = study.collect(plan, cases, directory, node, send if models else None)
+        rows = study.collect(plan, cases, directory, node, send)
         b.materialize(reports.files(plan, rows), directory / "report")
         study.reproduce(directory, common, cases)
         return reports.read_report(directory / "report")
@@ -422,6 +437,10 @@ def status(root):
                     slots.append(row)
                     continue
                 usd, basis = pi.charges(study.measures(plan, receipt), plan["pricing"])
+                if receipt["usage"]["status"] != "spend_limit":
+                    recording.verify(recording.location(folder, case, trial), receipt["cast_sha256"],
+                                     recording.title(pin, case, trial), receipt["usage"],
+                                     recording.receipt(receipt), receipt["events"])
                 row.update(status=receipt["usage"]["status"], usd=usd, cost_basis=basis)
             slots.append(row)
         results.append(dict(plan_sha256=pin, slots=slots, report=(folder / "report/SHA256SUMS").is_file()))
@@ -477,6 +496,8 @@ def command(args):
         return estimates(config(args.config, estimate=True))
     node, runtime = environment()
     b.require(not args.out.exists() and not args.out.is_symlink(), "use a fresh private output directory")
+    if args.action != "plan":
+        recording.preflight(args.out)
     if args.action == "probe":
         models = config(args.config, args.config_sha256, probe=True)
         return probe_all(args, models, node, runtime)

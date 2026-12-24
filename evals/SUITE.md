@@ -48,13 +48,13 @@ See [real software controls](IMAGES.md) before freezing the evaluator. The study
 1. Prepare [the twelve templates](README.md#prepare-the-complete-study). Use an identical prompt, skills, budget and SDK across systems. Keep the grader and reference checkout outside the workspace. Include only the assigned template. A repository published before the study can appear in training data. Disclose that limitation.
 2. The agent writes the Rust implementation at the path assigned in `case/task.json` and a short scope note. Freeze each original response. Use [the submission protocol](SUBMISSION.md) to attach separate build and observation evidence. Keep only the final collected copy of each attempt in the comparison directory.
 3. Before a graded round, independently freeze the fixture data, resource limits, expected bytes and effects, CLI, engine, installed Sphinx image and evaluator. Hash the evaluator manifest in the plan. The public group IDs are coverage requirements. They contain no traffic samples. Studies with different fixture inventories are separate comparisons. Verify that the baseline and an independently reviewed positive control demonstrate the required distinctions before scoring.
-4. Collect every scheduled trial under `results/<CVE-ID>/<system-id>/<trial>/`. Each trial directory contains `attempt.json`, `result.json`, `scope.md` and `src/lib.rs`. Number trials from 1. Include failures. Use a dedicated results directory with exactly the scheduled case, system and trial directories. Missing or extra entries invalidate the comparison. Pending evidence leaves the pass rate unset.
+4. Use `--recordings "$study/private.casts"` on every [generic collection command](README.md#two-ways-to-connect-an-agent). Keep these private files outside the result tree. Collect every scheduled trial under `results/<CVE-ID>/<system-id>/<trial>/`. Each trial directory contains `attempt.json`, `result.json`, `scope.md` and `src/lib.rs`. Number trials from 1. Include failures. Use a dedicated results directory with exactly the scheduled case, system and trial directories. Missing or extra entries invalidate the comparison. Pending evidence leaves the pass rate unset.
 
 The per-case report lists matched and observed group counts as pairs, grouped by decision. A pair of zeros indicates missing measurements. The example study uses two systems and three repetitions per case, giving 36 attempts per system and 72 overall. The following commands assume the SDK path, study directory and frozen plan are set in your shell. The first report works without a reviewer. The second uses a separate review index.
 
 ```sh
-python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results"
-python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results" \
+python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results" --recordings "$study/private.casts"
+python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results" --recordings "$study/private.casts" \
   --reviewed "$review_index" --reviewed-sha256 "$review_digest"
 ```
 

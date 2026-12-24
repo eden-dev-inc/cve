@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.4.0
+
+New Pi, Fireworks and generic trials require a [private asciinema recording](README.md#record-and-replay-a-trial). Use `manual` before handing off a fileless trial. Reproduction verifies the original recording for each started attempt. Keep earlier studies with their frozen kit. [EDEN-4828](https://linear.app/edendev/issue/EDEN-4828)
+
 ## Unreleased · 0.3.1
 
 Sphinx 0.13 workspaces now use the [protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk)
