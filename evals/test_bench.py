@@ -499,10 +499,15 @@ class Pilot(unittest.TestCase):
         cli = [sys.executable, "-IB", str(ROOT / "bench.py")]
         for system in ("blue", "gold"):
             workspace = self.base / "scratch"
-            subprocess.check_output(cli + ["run", "--case", "neutral", "--plan", str(ROOT / "examples/plan.json"),
+            # The second trial completes, but its public output cannot be created.
+            if system == "gold":
+                workspace.mkdir()
+                (workspace / "export").touch()
+            result = subprocess.run(cli + ["run", "--case", "neutral", "--plan", str(ROOT / "examples/plan.json"),
                 "--system", system, "--trial", "1", "--recordings", str(self.casts),
-                "--work", str(workspace / "work"), "--out", str(workspace / "result"),
-                "--", sys.executable, "-IB", str(ROOT / "examples/offline_adapter.py")])
+                "--work", str(workspace / "work"), "--out", str(workspace / "export/result"),
+                "--", sys.executable, "-IB", str(ROOT / "examples/offline_adapter.py")], capture_output=True)
+            self.assertEqual(result.returncode == 0, system == "blue")
             shutil.rmtree(workspace)
         saved = self.casts.rename(self.base / "saved.casts")
         command = cli + ["compare", "--case", "neutral", "--plan", str(saved / "plan.json"),

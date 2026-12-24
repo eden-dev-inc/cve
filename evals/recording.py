@@ -99,8 +99,10 @@ def capture(path, name):
     with writer_for(path) as writer:
         os.fchmod(writer.file.fileno(), 0o600)
         start = time.monotonic()
+        sealed = False
 
         def display(line):
+            b.require(not sealed, "terminal recording already finished")
             writer.write_stdout(time.monotonic() - start, line + "\r\n")
             print(line, file=sys.stderr, flush=True)
 
@@ -108,11 +110,14 @@ def capture(path, name):
             display(ACTIVITY[kind])
 
         def finish(usage, pin, *, interrupted=False):
+            nonlocal sealed
             if interrupted:
                 display("Interrupted")
+                sealed = True
                 return None
             for line in outcome(usage, pin):
                 display(line)
+            sealed = True
             return b.digest(b.read(path))
 
         display(name)
@@ -120,7 +125,9 @@ def capture(path, name):
         try:
             yield activity, finish
         except BaseException:
-            display("Interrupted")
+            # A later export failure must not change a saved trial's digest.
+            if not sealed:
+                display("Interrupted")
             raise
 
 
