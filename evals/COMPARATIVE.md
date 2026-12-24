@@ -2,6 +2,16 @@
 
 Use this private research workflow to measure which requests a patch handles and whether practice feedback helps. A hidden pass means every local observation matched. Keep binary eligibility, blinded engineering review, [installed review](SUITE.md) and application effects separate. Existing generic, Pi and Fireworks histories retain their original protocols.
 
+## Independent generation
+
+The full comparison defaults to `--profile independent-100`. Use the same flag with `--cohort rehearsal` to check the protocol on a harmless example. Pilot and rehearsal otherwise retain `legacy-512`. Keep historical studies with their original kit. Pin the profile, seed and all materials before collection.
+
+Each fresh start gets only [the common callback contract](INDEPENDENT.md) and the same behavior brief. Leave out existing solutions, tests, names, prior transcripts and advisory identifiers. Review the brief for leaks before freezing. The kit replaces the product name and rejects CVE or GHSA identifiers. The catalogue is used only for provenance. Source similarity never contributes to the score.
+
+Use a new stateless session on every call, with memory, history, tools, retrieval and retries disabled. No system hints, project files, model-specific examples or earlier conversations may be added. Each adapter runs in a fresh directory with a temporary home and a minimal environment. Its stdin has a routing label `model` and a single `input` object. Send exactly `bench.encode(input)` as the user turn. Only revisions include `previous` (the immediately preceding source and scope in that start) and `feedback` (sanitized diagnostics and at most five failed practice examples). Never supply hidden outcomes. A new start drops both fields.
+
+Return the usual source, scope and usage plus `input_sha256`, the SHA-256 of the actual turn bytes. Report one model call, zero tools and include `active_ms` in usage for measured generation milliseconds excluding queues, grading and setup. Use null if unavailable. Keep any required provider configuration outside the history, using a trusted adapter with independent authentication. Replay reconstructs every turn and checks its receipt and parent. Review the pinned adapter and provider settings separately. A digest cannot prove provider-side isolation or erase training data.
+
 ## Prepare a private bank
 
 Use Python 3.11+, the [pinned recording environment](README.md#record-and-replay-a-trial), the portable SDK 1.0.0 archive pinned in `bench.PROFILE` and both [catalogue snapshots](SUITE.md#verify-the-frozen-sources). Keep the bank, adapters, registration, history and reports outside the checkout and participant workspaces. Do not upload them as CI artifacts. A researcher supplies private examples and a separately validated answer key. Keep a record of how each answer was checked.

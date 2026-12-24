@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.9.0
+
+[Evaluate independently authored patches](COMPARATIVE.md#independent-generation) on a fixed sample of 100 hidden decisions for each of 50 CVEs. Verify the model input for every start and revision. Compare behavior, price and speed independently. [EDEN-4852](https://linear.app/edendev/issue/EDEN-4852)
+
 ## Unreleased · 0.8.0
 
 [Compare models offline](COMPARATIVE.md#read-the-benchmark-charts) in the private HTML report. The charts show each attempt, matched CVEs, request errors, build evidence and token coverage. New studies pin the chart template. [EDEN-4851](https://linear.app/edendev/issue/EDEN-4851)
