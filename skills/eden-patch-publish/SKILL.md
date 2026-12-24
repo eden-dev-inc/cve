@@ -191,3 +191,11 @@ bundle, also verify the download against the trusted key and Contract and
 compare it to the local bundle. Preserve the evidence for the
 [maintainer handoff](../../CONTRIBUTING.md#maintainer-handoff). A submission
 ID, local build or prior patch version cannot stand in for that receipt.
+
+For a qualified public catalogue entry explicitly marked `without_lean`,
+follow [signed Runtime recovery](../../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean).
+Keep the publisher's original files and get the immutable version response,
+CLI pull receipt and exact Runtime from an independent entitled reader.
+Use `--reconcile-runtime` to check both signatures and propose one update
+offline. Stop on a missing or conflicting identity. Never infer a tier,
+weaken a managed publisher's approval requirements or repeat an uncertain upload.

@@ -10,6 +10,8 @@ import re
 import subprocess
 from uuid import UUID
 
+from epatch_inventory_identity import RUNTIME_COLUMNS, RUNTIME_MODE, RUNTIME_PINS, RUNTIME_RECEIPTS
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_COMMIT = "62797e6726bdf2deeb73c74a8d9e3abb21c74e27"
@@ -103,8 +105,25 @@ def nonzero_hex(value, length):
 
 def check_release(row, status):
     """Require signed package and installed evidence, plus Registry readback for published rows."""
-    required = RELEASE_FIELDS if status == "published" else QUALIFICATION_FIELDS
-    missing = [field for field in required if not row[field]]
+    runtime = row.get("release_mode") == RUNTIME_MODE
+    hashes = QUALIFICATION_HASH_FIELDS
+    receipts = PUBLICATION_HASH_FIELDS
+    if runtime:
+        proof_only = {"proof_sha256", "build_inputs_sha256", "patch_contract_sha256", *PUBLICATION_HASH_FIELDS}
+        if any(row.get(k) for k in proof_only):
+            return ["signed Runtime cannot replace proof or replay evidence"]
+        if row.get("transport") != "http1":
+            return ["signed Runtime requires the isolated HTTP/1 profile"]
+        hashes = tuple(k for k in hashes if k not in proof_only) + RUNTIME_PINS
+        receipts = RUNTIME_RECEIPTS
+        if status == "qualified" and any(row.get(k) for k in ("registry_version_uuid", *receipts)):
+            return ["reconcile the complete signed Runtime readback before recording publication"]
+    elif any(row.get(k) for k in RUNTIME_COLUMNS):
+        return ["unexpected release mode or signed Runtime fields"]
+    required = [k for k in QUALIFICATION_FIELDS if k not in QUALIFICATION_HASH_FIELDS] + list(hashes)
+    if status == "published":
+        required.extend(("registry_version_uuid", *receipts))
+    missing = [field for field in required if not row.get(field)]
     if missing:
         return [f"{status} release is missing {', '.join(missing)}"]
 
@@ -118,13 +137,13 @@ def check_release(row, status):
         "sphinx_image_digest": row["sphinx_image_digest"].startswith("sha256:")
         and nonzero_hex(row["sphinx_image_digest"].removeprefix("sha256:"), 64),
         "transport": row["transport"] in {"http1", "http2", "http3"},
-        **{field: nonzero_hex(row[field], 64) for field in QUALIFICATION_HASH_FIELDS},
+        **{field: nonzero_hex(row[field], 64) for field in hashes},
     }
     if row["registry_version_uuid"]:
         checks["registry_version_uuid"] = canonical_uuid(row["registry_version_uuid"])
     checks.update({
         field: nonzero_hex(row[field], 64)
-        for field in PUBLICATION_HASH_FIELDS if row[field]
+        for field in receipts if row.get(field)
     })
     errors = [f"invalid {field}" for field, valid in checks.items() if not valid]
     sphinx_version = row["sphinx_version"].partition("+")[0]
@@ -143,7 +162,8 @@ def check_inventory(path, directories):
     release_owners = {}
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle, strict=True)
-        if set(reader.fieldnames or ()) != FIELDS or len(reader.fieldnames or ()) != len(FIELDS):
+        header = set(reader.fieldnames or ())
+        if header not in (FIELDS, FIELDS.union(RUNTIME_COLUMNS)) or len(reader.fieldnames or ()) != len(header):
             raise ValueError("inventory header differs from the expected schema")
         for row in reader:
             advisory = row["advisory"]
@@ -180,7 +200,7 @@ def check_inventory(path, directories):
                             release_errors.append(f"{kind} is already recorded for {owner}")
                 errors.extend(f"{advisory}: {error}" for error in release_errors)
             elif status in {"pending", "blocked"}:
-                populated = [field for field in RELEASE_FIELDS if row[field]]
+                populated = [field for field in (*RELEASE_FIELDS, *RUNTIME_COLUMNS) if row.get(field)]
                 if populated:
                     errors.append(f"{advisory}: {status} row has release evidence in {', '.join(populated)}")
                 if status == "blocked" and not row["qualification_note"]:

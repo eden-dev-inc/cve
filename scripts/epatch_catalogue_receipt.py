@@ -64,7 +64,7 @@ def check_digest(data, expected, role):
     return actual
 
 
-def read_receipt_trust(trust_path):
+def read_receipt_trust(trust_path, *, runtime=False):
     """Read and verify the private verifier script and trusted public DER key.
 
     Relative input paths are interpreted alongside the trust JSON. The returned
@@ -73,14 +73,31 @@ def read_receipt_trust(trust_path):
     trust_path = Path(trust_path)
     data = read_bounded_file(trust_path, 16 * KIB)
     trust = read_json(data, dict, "organization receipt trust")
-    if set(trust) != TRUST_FIELDS or any(not isinstance(value, str) or not value for value in trust.values()):
-        raise ValueError("organization receipt trust must pin one verifier script, organization and public DER key")
+    extra_fields = {"environment", "authorization", "publisher_public_key_path", "publisher_public_key_sha256",
+                    "publisher_key_id", "approved_row_sha256"} if runtime else set()
+    if (set(trust) != TRUST_FIELDS | extra_fields
+            or any(not isinstance(value, str) or not value for value in trust.values())):
+        raise ValueError("incomplete or unexpected organization receipt trust settings")
+    publisher_trust = {}
+    if runtime:
+        if trust["environment"] != "production":
+            raise ValueError("a test Registry cannot establish production publication")
+        if trust["authorization"] != "organization_detached_without_lean":
+            raise ValueError("independent approval for a detached release without Lean is required")
+        publisher = read_bounded_file(trust_path.parent / trust["publisher_public_key_path"], 4 * KIB)
+        publisher_trust = {
+            "publisher_key": publisher,
+            "publisher_key_id": canonical_uuid(trust["publisher_key_id"], "publisher key"),
+            "publisher_public_key_sha256": check_digest(publisher, trust["publisher_public_key_sha256"], "publisher key"),
+            "approved_row_sha256": trust["approved_row_sha256"],
+        }
     node = which("node")
     if node is None:
         raise ValueError("organization receipt verification requires the approved Node runtime on PATH")
     verifier = read_bounded_file(trust_path.parent / trust["verifier_path"], 64 * KIB)
     public_key = read_bounded_file(trust_path.parent / trust["organization_public_key_path"], KIB)
     return {
+        **publisher_trust,
         "verifier": verifier,
         "public_key": public_key,
         "node": str(Path(node).resolve()),
@@ -110,6 +127,11 @@ def compact_json(value):
 def coverage_digest(path):
     """Match the Registry's sorted, normalized target-array commitment."""
     targets = read_json(read_bounded_file(path, 32 * KIB), list, "coverage targets")
+    return normalized_coverage_digest(targets)
+
+
+def normalized_coverage_digest(targets):
+    """Hash the same coordinates for the approved targets and the independent readback."""
     normalized = {}
     for target in targets:
         if not isinstance(target, dict) or set(target) - {"software_id", "affected_versions", "cve_ids"}:
@@ -233,21 +255,7 @@ def verify_organization_receipt(record, row, destination, signed_inputs, trust_p
         "publisher-statement.json": read_bounded_file(inputs / "publisher-statement.json", 36 * KIB),
         "publisher-source.tar": read_bounded_file(inputs / "publisher-source.tar", 16 * MIB),
     }
-    node = trust.pop("node")
-    with TemporaryDirectory(prefix="epatch-organization-receipt-") as scratch:
-        for name, data in snapshots.items():
-            (Path(scratch) / name).write_bytes(data)
-        try:
-            result = subprocess.run(
-                [node, "verify-release.mjs", "runtime.tar", "countersignature.json", "organization.der",
-                 organization, "publisher-statement.json", "publisher-source.tar"],
-                cwd=scratch, env={"PATH": os.defpath, "LANG": "C"}, timeout=30,
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
-        except subprocess.TimeoutExpired as error:
-            raise ValueError("organization receipt verifier timed out") from error
-        if result.returncode != 0:
-            raise ValueError("organization receipt verifier refused the countersignature")
+    verify_snapshots(trust.pop("node"), snapshots, organization)
     return {
         **trust,
         "registry_version_metadata_sha256": sha256(raw_metadata).hexdigest(),
@@ -255,3 +263,24 @@ def verify_organization_receipt(record, row, destination, signed_inputs, trust_p
         "runtime_archive_sha256": row["runtime_archive_sha256"],
         "coverage_sha256": receipt["statement"]["coverage_sha256"],
     }
+
+
+def verify_snapshots(node, snapshots, organization):
+    """Run the pinned verifier with the original publisher key when checking signed Runtimes."""
+    publisher = ["publisher.der"] if "publisher.der" in snapshots else []
+    with TemporaryDirectory(prefix="epatch-organization-receipt-") as scratch:
+        for name, data in snapshots.items():
+            (Path(scratch) / name).write_bytes(data)
+        try:
+            result = subprocess.run(
+                [node, "verify-release.mjs", "runtime.tar", "countersignature.json", "organization.der",
+                 organization, "publisher-statement.json", "publisher-source.tar", *publisher],
+                cwd=scratch, env={"PATH": os.defpath, "LANG": "C"}, timeout=30,
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise ValueError("organization receipt verifier timed out") from error
+        if result.returncode != 0:
+            raise ValueError("organization receipt verifier refused the countersignature")
+        if publisher and b"Verified publisher signature with original ML-DSA-65 key" not in result.stdout:
+            raise ValueError("the pinned verifier must also verify the detached publisher signature")

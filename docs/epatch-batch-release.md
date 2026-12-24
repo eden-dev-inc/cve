@@ -1,10 +1,14 @@
-# Release the CVE catalogue in Tier 1 batches
+# Release the CVE catalogue
 
 Run the batch from a clean checkout of the reviewed catalogue revision on Linux.
 Use the [signed package workflow](sphinx-epatch.md) for the exact CLI, Patch
 Contract, proof key and offline replay dependencies of each release profile.
 Tier 1 verifies the proof and exact artifact with offline CLI replay. Installed
 activation belongs to Tier 2. Each group requires explicit approval.
+
+For an eligible public organization release signed without Lean, use
+[signed Runtime recovery](#recover-a-signed-runtime-without-lean). The proof
+batch command cannot submit these releases or assign them a tier.
 
 ## Check coverage first
 
@@ -29,6 +33,8 @@ presence. Exact signatures, contents and digests are checked during finalization
 The plan executes no package builds, replay, authentication or uploads.
 
 ## Publish a qualified group
+
+This path processes proof-backed releases only.
 
 Use the reviewed pins for one profile at a time. Pass its exact Sphinx version
 and image digest explicitly on every verification or publication command.
@@ -77,3 +83,104 @@ and record the verified Registry fields in the inventory. The script leaves the
 CSV untouched. `verified_publications` reports the number of confirmed results
 in the invocation, including resumed verification. An all-blocked result can
 exit successfully with a count of zero.
+
+## Recover a signed Runtime without Lean
+
+Use this offline check after a separately approved `eden patch publish`
+with `--without-lean`, including when the publisher lost the response.
+Confirm the exact public version UUID with the Registry first. Never
+resubmit to find out whether a write succeeded. A pending submission ID,
+a draft, an unqualified module or a test Registry result cannot be used.
+Leave a conflicting journal in place for the original publisher to resolve.
+
+### Before the upload
+
+1. Check that the publisher can sign this exact public release with an
+   enrolled, independently held organization key. Stop if managed approval
+   or a verified proof is required. Never infer permission from missing files
+   or the manifest's `research_org` field.
+2. Use the [CLI packaging steps](../projects/README.md#optional-private-packaging)
+   with the approved **public** organization manifest and reviewed target list.
+   Use the source URL of the full catalogue commit. Preview the approved
+   public release with the same target, publisher and source arguments that
+   will be used for publication. An interactive public preview additionally
+   needs `--public`. Check `visibility` is `public`, `mode` is `without_lean`
+   and `published` is false. Keep the approved SDK,
+   release commit, image, ABI, installed activation receipt, module and
+   archive digests. Check the original [license notices](epatch-standard.md#packaging-notices).
+3. When qualifying the first such row, add all eight columns below to a
+   reviewed ledger revision. Leave them empty on every other kind of row.
+   Existing proof journal hashes remain valid. Never change a proof-backed
+   attempt into this mode or clear a hold. This path accepts only an eligible
+   local HTTP/1 project with the isolated profile and no edits.
+
+| Column | When to fill it |
+| --- | --- |
+| `release_mode` | At qualification, set `without_lean` explicitly |
+| `coverage_sha256` | At qualification, use the normalized target digest from the exact CLI preview |
+| `publisher_source_sha256` | At qualification, hash `dist/source.tar` |
+| `publisher_public_key_sha256`, `organization_public_key_sha256` | At qualification, hash the independently approved publisher and organization public DER keys |
+| `registry_version_metadata_sha256`, `registry_download_receipt_sha256`, `organization_countersignature_sha256` | Only after verification, copy all three from the proposed update |
+
+Use `epatch_sha256` for `dist/release.epatch` and `runtime_archive_sha256` for
+`dist/runtime.tar`. Leave `patch_contract_sha256`, `proof_sha256`,
+`build_inputs_sha256`, `registry_publish_receipt_sha256` and
+`registry_replay_receipt_sha256` empty for this mode. Keep the version
+UUID empty until readback succeeds. The original ledger schema and required
+proof fields still apply to the proof path.
+
+Keep `release.epatch`, `source.tar` and `targets.json` in
+`$SIGNED_INPUTS/$ADVISORY/`. Keep private material outside this checkout.
+Run the [plan](#plan-the-catalogue) and have an independent reviewer confirm
+the qualified row, eligibility and exact `inventory_row_sha256`.
+`runtime_readback_required` indicates that a version must be checked.
+It says nothing about whether upload succeeded.
+
+Use the five [organization trust fields](#publish-a-qualified-group) and
+the following additional fields in a separate private trust file. Never
+derive trust from the response or from the package being checked.
+
+| Field | Required value |
+| --- | --- |
+| `environment` | `production` for the independently authorized production Registry and keys |
+| `authorization` | `organization_detached_without_lean` only for a release approved under that policy |
+| `approved_row_sha256` | Independently confirmed digest of the exact qualified row |
+| `publisher_key_id` | Enrolled publisher key UUID |
+| `publisher_public_key_path`, `publisher_public_key_sha256` | Original ML-DSA-65 SPKI DER public key file and its digest |
+
+### Confirm one version
+
+The entitled reader saves the authenticated Registry version response as
+`$REGISTRY_METADATA_DIR/$VERSION_ID.json`, including the full `version` object,
+active claims and countersignature. Save the response body only. Run the
+published CLI from that reader's session with a new private output directory.
+
+```sh
+umask 077
+eden patch pull "$VERSION_ID" --output "$REGISTRY_METADATA_DIR/$VERSION_ID.tar" \
+  > "$REGISTRY_METADATA_DIR/$VERSION_ID.pull.json"
+```
+
+After a successful pull, run the offline command in the reviewed checkout
+with the release commit and its files available locally. Use a verifier
+and Node runtime that verify both the organization countersignature and
+the original ML-DSA-65 publisher signature.
+
+```sh
+python3 -B scripts/finalize-epatch-catalogue.py --advisory "$ADVISORY" \
+  --reconcile-runtime "$VERSION_ID" --signed-inputs "$SIGNED_INPUTS" \
+  --receipt-trust "$RECEIPT_TRUST" --registry-metadata-dir "$REGISTRY_METADATA_DIR" \
+  --report "$NEW_REPORT"
+```
+
+Expect `verified_publications` of one and `published_this_run` of zero.
+Compare `expected_inventory_row_sha256` again before applying just the
+proposed fields to that row in review. Keep the private evidence and the
+existing journal. Refresh the [catalogue index and layouts](sdk-catalogue.md)
+when the reviewed status changes. A mismatch stops recovery. Resolve it
+with the original publisher and reader before retrying the offline check.
+
+The Registry reports `proof_status` as `unsigned` and `lean_verification` as
+`absent` for this release. Both signing keys are still verified. The check
+compares the exact downloaded Runtime, source, module, approved targets
+and version. It neither grants a tier nor verifies the reader's live session.
