@@ -75,7 +75,7 @@ The adapter checks model capacity and bounds the serialized request in UTF-8 byt
 
 For a study at `results/my-study`, keep `results/my-study.casts/<case>-<trial>.cast` private. Each started trial has a separate output-only asciicast v2 file. Its `attempt.json` holds `cast_sha256`. A slot stopped before dispatch by the spending limit has a null digest and no recording. Keep any interrupted cast for investigation.
 
-Use `pi-report` to verify a received study with its sibling recordings. Both reproduction and comparison reject missing, incomplete, mismatched or altered recordings. Give a reviewer the casts separately through a private channel. The public `read-report` command only checks the exported report. Reproduce older rounds with the original kit revision.
+Use `pi-report` to verify a received study with its sibling recordings. To restore from the [private history](README.md#keep-and-restore-a-private-history) alone, pass `--history results/my-study.casts` in place of the study path. Both reproduction and comparison reject missing, incomplete, mismatched or altered recordings. Give a reviewer the history separately through a private channel. The public `read-report` command only checks the exported report. Reproduce older rounds with the original kit revision.
 
 ## Read the report
 

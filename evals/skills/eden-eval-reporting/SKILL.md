@@ -22,7 +22,7 @@ For the coordinated Sphinx round, use the [organizer preflight](../../SPHINX-013
 
 ## Collect the entire roster
 
-[Activate asciinema](../../README.md#record-and-replay-a-trial) before collection. Keep the per-trial recordings private and separate from submissions. For manual work start `manual` before handing over the task. Verify the original casts during reproduction. Preserve any interrupted recording and leave unstarted slots unrecorded.
+Use the [recording skill](../eden-eval-recordings/SKILL.md) before collection and at handoff. Activate the recorder, start `manual` before a manual trial and verify the saved private history before retiring the workspace.
 
 Follow [the submission contract](../../SUBMISSION.md). Preserve the first result of every trial including timeouts, abstentions and infrastructure failures. Capture elapsed milliseconds and all calls, retries and costs using independent counters. Keep unknown values null. Do not add subset token counts to totals. Never infer missing measurements from generated text.
 

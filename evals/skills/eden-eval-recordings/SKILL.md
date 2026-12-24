@@ -1,0 +1,22 @@
+---
+name: eden-eval-recordings
+description: Collect, preserve, verify and replay private asciinema histories for Sphinx evaluations. Use for researcher handoff, restoration and interrupted Pi, Fireworks, generic or manual trials.
+---
+
+# Keep a replayable evaluation history
+
+Work from the trusted `evals/` revision used for collection. Before freezing a study, [check the CLI and SDK](../../../projects/README.md#check-your-tools). Keep this skill and private histories out of participant inputs. Recovery needs no model calls.
+
+## Before collection
+
+- [Activate the pinned recorder](../../README.md#record-and-replay-a-trial). Use a fresh private location per replication. Record only the runner's checked progress events. Never capture a shell, keystrokes, prompts or provider traffic.
+- For Pi, retain `<study>.casts/`. For [Fireworks](../../FIREWORKS.md#inspect-retain-and-reproduce), retain the entire private run, including each model's history, registrations, probes, schedule, journals and start markers.
+- For [generic collection](../../README.md#try-the-generic-adapter-locally), give all systems in the same replication one private `--recordings DIR`. Start `manual` before handoff. Pass its original digest and directory to `record`. Keep later measurements separate from the first generation.
+
+## At handoff
+
+1. Copy the [whole private history](../../README.md#keep-and-restore-a-private-history) to the authorized archive. Keep it for the lifetime of the run with the exact kit revision, SDK, round and independent review inputs. Exclude histories from Git, public reports, CI artifacts and uploads.
+2. Verify the saved copy before cleanup. For Pi or Fireworks use `python3 -IB bench.py pi-report --history "$history" --round "$round" --sdk "$sdk" --out "$fresh"` and compare `"$history/study/report"` with `"$fresh"` using `diff -r`. For generic trials use `compare` or [`suite`](../../SUITE.md) with the archived plan, complete roster and `--recordings "$history"`.
+3. Match the verified attempt by study, case, system when applicable and trial. Play `asciinema play -i 2 "$history/$case-$trial.cast"` for Pi or Fireworks and `asciinema play -i 2 "$history/$case-$system-$trial.cast"` for generic trials. A public report alone cannot verify playback.
+
+If verification fails, keep the original and investigate the missing or changed evidence before playback. Preserve interrupted files as partial, leave unstarted trials without casts and reconcile pending Fireworks calls before any new registration. Never reconstruct a cast from summary metrics or overwrite an earlier run.

@@ -371,7 +371,6 @@ def collect_all(root, common, plans, cases, node, models=None):
         directory = root / f"study-{n}"
         journal = root / f"journal-{n}"
         journal.mkdir()
-        b.materialize({"plan.json": b.encode(plan)}, directory)
 
         def send(files, plan, node, order, activity):
             b.require(not stop.is_set(), "collection interrupted")
@@ -382,8 +381,7 @@ def collect_all(root, common, plans, cases, node, models=None):
             b.require(not stop.is_set(), "collection interrupted, retain the original journals")
             return result
 
-        rows = study.collect(plan, cases, directory, node, send)
-        b.materialize(reports.files(plan, rows), directory / "report")
+        study.save_study(plan, cases, directory, node, send)
         study.reproduce(directory, common, cases)
         return reports.read_report(directory / "report")
 

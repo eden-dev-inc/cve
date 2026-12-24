@@ -4,6 +4,7 @@ import io
 import copy
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -147,15 +148,25 @@ class Studies(unittest.TestCase):
         path = self.root / name
         plan = study.plan_for(self.common, "openai/" + name, self.runtime, PRICES,
                               max_usd=50, exposure="unknown")
-        b.materialize({"plan.json": b.encode(plan)}, path)
-        rows = []
-        with patch.object(pi, "execute", self.synthetic):
-            for n, slot in enumerate(study.roster(plan["round"]), 1):
-                case, trial = slot
-                rows.append(study.attempt(plan, self.cases[case], slot, n,
-                                          path / "attempts" / case / str(trial), "test"))
-        b.materialize(reports.files(plan, rows), path / "report")
+        with patch.object(pi, "execute", self.synthetic), contextlib.redirect_stdout(io.StringIO()):
+            study.save_study(plan, self.cases, path, "test")
         return study.reproduce(path, self.common, self.cases)
+
+    def test_private_history_survives_removal_of_original(self):
+        original = self.submission("archived")
+        archive = self.root / "relocated"
+        shutil.copytree(self.root / "archived.casts", archive)
+        shutil.rmtree(self.root / "archived.casts")
+        shutil.rmtree(self.root / "archived")
+        self.assertEqual(study.reproduce(archive, self.common, self.cases, history=True), original)
+        self.assertFalse(list((archive / "study").rglob("*.cast")))
+        one, two, *_ = archive.glob("*.cast")
+        one.write_bytes(two.read_bytes())
+        with self.assertRaisesRegex(ValueError, "changed terminal"):
+            study.reproduce(archive, self.common, self.cases, history=True)
+        one.unlink()
+        with self.assertRaisesRegex(ValueError, "missing or linked"):
+            study.reproduce(archive, self.common, self.cases, history=True)
 
     def test_registration_and_spending_stop(self):
         args = (self.common, "openai/sample", self.runtime, PRICES)
@@ -174,6 +185,7 @@ class Studies(unittest.TestCase):
             rows = study.collect(plan, self.cases, path, "test")
         self.assertEqual(model.call_count, 1)
         self.assertEqual(len(list((self.root / "stopped.casts").glob("*.cast"))), 1)
+        self.assertEqual(len(list((self.root / "stopped.casts/study").rglob("attempt.json"))), 36)
         self.assertEqual([r["stage"] for r in rows[1:]], ["spend_limit"] * 35)
         b.materialize(reports.files(plan, rows), path / "report")
         _, _, bundle = study.reproduce(path, self.common, self.cases)

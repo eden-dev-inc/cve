@@ -521,11 +521,22 @@ def record(args, plan, systems, files, usage, finish=None):
     pin = terminal_receipt(entry, note)
     entry["cast_sha256"] = finish(usage, pin) if finish else args.cast_sha256
     recording.verify(path, entry["cast_sha256"], name, usage, pin)
+    saved = {"attempt.json": encode(entry), "src/lib.rs": source, "scope.md": note,
+             "result.json": encode(result)}
+    # Manual handoff and automated generation are originals. Later evidence can
+    # produce multiple independent records for the very same terminal session.
+    slot = Path(args.case) / args.system / str(args.trial)
+    attempt_sha = digest(saved["attempt.json"])
+    if args.cmd == "record":
+        recording.keep(args.recordings, ".", {"plan.json": encode(plan)})
+        target = "records" / slot / attempt_sha
+    else:
+        target = "attempts" / slot
+    recording.keep(args.recordings, target, saved)
     if args.cmd == "manual":
         return {"cast_sha256": entry["cast_sha256"]}
-    materialize({"attempt.json": encode(entry), "src/lib.rs": source, "scope.md": note,
-                 "result.json": encode(result)}, args.out)
-    return dict(result, cast_sha256=entry["cast_sha256"])
+    materialize(saved, args.out)
+    return dict(result, cast_sha256=entry["cast_sha256"], attempt_sha256=attempt_sha)
 
 
 def summary(rows):
@@ -653,7 +664,7 @@ def compare(args, plan, systems, files, reviews=None):
         entry = json.loads(raw, object_pairs_hook=unique)
         note = read(path / "scope.md", 8192)
         row = evaluate(plan, systems, args.case, files, entry, read(path / "src/lib.rs"), note)
-        folder = args.recordings or path.with_name(path.name + ".casts")
+        folder = args.recordings or recording.history(path)
         cast, name = terminal(folder, plan, args.case, row["system"], row["trial"])
         recording.verify(cast, entry["cast_sha256"], name, entry["usage"], terminal_receipt(entry, note))
         require(encode(row) == read(path / "result.json"), "altered result summary")
@@ -831,6 +842,7 @@ def adapter_run(args, plan, systems, files):
                          [files[f"skills/{s}/SKILL.md"] for s in SKILLS])
     materialize(files, args.work)
     path, name = terminal(args.recordings, plan, args.case, args.system, args.trial)
+    recording.keep(args.recordings, ".", {"plan.json": encode(plan)})
     with recording.capture(path, name) as (_, finish), tempfile.TemporaryFile() as output:
         start = time.monotonic_ns()
         with subprocess.Popen(command, cwd=args.work, stdin=subprocess.PIPE,
@@ -874,6 +886,7 @@ def manual(args, plan, systems, files):
         require(plan["reporting"]["collection"][args.system]["timing"] == "manual",
                 "adapter timing requires run")
     path, name = terminal(args.recordings, plan, args.case, args.system, args.trial)
+    recording.keep(args.recordings, ".", {"plan.json": encode(plan)})
     with recording.capture(path, name) as (_, finish):
         print("Run the trial now. Press Enter after saving the outputs and usage.", file=sys.stderr)
         require(sys.stdin.readline() == "\n", "manual recording interrupted")
@@ -941,7 +954,7 @@ def main():
     args = cli.parse_args()
     if args.cmd in ("manual", "record", "run"):
         if args.recordings is None:
-            args.recordings = args.out.with_name(args.out.name + ".casts")
+            args.recordings = recording.history(args.out)
         require(not args.recordings.resolve().is_relative_to(args.work.resolve()),
                 "keep recordings outside the model workspace")
     if args.cmd == "demo":
