@@ -87,6 +87,8 @@ def summarize(sequences):
         grades = [r["quality"] for r in column if r["quality"] is not None]
         steps.append(dict(scheduled=n, passed=passed, pass_rate=passed/n, measured=len(measured),
                           reviewed=len(grades), mean_quality=statistics.mean(grades) if grades else None,
+                          passed_eligible=sum(r["passed"] and r["eligible"] is True for r in column),
+                          passed_unverified=sum(r["passed"] and r["eligible"] is None for r in column),
                           build_eligible=sum(r["eligible"] is True for r in column),
                           builds_observed=sum(r["eligible"] is not None for r in column),
                           good_n=len(measured)*160, lookalike_n=len(measured)*160,
@@ -124,6 +126,7 @@ def comparisons(models, by_case, seed):
     results = []
     for a, b_model in itertools.combinations(models, 2):
         results.append(dict(left=a, right=b_model, first=paired(rates(a, 0), rates(b_model, 0), seed),
+                            second=paired(rates(a, 1), rates(b_model, 1), seed),
                             final=paired(rates(a, -1), rates(b_model, -1), seed),
                             gain=paired([by_case[c][a]["improvement"] for c in cases],
                                         [by_case[c][b_model]["improvement"] for c in cases], seed)))
@@ -132,7 +135,7 @@ def comparisons(models, by_case, seed):
 
 def page(summary):
     def table(group):
-        lines = ["<table><thead><tr><th>Model<th>Attempt<th>Perfect<th>Ordinary blocked"
+        lines = ["<div class=scroll><table><thead><tr><th>Model<th>Attempt<th>Perfect<th>Ordinary blocked"
                  "<th>Lookalikes blocked<th>Missed blocks<th>Repair errors<th>Wait errors"
                  "<th>Build eligible<th>Input tokens<th>Output tokens</tr></thead><tbody>"]
         for name, series in group.items():
@@ -145,28 +148,18 @@ def page(summary):
                 cells.extend(s["usage"][k] for k in ("input_tokens", "output_tokens"))
                 lines.append("<tr>" + "".join(f"<td>{v if v is not None else '—'}</td>" for v in cells)
                              + "</tr>")
-        lines.append("</tbody></table><details><summary>Changes on the same hidden requests</summary>"
+        lines.append("</tbody></table></div><details><summary>Changes on the same hidden requests</summary>"
                      "<p>Each pair follows one request within one start. An unavailable observation "
                      "on either attempt leaves that pair unmeasured.</p>"
-                     "<table><thead><tr><th>Model<th>Attempts<th>Traffic<th>Fixed<th>Regressed"
+                     "<div class=scroll><table><thead><tr><th>Model<th>Attempts<th>Traffic<th>Fixed<th>Regressed"
                      "<th>Still wrong<th>Still correct<th>Unmeasured</tr></thead><tbody>")
         for name, series in group.items():
             for span, counts in series["transitions"].items():
                 for role, values in counts.items():
                     cells = [html.escape(name), span, role, *(values[k] for k in CHANGES)]
                     lines.append("<tr>" + "".join(f"<td>{v}" for v in cells) + "</tr>")
-        return "".join(lines) + "</tbody></table></details>"
-    body = ["<!doctype html><meta charset=utf-8><title>Patch comparison</title>",
-            "<style>body{font:16px system-ui;margin:3%;color:#142b40}table{border-collapse:collapse;"
-            "width:100%;font-variant-numeric:tabular-nums}td,th{padding:.6em;text-align:right}"
-            "tr:nth-child(even){background:#eff5f8}th{background:#14374b;color:white}"
-            "td:first-child,th:first-child{text-align:left}summary{cursor:pointer;padding:.6em}"
-            "a{color:#006264}</style><h1>First attempts and revisions</h1>",
-            f"<p>{summary['cohort'].upper()} · Local behavior only. Installation unverified. "
-            "Dashes indicate unavailable or inapplicable observations. All starts count toward perfect results.</p>",
-            '<p><a href="attempts.csv">Attempt details</a> · <a href="misses.csv">Errors</a> · '
-            '<a href="transitions.csv">Request changes by start</a> · '
-            '<a href="summary.json">Paired intervals and usage</a></p>']
+        return "".join(lines) + "</tbody></table></div></details>"
+    body = []
     for action, block in summary["groups"].items():
         body.append("<h2>" + ("Blocking" if action == "refuse" else "Exact repairs") + "</h2>")
         body.append(table(block["models"]))
@@ -180,8 +173,12 @@ def page(summary):
                         f"final gap {d['delta']:+.1%} · 95% interval {d['ci95'][0]:+.1%} to "
                         f"{d['ci95'][1]:+.1%} · {d['wins']} wins, {d['ties']} ties, {d['losses']} losses</p>")
         for case, group in block["cases"].items():
-            body.append(f"<details><summary>{case}</summary>{table(group)}</details>")
-    return "".join(body).encode()
+            body.append(f"<details><summary>{html.escape(case)}</summary>{table(group)}</details>")
+    # Keep the original tables usable without JavaScript. Only aggregate report data
+    # goes into the chart payload. Escape "<" even in a non-executable script block.
+    template = b.read(b.ROOT / "comparison_charts.html").decode()
+    payload = b.encode(summary).decode().replace("<", "\\u003c")
+    return template.replace("<!--TABLES-->", "".join(body)).replace("<!--DATA-->", payload).encode()
 
 
 def report(args, plan, records):

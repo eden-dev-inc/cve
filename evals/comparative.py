@@ -44,7 +44,8 @@ def schedule(cases, models, starts, seed):
 def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
-             "comparison_report.py", "check_catalogue.py", "suite.json", "PROMPT.md",
+             "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
+             "suite.json", "PROMPT.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
 
 

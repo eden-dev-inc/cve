@@ -17,6 +17,8 @@ For the [private comparative protocol](../../COMPARATIVE.md), freeze 200 ordinar
 
 Retain the trusted plan digest and score seal separately from the complete private history. Rebuild with `comparative.py report` before playing any trial. Keep the first attempts in all comparisons. Show false positives, missed interventions, recovery, regression, measured usage and paired uncertainty across CVEs. Report exact repairs separately. Local behavioral results cannot establish installation or application effects.
 
+Open the verified [benchmark charts](../../COMPARATIVE.md#read-the-benchmark-charts) locally. Compare all three request pass rates and inspect matched CVEs, paired intervals and ties before drawing conclusions. Check the error classes and first-to-final changes for tradeoffs. Leave mixed outcomes unresolved. Distinguish joint request and build passes from incomplete build checks. Verify input and output coverage separately. Keep the HTML and linked exports private.
+
 ## Freeze the methods
 
 For [Fireworks](../../FIREWORKS.md), follow the private probe, plan and run sequence in that guide in place of the public workflow below. Keep all data and methods internal. Verify the independent registration of each model and the shared index. Preserve the original schedule, interruption markers and journals outside reports. Use `fireworks status` for unfinished rows and reconcile unknown charges before a new registration.
