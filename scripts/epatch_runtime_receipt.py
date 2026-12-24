@@ -96,6 +96,28 @@ def check_package(row, plan, runtime, source, organization, root):
     return package, sha256(raw).hexdigest()
 
 
+def check_provenance(version, statement, package):
+    """Match immutable identities. Display names and GitHub handles can change."""
+    provenance = version.get("provenance")
+    require_fields(provenance, {"source_commit": statement["source_commit"]}, "Registry provenance")
+    require_fields(provenance.get("organization"), {"id": statement["organization"]["id"]},
+                   "Registry provenance organization")
+    submitter = statement.get("submitted_by")
+    author = canonical_uuid(submitter.get("id") if isinstance(submitter, dict) else None, "signed submitter")
+    require_fields(provenance.get("submitted_by"), {"id": author}, "Registry provenance submitter")
+    credited = package.get("researchers")
+    if not isinstance(credited, list) or not any(
+            isinstance(person, dict) and person.get("researcher_id") == author for person in credited):
+        raise ValueError("signed submitter is absent from the approved Runtime manifest")
+    researchers = version.get("researchers")
+    if not isinstance(researchers, list) or not any(
+            isinstance(person, dict) and person.get("id") == author and person.get("identity_verified") is True
+            for person in researchers):
+        raise ValueError("Registry attribution lacks the verified submitter")
+    if provenance.get("evidence") is not None or version.get("evidence_tier") is not None:
+        raise ValueError("unexpected tier evidence")
+
+
 def check_version(row, version, version_id, organization, package, manifest_digest):
     """Join the ready version and active submitted targets to the countersigned coordinates."""
     require_fields(version, {
@@ -107,8 +129,6 @@ def check_version(row, version, version_id, organization, package, manifest_dige
         "lean_verification": "absent", "publisher_key_fingerprint": "sha256:" + row["publisher_public_key_sha256"],
     }, "Registry version")
     require_hosted_receipt(version)
-    if version.get("provenance", {}).get("evidence") is not None or version.get("evidence_tier") is not None:
-        raise ValueError("unexpected tier evidence")
     targets = [{"software_id": item["software"]["id"], "affected_versions": item["affected_versions"],
                 "cve_ids": item["claimed_cve_ids"]} for item in version["coverage"]]
     claimed = sorted({cve for item in targets for cve in item["cve_ids"]})
@@ -125,6 +145,7 @@ def check_version(row, version, version_id, organization, package, manifest_dige
         "coverage_sha256": row["coverage_sha256"],
     }, "Registry countersignature")
     require_fields(receipt["statement"]["organization"], {"id": organization}, "signing organization")
+    check_provenance(version, receipt["statement"], package)
     return compact_json(receipt).encode()
 
 

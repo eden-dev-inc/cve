@@ -47,8 +47,12 @@ the reviewed affected versions in `targets.json` outside the project.
 Ask the catalogue owner to register missing software. Never invent an ID.
 
 ```json
-[{"software_id":"SOFTWARE_UUID","affected_versions":"AFFECTED_VERSIONS"}]
+[{"software_id":"SOFTWARE_UUID","affected_versions":"AFFECTED_VERSIONS","cve_ids":["CVE-YYYY-NNNN"]}]
 ```
+
+For a CVE package replace `CVE-YYYY-NNNN` with the exact advisory ID on
+every target. Check the tags before preview and upload. An untagged target
+prevents catalogue recovery even if the Registry accepts the package.
 
 An authorized public release needs a separate audience decision. Use
 `eden patch whoami --public`, check public visibility, omit `tenant_id`

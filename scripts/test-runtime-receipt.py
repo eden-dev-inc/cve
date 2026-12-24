@@ -25,6 +25,7 @@ ORG = "11111111-1111-4111-8111-111111111111"
 KEY = "22222222-2222-4222-8222-222222222222"
 VERSION = "33333333-3333-4333-8333-333333333333"
 SOFTWARE = "44444444-4444-4444-8444-444444444444"
+AUTHOR = "55555555-5555-4555-8555-555555555555"
 # Check the subprocess boundary. Only the separately pinned Eden verifier can verify a release.
 VERIFIER = b"""
 import {readFileSync} from "node:fs"
@@ -98,6 +99,7 @@ class RuntimeTest(unittest.TestCase):
         self.manifest = manifest = dict(
             schema_version=1, name=name, version=version, namespace="org/" + ORG, advisory=ADVISORY,
             publisher=dict(id=ORG, kind="research_org"), visibility="public", tenant_id=None, kind="rust_module",
+            researchers=[dict(researcher_id=AUTHOR, role="author")],
             protocol="http", runtime_requirement="sphinx-http1-isolated-v1", artifact_sha256=digest(module),
             artifact_bytes=len(module), readme_sha256=digest(readme), permissions=[], signatures=[], license="MIT",
             remediation=dict(profile="http1-sdk-isolated-v1", version=1,
@@ -119,6 +121,7 @@ class RuntimeTest(unittest.TestCase):
                    publisher_source_sha256=digest(source), epatch_sha256=digest(bundle),
                    publisher_public_key_sha256=digest(b"test publisher"), organization_public_key_sha256=digest(b"test org"))
         statement = dict(type="eden.patch-registry.release.v2", version_id=VERSION, organization=dict(id=ORG),
+                         submitted_by=dict(id=AUTHOR),
                          namespace="org/" + ORG, name=name, version=version, visibility="public",
                          archive_sha256=digest(runtime), source_commit="https://github.com/eden-dev-inc/cve/commit/" + commit,
                          coverage_sha256=row["coverage_sha256"])
@@ -126,6 +129,9 @@ class RuntimeTest(unittest.TestCase):
                             artifact_sha256=digest(module), namespace="org/" + ORG, organization_id=ORG,
                             manifest_sha256=digest(encode(manifest)), manifest=manifest, proof_status="unsigned",
                             readme_sha256=digest(readme), claimed_cve_ids=[ADVISORY],
+                            researchers=[dict(id=AUTHOR, role="author", identity_verified=True)],
+                            provenance=dict(organization=dict(id=ORG), submitted_by=dict(id=AUTHOR),
+                                            source_commit=statement["source_commit"]),
                             lean_verification="absent", publisher_key_fingerprint="sha256:" + digest(b"test publisher"),
                             coverage=[dict(software=dict(id=SOFTWARE), affected_versions="<1.0.0", claimed_cve_ids=[ADVISORY])],
                             countersignature=dict(statement=statement))
@@ -216,7 +222,8 @@ class RuntimeTest(unittest.TestCase):
     def test_rejects_ineligible_or_mismatched_releases(self):
         for changes in ({"proof_status": "signed"}, {"lean_verification": "pending"}, {"status": "withdrawn"},
                         {"environment": "development"}, {"claimed_cve_ids": []}, {"distribution_only": True},
-                        {"provenance": {"evidence": {"tier": "t1_replay"}}}, {"installable": False}, {"id": ORG},
+                        {"provenance": self.version["provenance"] | {"evidence": {"tier": "t1_replay"}}},
+                        {"installable": False}, {"id": ORG},
                         {"organization_id": KEY}, {"coverage": []}, {"admission": "revoked"},
                         {"manifest": self.manifest | {"schema_version": True}}):
             with self.subTest(change=changes):
@@ -229,6 +236,45 @@ class RuntimeTest(unittest.TestCase):
             self.metadata.write_bytes(encode(dict(version=altered)))
             with self.assertRaises(ValueError):
                 self.readback()
+
+    def test_requires_matching_registry_provenance(self):
+        original = self.version["provenance"]
+        for value in (None, {}, False, original | {"organization": None},
+                      original | {"organization": {"id": KEY}}, original | {"source_commit": None},
+                      original | {"source_commit": original["source_commit"] + "0"},
+                      original | {"submitted_by": {}}, original | {"submitted_by": {"id": KEY}}):
+            with self.subTest(provenance=value):
+                self.metadata.write_bytes(encode(dict(version=self.version | {"provenance": value})))
+                with self.assertRaises(ValueError):
+                    self.readback()
+        missing = deepcopy(self.version)
+        del missing["provenance"]
+        self.metadata.write_bytes(encode(dict(version=missing)))
+        with self.assertRaises(ValueError):
+            self.readback()
+
+    def test_display_names_are_not_account_identifiers(self):
+        version = deepcopy(self.version)
+        version["provenance"]["submitted_by"].update(display_name="Updated name", github_login="updated")
+        version["provenance"]["organization"]["name"] = "New name"
+        self.metadata.write_bytes(encode(dict(version=version)))
+        self.assertEqual(self.readback()["registry_version_uuid"], VERSION)
+
+    def test_requires_attributed_submitter(self):
+        for submitter in (None, {}, {"id": KEY}):
+            with self.subTest(submitter=submitter):
+                version = deepcopy(self.version)
+                version["countersignature"]["statement"]["submitted_by"] = submitter
+                version["provenance"]["submitted_by"] = submitter
+                version["researchers"] = [dict(id=KEY, role="author", identity_verified=True)]
+                self.metadata.write_bytes(encode(dict(version=version)))
+                with self.assertRaises(ValueError):
+                    self.readback()
+        for people in ([], [dict(id=KEY)], [dict(id=AUTHOR, identity_verified=False)]):
+            with self.subTest(researchers=people):
+                self.metadata.write_bytes(encode(dict(version=self.version | {"researchers": people})))
+                with self.assertRaises(ValueError):
+                    self.readback()
 
     def test_refuses_hold_relabel_and_incompatible_source(self):
         for changes in ({"guard_hold": "held"}, {"migration": "blocked"}, {"eligibility": "withdrawn"},

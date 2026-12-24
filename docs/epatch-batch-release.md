@@ -101,6 +101,10 @@ Leave a conflicting journal in place for the original publisher to resolve.
    or the manifest's `research_org` field.
 2. Use the [CLI packaging steps](../projects/README.md#optional-private-packaging)
    with the approved **public** organization manifest and reviewed target list.
+   For a CVE row, include its exact advisory ID in `cve_ids` on **every**
+   entry in `targets.json` before preview. The Registry accepts untagged
+   targets, but the catalogue cannot reconcile them after upload. Confirm
+   that the submitting researcher is credited in the manifest.
    Use the source URL of the full catalogue commit. Preview the approved
    public release with the same target, publisher and source arguments that
    will be used for publication. An interactive public preview additionally
@@ -151,9 +155,12 @@ derive trust from the response or from the package being checked.
 ### Confirm one version
 
 The entitled reader saves the authenticated Registry version response as
-`$REGISTRY_METADATA_DIR/$VERSION_ID.json`, including the full `version` object,
-active claims and countersignature. Save the response body only. Run the
-published CLI from that reader's session with a new private output directory.
+`$REGISTRY_METADATA_DIR/$VERSION_ID.json`. Save the response body only and
+keep the full `version` object intact. The organization ID, submitter ID
+and source commit in `provenance` must match the countersigned statement.
+The submitter must appear in the signed manifest and as a verified
+researcher in the Registry response. Run the published CLI from that
+reader's session with a new private output directory.
 
 ```sh
 umask 077
