@@ -30,9 +30,38 @@ python3 -m pip install --require-hashes -r requirements.txt
 
 The runner records its own terminal output as it happens. Each cast identifies the study by a short plan digest, the case and the repetition. Pi displays model calls, responses, retries and tool calls. Generic adapters and manual trials supply counts at the end. The final lines show the outcome and a receipt for the trial.
 
-The writer accepts only these progress lines. It never records your shell, input, messages, reasoning, environment, private paths or provider details. No account or upload is needed. The [recording skill](skills/eden-eval-recordings/SKILL.md) guides researchers through collection, retention and playback.
+These automatic recordings show runner progress only. They omit shell commands, user input, messages, reasoning, environment, private paths and provider details. Use the [dedicated console](#record-the-evaluation-shell) for command playback. No account or upload is needed. The [recording skill](skills/eden-eval-recordings/SKILL.md) guides researchers through collection, retention and playback.
 
 Pi and Fireworks check the writer before consuming a registration. Generation stops if the recorder cannot start. Keep partial files after interruption. Start any authorized repeat in a fresh directory. The verifier checks the SHA-256, trial identity, output, event order and completion. Playback must cover the measured trial duration, allowing for timestamp rounding. Verify received studies before playing their files. A checksum cannot authenticate the researcher's machine.
+
+## Record the evaluation shell
+
+Start the [dedicated console](console.py) from an interactive Linux terminal with Bash, Python 3.11+ and the pinned recorder above. Use a trusted offline workspace and the registered study or plan SHA-256. Set `history` to the private history directory for this replication and `trial` to a unique public label that matches the run log. Include the case, model alias, start and revision for a single attempt. Use a batch label for a shell supervising multiple attempts. Start after the runner initializes any history that must be fresh.
+
+```sh
+trial=CVE-2021-43798-offline-1
+python3 -IB console.py record --history "$history" --study "$pin" --trial "$trial"
+```
+
+At `eden$ `, run the commands under review. The shell uses the current working directory, the operator’s PATH, a temporary home and no startup files or persistent shell history. Prepare any offline tooling it needs on PATH first. Only this console is recorded. Other terminals, commands inside scripts and provider internals are outside its view unless they print to this terminal. Keep the console outside the model workspace. It grants no shell to a model.
+
+The recording starts at the first prompt. It shows terminal echo, including visible edits and interactive answers, and combines standard output and error in display order. Bash prints the last exit status at each new prompt. Run commands separately to see a status for each. Timing, line breaks and terminal resizes are preserved. Finish with `exit`. The final status appears in playback and is returned to the caller. Save the printed receipt SHA-256 separately with the trusted run log.
+
+**Keep sensitive work outside the session.** The recorder never writes stdin events. A prompt that disables terminal echo leaves a hidden-input marker. Anything printed or echoed visibly can be recorded, including pasted credentials, expanded commands and private paths. At an idle prompt, press **Ctrl-]** by itself and wait for the omission marker before a private step. Press it again once output has stopped and wait for the resume marker. A pause intentionally leaves a gap. Never print a secret to test masking. Use only trusted output and a disposable environment. Run untrusted code only in the approved isolated worker.
+
+### Verify and replay a console
+
+Keep the whole private history, including `consoles/<trial>/console.cast` and `receipt.json`, together. The receipt binds the study, trial, exit code and cast digest. After moving the directory, point `history` to the restored copy and use the original `pin`, `trial` and independent receipt digest. Play only trusted, verified recordings.
+
+```sh
+python3 -IB console.py verify --history "$history" --study "$pin" \
+  --trial "$trial" --receipt "$receipt" &&
+  asciinema play "$history/consoles/$trial/console.cast"
+```
+
+Verification reports the exit code and omission markers. A nonzero shell exit can have complete evidence. A disconnect, interrupted recorder or exit during a pause leaves partial evidence without a completion receipt. Keep the partial cast and use a new trial label for a repeat. Never replace or reconstruct a recording.
+
+Use `python3 -IB console.py identify "$cast"` to distinguish a console from runner progress without displaying its contents. Identification alone cannot verify either. Continue to verify progress casts with the matching study kit. A console adds private evidence and leaves the runner’s checks and scores intact. Keep both out of Git, public reports, CI uploads and participant inputs.
 
 ## Start with Pi
 
