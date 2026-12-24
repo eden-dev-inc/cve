@@ -288,6 +288,26 @@ def http_control(home, case, target):
     (home/"answers"/f"{case}.json").write_bytes(b.encode(expected))
 
 
+def support_control(home, case, sample):
+    """Invented evidence exercises linkage only and can never support a live registration."""
+    name = case + ".json"
+    requests = sets.load(home/"requests"/name)
+    answers = sets.load(home/"answers"/name)
+    disclosure = dict(id=case, title="Fictional counter")
+    c.save(home, "disclosures/" + name, disclosure)
+    record = sets.pin(answers)
+    c.save(home, "records/" + record, answers)
+    support = dict(kind="control", disclosure_sha256=sets.pin(disclosure), rule="fixture " + case,
+                   rows={key:dict(record_sha256=record, locator=key,
+                                  distinction=str(i), outcome=answer)
+                         for i, (key, answer) in enumerate(answers.items())})
+    c.save(home, "support/" + name, support)
+    assessment = dict(reviewer="control", decisions={sets.pin(r["request"]): r["expected"]
+                                                     for r in sample["hidden"]})
+    c.save(home, "assessments/" + name, assessment)
+    return sets.pin([sets.pin([requests, answers]), support, assessment])
+
+
 def pilot_controls(home, ids, full):
     """Synthetic inventory exercise only. The runner must reject all collection."""
     args = advisory_fixture(home)
@@ -312,6 +332,7 @@ def pilot_controls(home, ids, full):
         c.save(home, f"basis/{case}.json", basis)
         reviews[case] = dict(author="fixture", reviewer="control", approved=True,
                              kind="control", basis_sha256=sets.pin(basis),
+                             evidence_sha256=support_control(home, case, sample),
                              cohorts_sha256=sets.pin(groups),
                              input_sha256=sets.pin(c.advisory.task(case, spec)),
                              panel_sha256=sets.pin(sample))
@@ -343,6 +364,94 @@ class AdvisoryPilot(unittest.TestCase):
                               (self.ids, self.full[:-1]+[self.full[0]])]:
                 with self.assertRaisesRegex(ValueError, "distinct"):
                     verify(ids, full, cohort)
+
+    def test_private_evidence(self):
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch("check_catalogue.verify"):
+            a = pilot_controls(Path(d), self.ids, self.full)
+            case = self.ids[0]
+            name = case + ".json"
+            materials = a.bank/"support"/name
+            original = sets.load(materials)
+            assessment = a.bank/"assessments"/name
+            votes = sets.load(assessment)
+            key = next(iter(votes["decisions"]))
+
+            def inspect():
+                report = c.advisory_intake.audit(a.bank, a.cohort, a.cohorts, a.seed, True)
+                self.assertEqual(report["cohorts_sha256"], sets.pin(sets.load(a.cohorts)))
+                return report["cases"][case]
+
+            def blocked(reason):
+                with self.assertRaisesRegex(ValueError, reason):
+                    c.freeze(a)
+                self.assertFalse(a.history.exists())
+
+            before = inspect()
+            self.assertEqual((before["practice"], before["hidden"]), (128, 512))
+            self.assertEqual(before["selected"], dict(good=30, lookalike=30,
+                                                       intervention=30, incomplete=10))
+            self.assertEqual([before[k]["compared"] for k in ("before", "after")], [640, 100])
+            self.assertEqual(before["evidence_sha256"], b.load(a.approval)[case]["evidence_sha256"])
+            altered = sets.load(materials)
+            del altered["rows"][key]
+            materials.write_bytes(b.encode(altered))
+            self.assertEqual(inspect()["before"]["missing"], 1)
+            blocked("missing evidence")
+            altered = sets.load(materials)
+            altered["rows"][key] = dict(original["rows"][key],
+                                        outcome="refuse" if votes["decisions"][key] == "continue"
+                                        else "continue")
+            materials.write_bytes(b.encode(altered))
+            self.assertEqual(inspect()["before"]["disagreements"], [key])
+            blocked("disagreement before")
+            materials.write_bytes(b.encode(original))
+            altered_votes = sets.load(assessment)
+            altered_votes["decisions"][key] = altered["rows"][key]["outcome"]
+            assessment.write_bytes(b.encode(altered_votes))
+            self.assertEqual(inspect()["after"]["disagreements"], [key])
+            blocked("disagreement after")
+            assessment.write_bytes(b.encode(dict(votes, reviewer="other")))
+            blocked("changed reviewed material")
+            assessment.write_bytes(b.encode(votes))
+            a_record = a.bank/"records"/original["rows"][key]["record_sha256"]
+            a_record.write_bytes(b"substitution")
+            blocked("changed offline record")
+            a_record.write_bytes((a.bank/"answers"/name).read_bytes())
+            materials.unlink()
+            blocked("missing support")
+            self.assertIsNone(inspect()["before"]["disagreements"])
+
+    def test_private_pool_tampering(self):
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch("check_catalogue.verify"):
+            a = pilot_controls(Path(d), self.ids, self.full)
+            name = self.ids[0] + ".json"
+            requests = a.bank/"requests"/name
+            rows = sets.load(requests)
+            practice = next(r for r in rows if r["split"] == "practice")
+            family = practice["family"]
+            practice["family"] = "different"
+            requests.write_bytes(b.encode(rows))
+            with self.assertRaisesRegex(ValueError, "broken matched triple"):
+                c.freeze(a)
+            practice["family"] = family
+            # Keep a valid, disjoint split and all 100 selected rows unchanged.
+            rows.remove(practice)
+            rows.append(practice)
+            requests.write_bytes(b.encode(rows))
+            with self.assertRaisesRegex(ValueError, "changed reviewed material evidence_sha256"):
+                c.freeze(a)
+            self.assertFalse(a.history.exists())
+            support = a.bank/"support"/name
+            material = sets.load(support)
+            first, second, *_ = material["rows"].values()
+            second["distinction"] = "  " + first["distinction"] + " "
+            support.write_bytes(b.encode(material))
+            with self.assertRaisesRegex(ValueError, "repeated distinction"):
+                c.freeze(a)
+            disclosure = a.bank/"disclosures"/name
+            disclosure.write_bytes(disclosure.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "changed disclosure"):
+                c.freeze(a)
 
     def test_control_registration(self):
         with tempfile.TemporaryDirectory() as d, unittest.mock.patch("check_catalogue.verify"):
