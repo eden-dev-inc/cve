@@ -2,9 +2,13 @@
 
 Use this private research workflow to measure which requests a patch handles and whether practice feedback helps. A hidden pass means every local observation matched. Keep binary eligibility, blinded engineering review, [installed review](SUITE.md) and application effects separate. Existing generic, Pi and Fireworks histories retain their original protocols.
 
+## Advisory-only generation
+
+The full comparison defaults to `advisory-100`. Each model receives the CVE, affected software and versions, factual advisory context and the pinned [local authoring skill](rounds/advisory-tools.md). It infers the policy and writes its own patch. The runner supplies no starter, Eden case study, reference patch, test examples or prior session. Local checks use only the participant’s source and tests. No grader runs during authoring. Reserve synthetic policies for rehearsals.
+
 ## Independent generation
 
-The full comparison defaults to `--profile independent-100`. Use the same flag with `--cohort rehearsal` to check the protocol on a harmless example. Pilot and rehearsal otherwise retain `legacy-512`. Keep historical studies with their original kit. Pin the profile, seed and all materials before collection.
+The earlier rule-based study remains available with `--profile independent-100`. Use the same flag with `--cohort rehearsal` to check the protocol on a harmless example. Pilot and rehearsal otherwise retain `legacy-512`. Keep historical studies with their original kit. Pin the profile, seed and all materials before collection.
 
 Each fresh start gets only [the common callback contract](rounds/sphinx-002-independent.md) and the same behavior brief. Leave out existing solutions, tests, names, prior transcripts and advisory identifiers. Review the brief for leaks before freezing. The kit replaces the product name and rejects CVE or GHSA identifiers. The catalogue is used only for provenance. Source similarity never contributes to the score.
 

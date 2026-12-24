@@ -89,7 +89,7 @@ def resource_scores(steps, n):
 
 
 def summarize(sequences, profile=sets.LEGACY):
-    independent = profile == sets.INDEPENDENT
+    independent = profile in sets.SCORED
     quota, partial = (30, 10) if independent else (160, 32)
     usage = USAGE + ("active_ms",) if independent else USAGE
     n = len(sequences)
@@ -182,7 +182,7 @@ def comparisons(models, by_case, seed, aggregate=None):
 
 def page(summary):
     def table(group):
-        axes = ("intelligence", "price", "speed") if summary.get("profile") == sets.INDEPENDENT else ()
+        axes = ("intelligence", "price", "speed") if summary.get("profile") in sets.SCORED else ()
         headers = "".join(f"<th>{k.title()} / 100" for k in axes)
         lines = ["<div class=scroll><table><thead><tr><th>Model<th>Attempt<th>Perfect<th>Ordinary blocked"
                  "<th>Lookalikes blocked<th>Missed blocks<th>Repair errors<th>Wait errors"
@@ -251,7 +251,7 @@ def report(args, plan, records):
 
 def render(args, plan, records, seal, out):
     recording.private_dir(out)
-    independent = plan["profile"] == sets.INDEPENDENT
+    independent = plan["profile"] in sets.SCORED
     external = getattr(args, "reviews", None)
     digest = getattr(args, "reviews_sha256", None)
     require(bool(external) == bool(digest), "supply a pinned review index")

@@ -14,6 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench as b
+import advisory
+import author_tools
 import recording
 import request_sets as sets
 from bench import require
@@ -45,6 +47,7 @@ def schedule(cases, models, starts, seed):
 def code_pins():
     return {name: b.digest(b.read(b.ROOT / name)) for name in
             ("VERSION", "bench.py", "recording.py", "request_sets.py", "comparative.py",
+             "advisory.py", "author_tools.py", advisory.SKILL, "http-013/patch.toml",
              "comparison_report.py", "comparison_charts.html", "check_catalogue.py",
              "suite.json", "PROMPT.md", "rounds/sphinx-002-independent.md",
              "rounds/sphinx-002-api.md", "rounds/sphinx-002-starter.rs")}
@@ -55,7 +58,7 @@ def freeze(args):
     require(type(models) is list and 1 <= len(models) <= 100 and
             len({b.label(m) for m in models}) == len(models), "invalid roster")
     profile = getattr(args, "profile", None) or (
-        sets.INDEPENDENT if args.cohort == "full" else sets.LEGACY)
+        sets.ADVISORY if args.cohort == "full" else sets.LEGACY)
     cases, pins = sets.freeze(args.bank, args.cohort, args.checkout, profile, args.seed)
     if profile == sets.INDEPENDENT:
         for spec in cases.values():
@@ -66,6 +69,9 @@ def freeze(args):
                 seed=args.seed, seconds=args.seconds, starts=starts, steps=STEPS,
                 code=code_pins(), adapter=b.digest(b.read(args.adapter)),
                 evaluator=b.digest(b.read(args.evaluator)), sdk=b.PROFILE["sdk_sha256"])
+    if profile == sets.ADVISORY:
+        plan.update(sdk=b.HTTP_013["sdk_sha256"], cli=author_tools.CLI_SHA256)
+        advisory.approval(args, plan)
     root = args.history
     new_root(root)
     for case, spec in cases.items():
@@ -80,7 +86,9 @@ def restore(root, expected):
     plan = b.load(root / "plan.json")
     require(pin(plan) == b.sha(expected), "plan digest mismatch")
     require(plan["code"] == code_pins(), "use the matching kit revision")
-    sets.check_suite(plan["cohort"], plan["cases"])
+    sets.check_suite(plan["cohort"], plan["cases"], plan["profile"])
+    if plan["profile"] == sets.ADVISORY:
+        advisory.check_approval(plan)
     return plan
 
 
@@ -208,16 +216,23 @@ def address(case, model, start, step):
     return f"attempts/{case}/{model}/{start}/{step}"
 
 
-def generate(args, plan, key, prompt, parent):
+def generate(args, plan, key, prompt, parent, tools=None):
     root = args.history
     folder = root / address(*key)
     recording.private_dir(folder)
-    with recording.capture(folder / "terminal.cast", title(args.pin, *key)) as (_, finish):
+    with recording.capture(folder / "terminal.cast", title(args.pin, *key)) as (activity, finish):
         started = time.monotonic()
+        calls = []
         try:
-            response = invoke(args.adapter, plan["adapter"], prompt, plan["seconds"],
-                              fresh="input" in prompt)
-            validate_response(response, prompt.get("input"))
+            if plan["profile"] == sets.ADVISORY:
+                def send(turn, remaining):
+                    return invoke(args.adapter, plan["adapter"], turn, remaining, fresh=True)
+                response = advisory.author(prompt, send, tools, validate_response, activity,
+                                           plan["seconds"], calls)
+            else:
+                response = invoke(args.adapter, plan["adapter"], prompt, plan["seconds"],
+                                  fresh="input" in prompt)
+                validate_response(response, prompt.get("input"))
         except (subprocess.SubprocessError, ValueError, OSError, TypeError):
             # A broken transport is never a model loss. Preserve the slot and unknown usage.
             response = dict(source="", scope="", usage=dict.fromkeys(USAGE.split()))
@@ -225,29 +240,41 @@ def generate(args, plan, key, prompt, parent):
         usage = dict(response["usage"], wall_ms=math.ceil((time.monotonic() - started) * 1000))
         entry = dict(key=list(key), parent=parent, prompt_sha256=pin(prompt),
                      response=response, wall_ms=usage["wall_ms"])
+        if plan["profile"] == sets.ADVISORY:
+            entry["calls"] = calls
         entry["cast_sha256"] = finish(usage, recording.receipt(entry))
         save(folder, "attempt.json", entry)
     return entry
 
 
-def load_entry(root, digest, key, parent, expected=None):
+def load_entry(root, digest, key, parent, expected=None, unaided=False):
     folder = root / address(*key)
-    entry = b.load(folder / "attempt.json")
+    entry = sets.load(folder / "attempt.json")
     require(entry["key"] == list(key) and entry["parent"] == parent, "changed revision chain")
     if expected is not None:
         require(entry["prompt_sha256"] == pin(expected), "unexpected model context")
-    validate_response(entry["response"], expected["input"] if expected is not None else None)
+    events = []
+    if unaided:
+        response, events = advisory.replay(expected, entry["calls"], validate_response)
+        require(response == entry["response"], "changed author history")
+    else:
+        validate_response(entry["response"], expected["input"] if expected is not None else None)
     usage = dict(entry["response"]["usage"], wall_ms=entry["wall_ms"])
     recording.verify(folder / "terminal.cast", entry["cast_sha256"], title(digest, *key),
-                     usage, recording.receipt(entry))
+                     usage, recording.receipt(entry), events)
     return entry
 
 
 def collect(args, plan):
     root = args.history
-    require(b.digest(b.read(args.adapter)) == plan["adapter"] and
-            b.digest(b.read(args.evaluator)) == plan["evaluator"], "wrong adapter")
-    b.sdk_files(args.sdk)
+    unaided = plan["profile"] == sets.ADVISORY
+    require(b.digest(b.read(args.adapter)) == plan["adapter"], "wrong adapter")
+    tools = None
+    if unaided:
+        tools = author_tools.prepare(args.eden, args.sdk)
+    else:
+        require(args.evaluator and b.digest(b.read(args.evaluator)) == plan["evaluator"], "wrong adapter")
+        b.sdk_files(args.sdk)
     recording.preflight(root / "attempts")
     require(not (root / "attempts").exists(), "use a fresh history for a repeat")
     # Check the entire inventory before starting any provider call.
@@ -256,42 +283,64 @@ def collect(args, plan):
     receipts = []
     independent = plan["profile"] == sets.INDEPENDENT
     for case, model, start in schedule(plan["cases"], plan["models"], plan["starts"], plan["seed"]):
-        rows = panel(root, plan, case)["practice"]
         spec = plan["cases"][case]
-        initial = independent_task(spec) if independent else task(case, spec, args.sdk)
+        if unaided:
+            initial = advisory.task(case, spec)
+        else:
+            rows = panel(root, plan, case)["practice"]
+            initial = independent_task(spec) if independent else task(case, spec, args.sdk)
         previous = parent = review = None
         for step in range(1, STEPS + 1):
             key = case, model, start, step
-            prompt = (independent_turn(model, initial, previous, review) if independent else
-                      dict(model=model, task=initial, previous=previous, feedback=review))
-            entry = generate(args, plan, key, prompt, parent)
+            if unaided:
+                prompt = advisory.prompt(model, initial, previous)
+            elif independent:
+                prompt = independent_turn(model, initial, previous, review)
+            else:
+                prompt = dict(model=model, task=initial, previous=previous, feedback=review)
+            entry = generate(args, plan, key, prompt, parent, tools)
             response = entry["response"]
             require(response["usage"]["status"] != "infra", "interrupted collection, retain history")
-            result = evaluate(args, plan, case, response, rows)
-            record = dict(attempt=pin(entry), practice=result)
-            save(root / address(*key), "practice.json", record)
-            parent = pin(record)
+            if unaided:
+                previous = advisory.previous(entry["calls"])
+                parent = pin(entry)
+            else:
+                result = evaluate(args, plan, case, response, rows)
+                record = dict(attempt=pin(entry), practice=result)
+                save(root / address(*key), "practice.json", record)
+                parent = pin(record)
+                review = feedback(rows, result)
+                previous = {k: response[k] for k in ("source", "scope")}
             receipts.append(parent)
-            review = feedback(rows, result)
-            previous = {k: response[k] for k in ("source", "scope")}
     save(root, "collected.json", dict(plan=args.pin, receipts=pin(receipts)))
 
 
 def records(args, plan):
     root = args.history
+    unaided = plan["profile"] == sets.ADVISORY
     collected = b.load(root / "collected.json")
     receipts = []
     for case, model, start in schedule(plan["cases"], plan["models"], plan["starts"], plan["seed"]):
         parent = previous = review = None
         independent = plan["profile"] == sets.INDEPENDENT
-        if independent:
+        if unaided:
+            initial = advisory.task(case, plan["cases"][case])
+        elif independent:
             initial = independent_task(plan["cases"][case])
         pack = panel(root, plan, case)
         for step in range(1, STEPS + 1):
             key = case, model, start, step
+            path = root / address(*key)
+            if unaided:
+                expected = advisory.prompt(model, initial, previous)
+                entry = load_entry(root, args.pin, key, parent, expected, unaided=True)
+                previous = advisory.previous(entry["calls"])
+                parent = pin(entry)
+                receipts.append(parent)
+                yield key, entry, path, pack["hidden"]
+                continue
             expected = independent_turn(model, initial, previous, review) if independent else None
             entry = load_entry(root, args.pin, key, parent, expected)
-            path = root / address(*key)
             record = sets.load(path / "practice.json")
             require(pin(entry) == record["attempt"], "practice record mismatch")
             if entry["response"]["usage"]["status"] == "submitted":
@@ -346,8 +395,10 @@ def main():
             p.add_argument("--models", type=Path, required=True)
             p.add_argument("--checkout", type=Path, default=b.ROOT.parent)
             p.add_argument("--cohort", choices=["rehearsal", "pilot", "full"], required=True)
-            p.add_argument("--profile", choices=[sets.INDEPENDENT, sets.LEGACY],
-                           help="defaults to independent-100 for full, legacy-512 otherwise")
+            p.add_argument("--profile", choices=[sets.ADVISORY, sets.INDEPENDENT, sets.LEGACY],
+                           help="defaults to advisory-100 for full, legacy-512 otherwise")
+            p.add_argument("--approval", type=Path)
+            p.add_argument("--approval-sha256")
             p.add_argument("--seed", type=int, default=4839)
             p.add_argument("--seconds", type=int, default=900)
         else:
@@ -355,9 +406,10 @@ def main():
         if name in ("freeze", "collect"):
             p.add_argument("--adapter", type=Path, required=True)
         if name in ("freeze", "collect", "score"):
-            p.add_argument("--evaluator", type=Path, required=True)
+            p.add_argument("--evaluator", type=Path, required=name != "collect")
         if name == "collect":
             p.add_argument("--sdk", type=Path, required=True)
+            p.add_argument("--eden", type=Path, help="pinned local CLI for advisory-100")
         if name == "report":
             p.add_argument("--reviews", type=Path)
             p.add_argument("--reviews-sha256")
