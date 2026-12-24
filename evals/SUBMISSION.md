@@ -8,7 +8,7 @@ A trusted local adapter receives the common prompt and both skill texts once thr
 
 The harness must enforce tool and model-call limits as it works. The pilot enforces elapsed time on its local POSIX process group and checks counts afterward. An adapter must arrange cancellation of remote inference separately. A nonzero adapter exit is an infrastructure event. Normal abstention, generation errors and budget exhaustion should return explicit statuses. A malformed response stops collection. Retain the original attempt ID and document the failure instead of silently rerunning it.
 
-For a fileless or manually timed run, supply the usage record independently to `record`. Start a monotonic clock immediately before giving the model the prompt. Stop it when the last output is received. Allow no human edits. Use a separate named study to evaluate human assistance. Store clocks and provider receipts privately for audit.
+For a fileless or manually timed run, [start the recorder before handoff](README.md#two-ways-to-connect-an-agent). After saving the exact output and counters, close the trial with Enter. Give `record` the same private directory and the returned `--cast-sha256`. Start a monotonic clock immediately before giving the model the prompt. Stop it when the last output is received. Allow no human edits. Use a separate named study to evaluate human assistance. Store clocks and provider receipts privately for audit.
 
 | Field | Convention |
 | --- | --- |
@@ -60,10 +60,11 @@ In the object produced by `inspect`, only the approved evaluator may supply the 
 
 Each ID maps to an object such as `{"decision":"continue","unchanged":true}`. Expected edit groups instead require the shape `{"decision":"edit","exact_edit":true}` with exact downstream bytes and the expected operation. A refusal fails those groups. For all other groups, the decision is `continue`, `refuse`, `need_more`, `edit` or `error`. The `unchanged` boolean reports that bytes and unrelated state were preserved and there was no unintended effect. A refusal also needs positive evidence the protected operation did not reach the application. For continuation require the expected unchanged effect. For a wait require no premature operation. Inconsistent observations become errors. Never infer these booleans from status codes alone. The scorer checks the exact submitted IDs and recomputes the match counts.
 
-Use a fresh output directory for the final measured report.
+Use a fresh output directory for the final measured report. Set `BLUE_CAST` to the original `cast_sha256` from `manual` or `run`. The recording binds the source, note and original usage except blinded review. Keep the generation outcome unchanged when adding evidence.
 
 ```sh
-pilot record --work "$study/builder" --usage "$study/blue-usage.json" \
+pilot record --recordings "$study/private.casts" --cast-sha256 "$BLUE_CAST" \
+  --work "$study/builder" --usage "$study/blue-usage.json" \
   --system blue --trial 1 --evidence "$study/evidence.json" --out "$study/blue-measured"
 ```
 

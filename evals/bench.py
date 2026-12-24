@@ -20,6 +20,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent
+# Load the reviewed sibling modules even under Python isolated mode.
+sys.path.insert(0, str(ROOT))
+import recording
+
 VERSION = (ROOT / "VERSION").read_text().strip()
 SKILLS = ("eden-patch-author", "eden-cli-sphinx-offline")
 SDK_LIMIT = 42_066
@@ -294,6 +298,7 @@ def plan_id(plan):
     return digest(encode({"version": VERSION, "plan": plan, "oracle": ORACLES, "suite": SUITE,
                           "software_manifest_sha256": digest(read(ROOT / "images/manifest.json")),
                           "rubric_sha256": digest(read(ROOT / "RUBRIC.md")),
+                          "recorder_sha256": digest(read(ROOT / "recording.py")),
                           "scorer_sha256": digest(read(Path(__file__)))}))
 
 
@@ -449,7 +454,7 @@ def inspect_elf(path, expected, cli_sha256, profile):
 
 
 def evaluate(plan, systems, case, files, entry, source, note):
-    exact(entry, "version plan_sha256 binding system trial usage evidence")
+    exact(entry, "version plan_sha256 binding system trial usage evidence cast_sha256")
     require(entry["version"] == VERSION and entry["plan_sha256"] == plan_id(plan),
             "another protocol or study plan")
     expected = binding(case, files, source)
@@ -486,17 +491,35 @@ def evaluate(plan, systems, case, files, entry, source, note):
                 review_total=sum(review.values()) if review is not None else None)
 
 
-def record(args, plan, systems, files, usage):
+def terminal(folder, plan, case, system, trial):
+    name = recording.title(plan_id(plan), case, trial, system)
+    return folder / f"{case}-{system}-{trial}.cast", name
+
+
+def terminal_receipt(entry, note):
+    # Later observations and blinded review are separate from generation.
+    return digest(encode(dict(plan=entry["plan_sha256"], task=entry["binding"],
+                              scope=digest(note), system=entry["system"], trial=entry["trial"],
+                              usage=dict(entry["usage"], review=None))))
+
+
+def record(args, plan, systems, files, usage, finish=None):
     exact(usage, FIELDS)
     source, note = submission(files, args.work, args.case, usage)
     entry = {"version": VERSION, "plan_sha256": plan_id(plan),
              "binding": binding(args.case, files, source), "system": args.system,
-             "trial": args.trial, "usage": usage,
+             "trial": args.trial, "usage": usage, "cast_sha256": None,
              "evidence": load(args.evidence) if args.evidence else None}
     result = evaluate(plan, systems, args.case, files, entry, source, note)
+    path, name = terminal(args.recordings, plan, args.case, args.system, args.trial)
+    pin = terminal_receipt(entry, note)
+    entry["cast_sha256"] = finish(usage, pin) if finish else args.cast_sha256
+    recording.verify(path, entry["cast_sha256"], name, usage, pin)
+    if args.cmd == "manual":
+        return {"cast_sha256": entry["cast_sha256"]}
     materialize({"attempt.json": encode(entry), "src/lib.rs": source, "scope.md": note,
                  "result.json": encode(result)}, args.out)
-    return result
+    return dict(result, cast_sha256=entry["cast_sha256"])
 
 
 def summary(rows):
@@ -622,8 +645,11 @@ def compare(args, plan, systems, files, reviews=None):
                 "unexpected submission inventory")
         raw = read(path / "attempt.json")
         entry = json.loads(raw, object_pairs_hook=unique)
-        row = evaluate(plan, systems, args.case, files, entry, read(path / "src/lib.rs"),
-                       read(path / "scope.md", 8192))
+        note = read(path / "scope.md", 8192)
+        row = evaluate(plan, systems, args.case, files, entry, read(path / "src/lib.rs"), note)
+        folder = args.recordings or path.with_name(path.name + ".casts")
+        cast, name = terminal(folder, plan, args.case, row["system"], row["trial"])
+        recording.verify(cast, entry["cast_sha256"], name, row["usage"], terminal_receipt(entry, note))
         require(encode(row) == read(path / "result.json"), "altered result summary")
         row["attempt_sha256"] = digest(raw)
         if row["attempt_sha256"] in reviews:
@@ -722,6 +748,7 @@ def suite_report(args, plan, systems):
     inputs = {}
     rows = []
     if args.results is not None:
+        require(args.recordings is not None, "supply --recordings for the suite")
         require_layout(args.results, SUITE["cases"])
     for case, spec in SUITE["cases"].items():
         files = task(case, plan, args.sdk)
@@ -737,8 +764,8 @@ def suite_report(args, plan, systems):
             require_layout(root / system, (str(n) for n in range(1, plan["repetitions"] + 1)))
         paths = [root / system / str(trial) for system in systems
                  for trial in range(1, plan["repetitions"] + 1)]
-        report = compare(SimpleNamespace(case=case, attempts=paths, study_layout=True),
-                         plan, systems, files, reviews)
+        report = compare(SimpleNamespace(case=case, attempts=paths, study_layout=True,
+                                         recordings=args.recordings), plan, systems, files, reviews)
         report["groups"] = {
             system: {decision: [sum(row["matches"][decision][i] for row in report["attempts"]
                                      if row["system"] == system and "matches" in row)
@@ -797,21 +824,24 @@ def adapter_run(args, plan, systems, files):
     prompt = b"\n".join([files["PROMPT.md"]] +
                          [files[f"skills/{s}/SKILL.md"] for s in SKILLS])
     materialize(files, args.work)
-    start = time.monotonic_ns()
-    with tempfile.TemporaryFile() as output:
+    path, name = terminal(args.recordings, plan, args.case, args.system, args.trial)
+    with recording.capture(path, name) as (_, finish), tempfile.TemporaryFile() as output:
+        start = time.monotonic_ns()
         with subprocess.Popen(command, cwd=args.work, stdin=subprocess.PIPE,
                               stdout=output, stderr=subprocess.DEVNULL,
                               start_new_session=True) as child:
             try:
                 child.communicate(prompt, timeout=plan["budget"]["seconds"])
                 state = "infra" if child.returncode else None
-            except subprocess.TimeoutExpired:
-                state = "timeout"
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
                 try:
                     os.killpg(child.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 child.wait()
+                if isinstance(error, KeyboardInterrupt):
+                    raise
+                state = "timeout"
         elapsed = (time.monotonic_ns() - start + 999999) // 1000000
         if state:
             usage = dict.fromkeys(FIELDS.split())
@@ -828,7 +858,21 @@ def adapter_run(args, plan, systems, files):
                 or any(scalar(usage[k], True) > plan["budget"][k] for k in ("model_calls", "tool_calls"))):
             usage["status"] = "budget"
         args.evidence = None
-        return record(args, plan, systems, files, usage)
+        return record(args, plan, systems, files, usage, finish)
+
+
+def manual(args, plan, systems, files):
+    """Watch a manual trial while the researcher uses the external harness."""
+    require(args.system in systems and 1 <= args.trial <= plan["repetitions"], "unknown trial")
+    if "reporting" in plan:
+        require(plan["reporting"]["collection"][args.system]["timing"] == "manual",
+                "adapter timing requires run")
+    path, name = terminal(args.recordings, plan, args.case, args.system, args.trial)
+    with recording.capture(path, name) as (_, finish):
+        print("Run the trial now. Press Enter after saving the outputs and usage.", file=sys.stderr)
+        require(sys.stdin.readline() == "\n", "manual recording interrupted")
+        args.evidence = None
+        return record(args, plan, systems, files, load(args.usage), finish)
 
 
 def main():
@@ -838,8 +882,6 @@ def main():
                    "read-report": "check a saved report", "workspace": "prepare or check a local CLI project",
                    "preflight": "verify Sphinx 0.13 grading inputs offline"}
     if sys.argv[1:2] and sys.argv[1] in pi_commands:
-        # Load the reviewed sibling runner even under Python isolated mode.
-        sys.path.insert(0, str(ROOT))
         if sys.argv[1] == "fireworks":
             import fireworks
             return fireworks.main(sys.argv[2:])
@@ -851,7 +893,7 @@ def main():
     sub.add_parser("demo", help="check the scorer using synthetic decisions")
     for name, help_text in pi_commands.items():
         sub.add_parser(name, help=help_text)
-    for command in ("prepare", "run", "inspect", "record", "compare", "suite"):
+    for command in ("prepare", "run", "manual", "inspect", "record", "compare", "suite"):
         p = sub.add_parser(command)
         if command == "suite":
             mode = p.add_mutually_exclusive_group()
@@ -867,15 +909,20 @@ def main():
         p.add_argument("--sdk", type=Path, help="pinned local SDK archive")
         if command in ("prepare", "record", "run"):
             p.add_argument("--out", type=Path, required=True, help="fresh directory")
-        if command in ("record", "inspect", "run"):
+        if command in ("manual", "record", "run", "compare", "suite"):
+            p.add_argument("--recordings", type=Path, required=command in ("manual", "record"),
+                           help="private terminal recording directory, required for suite results")
+        if command in ("manual", "record", "inspect", "run"):
             p.add_argument("--work", type=Path, required=True, help="task directory, fresh for run")
-        if command in ("record", "run"):
+        if command in ("manual", "record", "run"):
             p.add_argument("--system", required=True)
             p.add_argument("--trial", required=True, type=int)
         if command == "run":
             p.add_argument("adapter", nargs=argparse.REMAINDER)
-        if command == "record":
+        if command in ("manual", "record"):
             p.add_argument("--usage", type=Path, required=True)
+        if command == "record":
+            p.add_argument("--cast-sha256", required=True, help="digest printed by manual or run")
             p.add_argument("--evidence", type=Path)
         if command == "inspect":
             p.add_argument("--receipt", type=Path, required=True, help="Eden compile JSON")
@@ -898,7 +945,10 @@ def main():
             materialize(files, args.out)
             result = {"input_sha256": identity(files), "plan_sha256": plan_id(plan),
                       "protocol": VERSION, "source": source_path(args.case)}
+        elif args.cmd == "manual":
+            result = manual(args, plan, systems, files)
         elif args.cmd == "run":
+            args.recordings = args.recordings or args.out.with_name(args.out.name + ".casts")
             result = adapter_run(args, plan, systems, files)
         elif args.cmd == "inspect":
             result = inspect(args, files)

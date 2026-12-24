@@ -22,6 +22,8 @@ For the coordinated Sphinx round, use the [organizer preflight](../../SPHINX-013
 
 ## Collect the entire roster
 
+[Activate asciinema](../../README.md#record-and-replay-a-trial) before collection. Keep the per-trial recordings private and separate from submissions. For manual work start `manual` before handing over the task. Verify the original casts during reproduction. Preserve any interrupted recording and leave unstarted slots unrecorded.
+
 Follow [the submission contract](../../SUBMISSION.md). Preserve the first result of every trial including timeouts, abstentions and infrastructure failures. Capture elapsed milliseconds and all calls, retries and costs using independent counters. Keep unknown values null. Do not add subset token counts to totals. Never infer missing measurements from generated text.
 
 Keep the original usage record. Attach separately blinded scores only after review. Give installed credit only through an independently pinned review index. Never self-certify a patch or run code from an untrusted study.

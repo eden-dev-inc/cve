@@ -20,6 +20,7 @@ class Pilot(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name)
+        self.casts = self.base / "study.casts"
         self.plan = bench.load(ROOT / "examples/plan.json")
         self.usage = bench.load(ROOT / "examples/usage.json")
         self.pinned = {"cli_sha256": "b" * 64, "evaluator_sha256": "e" * 64}
@@ -49,10 +50,23 @@ class Pilot(unittest.TestCase):
         evidence.write_bytes(bench.encode(self.observed))
         args = SimpleNamespace(work=self.work, case=self.case, system=system, trial=1,
                                evidence=evidence if observed else None, out=self.base / system)
-        return bench.record(args, self.plan, self.systems, self.files, self.usage)
+        return self.collect(args)
+
+    def collect(self, args):
+        args.recordings = self.casts
+        args.cmd = "run"
+        path, name = bench.terminal(self.casts, self.plan, args.case, args.system, args.trial)
+        # Each intentionally invalid fixture needs its own scratch attempt.
+        with tempfile.TemporaryDirectory(dir=self.base) as scratch:
+            args.recordings = Path(scratch)
+            with bench.recording.capture(args.recordings / path.name, name) as (_, finish):
+                result = bench.record(args, self.plan, self.systems, self.files, self.usage, finish)
+            self.casts.mkdir(mode=0o700, exist_ok=True)
+            (args.recordings / path.name).rename(path)
+            return result
 
     def compare(self, *systems):
-        args = SimpleNamespace(case=self.case, attempts=[self.base / s for s in systems])
+        args = SimpleNamespace(case=self.case, recordings=self.casts, attempts=[self.base / s for s in systems])
         return bench.compare(args, self.plan, self.systems, self.files)
 
     def test_calibration(self):
@@ -236,7 +250,7 @@ class Pilot(unittest.TestCase):
     def test_full_matrix_needs_independent_binding_and_all_trials(self):
         self.plan["reporting"] = bench.load(ROOT / "examples/study.json")["reporting"]
         root = self.base / "study"
-        args = SimpleNamespace(results=root, sdk=Path(SDK), reviewed=None, reviewed_sha256=None)
+        args = SimpleNamespace(results=root, recordings=self.casts, sdk=Path(SDK), reviewed=None, reviewed_sha256=None)
         reviews = {}
         for case in bench.SUITE["cases"]:
             work = self.base / case
@@ -253,7 +267,7 @@ class Pilot(unittest.TestCase):
                 out = root / case / system / "1"
                 record = SimpleNamespace(case=case, system=system, trial=1,
                                          work=work, out=out, evidence=path)
-                row = bench.record(record, self.plan, self.systems, self.files, self.usage)
+                row = self.collect(record)
                 self.assertIsNone(row["passed"])
                 reviews[bench.digest((out / "attempt.json").read_bytes())] = self.review(row)
 
@@ -461,6 +475,55 @@ class Pilot(unittest.TestCase):
         self.assertEqual(json.loads(result)["input_sha256"], bench.identity(self.files))
         self.assertIs(json.loads(result)["passed"], False)
         self.assertEqual(json.loads(result)["stage"], "abstained")
+
+    def test_manual_recording_and_import(self):
+        plan = self.base / "plan.json"
+        plan.write_bytes(bench.encode(self.plan))
+        cli = [sys.executable, "-IB", str(ROOT / "bench.py")]
+        options = ["--case", "neutral", "--plan", str(plan), "--system", "blue", "--trial", "1",
+                   "--work", str(self.work), "--usage", str(ROOT / "examples/usage.json"),
+                   "--recordings", str(self.casts)]
+        pin = json.loads(subprocess.check_output(cli + ["manual", *options], input=b"\n"))["cast_sha256"]
+        cast = self.casts / "neutral-blue-1.cast"
+        raw = cast.read_bytes()
+        self.assertEqual(bench.digest(raw), pin)
+        self.assertNotIn(b"Test-only", raw)
+        self.assertEqual(cast.stat().st_mode & 0o077, 0)
+        self.assertTrue(all(json.loads(l)[1] == "o" for l in raw.splitlines()[1:]))
+        command = cli + ["record", *options, "--out", str(self.base / "blue"), "--cast-sha256"]
+        for changed in [raw[:-1], raw.replace(b'"o"', b'"i"', 1),
+                        raw.replace(b"trial 1", b"trial 2"), raw.replace(b"Started", b"secret")]:
+            cast.write_bytes(changed)
+            result = subprocess.run(command + [bench.digest(changed)], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Stopped.", result.stderr)
+        cast.write_bytes(raw)
+        self.source.write_bytes(b"changed")
+        self.assertNotEqual(subprocess.run(command + [pin], capture_output=True).returncode, 0)
+        self.source.write_text("// Test-only evidence binding.\n")
+        self.assertEqual(json.loads(subprocess.check_output(command + [pin]))["cast_sha256"], pin)
+        self.record("gold", False)
+        self.compare("blue", "gold")
+        cast.unlink()
+        with self.assertRaisesRegex(ValueError, "missing or linked"):
+            self.compare("blue", "gold")
+
+    def test_unavailable_recorder_prevents_launch_and_preserves_interruption(self):
+        cli = [sys.executable, "-IB", str(ROOT / "bench.py")]
+        common = ["--case", "neutral", "--plan", str(ROOT / "examples/plan.json"),
+                  "--system", "blue", "--trial", "1", "--recordings", str(self.casts)]
+        manual = cli + ["manual", *common, "--work", str(self.work), "--usage", str(self.base / "usage")]
+        result = subprocess.run(manual, input=b"", capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        cast = self.casts / "neutral-blue-1.cast"
+        partial = cast.read_bytes()
+        self.assertIn(b"Interrupted", partial)
+        marker = self.base / "launched"
+        run = cli + ["run", *common, "--work", str(self.base / "new"), "--out", str(self.base / "out"),
+                     "--", sys.executable, "-c", "import pathlib,sys; pathlib.Path(sys.argv[1]).touch()", str(marker)]
+        self.assertNotEqual(subprocess.run(run, capture_output=True).returncode, 0)
+        self.assertFalse(marker.exists())
+        self.assertEqual(cast.read_bytes(), partial)
 
     def test_changed_study_detected(self):
         self.record()

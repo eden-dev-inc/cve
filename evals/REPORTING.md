@@ -59,7 +59,7 @@ From `evals/`, use the same frozen plan, SDK and [full results tree](SUITE.md#ru
 
 ```sh
 python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" \
-  --results "$study/results" --report-dir "$study/report"
+  --results "$study/results" --recordings "$study/private.casts" --report-dir "$study/report"
 (cd "$study/report" && sha256sum -c SHA256SUMS)
 ```
 

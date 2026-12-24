@@ -16,6 +16,22 @@ eden patch test results/practice
 
 Read `results/practice/README.md` for the task and `API.md` for the callback contract. The unchanged starter should pass one ordinary HTTP request with `qualification=unsigned`, `tier=null` and `runtime.status=isolated_compatible`. It provides no CVE protection. The [image and evidence guide](SPHINX-013.md) explains the separate installed check.
 
+## Record and replay a trial
+
+Every new trial requires a private [asciinema](https://docs.asciinema.org/manual/cli/quick-start/) recording. From `evals/`, install the pinned Python writer and player once and activate the environment for each session.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --require-hashes -r requirements.txt
+```
+
+The runner records its own terminal output as it happens. Each cast identifies the study by a short plan digest, the case and the repetition. Pi displays model calls, responses, retries and tool calls. Generic adapters and manual trials supply counts at the end. The final lines show the outcome and a receipt for the trial.
+
+The writer accepts only these progress lines. It never records your shell, input, messages, reasoning, environment, private paths or provider details. No account or upload is needed. Keep the private recordings beside the study and give them only to authorized reviewers. Exclude them from public submissions, CI artifacts and model workspaces.
+
+Generation stops if the recorder cannot start. Keep partial files after interruption. Start any authorized repeat in a fresh directory. The verifier checks the SHA-256, trial identity, output, event order and completion before accepting the trial. Verify received studies before playing their files. A checksum cannot authenticate the researcher's machine.
+
 ## Start with Pi
 
 For parallel runs, use the [private Fireworks guide](FIREWORKS.md). One command rehearses three independent studies with the pinned Pi SDK. You can estimate costs and inspect all 108 slots without a key.
@@ -30,6 +46,7 @@ Use [Pi](PI.md) for the reference round. One researcher runs one model over 12 c
 npm ci --ignore-scripts
 python3 -IB bench.py pi --model offline/fixture-b --out results/rehearsal
 python3 -IB bench.py read-report results/rehearsal/report
+asciinema play -i 2 results/rehearsal.casts/CVE-2021-43798-1.cast
 ```
 
 The default [0.13 rehearsal](rounds/sphinx-013.json) allows offline fixtures only. Expect 36 ungraded submissions. For disconnected runs supply `--sdk FILE` after installing the dependencies. A [real study](PI.md#collect-one-model) requires a frozen model snapshot and a separately approved round. To reproduce a registered trial, use the [frozen study inputs](SPHINX-013.md#frozen-studies).
@@ -60,7 +77,7 @@ python3 -IB bench.py compare --case neutral --plan examples/plan.json \
   "$work/blue-result" "$work/gold-result"
 ```
 
-Expect one attempt per label with zero passes. The two input digests match and no behavioral comparison is claimed. Review the files in `$work` before removing that temporary directory. For the test suite run `python3 -IB test_bench.py`. Set `EVAL_TEST_SDK` to the verified archive path to include the SDK integration check.
+Play the first attempt with `asciinema play "$work/blue-result.casts/neutral-blue-1.cast"`. Expect one attempt per label with zero passes. The two input digests match and no behavioral comparison is claimed. Review the files in `$work` before removing that temporary directory. For the test suite run `python3 -IB test_bench.py`. Set `EVAL_TEST_SDK` to the verified archive path to include the SDK integration check.
 
 ## Collect comparable results
 
@@ -118,17 +135,25 @@ Make a fresh copy of just one template for each manual trial. Give each agent on
 
 ## Two ways to connect an agent
 
-**Manual or fileless harness.** Deliver `PROMPT.md` followed by the two skill files, authoring first and CLI second. Join these UTF-8 files with a single LF between them. Provide the case directory and starter as files or equivalent context. Materialize the returned complete source and note verbatim at the two paths in `case/task.json`. Record the actual counters from your harness using [examples/usage.json](examples/usage.json) as a format guide. Keep release outputs outside the workspace. The participant cannot rate their own work.
+**Manual or fileless harness.** Start the following `manual` command before handing over the prompt. Leave it open during the trial. Deliver `PROMPT.md` followed by the two skill files, authoring first and CLI second. Join these UTF-8 files with a single LF between them. Provide the case directory and starter as files or equivalent context. Materialize the returned complete source and note verbatim at the two paths in `case/task.json`. Record the actual counters from your harness using [examples/usage.json](examples/usage.json) as a format guide. Keep release outputs outside the workspace. The participant cannot rate their own work.
+
+```sh
+pilot manual --work "$study/blue-work" --usage "$study/blue-usage.json" \
+  --system blue --trial 1 --recordings "$study/private.casts"
+```
+
+After saving the files and counters, press Enter. Set `BLUE_CAST` to the printed `cast_sha256`. Import the same trial with its original recording.
 
 ```sh
 pilot record --work "$study/blue-work" --usage "$study/blue-usage.json" \
-  --system blue --trial 1 --out "$study/blue-result"
+  --system blue --trial 1 --out "$study/blue-result" \
+  --recordings "$study/private.casts" --cast-sha256 "$BLUE_CAST"
 ```
 
 **Automated harness.** Start with a fresh directory. Replace the example adapter with your own trusted wrapper, using its absolute path. See [the adapter contract](SUBMISSION.md). The runner sends the exact instruction bytes over standard input, measures elapsed time, and expects a usage record on standard output. A native skills harness must avoid injecting duplicate skill text. Document any unavoidable differences.
 
 ```sh
-pilot run --system gold --trial 1 --work "$study/gold-work" --out "$study/gold-result" \
+pilot run --system gold --trial 1 --recordings "$study/private.casts" --work "$study/gold-work" --out "$study/gold-result" \
   -- "$(command -v python3)" -IB "$PWD/examples/offline_adapter.py"
 ```
 
@@ -137,7 +162,7 @@ pilot run --system gold --trial 1 --work "$study/gold-work" --out "$study/gold-r
 ## Compare and contribute
 
 ```sh
-pilot compare "$study/blue-result" "$study/gold-result" > "$study/comparison.json"
+pilot compare --recordings "$study/private.casts" "$study/blue-result" "$study/gold-result" > "$study/comparison.json"
 ```
 
 Include all systems and repetitions for one case. The checker rejects missing attempts, duplicate trials, mismatched plans and altered summaries. It recomputes metrics from the source and submitted observations. It cannot authenticate a researcher's claims. Source-only and build-only submissions remain unscored for behavior. Do not compare a real model to the offline example as a benchmark result.

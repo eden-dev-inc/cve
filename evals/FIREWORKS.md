@@ -6,7 +6,7 @@ Run one to three independent studies in parallel. Each gets one frozen Sphinx 0.
 
 ## Rehearse and estimate without a key
 
-Use Linux AMD64, Python 3.11 or later and Node.js 24.22.1. Use the same Python patch version throughout the study. The lockfile pins Pi 1.10.0. From `evals/`, set `SDK` to the local [0.13 SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Use a new private directory for each run.
+Use Linux AMD64, Python 3.11 or later and Node.js 24.22.1. Use the same Python patch version throughout the study. The lockfile pins Pi 1.10.0. From `evals/`, set `SDK` to the local [0.13 SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/dba977e60d727accddd9e86430db0d7b760b9001/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz). Use a new private directory for each run. [Install and activate the recorder](README.md#record-and-replay-a-trial) before rehearsal or collection.
 
 ```bash
 umask 077
@@ -14,6 +14,7 @@ WORK=$(mktemp -d)
 npm ci --ignore-scripts
 python3 -IB bench.py fireworks rehearse --sdk "$SDK" --out "$WORK/dry"
 python3 -IB bench.py fireworks status "$WORK/dry"
+asciinema play -i 2 "$WORK/dry/study-0.casts/CVE-2021-43798-1.cast"
 python3 -IB bench.py fireworks estimate --config examples/fireworks.json
 ```
 
@@ -83,6 +84,8 @@ python3 -IB bench.py pi-report --round "$ROUND" --sdk "$SDK" \
   "$WORK/run/study-0" --out "$WORK/replayed-0"
 diff -r "$WORK/run/study-0/report" "$WORK/replayed-0"
 ```
+
+Keep each private `study-N.casts/` beside its corresponding `study-N/`. Use [the case and trial number](PI.md#find-a-recording) to find a recording. Each neutral probe also writes `probe.cast` beside `calls.jsonl`. The planner checks both before registration. Preserve partial files on interruption.
 
 Repeat the reproduction for each study. Inspect the checksummed HTML, `summary.json` and all 36 rows in `trials.jsonl`. Retain the original source, scope and `attempt.json` for each trial. Record input tokens including hits, cached tokens as a subset, total output including reasoning, elapsed time, code size, stop reasons and cost basis. An absent reasoning counter stays unknown. This profile assumes no separate cache-write tariff and refuses nonzero write counts. Use the ordinary input rate for the two unused write positions under that assumption. Report provider invoices separately from estimates.
 

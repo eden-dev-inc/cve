@@ -31,6 +31,9 @@ jobs:
           python3 -IB check_catalogue.py ..
       - name: Install locked dependencies and verify the SDK
         run: |
+          python3 -m venv "$RUNNER_TEMP/recorder"
+          "$RUNNER_TEMP/recorder/bin/python" -m pip install --require-hashes -r requirements.txt
+          echo "$RUNNER_TEMP/recorder/bin" >> "$GITHUB_PATH"
           npm ci --ignore-scripts --no-audit --no-fund
           curl --fail --silent --show-error --location --max-time 60 \
             https://raw.githubusercontent.com/eden-dev-inc/cve/eba0312286e480095bbcab0d194ebd0509911288/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz \
@@ -58,6 +61,8 @@ jobs:
           python3 -IB bench.py pi-report --round rounds/sphinx-013.json --sdk "$EVAL_013_SDK" \
             "$study" --out "$replay"
           diff -r "$study/report" "$replay"
+          test "$(find "$study.casts" -name '*.cast' | wc -l)" -eq 36
+          asciinema play -s 100 "$study.casts/CVE-2021-43798-1.cast" | grep 'Finished: submitted'
           (cd "$replay" && sha256sum -c SHA256SUMS)
           python3 -IB bench.py read-report "$replay"
           python3 -IB bench.py workspace --case CVE-2021-43798 --sdk "$EVAL_013_SDK" \

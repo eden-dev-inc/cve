@@ -133,9 +133,11 @@ class Studies(unittest.TestCase):
             self.assertEqual(record["usage"][cap], 1)
 
     @staticmethod
-    def synthetic(files, plan, node):
+    def synthetic(files, plan, node, *, activity):
         task = json.loads(files["case/task.json"])
         events = [CALL, USAGE]
+        for event in events:
+            activity(event["type"])
         time = "2026-01-01T00:00:00.000+00:00"
         return b"// illustrative reviewer binding only", b"synthetic", dict(
             started=time, finished=time, events=events,
@@ -171,6 +173,7 @@ class Studies(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()):
             rows = study.collect(plan, self.cases, path, "test")
         self.assertEqual(model.call_count, 1)
+        self.assertEqual(len(list((self.root / "stopped.casts").glob("*.cast"))), 1)
         self.assertEqual([r["stage"] for r in rows[1:]], ["spend_limit"] * 35)
         b.materialize(reports.files(plan, rows), path / "report")
         _, _, bundle = study.reproduce(path, self.common, self.cases)
@@ -208,6 +211,20 @@ class Studies(unittest.TestCase):
             study.reproduce(self.root / "test-a", dict(self.common, round_sha256="1" * 64), self.cases)
         path = self.root / "test-a/attempts" / rows[0]["case"] / str(rows[0]["trial"]) / "attempt.json"
         data = b.load(path)
+        cast = study.recording.location(self.root / "test-a", rows[0]["case"], rows[0]["trial"])
+        raw = cast.read_bytes()
+        self.assertEqual(b.digest(raw), data["cast_sha256"])
+        self.assertNotIn(b"openai", raw)
+        self.assertNotIn(b"illustrative", raw)
+        self.assertIn(b"Model response", raw)
+        self.assertFalse(list((self.root / "test-a").rglob("*.cast")))
+        cast.write_bytes(raw.replace(b"Model call", b"Model edit"))
+        with self.assertRaisesRegex(ValueError, "changed terminal"):
+            study.reproduce(self.root / "test-a", self.common, self.cases)
+        cast.unlink()
+        with self.assertRaisesRegex(ValueError, "missing or linked"):
+            study.reproduce(self.root / "test-a", self.common, self.cases)
+        cast.write_bytes(raw)
         data["usage"]["input_tokens"] += 1
         path.write_bytes(b.encode(data))
         with self.assertRaisesRegex(ValueError, "altered measurement"):

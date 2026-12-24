@@ -257,7 +257,7 @@ class Fireworks(unittest.TestCase):
         node, runtime = self.sdk()
         for name in ("changed", "missing", "dropped"):
             directory = self.root / name
-            directory.mkdir()
+            directory.mkdir(mode=0o700)
             r = fw.probe(model(name), node, runtime, directory, threading.Event())
             self.assertFalse(r["ok"])
             self.assertIsNone(r["usd"])
@@ -360,6 +360,9 @@ class Fireworks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "response"):
                 study.measures(plan, entry)
         self.assertEqual(len(keys), 3)
+        self.assertEqual(len(list(out.glob("study-*.casts/*.cast"))), 108)
+        self.assertFalse(list(out.glob("study-*/report/*.cast")))
+        self.assertEqual(len({b.digest(p.read_bytes()) for p in out.glob("study-*.casts/*.cast")}), 108)
         self.check_comparison(common, studies)
         reports.check_first_requests(starts)
         with self.assertRaisesRegex(ValueError, "different first"):
