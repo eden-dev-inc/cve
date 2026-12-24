@@ -15,6 +15,8 @@ STRATA = {
     "incomplete": ("partial",),
 }
 COUNTS = {"practice": 8, "hidden": 32}
+INDEPENDENT = "independent-100"
+LEGACY = "legacy-512"
 ROLES = ("good", "lookalike", "intervention")
 MAX_BYTES = 32 * 1024 * 1024
 
@@ -120,21 +122,66 @@ def check_suite(cohort, cases):
         require(spec["intervention"] == ("edit" if repair else "refuse"), "wrong case action")
 
 
-def samples(root, case, spec):
-    return validate(load(root / "requests" / (case + ".json")),
+def select_hidden(rows, case, seed):
+    """Keep whole triples, all 20 families and the ten associated partial observations."""
+    groups = collections.defaultdict(lambda: collections.defaultdict(dict))
+    pairs = collections.defaultdict(list)
+    for row in rows:
+        pairs[row["pair"]].append(row)
+    for key, group in pairs.items():
+        strata = {STRATA[r["role"]].index(r["stratum"]) for r in group}
+        require(len(strata) == 1, "mismatched strata in triple")
+        g = strata.pop()
+        require(len(group) == (4 if g == 0 else 3), "unmatched partial observation")
+        groups[g][group[0]["family"]][key] = group
+    require(len({r["family"] for r in rows}) == 20, "expected 20 distinct hidden families")
+
+    def order(label):
+        return pin([f"eden-50-100-v1/{seed}", case, label])
+
+    selected = set()
+    for g in range(5):
+        families = groups[g]
+        require(len(families) == 4 and all(len(v) == 8 for v in families.values()),
+                "expected four hidden families of eight variants per stratum")
+        # Only stratum zero contains partials. Allocate extra variants by seeded family order.
+        base, extra = divmod(10 if g == 0 else 5, 4)
+        for i, family in enumerate(sorted(families, key=order)):
+            selected.update(sorted(families[family], key=order)[:base + (i < extra)])
+    result = [r for r in rows if r["pair"] in selected]
+    require(collections.Counter(r["role"] for r in result) ==
+            dict(good=30, lookalike=30, intervention=30, incomplete=10), "wrong hidden quotas")
+    return result
+
+
+def samples(root, case, spec, profile=LEGACY, seed=4839):
+    pack = validate(load(root / "requests" / (case + ".json")),
                     load(root / "answers" / (case + ".json")), spec["intervention"] == "edit")
+    if profile == INDEPENDENT:
+        require(spec["intervention"] == "refuse", "independent profile requires blocking cases")
+        pack["hidden"] = select_hidden(pack["hidden"], case, seed)
+    return pack
 
 
-def freeze(root, cohort, checkout):
+def freeze(root, cohort, checkout, profile=LEGACY, seed=4839):
     import check_catalogue
     cases = b.load(root / "cases.json")
     check_suite(cohort, cases)
+    require(profile == LEGACY or (profile == INDEPENDENT and cohort in ("full", "rehearsal")),
+            "invalid profile for cohort")
     if cohort != "rehearsal":
         specs = {c: dict(product=s["product"], checks={s["intervention"]: []})
                  for c, s in cases.items()}
         check_catalogue.verify(checkout, dict(b.SUITE, cases=specs))
     pins = {}
+    seen = set()
     for case, spec in sorted(cases.items()):
-        pack = samples(root, case, spec)
+        pack = samples(root, case, spec, profile, seed)
+        if profile == INDEPENDENT:
+            for split in pack.values():
+                for row in split:
+                    digest = pin(row["request"])
+                    require(digest not in seen, "duplicate request across cases")
+                    seen.add(digest)
         pins[case] = pin(pack)
     return cases, pins

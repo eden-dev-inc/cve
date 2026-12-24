@@ -11,6 +11,10 @@ Work from a trusted checkout of `evals/`. Use the [Pi reference workflow](../../
 
 ## Compare first attempts and revisions
 
+Use [independent generation](../../COMPARATIVE.md#independent-generation) for the full benchmark. Check the adapter sends only the neutral brief and callback contract to a new, stateless session. No existing solution, prior chat, memory, tools or starter body may enter a fresh start. Check the sent input digest, new home and empty context on every start. Permit only the last submission and practice feedback from the same model, case and start on revisions. Never use hidden results as feedback.
+
+Freeze 30 ordinary, 30 lookalike, 30 required blocks and 10 incomplete observations per case from the validated pool. Check that the selected requests remain distinct as seen by the evaluator. Report one-shot intelligence first, then change across revisions. Verify [separate price and speed scores](../../COMPARATIVE.md#score-the-independent-sample) and token coverage. Withhold conclusions where request errors trade off or evidence is missing.
+
 For [request changes](../../COMPARATIVE.md#review-request-changes), run the offline quota control with `EVAL_TEST_SDK="$sdk" python3 -IB test_comparative.py` from the kit directory. Confirm that the tied scores expose both fixes and new false blocks. Compare all three step pairs by traffic class in `transitions.csv`. Keep missing observations separate and use the original kit when replaying an older history.
 
 For the [private comparative protocol](../../COMPARATIVE.md), freeze 200 ordinary requests, 200 valid lookalikes, 200 interventions and 40 incomplete samples per CVE. Validate independent answers and keep practice and hidden families disjoint. Preserve the twelve-case pilot separately from the fifty fresh blocking cases. Use five independent starts per full-study case and three attempts per start. Only practice diagnostics and up to five failed examples may reach revisions.

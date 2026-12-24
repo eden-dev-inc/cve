@@ -2,16 +2,30 @@
 
 Use this private research workflow to measure which requests a patch handles and whether practice feedback helps. A hidden pass means every local observation matched. Keep binary eligibility, blinded engineering review, [installed review](SUITE.md) and application effects separate. Existing generic, Pi and Fireworks histories retain their original protocols.
 
+## Independent generation
+
+The full comparison defaults to `--profile independent-100`. Use the same flag with `--cohort rehearsal` to check the protocol on a harmless example. Pilot and rehearsal otherwise retain `legacy-512`. Keep historical studies with their original kit. Pin the profile, seed and all materials before collection.
+
+Each fresh start gets only [the common callback contract](rounds/sphinx-002-independent.md) and the same behavior brief. Leave out existing solutions, tests, names, prior transcripts and advisory identifiers. Review the brief for leaks before freezing. The kit replaces the product name and rejects CVE or GHSA identifiers. The catalogue is used only for provenance. Source similarity never contributes to the score.
+
+Use a new stateless session on every call, with memory, history, tools, retrieval and retries disabled. No system hints, project files, model-specific examples or earlier conversations may be added. Each adapter runs in a fresh directory with a temporary home and a minimal environment. Its stdin has a routing label `model` and a single `input` object. Send exactly `bench.encode(input)` as the user turn. Only revisions include `previous` (the immediately preceding source and scope in that start) and `feedback` (sanitized diagnostics and at most five failed practice examples). Never supply hidden outcomes. A new start drops both fields.
+
+Return the usual source, scope and usage plus `input_sha256`, the SHA-256 of the actual turn bytes. Report one model call, zero tools and include `active_ms` in usage for measured generation milliseconds excluding queues, grading and setup. Use null if unavailable. Keep any required provider configuration outside the history, using a trusted adapter with independent authentication. Replay reconstructs every turn and checks its receipt and parent. Review the pinned adapter and provider settings separately. A digest cannot prove provider-side isolation or erase training data.
+
 ## Prepare a private bank
 
 Use Python 3.11+, the [pinned recording environment](README.md#record-and-replay-a-trial), the portable SDK 1.0.0 archive pinned in `bench.PROFILE` and both [catalogue snapshots](SUITE.md#verify-the-frozen-sources). Keep the bank, adapters, registration, history and reports outside the checkout and participant workspaces. Do not upload them as CI artifacts. A researcher supplies private examples and a separately validated answer key. Keep a record of how each answer was checked.
 
-| Per CVE | Practice | Hidden | Total |
+| Per CVE | Practice | Hidden pool / legacy | Independent sample from pool |
 |---|---:|---:|---:|
-| Ordinary requests to preserve | 40 | 160 | 200 |
-| Valid lookalikes to preserve | 40 | 160 | 200 |
-| Required refusals or exact repairs | 40 | 160 | 200 |
-| Incomplete observations | 8 | 32 | 40 |
+| Ordinary requests to preserve | 40 | 160 | 30 |
+| Valid lookalikes to preserve | 40 | 160 | 30 |
+| Required blocks (or legacy repairs) | 40 | 160 | 30 |
+| Incomplete observations | 8 | 32 | 10 |
+
+Both profiles validate the original 640 records. The independent profile freezes 128 practice and 100 hidden records. Only the first stratum has partials, so take ten matched triples there with their partials and five triples from each other stratum. Distribute each quota across its four families as evenly as possible. Rank families and variants by the hash of the versioned seed, case and label. Preserve the selected rows in source order. Verify distinct grader-visible observations separately if an adapter drops fields or hides data.
+
+The same 5,000 hidden observations are reused across participants, starts and attempts. With nine models that gives 675,000 scheduled decisions over 6,750 attempts. Keep the first 250 starts per model as the one-shot comparison. No feedback or prior submission enters that score. Report second and third attempts separately without selecting the best run.
 
 - `pilot` uses the twelve published briefs with one fresh start each. Report its two repair tasks separately.
 - `full` uses 50 different blocking cases with five starts each. Use ten each from structured data, limits, routing, documents and application semantics. Keep a consistent product name and cap each product at two. Verify every source against the catalogue. A scoped policy and its synthetic inputs are different evidence from a real deployment.
@@ -49,7 +63,7 @@ python3 -IB comparative.py report --history "$history" --pin "$pin" --seal "$sea
 
 The organizer installs two trusted, pinned Python scripts. Each runs once per invocation under isolated Python in a fresh working directory, reading and writing one JSON object over standard streams. The default timeout is 900 seconds per invocation. Python isolated mode does **not** sandbox arbitrary code. Keep all model tools disabled. Run untrusted submissions only inside the evaluator's resource-limited, network-free sandbox. Never execute adapters supplied inside a received history. Only the generation adapter may dispatch a model.
 
-- The generation adapter receives `model`, `task` (case, brief, category, product, intervention, instructions, API, starter and SDK sources), `previous` (source and scope) and `feedback`. Both latter fields start null. Supply only these model-visible materials. For a revision include the previous submission and practice feedback. Return a complete `source` string, `scope` string and `usage` object. Return the prior source for an unchanged revision.
+- Use [independent generation](#independent-generation) for the full study. Only the legacy adapter receives `model`, `task` (case, brief, category, product, intervention, instructions, API, starter and SDK sources), `previous` (source and scope) and `feedback`. Both latter fields start null. Both profiles return a complete `source` string, `scope` string and `usage` object. Return the prior source for an unchanged revision.
 - Usage contains `status` from `bench.OUTCOMES`, `model_calls`, `tool_calls`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `reasoning_tokens` and `billed_usd`. Use one text-only provider turn and no tools or automatic retries. Use null for unknown counters. Distinguish a candidate timeout or budget failure from infrastructure failure. The collector measures duration.
 - The evaluation adapter receives `case`, `source` and `requests` in order, without answers, split or model identity. Return `eligible` (binary check, boolean or null), sanitized `diagnostics` (up to 4,096 characters) and `observed` (one decision per input). An explicit candidate error uses `error`. When compilation fails and observations are impossible, return false eligibility and null observations. A rejected binary can still have independent source observations. An evaluator outage must fail the process.
 - Practice feedback contains diagnostics and up to five examples with request, expected and observed output, taken in frozen order and rotated across classes. Hidden scoring starts only after the last generation. The order of CVEs, starts and models is seeded. Each model gets its own independent sequence with three attempts, even after success. Generation interruption preserves the original slot and stops the round. Keep that history and register a fresh repeat. Rerunning interrupted scoring verifies and reuses completed observations without repeating inference.
@@ -70,13 +84,22 @@ Read the first and third steps side by side. Recovery uses initial failures and 
 
 Cached input and reasoning output are subsets. Missing measurements keep totals null. Sequence cost per final pass divides the billed sum over all three steps by the final pass count. Never infer deployed protection from these results.
 
+## Score the independent sample
+
+For each start and attempt let **b** be correct blocks divided by 30, **v** be correct ordinary and lookalike decisions divided by 60, and **w** be the number of correct waits. Intelligence is `(90 + w) × 2bv / (b + v)`. If either rate is zero, score zero. This gives equal importance to preserving valid traffic and blocking required interventions, with up to ten points for waiting. A full pass requires 100 correct decisions. A candidate failure without a measurable patch earns zero. An infrastructure failure interrupts the study. A failed binary check alone does not discount measured behavior.
+
+Average unrounded scores over all five starts and weight each CVE equally. Resample paired CVEs for intelligence gaps on the 0–100 scale. Keep tradeoffs between missed blocks and false blocks unresolved. Report incomplete observation coverage. Close or uncertain differences do not establish a winner.
+
+Price and speed use `100 × reference / (reference + mean)`. Use cumulative billed USD and active generation seconds through the selected attempt, divided by scheduled starts. The fixed reference values are $1 and 120 seconds per start. Require full request coverage at that attempt and complete measurements for the relevant resource. Unknown charges or active duration leave that axis blank. Neither changes intelligence or breaks a tie. Never substitute wall time for generation time.
+
 ## Read the benchmark charts
 
 Open `report.html` locally after verifying the report. It embeds the aggregate summary and works without a server or network access. Keep the directory private and intact so the export links work. With scripting disabled, expand **Detailed results and request changes**. The group selector appears only when the study contains both blocking and exact repairs.
 
 | View | How to read it |
 |---|---|
-| **Pass rates** | Compare first, second and final attempts on a common scale. The default requires 512 correct decisions per start. **Requests + build** counts only submissions that also passed the binary check (`passed_eligible`). Stripes mark request passes missing that check (`passed_unverified`). A lower bound or dash replaces an incomplete rate. Check recorded build coverage below the chart. |
+| **Scores** | Independent profile only. Open on the first attempt. Compare intelligence, price and speed on separate scales. Check raw cumulative means per start and strict passes. |
+| **Pass rates** | Compare first, second and final attempts on a common scale. Each start needs 100 correct decisions in the independent profile or 512 in legacy. **Requests + build** counts only submissions that also passed the binary check (`passed_eligible`). Stripes mark request passes missing that check (`passed_unverified`). A lower bound or dash replaces an incomplete rate. Check recorded build coverage below the chart. |
 | **Head to head** | Choose two models. Each CVE contributes one win, tie or loss based on request pass rates across starts. The dot shows the mean difference in percentage points with a paired 95% interval. Swap the models to reverse the comparison. |
 | **By CVE** | Select an attempt and a range of cases. Each cell shows perfect starts over scheduled starts. An asterisk marks incomplete observation coverage. Use `attempts.csv` to inspect individual starts. |
 | **Request errors** | Check ordinary false blocks, lookalike false blocks, intervention errors and wait errors separately. The lower chart always compares first to final on matched requests. Check for regressions even on a tie. |
@@ -96,6 +119,6 @@ Expand **Changes on the same hidden requests** in the report. Compare attempts 1
 | `still_correct` | Correct | Correct |
 | `unmeasured` | Either or both observations unavailable | Excluded from change rates |
 
-Each complete comparison accounts for 160 ordinary, 160 lookalike, 160 intervention and 32 incomplete requests per start. A measured error counts as wrong. If the observations exist, binary ineligibility alone has no effect on these counts. To inspect individual changes, match `misses.csv` on case, model, start, pair and role across two measured steps. Check measurement coverage in `attempts.csv` first. Only an observed refusal of valid traffic is a false block.
+Each comparison accounts for the hidden quotas in the selected profile. A measured error counts as wrong. If the observations exist, binary ineligibility alone has no effect on these counts. To inspect individual changes, match `misses.csv` on case, model, start, pair and role across two measured steps. Check measurement coverage in `attempts.csv` first. Only an observed refusal of valid traffic is a false block.
 
-Use a fresh registration for 0.8.0. It pins the chart template alongside the report code. Keep earlier histories with their original kit revision, including 0.6.0 and 0.7.0.
+Use a fresh registration for 0.9.0. It pins the independent contract, sampling logic, charts and report code. Reproduce existing histories with their original kit revision.

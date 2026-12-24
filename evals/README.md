@@ -4,7 +4,7 @@ Can an agent produce a precise defensive patch for a known CVE while preserving 
 
 The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
 
-For [comparisons of first attempts and revisions](COMPARATIVE.md), use 128 practice and 512 hidden requests per CVE. Open the private [benchmark charts](COMPARATIVE.md#read-the-benchmark-charts) to compare models by attempt, CVE, request errors, build evidence and token use.
+For [independent patch generation](COMPARATIVE.md#independent-generation), compare first attempts on 50 cases with 100 fixed hidden requests each. Inspect revisions separately. Keep 128 practice requests per case and preserve the 512-request protocol for the pilot and older studies. Open the private [benchmark charts](COMPARATIVE.md#read-the-benchmark-charts) to compare behavior, price, speed, build evidence and token use.
 
 ## Try a Sphinx 0.13 workspace
 

@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -80,7 +81,136 @@ def panel():
     return samples, answers
 
 
+FRESH_ADAPTER = '''
+import hashlib,json,os,pathlib,sys
+packet=json.load(sys.stdin)
+assert set(packet)=={"model","input"}
+model, turn = packet["model"], packet["input"]
+home = pathlib.Path.home()
+assert home == pathlib.Path.cwd() and not list(home.iterdir())
+assert "STUDY_CONTEXT" not in os.environ
+(home/"prior").write_text(model)
+assert turn["brief"]=="Allow 10 items at the service."
+assert "CVE-" not in str(turn) and "Fixture" not in str(turn)
+assert "Ok(Decision::Continue)" not in turn["instructions"]
+source = {"a":"miss", "b":"over", "c":"exact"}[model]
+if "previous" in turn:
+    assert set(turn)=={"instructions","brief","previous","feedback"}
+    assert turn["previous"]["scope"].split("/")[0] == model
+    assert turn["previous"]["source"] in (source, "exact")
+    examples = turn["feedback"]["examples"]
+    assert len(examples)<=5 and all(e["request"]["family"] in PRACTICE for e in examples)
+    assert len(examples)==(0 if turn["previous"]["source"]=="exact" else 5)
+    source="exact"
+else:
+    assert set(turn)=={"instructions","brief"}
+encoded = (json.dumps(turn,sort_keys=True,separators=(",",":"))+chr(10)).encode()
+print(json.dumps(dict(source=source,scope=model+"/"+home.name,
+    input_sha256=hashlib.sha256(encoded).hexdigest(),
+    usage=dict(status="submitted",model_calls=1,tool_calls=0,input_tokens=100,output_tokens=10,
+               cached_input_tokens=50,reasoning_tokens=2,billed_usd={"a":1,"b":0.25,"c":None}[model],
+               active_ms={"a":120000,"b":30000,"c":None}[model]))))
+'''
+
+
+def fresh_fixture(home):
+    args = SimpleNamespace(bank=home, adapter=home/"adapter.py", evaluator=home/"judge.py",
+                           history=home/"history.casts", seed=4839, seconds=10, cohort="rehearsal",
+                           models=home/"models.json", sdk=Path(os.environ["EVAL_TEST_SDK"]),
+                           checkout=None, out=home/"first", profile=sets.INDEPENDENT)
+    rows, answers = panel()
+    practice = sorted({r["family"] for r in rows if r["split"]=="practice"})
+    args.adapter.write_text(FRESH_ADAPTER.replace("PRACTICE", repr(practice)))
+    args.evaluator.write_text(EVALUATOR)
+    c.save(home, "cases.json", {CASE:dict(SPEC, brief="Allow 10 items at Fixture.")})
+    c.save(home, "models.json", ["a", "b", "c"])
+    c.save(home, "requests/"+CASE+".json", rows)
+    c.save(home, "answers/"+CASE+".json", answers)
+    return args
+
+
 class Comparative(unittest.TestCase):
+    def test_independent_panel(self):
+        rows = sets.validate(*panel(), False)
+        sample = sets.select_hidden(rows["hidden"], CASE, 4839)
+        self.assertEqual(len(sample), 100)
+        self.assertEqual(len({r["family"] for r in sample}), 20)
+        self.assertEqual(len({r["pair"] for r in sample}), 30)
+        self.assertEqual([sum(r["role"] == k for r in sample) for k in sets.STRATA], [30,30,30,10])
+        self.assertFalse({r["family"] for r in sample} & {r["family"] for r in rows["practice"]})
+        self.assertEqual(sample, sets.select_hidden(rows["hidden"], CASE, 4839))
+        self.assertNotEqual(sample, sets.select_hidden(rows["hidden"], CASE, 4840))
+        with self.assertRaises(ValueError):
+            sets.select_hidden(rows["hidden"][:-1], CASE, 4839)
+        with self.assertRaisesRegex(ValueError, "advisory"):
+            c.independent_task(dict(SPEC, brief="Policy for " + CASE))
+        for answer in ("continue", "refuse"):
+            counts, _ = reports.classify(sample, [answer]*100)
+            self.assertEqual(reports.intelligence(counts), 0)
+        self.assertEqual(reports.intelligence(dict(matches=None)), 0)
+        self.assertEqual(reports.intelligence(dict(matches=90, missed_blocks=0, premature=10)), 90)
+        self.assertAlmostEqual(reports.intelligence(dict(matches=98, missed_blocks=1, premature=0)),
+                               97.4928774929)
+
+    @unittest.skipUnless(os.getenv("EVAL_TEST_SDK"), "set EVAL_TEST_SDK to run SDK replay")
+    def test_independent_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            args = fresh_fixture(home)
+            args.pin = c.freeze(args)
+            plan = c.restore(args.history, args.pin)
+            with contextlib.redirect_stderr(io.StringIO()), unittest.mock.patch.dict(
+                    os.environ, {"STUDY_CONTEXT": "forbidden"}):
+                c.collect(args, plan)
+            args.seal = c.score(args, plan)
+            reports.report(args, plan, c.records(args, plan))
+            self.assertEqual(len(list(args.history.rglob("terminal.cast"))), 45)
+            report = sets.load(args.out/"summary.json")
+            group = report["groups"]["refuse"]
+            self.assertEqual(report["hidden_per_case"], 100)
+            self.assertIn("all 100 hidden", (args.out/"report.html").read_text())
+            first, _, final = group["models"]["a"]["steps"]
+            self.assertEqual((first["missed_blocks"], first["refusal_n"], first["good_n"],
+                              first["partial_n"]), (150, 150, 150, 50))
+            self.assertEqual((first["price"], first["speed"], first["intelligence"]), (50,50,0))
+            self.assertEqual((final["price"], final["speed"], final["intelligence"]), (25,25,100))
+            self.assertEqual(final["usage"]["input_tokens"], 500)
+            self.assertEqual(final["usage"]["output_tokens"], 50)
+            self.assertEqual(final["build_eligible"], 0)
+            self.assertEqual(final["passed"], 5)
+            unknown = group["models"]["c"]["steps"][-1]
+            self.assertEqual((unknown["intelligence"], unknown["price"], unknown["speed"]),
+                             (100,None,None))
+            gaps = group["pairs"][0]["intelligence"]
+            self.assertTrue(gaps["first"]["tradeoff"])
+            self.assertEqual(gaps["final"]["ci95"], [0,0])
+            self.assertEqual(gaps["final"]["ties"], 1)
+            turns = [entry for key,entry,_,_ in c.records(args, plan) if key[-1]==1]
+            self.assertEqual(len({e["response"]["input_sha256"] for e in turns}), 1)
+            self.assertEqual(len({e["response"]["scope"] for e in turns}), 15)
+            self.assertTrue(all(e["parent"] is None for e in turns))
+            with self.assertRaisesRegex(ValueError, "input receipt"):
+                c.validate_response(turns[0]["response"], {"extra": "context"})
+            args.adapter.unlink()
+            args.evaluator.unlink()
+            args.history = args.history.rename(home/"moved")
+            args.out = home/"second"
+            reports.report(args, plan, c.records(args, plan))
+            for f in args.out.iterdir():
+                self.assertEqual(f.read_bytes(), (home/"first"/f.name).read_bytes())
+            key = (CASE, "a", 1, 2)
+            saved = b.load(args.history / c.address(*key) / "attempt.json")
+            with self.assertRaisesRegex(ValueError, "unexpected model context"):
+                c.load_entry(args.history, args.pin, key, saved["parent"], dict(input={}))
+            with self.assertRaisesRegex(ValueError, "revision chain"):
+                c.load_entry(args.history, args.pin, key, None)
+            path = args.history / "panels" / (CASE+".json")
+            pack = sets.load(path)
+            pack["hidden"].reverse()
+            path.write_bytes(b.encode(pack))
+            with self.assertRaisesRegex(ValueError, "changed request set"):
+                list(c.records(args, plan))
+
     def test_counts_and_leakage(self):
         rows, answers = panel()
         data = sets.validate(rows, answers, False)
