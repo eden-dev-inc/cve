@@ -84,6 +84,11 @@ def panel():
 # Scripted offline controls only. Neither source file is an input to the participant.
 ADVISORY_ADAPTER = r'''
 import hashlib,json,os,pathlib,sys
+hello=json.loads(sys.stdin.readline())
+assert set(hello)=={"model","nonce","protocol"} and hello["protocol"]=="eden-text-v1"
+ack=dict(**hello, fresh=True, tools=[], memory=False, history=False, external_context=False,
+         retries=False, session_sha256=hashlib.sha256(os.urandom(32)).hexdigest())
+print(json.dumps(ack),flush=True)
 p=json.load(sys.stdin)
 assert set(p)=={"model","input"}
 home = pathlib.Path.home()
@@ -116,10 +121,11 @@ if own is not None:
         assert own["last_check"]["source"]==source and own["last_check"]["tests"]==tests
     assert "grader-only" not in str(own)
 content=(json.dumps(turn,sort_keys=True,separators=(",",":"))+chr(10)).encode()
-print(json.dumps(dict(source=source,scope=home.name,tests=tests,action=action,
+reply=dict(source=source,scope=home.name,tests=tests,action=action,
     input_sha256=hashlib.sha256(content).hexdigest(),usage=dict(status="submitted",
     model_calls=1,tool_calls=0,input_tokens=100,output_tokens=10,cached_input_tokens=20,
-    reasoning_tokens=3,billed_usd=None,active_ms=30))))
+    reasoning_tokens=3,billed_usd=None,active_ms=30))
+print(json.dumps(dict(event="reply",provider_tools=0,reply=reply)))
 '''
 
 ADVISORY_JUDGE = '''
@@ -153,6 +159,118 @@ def advisory_fixture(home):
     args.approval.write_bytes(b.encode({CASE:review}))
     args.approval_sha256 = b.digest(args.approval.read_bytes())
     return args
+
+
+class Transport(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.args = advisory_fixture(Path(tmp.name))
+        self.sessions = set()
+        self.packet = c.advisory.prompt("a", c.advisory.task(
+            CASE, b.load(self.args.bank/"cases.json")[CASE]), None)
+
+    def send(self, script, seconds=5):
+        path = self.args.adapter
+        path.write_text(script)
+        return c.transport.dispatch(path, b.digest(path.read_bytes()), self.packet, seconds,
+                                    self.sessions, lambda r, p: c.advisory.check_reply(
+                                        r, p, c.validate_response))
+
+    def test_preflight_without_advisory(self):
+        for setting in ("tools=['shell']", "fresh=False", "memory=True", "history=True",
+                        "external_context=True", "retries=True"):
+            script = ADVISORY_ADAPTER.split('print(json.dumps(ack)')[0]
+            script += f'ack.update({setting})\nprint(json.dumps(ack), flush=True)\n'
+            with self.assertRaisesRegex(c.transport.Interrupted, "unverified") as stopped:
+                self.send(script)
+            self.assertFalse(stopped.exception.record["sent"])
+        constant = ADVISORY_ADAPTER.replace("os.urandom(32)", 'b"same"')
+        self.send(constant)
+        with self.assertRaisesRegex(c.transport.Interrupted, "unverified"):
+            self.send(constant)
+        # An old adapter that cannot negotiate a text-only turn receives no task.
+        with self.assertRaisesRegex(c.transport.Interrupted, "unverified"):
+            self.send("import sys\nsys.exit(1)\n")
+
+    def test_transport_outcomes(self):
+        prefix = ADVISORY_ADAPTER.split('print(json.dumps(dict(event="reply"')[0]
+        prefix += 'print(json.dumps(dict(event="usage",input_tokens=9)),flush=True)\n'
+        prefix += 'print(json.dumps(dict(event="usage",input_tokens=11)),flush=True)\n'
+        with self.assertRaisesRegex(c.transport.Interrupted, "timeout") as timed:
+            self.send(prefix+"import time\ntime.sleep(10)\n", 1)
+        self.assertEqual(timed.exception.record["usage"]["input_tokens"], 11)
+        self.assertIsNone(timed.exception.record["usage"]["output_tokens"])
+        with self.assertRaisesRegex(c.transport.Interrupted, "connection"):
+            self.send(prefix)
+        refusal = self.send(prefix+'print(json.dumps(dict(event="refusal",provider_tools=0)))')
+        self.assertEqual(refusal["outcome"], "refusal")
+        self.assertEqual(refusal["reply"]["usage"]["status"], "abstained")
+        self.assertEqual(refusal["reply"]["usage"]["input_tokens"], 11)
+        invalid = self.send(ADVISORY_ADAPTER.replace("action=action", 'action="unexpected"'))
+        self.assertEqual(invalid["outcome"], "invalid")
+        self.assertEqual(invalid["reply"]["source"], "")
+        self.assertEqual(invalid["reply"]["usage"]["output_tokens"], 10)
+        with self.assertRaisesRegex(c.transport.Interrupted, "provider_tool") as stop:
+            self.send(ADVISORY_ADAPTER.replace("tool_calls=0", "tool_calls=1"))
+        self.assertEqual(stop.exception.record["usage"]["output_tokens"], 10)
+
+    def test_recover_without_replacing_replies(self):
+        a = self.args
+        marker = a.bank/"once"
+        script = ADVISORY_ADAPTER.replace('print(json.dumps(dict(event="reply"',
+            f'''marker=pathlib.Path({str(marker)!r})
+if "own_work" in turn and not marker.exists():
+    marker.touch()
+    print(json.dumps(dict(event="tool",private="do-not-save")))
+    reply["source"]="do-not-save"
+    print("do-not-save",file=sys.stderr)
+print(json.dumps(dict(event="reply"''')
+        a.adapter.write_text(script)
+        a.models.write_bytes(b.encode(["a"]))
+        a.pin = c.freeze(a)
+        plan = c.restore(a.history, a.pin)
+        def local(reply, seconds):
+            return dict(action="test", success=True, output="isolated_compatible")
+        def interrupt(reason, tool):
+            with unittest.mock.patch.object(c.author_tools, "prepare", return_value=tool), \
+                    contextlib.redirect_stderr(io.StringIO()), \
+                    self.assertRaisesRegex(ValueError, reason) as stop:
+                c.collect(a, plan)
+            a.resume = str(stop.exception).split("--resume ")[1]
+        interrupt("local_resource", unittest.mock.Mock(side_effect=OSError))
+        original = next(a.history.rglob("attempt.json"))
+        initial = sets.load(original)["calls"][0]["reply"]
+        interrupt("provider_tool", local)
+        stopped = sets.load(original)
+        self.assertEqual(len(stopped["calls"]), 1)
+        self.assertEqual(stopped["calls"][0]["reply"], initial)
+        self.assertNotIn(b"do-not-save", b"".join(f.read_bytes() for f in
+                         a.history.rglob("*") if f.is_file()))
+        good = a.resume
+        a.resume = "0"*64
+        with unittest.mock.patch.object(c.author_tools, "prepare", return_value=local), \
+                contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, "resume digest"):
+                c.collect(a, plan)
+            a.resume = good
+            c.collect(a, plan)
+        self.assertEqual(sets.load(original)["calls"][0]["reply"], initial)
+        self.assertEqual(len(list(a.history.rglob("terminal.cast"))), 17)
+        a.seal = c.score(a, plan)
+        a.history = a.history.rename(a.bank/"relocated")
+        reports.report(a, plan, c.records(a, plan))
+        totals = sets.load(a.out/"summary.json")["dispatch"]["a"]
+        self.assertEqual(totals["calls"], 21)
+        self.assertEqual(totals["input_tokens"], dict(known=2100, unknown=0))
+        self.assertEqual(totals["output_tokens"], dict(known=210, unknown=0))
+        with (a.out/"dispatch.csv").open() as stream:
+            self.assertEqual(len(list(csv.DictReader(stream))), 22)
+        self.assertIn("2,100 (0 unknown)", (a.out/"report.html").read_text())
+        archive = next(a.history.rglob("*.stop-2"))/"attempt.json"
+        archive.write_bytes(archive.read_bytes().replace(b"provider_tool", b"other"))
+        with self.assertRaisesRegex(ValueError, "changed interruption"):
+            list(c.records(a, plan))
 
 
 class SourceChecks(unittest.TestCase):

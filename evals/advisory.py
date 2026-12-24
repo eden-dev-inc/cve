@@ -1,8 +1,10 @@
 """Advisory-only input, independent review and replayable local author turns."""
 import json
+import subprocess
 import time
 
 import bench as b
+import transport
 from bench import require
 from request_sets import pin
 
@@ -75,20 +77,29 @@ def wants_check(reply, index):
             and index < MAX_CHECKS)
 
 
-def replay(first, calls, validate):
+def replay(first, calls, validate, restored=0, pending=False):
     """Reconstruct every adapter input and total from the sealed sequence, without execution."""
     require(type(calls) is list and 1 <= len(calls) <= MAX_CHECKS + 1, "invalid call count")
     sent = first
     events = []
     for i, call in enumerate(calls):
-        b.exact(call, "reply result")
+        b.exact(call, "reply result outcome session")
+        b.sha(call["session"])
+        status = call["reply"]["usage"]["status"]
+        require(call["outcome"] in ("submitted", "abstained", "invalid", "refusal") and
+                status == ("abstained" if call["outcome"] == "refusal" else call["outcome"]),
+                "invalid transport outcome")
         reply, result = call["reply"], call["result"]
         check_reply(reply, sent, validate)
         check = wants_check(reply, i)
         require(check == (result is not None) == (i + 1 < len(calls)), "invalid tool sequence")
-        events.extend([dict(type="call"), dict(type="usage")])
+        if i < restored:
+            events.append(dict(type="restored"))
+        else:
+            events.extend([dict(type="call"), dict(type="usage")])
         if check:
-            events.append(dict(type="author_" + reply["action"]))
+            if i >= restored or (pending and i == restored-1):
+                events.append(dict(type="author_" + reply["action"]))
             sent = dict(model=first["model"], input=dict(first["input"], own_work=work(reply, result)))
     usage = dict(status=reply["usage"]["status"], model_calls=len(calls), tool_calls=len(calls)-1)
     for name in ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_tokens",
@@ -112,15 +123,25 @@ def author(first, invoke, check, validate, activity, seconds, calls):
     deadline = time.monotonic() + seconds
     sent = first
     for i in range(MAX_CHECKS + 1):
-        activity("call")
-        reply = invoke(sent, deadline - time.monotonic())
-        activity("usage")
+        if i < len(calls):
+            activity("restored")
+        else:
+            activity("call")
+            calls.append(invoke(sent, deadline - time.monotonic()))
+            activity("usage")
+        call = calls[i]
+        reply = call["reply"]
         check_reply(reply, sent, validate)
-        calls.append(dict(reply=reply, result=None))
         if not wants_check(reply, i):
             break
-        activity("author_" + reply["action"])
-        result = check(reply, deadline - time.monotonic())
-        calls[-1]["result"] = result
-        sent = dict(model=first["model"], input=dict(first["input"], own_work=work(reply, result)))
+        if call["result"] is None:
+            activity("author_" + reply["action"])
+            try:
+                result = check(reply, deadline - time.monotonic())
+                work(reply, result)
+            except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+                raise transport.Interrupted("local_resource") from None
+            call["result"] = result
+        sent = dict(model=first["model"], input=dict(first["input"],
+                    own_work=work(reply, call["result"])))
     return replay(first, calls, validate)[0]
