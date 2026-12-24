@@ -177,7 +177,7 @@ def samples(root, case, spec, profile=LEGACY, seed=4839):
 
 def freeze(root, cohort, checkout, profile=LEGACY, seed=4839):
     import check_catalogue
-    cases = b.load(root / "cases.json")
+    cases = load(root / "cases.json")
     check_suite(cohort, cases, profile)
     if cohort != "rehearsal":
         specs = {c: dict(product=s["product"], checks={s["intervention"]: []})

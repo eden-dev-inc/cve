@@ -81,6 +81,165 @@ def panel():
     return samples, answers
 
 
+# Scripted offline controls only. Neither source file is an input to the participant.
+ADVISORY_ADAPTER = r'''
+import hashlib,json,os,pathlib,sys
+p=json.load(sys.stdin)
+assert set(p)=={"model","input"}
+home = pathlib.Path.home()
+assert home == pathlib.Path.cwd() and not list(home.iterdir())
+assert "STUDY_CONTEXT" not in os.environ
+turn = p["input"]
+assert set(turn)-{"own_work"}=={"cve","software","versions","context","skill"}
+assert turn["cve"]=="CVE-2000-0000" and turn["software"]=="Fixture"
+assert turn["versions"]=="1.0" and turn["context"]=="The demo counter exceeds its stated capacity."
+assert "pub fn" not in turn["skill"] and "practice" not in turn["skill"]
+decision = {"a":"Continue","b":"Refuse"}[p["model"]]
+source = """use eden_gateway_remediation::{http1::Request,module::*};
+pub const STATE_BYTES: u32 = 0;
+pub const REQUIRED_INPUTS: u64 = 0;
+pub const DECISIONS: u64 = CONTINUE | NEED_MORE | REFUSE;
+pub fn evaluate(_: &Request<'_>, _: &mut Edits<'_>) -> Result<Decision, Failure> {
+    Ok(Decision::""" + decision + """)
+}
+"""
+tests=[dict(request="GET /counter HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+            expected=decision.lower())]
+own = turn.get("own_work")
+action = "test" if own is None else "submit"
+if own is not None:
+    assert own["source"]==source and own["tests"]==tests
+    if "local" in own:
+        assert own["local"]["success"] and own["local"]["action"]=="test"
+        assert "isolated_compatible" in own["local"]["output"]
+    if "last_check" in own:
+        assert own["last_check"]["source"]==source and own["last_check"]["tests"]==tests
+    assert "grader-only" not in str(own)
+content=(json.dumps(turn,sort_keys=True,separators=(",",":"))+chr(10)).encode()
+print(json.dumps(dict(source=source,scope=home.name,tests=tests,action=action,
+    input_sha256=hashlib.sha256(content).hexdigest(),usage=dict(status="submitted",
+    model_calls=1,tool_calls=0,input_tokens=100,output_tokens=10,cached_input_tokens=20,
+    reasoning_tokens=3,billed_usd=None,active_ms=30))))
+'''
+
+ADVISORY_JUDGE = '''
+import sys,json
+p=json.load(sys.stdin)
+assert len(p["requests"])==100
+result="continue" if "Decision::Continue" in p["source"] else "refuse"
+print(json.dumps(dict(eligible=None, diagnostics="grader-only", observed=[result]*100)))
+'''
+
+
+def advisory_fixture(home):
+    args = SimpleNamespace(bank=home, adapter=home/"author.py", evaluator=home/"judge.py",
+                           history=home/"study.casts", seed=4839, seconds=60, cohort="rehearsal",
+                           models=home/"models.json", sdk=Path(os.getenv("EVAL_013_SDK", "unused")),
+                           eden=Path(os.getenv("EVAL_ADVISORY_CLI", "unused")), checkout=None,
+                           out=home/"first", profile=sets.ADVISORY, approval=home/"approval.json")
+    spec = dict(product="Fixture", versions="1.0", category="limits", intervention="refuse",
+                context="The demo counter exceeds its stated capacity.")
+    rows, answers = panel()
+    args.adapter.write_text(ADVISORY_ADAPTER)
+    args.evaluator.write_text(ADVISORY_JUDGE)
+    c.save(home, "cases.json", {CASE:spec})
+    c.save(home, "models.json", ["a", "b"])
+    c.save(home, "requests/"+CASE+".json", rows)
+    c.save(home, "answers/"+CASE+".json", answers)
+    # Synthetic identities exercise the review gate only on this offline control.
+    review = dict(author="fixture", reviewer="control", approved=True,
+                  input_sha256=sets.pin(c.advisory.task(CASE, spec)),
+                  panel_sha256=sets.pin(sets.samples(home, CASE, spec, args.profile, args.seed)))
+    args.approval.write_bytes(b.encode({CASE:review}))
+    args.approval_sha256 = b.digest(args.approval.read_bytes())
+    return args
+
+
+class Advisory(unittest.TestCase):
+    def test_case_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            args = advisory_fixture(Path(d))
+            reviews = b.load(args.approval)
+            args.approval_sha256 = "0"*64
+            with self.assertRaisesRegex(ValueError, "review digest"):
+                c.freeze(args)
+            for fields in [dict(reviewer="Fixture"), dict(approved=False), dict(input_sha256="0"*64),
+                           dict(panel_sha256="0"*64), dict(template="forbidden")]:
+                args.approval.write_bytes(b.encode({CASE:dict(reviews[CASE], **fields)}))
+                args.approval_sha256 = b.digest(args.approval.read_bytes())
+                with self.assertRaises(ValueError):
+                    c.freeze(args)
+            self.assertFalse(args.history.exists())
+            spec = b.load(args.bank/"cases.json")[CASE]
+            for key in ("brief", "starter", "feedback", "solution"):
+                with self.assertRaises(ValueError):
+                    sets.check_suite("rehearsal", {CASE:dict(spec, **{key:"extra"})}, sets.ADVISORY)
+
+    def test_advisory_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            args = advisory_fixture(home)
+            args.pin = c.freeze(args)
+            plan = c.restore(args.history, args.pin)
+            self.assertEqual(set(c.panel(args.history, plan, CASE)), {"hidden"})
+            judge = args.evaluator.rename(home/"offline")
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                stack.enter_context(unittest.mock.patch.dict(os.environ, {"STUDY_CONTEXT":"forbidden"}))
+                if not os.getenv("EVAL_ADVISORY_CLI"):
+                    # Exercise routing and replay in CI without depending on Linux namespaces.
+                    def local(reply, seconds):
+                        return dict(action="test", success=True, output="isolated_compatible")
+                    stack.enter_context(unittest.mock.patch.object(c.author_tools, "prepare",
+                                                                  return_value=local))
+                c.collect(args, plan)
+            self.assertFalse(list(args.history.rglob("practice.json")))
+            self.assertFalse(list(args.history.rglob("hidden.json")))
+            self.assertEqual(len(list(args.history.rglob("terminal.cast"))), 30)
+            entries = list(c.records(args, plan))
+            starts = [e for k,e,_,_ in entries if k[-1] == 1]
+            self.assertEqual(len(starts), 10)
+            self.assertEqual(len({e["response"]["input_sha256"] for e in starts}), 1)
+            self.assertEqual(len({r["reply"]["scope"] for _,e,_,_ in entries for r in e["calls"]}), 40)
+            for k, entry, _, _ in entries:
+                u = entry["response"]["usage"]
+                self.assertEqual((u["model_calls"],u["tool_calls"]), (2,1) if k[-1]==1 else (1,0))
+            key, entry, path, _ = entries[0]
+            original = (path/"attempt.json").read_bytes()
+            entry["calls"][0]["result"]["output"] = "substituted tool result"
+            (path/"attempt.json").write_bytes(b.encode(entry))
+            with self.assertRaisesRegex(ValueError, "input receipt"):
+                list(c.records(args, plan))
+            (path/"attempt.json").write_bytes(original)
+            # A correctly formed submission from a different start still breaks the chain.
+            next_path = entries[1][2]/"attempt.json"
+            saved = next_path.read_bytes()
+            next_path.write_bytes((entries[4][2]/"attempt.json").read_bytes())
+            with self.assertRaisesRegex(ValueError, "revision chain"):
+                list(c.records(args, plan))
+            next_path.write_bytes(saved)
+            judge.rename(args.evaluator)
+            args.seal = c.score(args, plan)
+            reports.report(args, plan, c.records(args, plan))
+            group = sets.load(args.out/"summary.json")["groups"]["refuse"]
+            first = group["models"]["a"]["steps"][0]
+            self.assertEqual((first["missed_blocks"], first["refusal_n"]), (150,150))
+            self.assertEqual((first["usage"]["input_tokens"], first["usage"]["output_tokens"]),
+                             (1000,100))
+            self.assertEqual(first["usage"]["active_ms"], 300)
+            self.assertEqual(first["intelligence"], 0)
+            self.assertTrue(group["pairs"][0]["intelligence"]["first"]["tradeoff"])
+            args.adapter.unlink()
+            args.evaluator.unlink()
+            args.approval.unlink()
+            args.history = args.history.rename(home/"moved")
+            args.out = home/"second"
+            plan = c.restore(args.history, args.pin)
+            reports.report(args, plan, c.records(args, plan))
+            for f in args.out.iterdir():
+                self.assertEqual(f.read_bytes(), (home/"first"/f.name).read_bytes())
+
+
 FRESH_ADAPTER = '''
 import hashlib,json,os,pathlib,sys
 packet=json.load(sys.stdin)

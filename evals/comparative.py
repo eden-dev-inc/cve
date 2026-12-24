@@ -72,6 +72,10 @@ def freeze(args):
     if profile == sets.ADVISORY:
         plan.update(sdk=b.HTTP_013["sdk_sha256"], cli=author_tools.CLI_SHA256)
         advisory.approval(args, plan)
+    else:
+        require(not getattr(args, "approval", None) and not getattr(args, "approval_sha256", None),
+                "case approval requires advisory-100")
+    require(len(b.encode(plan)) <= sets.MAX_BYTES, "oversized study plan")
     root = args.history
     new_root(root)
     for case, spec in cases.items():
@@ -83,7 +87,7 @@ def freeze(args):
 
 
 def restore(root, expected):
-    plan = b.load(root / "plan.json")
+    plan = sets.load(root / "plan.json")
     require(pin(plan) == b.sha(expected), "plan digest mismatch")
     require(plan["code"] == code_pins(), "use the matching kit revision")
     sets.check_suite(plan["cohort"], plan["cases"], plan["profile"])

@@ -88,7 +88,7 @@ def replay(first, calls, validate):
         require(check == (result is not None) == (i + 1 < len(calls)), "invalid tool sequence")
         events.extend([dict(type="call"), dict(type="usage")])
         if check:
-            events.append(dict(type="tool"))
+            events.append(dict(type="author_" + reply["action"]))
             sent = dict(model=first["model"], input=dict(first["input"], own_work=work(reply, result)))
     usage = dict(status=reply["usage"]["status"], model_calls=len(calls), tool_calls=len(calls)-1)
     for name in ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_tokens",
@@ -119,7 +119,7 @@ def author(first, invoke, check, validate, activity, seconds, calls):
         calls.append(dict(reply=reply, result=None))
         if not wants_check(reply, i):
             break
-        activity("tool")
+        activity("author_" + reply["action"])
         result = check(reply, deadline - time.monotonic())
         calls[-1]["result"] = result
         sent = dict(model=first["model"], input=dict(first["input"], own_work=work(reply, result)))
