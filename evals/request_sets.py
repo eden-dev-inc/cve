@@ -99,11 +99,40 @@ def validate(rows, answers, repair):
             for s in COUNTS}
 
 
+def check_partition(plan):
+    """Bind pilot and full registrations to the same disjoint inventory."""
+    groups = plan["cohorts"]
+    b.exact(groups, "advisory-pilot full")
+    for name, size in (("advisory-pilot", 12), ("full", 50)):
+        ids = groups[name]
+        require(type(ids) is list and len(ids) == size and
+                all(isinstance(c, str) and re.fullmatch(r"CVE-[0-9]{4}-[0-9]{4,}", c) for c in ids)
+                and len(set(ids)) == size, f"expected {size} distinct {name} case IDs")
+        require(set(ids).isdisjoint(b.SUITE["cases"]), "reserved legacy pilot case")
+    require(set(groups["advisory-pilot"]).isdisjoint(groups["full"]), "pilot overlaps full study")
+    require(set(groups[plan["cohort"]]) == plan["cases"].keys(), "wrong registered cohort")
+    require(type(plan["controls_only"]) is bool, "missing control designation")
+    require(pin(groups) == plan["cohorts_sha256"], "changed cohort inventory")
+
+
+def register_partition(args, plan):
+    path = getattr(args, "cohorts", None)
+    controls = getattr(args, "controls_only", False)
+    if plan["profile"] != ADVISORY or plan["cohort"] == "rehearsal":
+        require(not path and not controls, "cohort inventory requires a paired advisory study")
+        return
+    require(path, "supply the joint pilot and full inventory with --cohorts")
+    groups = load(path)
+    plan.update(cohorts=groups, cohorts_sha256=pin(groups), controls_only=controls)
+    check_partition(plan)
+
+
 def check_suite(cohort, cases, profile=LEGACY):
     require(type(cases) is dict and all(re.fullmatch(r"CVE-[0-9]{4}-[0-9]{4,}", k)
                                         for k in cases), "invalid case ID")
     pilot = b.SUITE["cases"]
-    require(profile == LEGACY or (profile in SCORED and cohort in ("full", "rehearsal")),
+    require((profile == ADVISORY and cohort == "advisory-pilot") or
+            profile == LEGACY or (profile in SCORED and cohort in ("full", "rehearsal")),
             "invalid profile for cohort")
     for spec in cases.values():
         b.exact(spec, "category product versions context intervention" if profile == ADVISORY
@@ -111,6 +140,10 @@ def check_suite(cohort, cases, profile=LEGACY):
         require(all(type(v) is str and v.strip() for v in spec.values()), "empty case attribute")
     if cohort == "pilot":
         require(cases.keys() == pilot.keys(), "pilot must use the twelve original cases")
+    elif cohort == "advisory-pilot":
+        require(profile == ADVISORY and len(cases) == 12 and cases.keys().isdisjoint(pilot),
+                "need twelve fresh advisory blocking cases")
+        require(all(s["category"] in CATEGORIES for s in cases.values()), "unknown pilot category")
     elif cohort == "full":
         require(len(cases) == 50 and cases.keys().isdisjoint(pilot), "need 50 fresh blocking cases")
         require(collections.Counter(s["category"] for s in cases.values()) ==
