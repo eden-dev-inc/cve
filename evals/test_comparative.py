@@ -2,6 +2,7 @@
 import contextlib
 import csv
 import io
+import json
 import os
 import sys
 import tempfile
@@ -122,6 +123,44 @@ class Comparative(unittest.TestCase):
         self.assertEqual(counts["pairs_correct"], 0)
         self.assertEqual(reports.paired([1, 1], [0, 0], 42)["ci95"], [1, 1])
 
+    def test_chart_evidence(self):
+        def attempt(passed, eligible, tokens):
+            return dict(dict.fromkeys(reports.METRICS + reports.USAGE, 0),
+                        passed=passed, eligible=eligible, input_tokens=tokens, output_tokens=5,
+                        matches=512 if passed else 352, intervention="refuse", quality=None, changes={})
+
+        # Three perfect sources, two eligible builds, only one joint pass.
+        series = reports.summarize([[r]*3 for r in [
+            attempt(True, True, 10), attempt(True, False, 0),
+            attempt(True, None, None), attempt(False, True, 10)]])
+        step = series["steps"][0]
+        self.assertEqual((step["passed"], step["build_eligible"], step["builds_observed"]), (3, 2, 3))
+        self.assertEqual((step["passed_eligible"], step["passed_unverified"]), (1, 1))
+        self.assertIsNone(step["usage"]["input_tokens"])
+        self.assertEqual(step["measured_usage"]["input_tokens"], 3)
+        self.assertEqual(step["usage"]["output_tokens"], 20)
+        label = "</script><b>test</b>"
+        summary = dict(groups=dict(refuse=dict(models={label: series}, pairs=[], cases={})))
+        page = reports.page(summary).decode()
+        self.assertNotIn(label, page)
+        self.assertIn("&lt;/script&gt;", page)
+        self.assertEqual(self.chart_data(page), summary)
+
+    @staticmethod
+    def chart_data(page):
+        return json.loads(page.split('id="results">', 1)[1].split("</script>", 1)[0])
+
+    def test_paired_chart_steps(self):
+        def series(*rates):
+            return dict(steps=[dict(pass_rate=r) for r in rates], improvement=rates[-1] - rates[0])
+        cases = {"one": dict(a=series(0, .4, .6), b=series(0, .2, .8)),
+                 "two": dict(a=series(1, .6, 1), b=series(0, .6, 1))}
+        pair, = reports.comparisons(["a", "b"], cases, 42)
+        self.assertEqual(pair["first"]["delta"], .5)
+        self.assertEqual(pair["second"], dict(delta=.1, ci95=[0, .2], wins=1, ties=1, losses=0))
+        self.assertEqual(pair["final"]["losses"], 1)
+        self.assertAlmostEqual(pair["gain"]["delta"], -.6)
+
     def test_request_changes(self):
         rows = [dict(role="intervention", expected={"edit": "exact"}),
                 dict(role="incomplete", expected="need_more"),
@@ -159,11 +198,22 @@ class Comparative(unittest.TestCase):
             c.save(home, "answers/"+CASE+".json", answers)
             args.pin = c.freeze(args)
             plan = c.restore(args.history, args.pin)
+            self.assertEqual(plan["code"]["comparison_charts.html"],
+                             b.digest((b.ROOT / "comparison_charts.html").read_bytes()))
             with contextlib.redirect_stderr(io.StringIO()):
                 c.collect(args, plan)
             args.seal = c.score(args, plan)
             reports.report(args, plan, c.records(args, plan))
-            data = sets.load(args.out/"summary.json")["groups"]["refuse"]["models"]
+            summary = sets.load(args.out/"summary.json")
+            page = (args.out/"report.html").read_text()
+            self.assertEqual(self.chart_data(page), summary)
+            self.assertNotIn("g0-f0", page)
+            self.assertNotIn("history.casts", page)
+            for view in ("rates", "pairs", "cases", "errors", "tokens"):
+                self.assertIn(f'data-tab="{view}"', page)
+            for export in ("attempts.csv", "misses.csv", "transitions.csv", "summary.json"):
+                self.assertIn(f'href="{export}"', page)
+            data = summary["groups"]["refuse"]["models"]
             self.assertEqual(data["improve"]["recovered"], 5)
             self.assertEqual(data["regress"]["regressed"], 5)
             trade = data["trade"]
@@ -186,7 +236,6 @@ class Comparative(unittest.TestCase):
                          r["model"] == "trade" and r["from_step"] == "1" and
                          r["to_step"] == "3" and r["role"] == "lookalike"}
             self.assertEqual(per_start, {str(i): "160" for i in range(1, 6)})
-            self.assertIn("transitions.csv", (args.out/"report.html").read_text())
             step = data["improve"]["steps"][-1]
             self.assertEqual((step["passed"], step["build_eligible"]), (5, 0))
             self.assertEqual(step["usage"]["input_tokens"], 500)

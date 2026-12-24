@@ -70,6 +70,20 @@ Read the first and third steps side by side. Recovery uses initial failures and 
 
 Cached input and reasoning output are subsets. Missing measurements keep totals null. Sequence cost per final pass divides the billed sum over all three steps by the final pass count. Never infer deployed protection from these results.
 
+## Read the benchmark charts
+
+Open `report.html` locally after verifying the report. It embeds the aggregate summary and works without a server or network access. Keep the directory private and intact so the export links work. With scripting disabled, expand **Detailed results and request changes**. The group selector appears only when the study contains both blocking and exact repairs.
+
+| View | How to read it |
+|---|---|
+| **Pass rates** | Compare first, second and final attempts on a common scale. The default requires 512 correct decisions per start. **Requests + build** counts only submissions that also passed the binary check (`passed_eligible`). Stripes mark request passes missing that check (`passed_unverified`). A lower bound or dash replaces an incomplete rate. Check recorded build coverage below the chart. |
+| **Head to head** | Choose two models. Each CVE contributes one win, tie or loss based on request pass rates across starts. The dot shows the mean difference in percentage points with a paired 95% interval. Swap the models to reverse the comparison. |
+| **By CVE** | Select an attempt and a range of cases. Each cell shows perfect starts over scheduled starts. An asterisk marks incomplete observation coverage. Use `attempts.csv` to inspect individual starts. |
+| **Request errors** | Check ordinary false blocks, lookalike false blocks, intervention errors and wait errors separately. The lower chart always compares first to final on matched requests. Check for regressions even on a tie. |
+| **Token usage** | Compare input and output across all three attempts or select one. Coverage counts show how many scheduled attempts supplied each counter. Missing counts leave the affected total unavailable. |
+
+Only the pass-rate chart has a combined build criterion. The paired comparisons and CVE cells always measure request behavior. Use `summary.json` for exact rates, all three paired intervals and the interval for the difference in improvement.
+
 ## Review request changes
 
 Expand **Changes on the same hidden requests** in the report. Compare attempts 1–2, 2–3 and 1–3 within a single case, model and start. The summary groups these counts by model and by case under `transitions`. The `transitions.csv` file preserves each start. Each row covers one traffic class. Read `intervention` according to the case's refusal or exact repair requirement.
@@ -84,4 +98,4 @@ Expand **Changes on the same hidden requests** in the report. Compare attempts 1
 
 Each complete comparison accounts for 160 ordinary, 160 lookalike, 160 intervention and 32 incomplete requests per start. A measured error counts as wrong. If the observations exist, binary ineligibility alone has no effect on these counts. To inspect individual changes, match `misses.csv` on case, model, start, pair and role across two measured steps. Check measurement coverage in `attempts.csv` first. Only an observed refusal of valid traffic is a false block.
 
-Keep an earlier pilot with its original kit, including 0.6.0 histories. Report code is pinned at registration. Use a fresh registration for 0.7.0.
+Use a fresh registration for 0.8.0. It pins the chart template alongside the report code. Keep earlier histories with their original kit revision, including 0.6.0 and 0.7.0.

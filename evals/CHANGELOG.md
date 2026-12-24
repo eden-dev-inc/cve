@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.8.0
+
+[Compare models offline](COMPARATIVE.md#read-the-benchmark-charts) in the private HTML report. The charts show each attempt, matched CVEs, request errors, build evidence and token coverage. New studies pin the chart template. [EDEN-4851](https://linear.app/edendev/issue/EDEN-4851)
+
 ## Unreleased · 0.7.0
 
 [Compare the same hidden requests](COMPARATIVE.md#review-request-changes) across revisions. The report now shows fixes and new mistakes even when scores tie. Each start has a separate record of unmeasured comparisons. [EDEN-4841](https://linear.app/edendev/issue/EDEN-4841)
