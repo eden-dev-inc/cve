@@ -1,10 +1,12 @@
 """Keep the public SDK layouts in step with the reviewed catalogue."""
+import csv
 import json
 import re
 import tomllib
 from pathlib import Path
 
 from catalogue_sdk import SDK_ARCHIVE, sdk_version
+from epatch_inventory_identity import SUPPLEMENT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -217,7 +219,7 @@ def advisory_page(row, title, summary, state, action):
     return ("\n".join(lines) + "\n").encode()
 
 
-def adapter_page(adapter, row, title, http3, state, action, source_path):
+def adapter_page(adapter, row, title, http3, state, action, source_path, supplemental):
     """Replace the marked section only. Keep hand-authored notes and links."""
     path = adapter / "README.md"
     previous = read(path) if path.exists() else f"# {title}\n"
@@ -259,7 +261,10 @@ def adapter_page(adapter, row, title, http3, state, action, source_path):
         read(adapter / "epatch/guard.md")
         lines.append("- [Request scope and limits](epatch/guard.md)")
     if row["migration"] == "blocked":
-        lines.append(f"- Look up `{advisory}` in the [migration ledger](../../../docs/epatch-migration.csv).")
+        if advisory in supplemental:
+            lines.append(f"- Look up `{advisory}` in the [supplemental ledger](../../../docs/epatch-supplement.csv).")
+        else:
+            lines.append(f"- Look up `{advisory}` in the [migration ledger](../../../docs/epatch-migration.csv).")
     lines += [
         "", f"Native release inputs use `{row['profile']}` with ABI {row['abi_version']}.",
         "Use the [protocol SDK](../../../docs/sdk-catalogue.md) pinned in [candidate.json](epatch/candidate.json).", "",
@@ -293,6 +298,7 @@ def source_index(records):
 
 def layouts(root: Path, records, candidate_bytes, http3_profile, *, write=False):
     """Verify every path before allowing writes, including previously absent files."""
+    supplemental = {entry["advisory"] for entry in csv.DictReader(read(SUPPLEMENT).splitlines())}
     changes = {}
     for name, (row, source) in records.items():
         adapter = root / "cve" / name / "http-request-filter"
@@ -309,7 +315,7 @@ def layouts(root: Path, records, candidate_bytes, http3_profile, *, write=False)
                 adapter / "epatch/README.md": package_readme(row, state, action),
                 adapter / "epatch/candidate.json": candidate_bytes(row),
                 adapter / "epatch/epatch.toml.in": authoring(row, title, summary, http3),
-                adapter / "README.md": adapter_page(adapter, row, title, http3, state, action, source_path),
+                adapter / "README.md": adapter_page(adapter, row, title, http3, state, action, source_path, supplemental),
             }
             for path, data in expected.items():
                 relative = path.relative_to(root)

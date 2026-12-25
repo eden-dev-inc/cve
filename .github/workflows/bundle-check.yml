@@ -14,11 +14,13 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Fetch the pinned ledger tree for the offline check
+      - name: Fetch both pinned ledger trees for the offline check
         run: |
-          source_commit=$(python3 -B scripts/check-epatch-inventory.py --source-commit)
-          [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]]
-          git fetch --no-tags --depth=1 origin "$source_commit"
+          for pin in --source-commit --supplemental-commit; do
+            source_commit=$(python3 -B scripts/check-epatch-inventory.py "$pin")
+            [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$source_commit"
+          done
       - name: Check every source, new-entry evidence and release intake
         run: python3 -B scripts/check-patches.py --base HEAD^1
       - name: Check catalogue readiness reporting

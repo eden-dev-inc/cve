@@ -86,6 +86,7 @@ def describe(row, previous, added):
             "reproduction_record_present": (adapter / "evidence/reproduction-pack.json").is_file(),
         },
         "intake": status,
+        "inventory": previous.get("inventory", "migration") if previous else None,
         "note": previous["qualification_note"] if previous else None,
         "next_action": action,
     }
@@ -147,6 +148,9 @@ def check(args):
             "preview_counts": dict(Counter(row["local"]["preview"] for row in rows.values())),
             "scope": "unsigned_sources",
             "counts": dict(Counter(entry["intake"] for entry in rows.values())),
+            "inventory_counts": {group: dict(Counter(r["intake"] for r in rows.values()
+                                                      if r["inventory"] == group))
+                                 for group in ("migration", "supplemental")},
             "advisories": rows,
         }
     except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error,
@@ -193,6 +197,9 @@ def main():
         if withdrawn:
             print(f"Withdrawn case studies: {withdrawn}. Do not deploy the withdrawn modules.")
         print("  ".join(f"{count} {state}" for state, count in sorted(report["counts"].items())))
+        for group, counts in report["inventory_counts"].items():
+            if counts:
+                print(f'{group.title()} · ' + "  ".join(f"{n} {s}" for s, n in sorted(counts.items())))
         if report["base"] is None:
             print("No comparison base. Supply --base for new-entry evidence requirements.")
         if args.advisory:

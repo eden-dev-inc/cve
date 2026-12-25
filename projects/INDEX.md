@@ -1,4 +1,4 @@
-# Local project index · 1.1.0
+# Local project index · 1.2.0
 
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
@@ -9,7 +9,7 @@ The [released Sphinx image](../proof/sphinx-released-0.13.0.json) ran the [recor
 See [per-project results](../proof/sphinx-released-0.13.0.csv) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).
 [CLI results](../proof/local-encoding-2.41.1.csv) and [Service fixture results](../proof/service-encoding-2.41.1.csv) cover only the projects measured in those runs.
 The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.
-Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.
+Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.
 
 | Advisory | Local project or reason | Cases | Refusals | CLI check | Released Sphinx | Service fixture | Sphinx preview | Ledger |
 | --- | --- | ---: | ---: | --- | --- | --- | --- | --- |
@@ -66,9 +66,9 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2025-8110](../cve/CVE-2025-8110/README.md) | [gogs-contents-symlink-guard](gogs-contents-symlink-guard/) | 3 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-0300](../cve/CVE-2026-0300/README.md) | [pan-os-globalprotect-captive-portal-guard](pan-os-globalprotect-captive-portal-guard/) | 10 | 3 | passed | both decisions | passed | unmeasured | blocked |
 | [CVE-2026-0322](../cve/CVE-2026-0322/README.md) | [pan-os-management-interface-root-code-execution-guard](pan-os-management-interface-root-code-execution-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-0342](../cve/CVE-2026-0342/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-0342/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. A body marker cannot verify the identity provider's signature. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
+| [CVE-2026-0342](../cve/CVE-2026-0342/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-0342/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. A body marker cannot verify the identity provider's signature. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
 | [CVE-2026-100109](../cve/CVE-2026-100109/README.md) | [security-for-woocommerce-unauth-admin-creation-guard](security-for-woocommerce-unauth-admin-creation-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-102265](../cve/CVE-2026-102265/README.md) | [pyjwt-deeply-nested-token-header-guard](pyjwt-deeply-nested-token-header-guard/) | 20 | 5 | passed | both decisions | passed | listener | No ledger entry |
+| [CVE-2026-102265](../cve/CVE-2026-102265/README.md) | [pyjwt-deeply-nested-token-header-guard](pyjwt-deeply-nested-token-header-guard/) | 20 | 5 | passed | both decisions | passed | listener | pending |
 | [CVE-2026-102657](../cve/CVE-2026-102657/README.md) | [esm-sh-encoded-path-guard](esm-sh-encoded-path-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-102764](../cve/CVE-2026-102764/README.md) | [beyondtrust-file-operation-origin-guard](beyondtrust-file-operation-origin-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-102895](../cve/CVE-2026-102895/README.md) | [gpustack-source-ip-header-guard](gpustack-source-ip-header-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
@@ -100,7 +100,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-114136](../cve/CVE-2026-114136/README.md) | [django-rest-charset-guard](django-rest-charset-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |
 | [CVE-2026-114509](../cve/CVE-2026-114509/README.md) | [laravel-tokenguard-credential-type-guard](laravel-tokenguard-credential-type-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-114604](../cve/CVE-2026-114604/README.md) | [graphql-tools-incremental-result-merge-guard](graphql-tools-incremental-result-merge-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-114605](../cve/CVE-2026-114605/README.md) | [dnspython-compression-pointer-chain-guard](dnspython-compression-pointer-chain-guard/) | 2 | 0 | passed | continuations only | passed | listener | No ledger entry |
+| [CVE-2026-114605](../cve/CVE-2026-114605/README.md) | [dnspython-compression-pointer-chain-guard](dnspython-compression-pointer-chain-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-114625](../cve/CVE-2026-114625/README.md) | [velocloud-orchestrator-operator-escalation-guard](velocloud-orchestrator-operator-escalation-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-114938](../cve/CVE-2026-114938/README.md) | [java4shell-base64-tail-guard](java4shell-base64-tail-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-115560](../cve/CVE-2026-115560/README.md) | [php2shell-session-upload-progress-guard](php2shell-session-upload-progress-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
@@ -180,14 +180,14 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-129433](../cve/CVE-2026-129433/README.md) | [dokploy-backup-service-name-guard](dokploy-backup-service-name-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-130159](../cve/CVE-2026-130159/README.md) | [repomanager-logfile-path-traversal-guard](repomanager-logfile-path-traversal-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-130160](../cve/CVE-2026-130160/README.md) | [repomanager-gpg-delete-injection-guard](repomanager-gpg-delete-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-130807](../cve/CVE-2026-130807/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-130807/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. TLS shutdown needs a transport fix. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
+| [CVE-2026-130807](../cve/CVE-2026-130807/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-130807/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. TLS shutdown needs a transport fix. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
 | [CVE-2026-133476](../cve/CVE-2026-133476/README.md) | [dolibarr-usf-sql-filters-guard](dolibarr-usf-sql-filters-guard/) | 3 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-136280](../cve/CVE-2026-136280/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-136280/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. Connection cleanup requires lifecycle state. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
-| [CVE-2026-137827](../cve/CVE-2026-137827/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-137827/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Authority bounds cannot establish concurrency safety in the HTTP/2 host lookup. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
-| [CVE-2026-137884](../cve/CVE-2026-137884/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-137884/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. Mapping lifetime requires server state. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
-| [CVE-2026-138782](../cve/CVE-2026-138782/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-138782/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. A semantic method check cannot inspect the original HTTP/2 pseudo-headers. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
-| [CVE-2026-138785](../cve/CVE-2026-138785/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-138785/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. Worker pool safety requires server state. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | No ledger entry |
-| [CVE-2026-142748](../cve/CVE-2026-142748/README.md) | [nemesiis-breakout-path-guard](nemesiis-breakout-path-guard/) | 4 | 0 | passed | continuations only | passed | listener | No ledger entry |
+| [CVE-2026-136280](../cve/CVE-2026-136280/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-136280/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. Connection cleanup requires lifecycle state. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
+| [CVE-2026-137827](../cve/CVE-2026-137827/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-137827/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Authority bounds cannot establish concurrency safety in the HTTP/2 host lookup. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
+| [CVE-2026-137884](../cve/CVE-2026-137884/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-137884/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. Mapping lifetime requires server state. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
+| [CVE-2026-138782](../cve/CVE-2026-138782/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-138782/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. A semantic method check cannot inspect the original HTTP/2 pseudo-headers. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
+| [CVE-2026-138785](../cve/CVE-2026-138785/README.md) | **Do not deploy.** [Source](../cve/CVE-2026-138785/http-request-filter/src/lib.rs) · Use the HTTP/3 producer and semantic tests. Every request is refused. Worker pool safety requires server state. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | blocked |
+| [CVE-2026-142748](../cve/CVE-2026-142748/README.md) | [nemesiis-breakout-path-guard](nemesiis-breakout-path-guard/) | 4 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-15733](../cve/CVE-2026-15733/README.md) | [wgdashboard-os-command-injection-guard](wgdashboard-os-command-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-18053](../cve/CVE-2026-18053/README.md) | [memberdash-subscriber-account-takeover-via-idor-guard](memberdash-subscriber-account-takeover-via-idor-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-18556](../cve/CVE-2026-18556/README.md) | [n-central-admin-authentication-guard](n-central-admin-authentication-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
@@ -235,12 +235,12 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2026-46817](../cve/CVE-2026-46817/README.md) | [oracle-ebs-payments-file-transmission-guard](oracle-ebs-payments-file-transmission-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2026-48282](../cve/CVE-2026-48282/README.md) | [coldfusion-code-execution-path-guard](coldfusion-code-execution-path-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-48356](../cve/CVE-2026-48356/README.md) | [adobe-commerce-unrestricted-file-upload-guard](adobe-commerce-unrestricted-file-upload-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |
-| [CVE-2026-48710](../cve/CVE-2026-48710/README.md) | [starlette-host-header-validation-guard](starlette-host-header-validation-guard/) | 3 | 0 | passed | continuations only | passed | listener | No ledger entry |
+| [CVE-2026-48710](../cve/CVE-2026-48710/README.md) | [starlette-host-header-validation-guard](starlette-host-header-validation-guard/) | 3 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-48907](../cve/CVE-2026-48907/README.md) | [jce-executable-upload-guard](jce-executable-upload-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |
 | [CVE-2026-48908](../cve/CVE-2026-48908/README.md) | [sp-page-builder-rce-guard](sp-page-builder-rce-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-48939](../cve/CVE-2026-48939/README.md) | [icagenda-php-upload-guard](icagenda-php-upload-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |
 | [CVE-2026-49236](../cve/CVE-2026-49236/README.md) | [apache-batik-xml-base-origin-guard](apache-batik-xml-base-origin-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-53539](../cve/CVE-2026-53539/README.md) | [python-multipart-semicolon-querystring-guard](python-multipart-semicolon-querystring-guard/) | 2 | 0 | passed | continuations only | passed | listener | No ledger entry |
+| [CVE-2026-53539](../cve/CVE-2026-53539/README.md) | [python-multipart-semicolon-querystring-guard](python-multipart-semicolon-querystring-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-5430](../cve/CVE-2026-5430/README.md) | [wso2-jwt-algorithm-guard](wso2-jwt-algorithm-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-56290](../cve/CVE-2026-56290/README.md) | [page-builder-ck-executable-upload-guard](page-builder-ck-executable-upload-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |
 | [CVE-2026-56291](../cve/CVE-2026-56291/README.md) | [balbooa-forms-executable-upload-guard](balbooa-forms-executable-upload-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |

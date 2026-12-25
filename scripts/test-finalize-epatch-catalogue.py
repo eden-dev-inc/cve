@@ -3,12 +3,14 @@
 
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
-from csv import DictWriter
+from csv import DictReader, DictWriter
 from hashlib import sha256
 import importlib.util
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tarfile
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -28,6 +30,71 @@ def load_script(name):
 
 FINALIZER = load_script("finalize-epatch-catalogue")
 PACKER = load_script("pack-epatch-catalogue")
+
+
+class SupplementalIntakeTests(unittest.TestCase):
+    PYJWT = "CVE-2026-102265"
+    HELD = "CVE-2026-0342"
+
+    def command(self, *args, tool=FINALIZER.__file__, status=0):
+        result = subprocess.run([sys.executable, "-B", tool, *args], capture_output=True, text=True)
+        self.assertEqual(result.returncode, status, result.stderr)
+        return result.stderr if status else json.loads(result.stdout)
+
+    def test_original_batch_and_explicit_planning(self):
+        batch = self.command("--all", "--plan")
+        with FINALIZER.INVENTORY.open() as handle:
+            expected = {r["advisory"]: inventory_row_sha256(r) for r in DictReader(handle)}
+        self.assertEqual(len(expected), 300)
+        self.assertEqual({k: v["inventory_row_sha256"] for k, v in batch["advisories"].items()}, expected)
+        self.assertEqual(set(PACKER.catalogue_ids()), expected.keys())
+        plan = self.command("--plan", "--advisory", self.PYJWT, "--advisory", self.HELD)
+        self.assertEqual(plan["counts"], {"awaiting_qualification": 1, "held": 1})
+        self.assertEqual(plan["groups"], [])
+        self.assertEqual(plan["advisories"][self.PYJWT]["inventory"], "supplemental")
+        self.assertEqual(plan["advisories"][self.PYJWT]["missing_inputs"],
+                         ["release.epatch", "source.tar", "targets.json"])
+        self.assertEqual(plan["advisories"][self.HELD]["missing_inputs"], [])
+        for name in (self.PYJWT, "CVE-2099-9999"):
+            error = self.command("--plan", "--advisory", self.PYJWT, "--advisory", name, status=2)
+            self.assertIn("distinct entries", error)
+
+    def test_receipt_requires_qualification_before_reading_private_inputs(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in (self.PYJWT, self.HELD, "CVE-2099-9999"):
+                message = self.command("--advisory", name, "--reconcile-runtime", VERSION,
+                                       "--signed-inputs", root, "--receipt-trust", root / "absent.json",
+                                       "--registry-metadata-dir", root, "--report", root / "report.json", status=1)
+                reason = "separate intake" if name == "CVE-2099-9999" else "qualified without_lean"
+                self.assertIn(reason, message)
+                self.assertEqual(list(root.iterdir()), [])
+
+    def test_supplemental_pins_and_holds(self):
+        with FINALIZER.SUPPLEMENT.open() as handle:
+            rows = list(DictReader(handle))
+        self.assertEqual(len(rows), 12)
+        with TemporaryDirectory() as temporary:
+            test_file = Path(temporary) / "supplement.csv"
+            for name, change, reason in (
+                (self.PYJWT, {"pinned_project_tree_sha": "1" * 40}, "pin mismatch"),
+                (self.PYJWT, {"pinned_module_sha256": "1" * 64}, "pin mismatch"),
+                (self.PYJWT, {"pinned_sdk_sha256": "1" * 64}, "pin mismatch"),
+                (self.PYJWT, {"pinned_source_tree_sha": "1" * 40}, "identity mismatch"),
+                (self.PYJWT, {"advisory": "CVE-2014-8361"}, "not in the pinned Git tree"),
+                (self.PYJWT, {"advisory": self.HELD}, "duplicate advisory"),
+                (self.PYJWT, {"qualification_status": "qualified"}, "missing"),
+                (self.HELD, {"qualification_status": "pending"}, "deployment hold"),
+            ):
+                with self.subTest(name=name, field=change):
+                    with test_file.open("w", newline="") as handle:
+                        writer = DictWriter(handle, fieldnames=list(rows[0]))
+                        writer.writeheader()
+                        writer.writerows(r | change if r["advisory"] == name else r for r in rows)
+                    error = self.command("--supplemental-inventory", test_file,
+                                         tool=FINALIZER.INVENTORY_CHECK, status=1)
+                    self.assertIn(reason, error)
+
 
 ADVISORY = "CVE-2099-1000"
 OTHER = "CVE-2099-1001"

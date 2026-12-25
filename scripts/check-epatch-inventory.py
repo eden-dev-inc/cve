@@ -4,18 +4,27 @@
 import argparse
 from collections import Counter
 import csv
+from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 from uuid import UUID
 
-from epatch_inventory_identity import RUNTIME_COLUMNS, RUNTIME_MODE, RUNTIME_PINS, RUNTIME_RECEIPTS
+from catalogue_layouts import GUARD_HOLDS, current_source, project_name
+from catalogue_sdk import SDK_ARCHIVE, SDK_MANIFEST
+from epatch_inventory_identity import (
+    MIGRATION, RUNTIME_COLUMNS, RUNTIME_MODE, RUNTIME_PINS, RUNTIME_RECEIPTS,
+    SOURCE_PINS, SUPPLEMENT, inventory_row_sha256,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_COMMIT = "62797e6726bdf2deeb73c74a8d9e3abb21c74e27"
 SOURCE_TREE = "7d558b91cba7a98488381b0121bbd44cb5d56766"
+SUPPLEMENT_COMMIT = "1ca70d58d310d7481c0fa3e77b83885fd1e972a3"
+SUPPLEMENT_TREE = "abe17b5da6505d4b43d626a83f88b1ab7c324d50"
 ADVISORY = re.compile(r"CVE-[0-9]{4}-[0-9]{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}")
 SEMVER = re.compile(
     r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -44,29 +53,31 @@ STATUSES = ("pending", "blocked", "qualified", "published")
 SOURCE_INPUTS = ("Cargo.toml", "patch.toml", "src/lib.rs")
 
 
-def source_directories():
-    """Read advisory directory identities from Git without fetching their file contents."""
-    result = subprocess.run(
-        ["git", "--no-replace-objects", "ls-tree", "-z", f"{SOURCE_COMMIT}:cve"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+def git(*args):
+    """Only consult objects already present in the checkout."""
+    return subprocess.check_output(
+        ["git", "--no-replace-objects", *args], cwd=ROOT, text=True,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "", "GIT_OPTIONAL_LOCKS": "0"},
     )
+
+
+def source_directories(commit, tree):
+    """Read advisory directory identities from Git without fetching their file contents."""
+    if git("rev-parse", "--verify", f"{commit}^{{tree}}").strip() != tree:
+        raise ValueError("pinned catalogue root tree mismatch")
+    result = git("ls-tree", "-z", f"{commit}:cve")
     directories = {}
-    for record in filter(None, result.stdout.split("\0")):
+    for record in filter(None, result.split("\0")):
         metadata, name = record.split("\t", maxsplit=1)
         _, kind, object_id = metadata.split()
         if kind == "tree" and ADVISORY.fullmatch(name):
             directories[name] = object_id
-    if len(directories) != 300:
-        raise ValueError(f"expected 300 pinned advisories, found {len(directories)}")
     return directories
 
 
 def check_source_inputs(directories):
     """Find required inventory input blobs in the pinned tree without reading their contents."""
-    result = subprocess.run(
-        ["git", "--no-replace-objects", "ls-tree", "-r", "-z", f"{SOURCE_COMMIT}:cve"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
-    )
+    result = git("ls-tree", "-r", "-z", f"{SOURCE_COMMIT}:cve")
     required = {
         f"{advisory}/http-request-filter/{name}": advisory
         for advisory in directories
@@ -74,7 +85,7 @@ def check_source_inputs(directories):
     }
     errors = []
     inputs = {advisory: [] for advisory in directories}
-    for record in filter(None, result.stdout.split("\0")):
+    for record in filter(None, result.split("\0")):
         metadata, path = record.split("\t", maxsplit=1)
         advisory = required.pop(path, None)
         if advisory is None:
@@ -154,16 +165,72 @@ def check_release(row, status):
     return errors
 
 
-def check_inventory(path, directories):
+def check_supplement(row):
+    """Bind the current build inputs to an independently pinned advisory and project."""
+    advisory = row["advisory"]
+    adapter = f"cve/{advisory}/http-request-filter"
+    candidate = f"{adapter}/epatch/candidate.json"
+    plan = json.loads(git("cat-file", "blob", f"{SUPPLEMENT_COMMIT}:{candidate}"))
+    module = project_name(plan)
+    source = current_source(plan, plan["eligibility"]).as_posix()
+    project = f"projects/{module}" if plan["eligibility"] == "local" else None
+    project_tree = git("rev-parse", "--verify", f"{SUPPLEMENT_COMMIT}:{project}").strip() if project else ""
+    if (plan["advisory"] != advisory or plan["source"] != source
+            or plan["source_sha256"] != row["pinned_module_sha256"]
+            or row["pinned_project_tree_sha"] != project_tree
+            or plan["sdk_archive_sha256"] != SDK_ARCHIVE or row["pinned_sdk_sha256"] != SDK_ARCHIVE
+            or plan["sdk_manifest_sha256"] != SDK_MANIFEST):
+        raise ValueError(f"{advisory}: supplemental source or SDK pin mismatch")
+    hold = GUARD_HOLDS.get(advisory)
+    if (hold or plan.get("guard_hold") or not project) and (
+            row["qualification_status"] != "blocked" or not hold or plan.get("guard_hold") != hold
+            or row["qualification_note"] != hold):
+        raise ValueError(f"{advisory}: preserve the recorded deployment hold")
+
+    # Changing the ledger status regenerates the unsigned plan and documentation.
+    # All build inputs, including the CLI project outside cve/ and its SDK, stay pinned.
+    paths = [f"{adapter}/module.toml", f"{adapter}/epatch/epatch.toml.in", project or source, "projects/sdk"]
+
+    def matches(*refs):
+        return not git("diff", "--no-ext-diff", "--no-textconv", "--name-only",
+                       SUPPLEMENT_COMMIT, *refs, "--", *paths)
+
+    plan["migration"] = row["qualification_status"]
+    expected = (json.dumps(plan, indent=2, sort_keys=True) + "\n").encode()
+    for name, digest in ((candidate, sha256(expected).hexdigest()), (source, plan["source_sha256"])):
+        path = ROOT / name
+        if path.resolve() != path or not path.is_file() or sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{advisory}: changed supplemental input {name}")
+    if not matches():
+        raise ValueError(f"{advisory}: supplemental project or SDK differs from reviewed inputs")
+    if row["qualification_status"] in {"qualified", "published"}:
+        ref = row["release_source_commit"]
+        if (row.get("release_mode") != RUNTIME_MODE or row["package_name"] != module
+                or row["package_version"] != plan["candidate_version"] or row["abi_sdk_sha256"] != SDK_ARCHIVE
+                or git("cat-file", "-t", ref).strip() != "commit" or not matches(ref)):
+            raise ValueError(f"{advisory}: signed Runtime differs from reviewed release inputs")
+    return {
+        "advisory": advisory, "qualification_status": row["qualification_status"],
+        "source_tree": row["pinned_source_tree_sha"], "source": source,
+        "project_tree": project_tree, "source_sha256": plan["source_sha256"],
+        "sdk_archive_sha256": SDK_ARCHIVE, "inventory_row_sha256": inventory_row_sha256(row),
+    }
+
+
+def check_inventory(path, directories, *, owners=None, supplement=None):
     """Reserve release evidence for qualified rows and keep release identities distinct."""
     errors = []
     statuses = {}
     seen = set()
-    release_owners = {}
+    release_owners = {} if owners is None else owners
+    later = supplement is not None
+    columns = FIELDS.union(SOURCE_PINS) if later else FIELDS
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("inventory must be a regular file")
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle, strict=True)
         header = set(reader.fieldnames or ())
-        if header not in (FIELDS, FIELDS.union(RUNTIME_COLUMNS)) or len(reader.fieldnames or ()) != len(header):
+        if header not in (columns, columns.union(RUNTIME_COLUMNS)) or len(reader.fieldnames or ()) != len(header):
             raise ValueError("inventory header differs from the expected schema")
         for row in reader:
             advisory = row["advisory"]
@@ -180,7 +247,7 @@ def check_inventory(path, directories):
                 errors.append(f"{advisory}: advisory not in the pinned Git tree")
             elif (
                 row["source_path"] != f"cve/{advisory}"
-                or row["pinned_source_commit"] != SOURCE_COMMIT
+                or row["pinned_source_commit"] != (SUPPLEMENT_COMMIT if later else SOURCE_COMMIT)
                 or row["pinned_source_tree_sha"] != directories[advisory]
             ):
                 errors.append(f"{advisory}: pinned source identity mismatch")
@@ -207,6 +274,8 @@ def check_inventory(path, directories):
                     errors.append(f"{advisory}: blocked row needs a qualification note")
             else:
                 errors.append(f"{advisory}: unknown qualification status {status!r}")
+            if later and not errors:
+                supplement.append(check_supplement(row))
 
     errors.extend(f"{advisory}: missing from the inventory" for advisory in sorted(directories.keys() - seen))
     return errors, statuses
@@ -215,24 +284,28 @@ def check_inventory(path, directories):
 def main():
     """Validate the ledger and its inputs, then print counts or the pinned input manifest."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inventory", type=Path, default=ROOT / "docs/epatch-migration.csv")
+    parser.add_argument("--inventory", type=Path, default=MIGRATION)
+    parser.add_argument("--supplemental-inventory", type=Path, default=SUPPLEMENT)
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--source-commit", action="store_true", help="Print the pinned source commit")
-    output.add_argument("--source-manifest", action="store_true", help="Print the pinned pinned source inputs as JSON")
+    output.add_argument("--supplemental-commit", action="store_true", help="Print the later intake commit")
+    output.add_argument("--source-manifest", action="store_true", help="Print both pinned inventories as JSON")
     args = parser.parse_args()
-    if args.source_commit:
-        print(SOURCE_COMMIT)
+    if args.source_commit or args.supplemental_commit:
+        print(SOURCE_COMMIT if args.source_commit else SUPPLEMENT_COMMIT)
         return 0
 
     try:
-        target_tree = subprocess.check_output(
-            ["git", "--no-replace-objects", "rev-parse", "--verify", f"{SOURCE_COMMIT}^{{tree}}"],
-            cwd=ROOT, text=True,
-        ).strip()
-        if target_tree != SOURCE_TREE:
-            raise ValueError("pinned catalogue root tree mismatch")
-        directories = source_directories()
-        errors, statuses = check_inventory(args.inventory, directories)
+        directories = source_directories(SOURCE_COMMIT, SOURCE_TREE)
+        later = source_directories(SUPPLEMENT_COMMIT, SUPPLEMENT_TREE)
+        if len(directories) != 300 or not directories.keys() <= later.keys():
+            raise ValueError("missing original advisory directories")
+        additions = {name: tree for name, tree in later.items() if name not in directories}
+        owners, supplement = {}, []
+        errors, statuses = check_inventory(args.inventory, directories, owners=owners)
+        extra_errors, extra_statuses = check_inventory(
+            args.supplemental_inventory, additions, owners=owners, supplement=supplement)
+        errors.extend(extra_errors)
         input_errors, inputs = check_source_inputs(directories)
     except (OSError, ValueError, csv.Error, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
@@ -242,6 +315,8 @@ def main():
         print(json.dumps({
             "source_commit": SOURCE_COMMIT,
             "source_tree": SOURCE_TREE,
+            "supplemental": {"source_commit": SUPPLEMENT_COMMIT, "source_tree": SUPPLEMENT_TREE,
+                             "advisories": sorted(supplement, key=lambda entry: entry["advisory"])},
             "advisories": [
                 {
                     "advisory": advisory,
@@ -255,6 +330,8 @@ def main():
     else:
         counts = Counter(statuses.values())
         print(", ".join(f"{counts[status]} {status}" for status in STATUSES))
+        extra = Counter(extra_statuses.values())
+        print("Supplemental inventory — " + ", ".join(f"{extra[status]} {status}" for status in STATUSES))
     return 0
 
 

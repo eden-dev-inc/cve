@@ -13,9 +13,19 @@ batch command cannot submit these releases or assign them a tier.
 ## Check coverage first
 
 Run `python3 -B scripts/check-patches.py --json` for a [read-only report](patch-readiness.md)
-covering all current SDK projects. The planner below works only on the 300 ledger entries.
-The other 12 require separate intake. No current module has a reviewed Lean
-binding. A plan alone cannot authorize a release.
+covering all current SDK projects. `--all` selects the original 300 migration
+entries. Select a [supplemental entry](epatch-supplement.csv) explicitly.
+
+```sh
+python3 -B scripts/check-epatch-inventory.py
+python3 -B scripts/finalize-epatch-catalogue.py --advisory CVE-2026-102265 --plan
+```
+
+Expect `inventory` to be `supplemental` and PyJWT to report
+`awaiting_qualification` with no release group. Stop there while pending.
+These rows support planning and [signed Runtime recovery](#recover-a-signed-runtime-without-lean)
+after independent qualification. The proof batch excludes them. No current
+module has a reviewed Lean binding.
 
 ## Plan the catalogue
 
@@ -112,8 +122,11 @@ Leave a conflicting journal in place for the original publisher to resolve.
    and `published` is false. Keep the approved SDK,
    release commit, image, ABI, installed activation receipt, module and
    archive digests. Check the original [license notices](epatch-standard.md#packaging-notices).
-3. When qualifying the first such row, add all eight columns below to a
-   reviewed ledger revision. Leave them empty on every other kind of row.
+3. For the migration inventory, add the eight columns below to its first
+   reviewed Runtime revision. The supplemental inventory already has them.
+   Leave them empty on every other kind of row. Keep the reviewed module
+   SHA-256, CLI project tree and SDK pins unchanged. The release commit must
+   be available locally with matching inputs.
    Existing proof journal hashes remain valid. Never change a proof-backed
    attempt into this mode or clear a hold. This path accepts only an eligible
    local HTTP/1 project with the isolated profile. An editor also needs the
