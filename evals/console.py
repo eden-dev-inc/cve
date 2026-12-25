@@ -177,6 +177,60 @@ def record(args):
     with tempfile.TemporaryDirectory() as home, writer:
         os.fchmod(writer.file.fileno(), 0o600)
         status = session(writer, home, size)
+    return seal(args, folder, cast, status)
+
+
+def record_command(args, argv, env):
+    """Record one fixed, noninteractive command under a PTY. Never log environment values."""
+    require(all(arg.isascii() and arg.isprintable() for arg in argv), "invalid console argument")
+    folder = location(args, create=True)
+    cast = folder / "console.cast"
+    writer = recording.writer_for(cast)
+    writer.header.update(identity(args))
+    with writer:
+        os.fchmod(writer.file.fileno(), 0o600)
+        started = time.monotonic()
+        pid, master = pty.fork()
+        if not pid:
+            try:
+                os.execve("/bin/bash", ["bash", "--noprofile", "--norc", "-xc",
+                                        'exec "$@"', "eden", *argv], env)
+            finally:
+                os._exit(126)
+        try:
+            while True:
+                try:
+                    data = os.read(master, 65536)
+                except KeyboardInterrupt:
+                    os.kill(pid, signal.SIGINT)
+                    continue
+                except OSError as exc:
+                    if exc.errno != errno.EIO:
+                        raise
+                    break
+                if not data:
+                    break
+                writer.write_stdout(time.monotonic() - started, data.decode(errors="replace"))
+                write_all(1, data)
+            _, result = os.waitpid(pid, 0)
+            pid = None
+            require(os.WIFEXITED(result), "collection stopped before console completion")
+            status = os.WEXITSTATUS(result)
+            for line in (f"[exit {status}]\r\n", f"\r\n[console exit {status}]\r\n"):
+                writer.write_stdout(time.monotonic() - started, line)
+                write_all(1, line.encode())
+        finally:
+            os.close(master)
+            if pid:
+                try:
+                    os.kill(pid, signal.SIGINT)
+                except ProcessLookupError:
+                    pass
+                os.waitpid(pid, 0)
+    return seal(args, folder, cast, status)
+
+
+def seal(args, folder, cast, status):
     receipt = dict(identity(args), exit=status, cast_sha256=fingerprint(cast))
     raw = b.encode(receipt)
     recording.keep(folder, ".", {"receipt.json": raw})
@@ -211,6 +265,7 @@ def verify(args):
             last, frame = stamp, (kind, data)
         require(frame == ("o", f"\r\n[console exit {status}]\r\n"), "partial console")
     print(f"Verified console for {args.trial}, exit {status}, omission markers {omissions}")
+    return status, omissions
 
 
 def identify(path):
@@ -243,7 +298,8 @@ def main():
     if args.action == "identify":
         return identify(args.cast)
     if args.action == "verify":
-        return verify(args)
+        verify(args)
+        return 0
     for sig in (signal.SIGHUP, signal.SIGTERM):
         signal.signal(sig, interrupted)
     return record(args)
