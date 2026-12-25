@@ -418,7 +418,7 @@ def index(records, reports):
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",
         f"[CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
         "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
-        "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
+        "Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.",
         "",
         "| Advisory | Local project or reason | Cases | Refusals | CLI check | Released Sphinx | Service fixture | Sphinx preview | Ledger |",
         "| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |",

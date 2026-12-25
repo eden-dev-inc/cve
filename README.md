@@ -135,8 +135,8 @@ source and Runtime requirements.
 - [Build and publish signed .epatch releases](docs/sphinx-epatch.md)
 - [Apply a patch with Eden Sphinx](docs/sphinx-remediation.md)
 - [Batch releases](docs/epatch-batch-release.md)
-- [Registry migration inventory](docs/epatch-migration.csv) — the ledger of
-  the 300 advisory migration rows.
+- [Release intake](docs/patch-readiness.md#release-intake) covers the
+  [original 300](docs/epatch-migration.csv) and [later additions](docs/epatch-supplement.csv).
 
 ## Protocol SDK
 

@@ -2,6 +2,12 @@
 
 from hashlib import sha256
 import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MIGRATION = ROOT / "docs/epatch-migration.csv"
+SUPPLEMENT = ROOT / "docs/epatch-supplement.csv"
+SOURCE_PINS = ("pinned_module_sha256", "pinned_project_tree_sha", "pinned_sdk_sha256")
 
 SIGNED_INPUTS = ("runtime.tar", "proof.json", "build-inputs.tar", "bundle.json")
 PUBLISHER_INPUTS = ("targets.json", "publisher-statement.json", "publisher-source.tar")

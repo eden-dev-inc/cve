@@ -20,6 +20,7 @@ from catalogue_layouts import (
     EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name, runtime_readme,
 )
 from catalogue_sdk import SDK_ARCHIVE, SDK_ARCHIVE_BYTES, SDK_MANIFEST, sdk_version
+from epatch_inventory_identity import MIGRATION, SUPPLEMENT
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "proof/sdk-catalogue.csv"
@@ -99,7 +100,8 @@ def catalogue():
     reservations = json.loads(read_file(ROOT / "cve/patch-titles.json"), object_pairs_hook=unique_fields)
     require(isinstance(reservations, dict) and len(reservations) == len(set(reservations.values())),
             "duplicate reservation for an advisory")
-    ledger = list(csv.DictReader(io.StringIO(read_file(ROOT / "docs/epatch-migration.csv").decode())))
+    ledger = [row for path in (MIGRATION, SUPPLEMENT)
+              for row in csv.DictReader(io.StringIO(read_file(path).decode()))]
     statuses = {r["advisory"]: r["qualification_status"] for r in ledger}
     require(len(ledger) == len(statuses) and all(statuses.values()), "invalid migration rows")
     records = {}

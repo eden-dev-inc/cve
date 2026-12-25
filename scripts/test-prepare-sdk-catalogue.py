@@ -252,6 +252,10 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
         PREPARE["verify_index"](self.records)
         with (ROOT / "docs/epatch-migration.csv").open() as stream:
             statuses = {r["advisory"]: r["qualification_status"] for r in csv.DictReader(stream)}
+        with (ROOT / "docs/epatch-supplement.csv").open() as stream:
+            for row in csv.DictReader(stream):
+                self.assertNotIn(row["advisory"], statuses)
+                statuses[row["advisory"]] = row["qualification_status"]
         paths = {p.parent.name for p in (ROOT / "cve").glob("*/http-request-filter")}
         self.assertEqual(set(self.records), paths)
         self.assertTrue(any(code.startswith("GHSA-") for code in paths))

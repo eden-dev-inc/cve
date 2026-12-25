@@ -59,9 +59,9 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2025-8110](CVE-2025-8110/README.md) | [gogs-contents-symlink-guard](../projects/gogs-contents-symlink-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-0300](CVE-2026-0300/README.md) | [pan-os-globalprotect-captive-portal-guard](../projects/pan-os-globalprotect-captive-portal-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2026-0322](CVE-2026-0322/README.md) | [pan-os-management-interface-root-code-execution-guard](../projects/pan-os-management-interface-root-code-execution-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-0342](CVE-2026-0342/README.md) | [pan-os-saml-signature-validation-guard](../cve/CVE-2026-0342/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
+| [CVE-2026-0342](CVE-2026-0342/README.md) | [pan-os-saml-signature-validation-guard](../cve/CVE-2026-0342/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
 | [CVE-2026-100109](CVE-2026-100109/README.md) | [security-for-woocommerce-unauth-admin-creation-guard](../projects/security-for-woocommerce-unauth-admin-creation-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-102265](CVE-2026-102265/README.md) | [pyjwt-deeply-nested-token-header-guard](../projects/pyjwt-deeply-nested-token-header-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-102265](CVE-2026-102265/README.md) | [pyjwt-deeply-nested-token-header-guard](../projects/pyjwt-deeply-nested-token-header-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-102657](CVE-2026-102657/README.md) | [esm-sh-encoded-path-guard](../projects/esm-sh-encoded-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-102764](CVE-2026-102764/README.md) | [beyondtrust-file-operation-origin-guard](../projects/beyondtrust-file-operation-origin-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-102895](CVE-2026-102895/README.md) | [gpustack-source-ip-header-guard](../projects/gpustack-source-ip-header-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -93,7 +93,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-114136](CVE-2026-114136/README.md) | [django-rest-charset-guard](../projects/django-rest-charset-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-114509](CVE-2026-114509/README.md) | [laravel-tokenguard-credential-type-guard](../projects/laravel-tokenguard-credential-type-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-114604](CVE-2026-114604/README.md) | [graphql-tools-incremental-result-merge-guard](../projects/graphql-tools-incremental-result-merge-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-114605](CVE-2026-114605/README.md) | [dnspython-compression-pointer-chain-guard](../projects/dnspython-compression-pointer-chain-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-114605](CVE-2026-114605/README.md) | [dnspython-compression-pointer-chain-guard](../projects/dnspython-compression-pointer-chain-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-114625](CVE-2026-114625/README.md) | [velocloud-orchestrator-operator-escalation-guard](../projects/velocloud-orchestrator-operator-escalation-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-114938](CVE-2026-114938/README.md) | [java4shell-base64-tail-guard](../projects/java4shell-base64-tail-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-115560](CVE-2026-115560/README.md) | [php2shell-session-upload-progress-guard](../projects/php2shell-session-upload-progress-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -173,14 +173,14 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-129433](CVE-2026-129433/README.md) | [dokploy-backup-service-name-guard](../projects/dokploy-backup-service-name-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-130159](CVE-2026-130159/README.md) | [repomanager-logfile-path-traversal-guard](../projects/repomanager-logfile-path-traversal-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-130160](CVE-2026-130160/README.md) | [repomanager-gpg-delete-injection-guard](../projects/repomanager-gpg-delete-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-130807](CVE-2026-130807/README.md) | [apache-mod-ssl-http-2-shutdown-guard](../cve/CVE-2026-130807/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
+| [CVE-2026-130807](CVE-2026-130807/README.md) | [apache-mod-ssl-http-2-shutdown-guard](../cve/CVE-2026-130807/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
 | [CVE-2026-133476](CVE-2026-133476/README.md) | [dolibarr-usf-sql-filters-guard](../projects/dolibarr-usf-sql-filters-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-136280](CVE-2026-136280/README.md) | [apache-event-mpm-keep-alive-churn-guard](../cve/CVE-2026-136280/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
-| [CVE-2026-137827](CVE-2026-137827/README.md) | [apache-mod-http2-concurrent-host-lookup-guard](../cve/CVE-2026-137827/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
-| [CVE-2026-137884](CVE-2026-137884/README.md) | [apache-mod-http2-mmap-state-guard](../cve/CVE-2026-137884/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
-| [CVE-2026-138782](CVE-2026-138782/README.md) | [apache-mod-http2-method-pseudo-header-guard](../cve/CVE-2026-138782/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
-| [CVE-2026-138785](CVE-2026-138785/README.md) | [apache-mod-http2-request-burst-guard](../cve/CVE-2026-138785/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | No ledger entry |
-| [CVE-2026-142748](CVE-2026-142748/README.md) | [nemesiis-breakout-path-guard](../projects/nemesiis-breakout-path-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-136280](CVE-2026-136280/README.md) | [apache-event-mpm-keep-alive-churn-guard](../cve/CVE-2026-136280/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
+| [CVE-2026-137827](CVE-2026-137827/README.md) | [apache-mod-http2-concurrent-host-lookup-guard](../cve/CVE-2026-137827/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
+| [CVE-2026-137884](CVE-2026-137884/README.md) | [apache-mod-http2-mmap-state-guard](../cve/CVE-2026-137884/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
+| [CVE-2026-138782](CVE-2026-138782/README.md) | [apache-mod-http2-method-pseudo-header-guard](../cve/CVE-2026-138782/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
+| [CVE-2026-138785](CVE-2026-138785/README.md) | [apache-mod-http2-request-burst-guard](../cve/CVE-2026-138785/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
+| [CVE-2026-142748](CVE-2026-142748/README.md) | [nemesiis-breakout-path-guard](../projects/nemesiis-breakout-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-15733](CVE-2026-15733/README.md) | [wgdashboard-os-command-injection-guard](../projects/wgdashboard-os-command-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18053](CVE-2026-18053/README.md) | [memberdash-subscriber-account-takeover-via-idor-guard](../projects/memberdash-subscriber-account-takeover-via-idor-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18556](CVE-2026-18556/README.md) | [n-central-admin-authentication-guard](../projects/n-central-admin-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -228,12 +228,12 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-46817](CVE-2026-46817/README.md) | [oracle-ebs-payments-file-transmission-guard](../projects/oracle-ebs-payments-file-transmission-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-48282](CVE-2026-48282/README.md) | [coldfusion-code-execution-path-guard](../projects/coldfusion-code-execution-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-48356](CVE-2026-48356/README.md) | [adobe-commerce-unrestricted-file-upload-guard](../projects/adobe-commerce-unrestricted-file-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-48710](CVE-2026-48710/README.md) | [starlette-host-header-validation-guard](../projects/starlette-host-header-validation-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-48710](CVE-2026-48710/README.md) | [starlette-host-header-validation-guard](../projects/starlette-host-header-validation-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-48907](CVE-2026-48907/README.md) | [jce-executable-upload-guard](../projects/jce-executable-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-48908](CVE-2026-48908/README.md) | [sp-page-builder-rce-guard](../projects/sp-page-builder-rce-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-48939](CVE-2026-48939/README.md) | [icagenda-php-upload-guard](../projects/icagenda-php-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-49236](CVE-2026-49236/README.md) | [apache-batik-xml-base-origin-guard](../projects/apache-batik-xml-base-origin-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-53539](CVE-2026-53539/README.md) | [python-multipart-semicolon-querystring-guard](../projects/python-multipart-semicolon-querystring-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-53539](CVE-2026-53539/README.md) | [python-multipart-semicolon-querystring-guard](../projects/python-multipart-semicolon-querystring-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-5430](CVE-2026-5430/README.md) | [wso2-jwt-algorithm-guard](../projects/wso2-jwt-algorithm-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-56290](CVE-2026-56290/README.md) | [page-builder-ck-executable-upload-guard](../projects/page-builder-ck-executable-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-56291](CVE-2026-56291/README.md) | [balbooa-forms-executable-upload-guard](../projects/balbooa-forms-executable-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |

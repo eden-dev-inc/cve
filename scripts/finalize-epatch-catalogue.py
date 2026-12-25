@@ -43,11 +43,12 @@ from uuid import UUID
 
 from epatch_catalogue_receipt import (MIB, read_bounded_file, read_json, read_receipt_trust,
                                      verify_organization_receipt)
-from epatch_inventory_identity import PUBLISHER_INPUTS, RUNTIME_MODE, SIGNED_INPUTS, inventory_row_sha256
+from epatch_inventory_identity import (
+    MIGRATION as INVENTORY, PUBLISHER_INPUTS, RUNTIME_MODE, SIGNED_INPUTS, SUPPLEMENT, inventory_row_sha256,
+)
 from epatch_runtime_receipt import reconcile_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTORY = ROOT / "docs/epatch-migration.csv"
 PACKER = ROOT / "scripts/pack-epatch-catalogue.py"
 PROOFS = ROOT / "scripts/check-lean-proofs.py"
 INVENTORY_CHECK = ROOT / "scripts/check-epatch-inventory.py"
@@ -69,9 +70,14 @@ def sha256_file(path):
 
 
 def load_inventory():
-    """Read a snapshot of the catalogue ledger without changing it."""
-    with open(INVENTORY, encoding="utf-8", newline="") as handle:
-        return list(DictReader(handle))
+    """Read both inventories so version reuse is checked across cohorts."""
+    rows = []
+    for path in (INVENTORY, SUPPLEMENT):
+        with open(path, encoding="utf-8", newline="") as handle:
+            rows.extend(DictReader(handle))
+    if len({row["advisory"] for row in rows}) != len(rows):
+        raise ValueError("duplicate advisory across inventories")
+    return rows
 
 
 def run(command, allow_fail=False, limit=None):
@@ -87,12 +93,16 @@ def run(command, allow_fail=False, limit=None):
     return result.returncode, output[-limit:] if limit else output
 
 
-def advisory_identifiers():
+def advisory_identifiers(*, include_supplement=False):
     """The checked advisory identities from the inventory validator."""
     _, output = run([sys.executable, INVENTORY_CHECK, "--source-manifest"])
     if _:
         raise SystemExit(f"inventory source manifest failed: {output}")
-    return [row["advisory"] for row in json.loads(output)["advisories"]]
+    manifest = json.loads(output)
+    rows = manifest["advisories"]
+    if include_supplement:
+        rows = rows + manifest["supplemental"]["advisories"]
+    return [row["advisory"] for row in rows]
 
 
 def read_manifest(path, *, packed=False):
@@ -154,7 +164,10 @@ def batch_plan(selected, ledger, signed_inputs, replay_trust_dir):
         row = ledger.by_advisory[advisory]
         qualification = row["qualification_status"]
         runtime = row.get("release_mode") == RUNTIME_MODE
-        if runtime:
+        supplemental = "pinned_module_sha256" in row
+        if supplemental and qualification == "blocked":
+            missing = []
+        elif runtime or supplemental:
             missing = [name for name in ("release.epatch", "source.tar", "targets.json")
                        if not signed_inputs or not populated_file(signed_inputs / advisory / name)]
         else:
@@ -178,6 +191,7 @@ def batch_plan(selected, ledger, signed_inputs, replay_trust_dir):
             groups.setdefault(profile, []).append(advisory)
         entries[advisory] = {
             "status": status,
+            **({"inventory": "supplemental"} if supplemental else {}),
             **({"release_mode": RUNTIME_MODE} if runtime else {}),
             "qualification_status": qualification,
             "qualification_note": row["qualification_note"],
@@ -198,7 +212,9 @@ def stage_source(advisory, ledger, args):
     if code:
         return {"status": "error", "error": f"inventory check refused: {manifest}"}
     parsed = json.loads(manifest)
-    entries = {r["advisory"]: r for r in parsed["advisories"]}
+    later = "pinned_module_sha256" in row
+    cohort = parsed["supplemental"] if later else parsed
+    entries = {r["advisory"]: r for r in cohort["advisories"]}
     if advisory not in entries:
         return {"status": "error", "error": f"{advisory} missing from the source manifest"}
     entry = entries[advisory]
@@ -208,17 +224,24 @@ def stage_source(advisory, ledger, args):
     if entry["qualification_status"] != row["qualification_status"]:
         return {"status": "error",
                 "error": f"{advisory} status drifted from the ledger"}
-    expected = {f"{row['source_path']}/http-request-filter/{name}" for name in
-                ("Cargo.toml", "patch.toml", "src/lib.rs")}
-    actual = {item["path"] for item in entry["pinned_source_inputs"]}
-    if not expected <= actual:
-        return {"status": "error",
-                "error": f"{advisory} pinned source inputs incomplete: {sorted(expected - actual)}"}
+    if later:
+        if entry["inventory_row_sha256"] != inventory_row_sha256(row):
+            return {"status": "error", "error": f"{advisory} supplemental inventory changed"}
+    else:
+        expected = {f"{row['source_path']}/http-request-filter/{name}" for name in
+                    ("Cargo.toml", "patch.toml", "src/lib.rs")}
+        actual = {item["path"] for item in entry["pinned_source_inputs"]}
+        if not expected <= actual:
+            return {"status": "error",
+                    "error": f"{advisory} pinned source inputs incomplete: {sorted(expected - actual)}"}
     code, output = run([sys.executable, "-B", PRODUCER])
     if code:
         return {"status": "error", "error": f"SDK source refused: {output}"}
     plan_path = ROOT / row["source_path"] / "http-request-filter/epatch/candidate.json"
     plan = json.loads(plan_path.read_bytes())
+    if later and (plan["source_sha256"] != entry["source_sha256"] or plan["source"] != entry["source"]
+                  or plan["sdk_archive_sha256"] != entry["sdk_archive_sha256"]):
+        return {"status": "error", "error": f"{advisory} supplemental inputs changed"}
     if (plan["advisory"] != advisory or plan["migration"] != row["qualification_status"]
             or (row["package_name"] and row["package_name"] != plan["module"])
             or (row["package_version"] and row["package_version"] != plan["candidate_version"])):
@@ -678,7 +701,7 @@ def main():
     parser.add_argument("--advisory", action="append",
                         help="Select one advisory in the supplied order. Repeat for a group.")
     parser.add_argument("--all", action="store_true",
-                        help="Process every inventoried catalogue entry.")
+                        help="Process the original migration batch. Select later entries explicitly.")
     parser.add_argument("--signed-inputs", type=Path,
                         help="Directory with issuer inputs grouped by advisory")
     parser.add_argument("--output", type=Path,
@@ -724,7 +747,7 @@ def main():
                          "--registry-metadata-dir and a new --report without pack or publish options")
         advisory = args.advisory[0]
         try:
-            if advisory not in advisory_identifiers():
+            if advisory not in advisory_identifiers(include_supplement=True):
                 raise ValueError("advisory requires separate intake")
             update = runtime_update(advisory, Ledger(), args)
             report = {"verified_ledger_updates": {advisory: update}, "published_this_run": 0}
@@ -771,7 +794,9 @@ def main():
         parser.error("select --advisory or --all, not both")
 
     try:
-        valid = advisory_identifiers()
+        # The proof batch remains pinned to its original source tree. Later
+        # entries support explicit planning and detached Runtime recovery.
+        valid = advisory_identifiers(include_supplement=bool(args.plan and args.advisory))
     except SystemExit as error:
         parser.exit(1, str(error))
     selected = args.advisory or valid

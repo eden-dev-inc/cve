@@ -329,6 +329,10 @@ class ReadinessTests(unittest.TestCase):
         original = ledger.read_bytes()
         with ledger.open() as handle:
             history = {r["advisory"]: r for r in csv.DictReader(handle)}
+        with (ROOT / "docs/epatch-supplement.csv").open() as handle:
+            additions = {r["advisory"]: r for r in csv.DictReader(handle)}
+        self.assertTrue(additions.keys().isdisjoint(history))
+        history.update(additions)
         with SDK["INDEX"].open() as handle:
             sdk = {r["advisory"]: r for r in csv.DictReader(handle)}
         result = report("--base", "HEAD")
@@ -350,7 +354,11 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 312)
-        self.assertEqual(result["counts"], {"needs_intake": 12, "held": 13, "awaiting_qualification": 287})
+        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 292})
+        self.assertEqual(result["inventory_counts"], {
+            "migration": {"held": 13, "awaiting_qualification": 287},
+            "supplemental": {"held": 7, "awaiting_qualification": 5},
+        })
         self.assertEqual(result["local_counts"], {"local": 302, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
         self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 877)
         self.assertEqual(sum(r["local"]["edit_cases"] for r in rows.values()), 3)
@@ -412,6 +420,8 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(row["source"], "checked")
         self.assertEqual(row["sdk"], "1.0.0")
         self.assertEqual(row["profile"], SDK["PROOF"])
+        self.assertEqual(row["inventory"], "supplemental")
+        self.assertEqual(row["intake"], "awaiting_qualification")
 
     def test_invalid_identity_has_no_success_rows(self):
         result = report("--advisory", "../bad", expected=1)

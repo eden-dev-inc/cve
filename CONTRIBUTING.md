@@ -28,7 +28,8 @@ all active scope restrictions.
 6. New entries require [reviewed Lean inputs](proof/README.md) and the
    [reproduction evidence set](docs/epatch-standard.md#reproduction-requirements-for-new-contributions).
    Bind the evidence to the exact plan and reviewed source. An unlisted entry
-   requires separate release intake. Keep the ledger and its holds intact.
+   requires [separate release intake](docs/patch-readiness.md#release-intake).
+   Preserve both reviewed inventories and all existing holds.
 
 ## Check the license boundary
 
@@ -46,9 +47,17 @@ for new releases. Keep immutable published bytes and their distributed terms int
 
 From a full checkout, use Python 3.11+ and Git. Choose your PR target
 in place of `origin/main` when stacking a change. The ledger validator
-reads an immutable Git tree. If the object is missing in a shallow clone,
-fetch it once with `git fetch --no-tags --depth=1 origin "$(python3 -B scripts/check-epatch-inventory.py --source-commit)"`.
-The validation command runs offline.
+reads two immutable Git trees. In a shallow clone fetch both snapshots
+before running the offline checks. Include the comparison base and any
+`release_source_commit` listed for a qualified or published supplemental
+entry. CI uses a full checkout so earlier release commits stay available.
+
+```sh
+for pin in --source-commit --supplemental-commit; do
+  commit=$(python3 -B scripts/check-epatch-inventory.py "$pin") || exit 1
+  git fetch --no-tags --depth=1 origin "$commit" || exit 1
+done
+```
 
 ```sh
 base=$(git merge-base HEAD origin/main) &&
@@ -105,5 +114,5 @@ package bytes. After publication, verify the source diff and the registry's
 source commit, version and archive digest.
 Follow the [signed .epatch release workflow](docs/sphinx-epatch.md) for proof
 and source verification, and record the immutable Registry result in the
-[migration inventory](docs/epatch-migration.csv). Check the inventory against the
-pinned Git tree with `python3 scripts/check-epatch-inventory.py`.
+[matching inventory](docs/patch-readiness.md#release-intake). Validate the source
+pins and cross-check both inventories with `python3 -B scripts/check-epatch-inventory.py`.

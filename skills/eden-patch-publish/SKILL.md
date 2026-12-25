@@ -148,6 +148,12 @@ from the repository root. Check [the intake status](../../docs/patch-readiness.m
 and choose an eligible path before signing. Keep unlisted entries out of the
 ledger batch. Reconcile an interrupted upload before retrying.
 
+`--all` selects the original migration inventory. For `inventory: supplemental`
+run `python3 -B scripts/finalize-epatch-catalogue.py --advisory <ID> --plan`.
+Stop on `held`, `awaiting_qualification` or `needs_intake`. Only an independently
+qualified signed Runtime can use [offline receipt recovery](../../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean).
+Preserve the original journal and update only the matching inventory after review.
+
 Read `guard_hold` in `epatch/candidate.json` before requesting a signature.
 Stop on an outstanding hold. Verify the current
 `source_sha256` and verify the exact binary under the intended producer.

@@ -75,7 +75,7 @@ ENCODING_INDEXES = {
     "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
 }
 CURRENT_INDEXES = {
-    "sdk-catalogue.csv": "6138d0211a28aba4dce4b6852ccfa418481ea17e6448d1ca838c2dbfc48c150e",
+    "sdk-catalogue.csv": "c92f01bebc58eb997a7f1228a723a76f0a5b27e16855052b354ca9968e4dd153",
     "local-controls.csv": "760b5574e9b9921b7370ec7535bf42f546e08f7660f4baafd59858364ce5c787",
 }
 

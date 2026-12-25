@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 1.2.0 · EDEN-4901 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
+
+The [planner](../docs/epatch-batch-release.md#check-coverage-first) accepts
+twelve later advisories by ID. Five HTTP/1 projects await qualification and
+seven HTTP/3 entries stay held. Offline Runtime recovery checks the exact
+project, source and SDK before verifying a qualified release. The original
+300-entry batch, SDK and patch versions remain unchanged.
+
 ### 1.1.0 · EDEN-4883
 
 The [Log4j project](README.md#choose-block-or-sanitize) uses one HTTP/1

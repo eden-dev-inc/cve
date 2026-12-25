@@ -207,6 +207,31 @@ class RuntimeTest(RuntimeFixture):
             errors, _ = INVENTORY.check_inventory(path, {ADVISORY: self.row["pinned_source_tree_sha"]})
             self.assertEqual(bool(errors), status != "qualified")
 
+    def test_supplement_cannot_reuse_a_migration_release(self):
+        published = self.row | self.readback() | {"qualification_status": "published"}
+        path = self.root / "inventory.csv"
+        with path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, list(published))
+            writer.writeheader()
+            writer.writerow(published)
+        owners = {}
+        errors, _ = INVENTORY.check_inventory(path, {ADVISORY: self.row["pinned_source_tree_sha"]}, owners=owners)
+        self.assertEqual(errors, [])
+        with INVENTORY.SUPPLEMENT.open() as stream:
+            extra = next(r for r in csv.DictReader(stream) if r["advisory"] == "CVE-2026-102265")
+        source_fields = ("advisory", "source_path", "pinned_source_commit", "pinned_source_tree_sha")
+        extra.update({k: v for k, v in published.items() if k not in source_fields})
+        with path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, list(extra))
+            writer.writeheader()
+            writer.writerow(extra)
+        with patch.object(INVENTORY, "check_supplement") as check:
+            errors, _ = INVENTORY.check_inventory(path, {extra["advisory"]: extra["pinned_source_tree_sha"]},
+                                                  owners=owners, supplement=[])
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("already recorded for " + ADVISORY in message for message in errors))
+        check.assert_not_called()
+
     def test_rejects_missing_or_different_inputs(self):
         for path in (self.download, self.metadata, self.pull, self.directory / "source.tar",
                      self.directory / "release.epatch", self.directory / "targets.json",

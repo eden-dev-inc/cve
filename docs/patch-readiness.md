@@ -68,12 +68,25 @@ The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.
 
 ## Release intake
 
-The [source catalogue](../cve/README.md) lists 312 entries. The
-[publication ledger](epatch-migration.csv) covers 300. Its 287 pending rows
-require qualification and 13 blocked rows require resolution. The other 12
-have no ledger entry. The JSON report marks them `needs_intake` and their
-plans contain `migration: null`. An intake state cannot grant a tier,
-signature, release or permission to install a patch.
+The [source catalogue](../cve/README.md) lists 312 entries. Read `inventory`
+on each advisory and `inventory_counts` for the totals in the current selection.
+
+| Inventory | Pending qualification | Held | Selection |
+| --- | ---: | ---: | --- |
+| [migration](epatch-migration.csv) | 287 | 13 | Original 300, included by `--all` |
+| [supplemental](epatch-supplement.csv) | 5 | 7 | Select each advisory explicitly |
+
+For example, PyJWT is pending. Its local tests do not authorize a release.
+The seven HTTP/3 additions retain their individual deployment holds. An
+unlisted source still reports `inventory: null` and `needs_intake` until a
+maintainer reviews its source and adds it to a pinned inventory. The checker
+does not assign a tier, verify a signature or authorize an installation.
+
+For a supplemental entry, compare the advisory directory, module hash,
+project tree when present, and SDK against the reviewed Git revision.
+The CLI project lives outside the advisory folder. A change to its code,
+release inputs or test cases needs review before reuse. Keep the original
+migration snapshot and its release journals intact.
 
 Review the [release requirements](epatch-standard.md), including exact
 source, Runtime, artifact, applicable proof and publisher identities.
