@@ -1,6 +1,6 @@
 # Evaluate a saved patch
 
-Give the author only the advisory or fictional brief and the [SDK skill](skills/eden-cli-sphinx-offline/SKILL.md). Keep this checkout, test cases, reports and previous attempts in the operator environment. After the agent returns `lib.rs`, run one command from the repository root.
+Give the author only the advisory or fictional brief and the [SDK skill](rounds/advisory-tools.md). Keep this checkout, test cases, reports and previous attempts in the operator environment. After the agent returns `lib.rs`, run one command from the repository root.
 
 ```sh
 python3 -IB evals/evaluate.py --case CVE-2026-114136 --patch ./lib.rs --out ./trial
