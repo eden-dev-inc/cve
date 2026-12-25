@@ -1,4 +1,4 @@
-"""Data-only benchmark directories and the two supported offline service profiles."""
+"""Data-only benchmark directories and trusted offline service profiles."""
 import collections
 import json
 import re
@@ -6,6 +6,7 @@ import re
 import bench as b
 import calibration_cases as simulations
 import calibration_worker as worker
+import notebook_case as private
 import sample_services as notes
 import sdk_evaluator as sdk
 import service_outcomes as outcomes
@@ -17,10 +18,14 @@ NAMES = {"notes-json": "Django REST framework", "notes-form": "aiohttp"}
 VALID = dict(good=30, lookalike=30, incomplete=10)
 
 
-def descriptor(name, directory=DIRECTORY):
+def descriptor(name, directory=DIRECTORY, review=None):
     folder = directory / b.label(name)
     require(folder.is_dir() and not folder.is_symlink(), "unknown benchmark case, use --list")
+    if name == private.ID:
+        return private.load(folder, review)
+    require(review is None, "only the private notebook accepts --review-sha256")
     spec = b.load(folder / "case.json")
+    require(spec["service"] != private.APP, "cannot relabel the private notebook as a CVE")
     require(spec["id"] == name, "case ID must match its directory")
     return spec
 
@@ -77,6 +82,8 @@ def notebook(spec):
 def materialize(spec):
     """Rebuild the exact panel from the trusted kit and descriptor, before inspecting a submission."""
     service = spec["service"]
+    if service == private.APP:
+        return private.materialize(spec)
     if service in simulations.BRIEFS:
         b.exact(spec, "id service seed")
         require(spec["id"] == service, "cannot relabel a fictional service as a CVE")
@@ -110,7 +117,7 @@ def simulate(case, calls):
 
 
 def deliver(case, calls):
-    if case["panel"]:
+    if case["panel"] and case["service"] != private.APP:
         return dict(baseline=None, actual=simulate(case, calls))
     inputs = [r["app"] for r in case["rows"]]
     baseline = notes.isolated(inputs)
@@ -133,10 +140,14 @@ def measurements(case, calls, trace):
     """Yield one result per request. Split callbacks do not add to the denominator."""
     rows = case["rows"]
     if case["panel"]:
-        require(trace["baseline"] is None and b.encode(simulate(case, calls)) == b.encode(trace["actual"]),
-                "simulated service trace differs")
-        samples = outcomes.prepare(case["service"], case["panel"])
-        for (key, sample), found in zip(samples.items(), trace["actual"], strict=True):
+        if case["service"] == private.APP:
+            actual = private.observations(case, calls, trace)
+        else:
+            require(trace["baseline"] is None and b.encode(simulate(case, calls)) == b.encode(trace["actual"]),
+                    "simulated service trace differs")
+            actual = trace["actual"]
+        samples = outcomes.prepare(case["case"], case["panel"])
+        for (key, sample), found in zip(samples.items(), actual, strict=True):
             yield outcomes.measure({key: sample}, {key: found})[sample[0]]
         return
 

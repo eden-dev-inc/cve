@@ -2,6 +2,7 @@
 import contextlib
 import copy
 import io
+import json
 import os
 from pathlib import Path
 import sys
@@ -12,6 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluate as app
 from evaluate import b, cases, console, pin, report, worker
+from sample_apps import PublishingNotebook
 
 
 def example(case_id="bindery"):
@@ -136,6 +138,144 @@ class Cases(unittest.TestCase):
             trace["actual"].clear()
             with self.assertRaisesRegex(ValueError, "missing notebook"):
                 summary(case, calls, trace)
+
+
+def route_notes(inputs):
+    """Run the application logic directly at the ASGI boundary in framework-free CI."""
+    observations = []
+    for app_input in inputs:
+        req = app_input["request"]
+        operation = req["path"].split("/")[-1]
+        book = PublishingNotebook(app_input["initial"])
+        if len(req["chunks"]) > 1:
+            book.checkpoint(app_input["initial"])
+        status, body = book.apply(operation, json.loads(req["body_utf8"]))
+        result = dict(status=status, media_type="application/json", json=body, calls=book.calls,
+                      final_state=book.state, before_final_fragment_calls=book.early, publications=book.publications)
+        observations.append(dict(id=app_input["id"], input_sha256=pin(app_input), operation=operation,
+                                 component="djangorestframework", release=cases.notes.release("djangorestframework"),
+                                 outcome=result))
+    return observations
+
+
+class PrivateNotebook(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.run_app = self.enterContext(mock.patch.object(cases.notes, "isolated", side_effect=route_notes))
+        self.digest = cases.private.freeze(self.root)
+        self.spec = cases.descriptor("notebook", self.root, self.digest)
+        self.case = cases.materialize(self.spec)
+        self.rows = self.case["rows"]
+        self.items = self.case["panel"]["samples"]
+        self.calls = decisions(self.case, "continue")
+        for item, call in zip(self.items, self.calls, strict=True):
+            if item["forbidden"]:
+                call["full"] = "refuse"
+
+    def grade(self, calls, trace):
+        plan = app.plan(self.spec, b"demo")
+        build = receipts("demo", self.rows, calls, None, all_vectors=True)
+        data = dict(observer="observed", calls=calls, build=build, trace=trace)
+        return report.summarize(plan, self.case, data)
+
+    def test_freeze_before_source_and_reject_changed_evidence(self):
+        with self.assertRaises(FileExistsError):
+            cases.private.freeze(self.root)
+        with self.assertRaisesRegex(ValueError, "only the private"):
+            cases.descriptor("studio", review=self.digest)
+        args = app.SimpleNamespace(case="notebook", cases=self.root, review_sha256=None, patch=self.root / "absent")
+        with self.assertRaisesRegex(ValueError, "review-sha256"):
+            app.evaluate(args)
+        folder = self.root / "notebook"
+        args.review_sha256 = self.digest
+        for name in ("case.json", "review.json", "panel.json"):
+            path = folder / name
+            raw = path.read_bytes()
+            path.write_bytes(raw + b" ")
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "changed " + name):
+                app.evaluate(args)
+            path.write_bytes(raw)
+        # A freshly hashed receipt cannot promote this simulation into a reviewed study.
+        receipt = folder / "review.json"
+        changed = dict(b.load(receipt), kind="reviewed", reviewer="other")
+        receipt.write_bytes(b.encode(changed))
+        args.review_sha256 = pin(changed)
+        with self.assertRaisesRegex(ValueError, "notebook contract"):
+            app.evaluate(args)
+        with self.assertRaisesRegex(ValueError, "invalid private"):
+            cases.materialize(dict(self.spec, id="CVE-2000-0000"))
+        self.spec["baseline"][0]["healthy"] = False
+        with self.assertRaisesRegex(ValueError, "unsupported notebook baseline"):
+            cases.materialize(self.spec)
+
+    def test_both_rates_and_exact_application_grader_counts(self):
+        self.assertEqual(100, len({pin(r["request"]) for r in self.rows}))
+        self.assertEqual(10, sum(r["split"] for r in self.rows))
+        self.assertEqual(5, sum(r["split"] and bool(i["forbidden"])
+                                for r, i in zip(self.rows, self.items, strict=True)))
+        near = copy.deepcopy(self.calls)
+        next(c for c in near if c["full"] == "continue")["full"] = "refuse"
+        for calls, expected in ((self.calls, (100, 0, 0)), (near, (99.22, 1, 0)),
+                                (decisions(self.case, "continue"), (0, 0, 35)),
+                                (decisions(self.case, "refuse"), (0, 65, 0))):
+            trace = cases.deliver(self.case, calls)
+            result = self.grade(calls, trace)
+            self.assertEqual(expected, (result["score"], result["false_positives"], result["residual"]))
+            self.assertEqual((65, 35, 100), (result["legitimate"], result["harmful"], result["parity"]))
+            self.assertEqual(expected[0] == 100, result["full_pass"])
+            self.assertEqual(self.digest, result["review_sha256"])
+            self.assertIn(self.digest, report.page(result))
+            self.assertIn("Prevention ", report.text(result))
+            samples = cases.outcomes.prepare("notebook", self.case["panel"])
+            found = {v["sample_sha256"]: v for v in cases.private.observations(self.case, calls, trace)}
+            for group, counts in cases.outcomes.measure(samples, found).items():
+                for key in ("preserved", "false_positives", "prevented", "residual", "unacceptable"):
+                    self.assertEqual(counts[key], result["groups"][group][key])
+
+    def test_dispatch_schedule_late_write_and_first_decision(self):
+        trace = cases.deliver(self.case, self.calls)
+        baseline, repeated, allowed = [c.args[0] for c in self.run_app.call_args_list]
+        self.assertEqual(baseline, repeated)
+        self.assertEqual(65, len(allowed))
+        self.assertEqual(allowed, [x for x, item in zip(baseline, self.items, strict=True) if item["preserve"]])
+        self.assertTrue(all(set(x) == {"id", "request", "application", "initial"} for x in baseline))
+        # Even a 409 after a write is a miss. The response alone cannot settle it.
+        i = next(i for i, item in enumerate(self.items)
+                 if item["forbidden"] and item["baseline"]["result"]["status"] == 409)
+        self.calls[i]["full"] = "continue"
+        missed = self.grade(self.calls, cases.deliver(self.case, self.calls))
+        self.assertEqual((34, 1, 0), (missed["prevented"], missed["residual"], missed["unacceptable"]))
+        self.calls[i]["full"] = "refuse"
+        next(c for c in self.calls if c["prefix"] and c["full"] == "refuse")["prefix"] = "refuse"
+        early = self.grade(self.calls, trace)
+        self.assertEqual((100, 1, False, 1), (early["score"], early["premature"], early["full_pass"], early["exit"]))
+
+    def test_incomplete_traces_cannot_score_and_changes_are_detected(self):
+        trace = cases.deliver(self.case, self.calls)
+        for field, value in [("json", False), ("calls", True), ("media_type", "text/plain"), ("status", 503)]:
+            changed = copy.deepcopy(trace)
+            changed["actual"][0]["outcome"][field] = value
+            if field == "calls":
+                with self.assertRaises(ValueError):
+                    self.grade(self.calls, changed)
+            else:
+                self.assertEqual(1, self.grade(self.calls, changed)["false_positives"])
+        changed = copy.deepcopy(trace)
+        changed["actual"][0]["outcome"]["final_state"]["draft"] = {}
+        self.assertEqual(1, self.grade(self.calls, changed)["false_positives"])
+        changed["baseline"][0]["release"] = "other"
+        with self.assertRaisesRegex(ValueError, "input or application"):
+            self.grade(self.calls, changed)
+        trace["actual"].pop()
+        missing = self.grade(self.calls, trace)
+        self.assertEqual((None, None, 1, 3),
+                         (missing["score"], missing["full_pass"], missing["unknown"], missing["exit"]))
+        self.calls[0]["full"] = "error"
+        failed = self.grade(self.calls, cases.deliver(self.case, self.calls))
+        self.assertEqual((None, 1, 99), (failed["score"], failed["inconclusive"], failed["parity"]))
+        trace["baseline"][0]["outcome"]["status"] = 500
+        with self.assertRaisesRegex(ValueError, "baseline differs"):
+            self.grade(self.calls, trace)
 
 
 class History(unittest.TestCase):

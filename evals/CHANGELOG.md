@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.21.0
+
+[Freeze a private notebook simulation](EVALUATE.md#freeze-the-private-notebook) and score a saved HTTP/1 Block patch against application responses, state and recorded writes. Both CVE examples remain preservation checks. [EDEN-4913](https://linear.app/edendev/issue/EDEN-4913)
+
 ## Unreleased · 0.20.0
 
 [Evaluate a saved patch](EVALUATE.md) with one recorded command. List cases, check valid operations on two sample applications, score both sides on two fictional services and verify the private reports offline. [EDEN-4904](https://linear.app/edendev/issue/EDEN-4904)
