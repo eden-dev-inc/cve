@@ -7,6 +7,12 @@ description: Collect, preserve, verify and replay private asciinema histories fo
 
 Work from the trusted `evals/` revision used for collection. Before freezing a study, [check the CLI and SDK](../../../projects/README.md#check-your-tools). Keep this skill and private histories out of participant inputs. Recovery needs no model calls.
 
+## Evaluate a saved submission
+
+After [setup](../../EVALUATE.md#one-time-operator-setup), use `python3 -IB evaluate.py --list` from `evals/`. Run `python3 -IB evaluate.py --case ID --patch FILE --out NEW_DIRECTORY` in the operator workspace. The command records the evaluation automatically. Start a separate console first for any earlier shell work. Keep the printed seal independently and retain the whole directory, including failed or partial trials. CVE preservation checks return 3 without a quality score.
+
+Use `python3 -IB evaluate.py --verify DIRECTORY --seal SHA256` before playing `DIRECTORY/consoles/evaluate/console.cast`. Verification recomputes reports without running the submission. It cannot recover a missing observation or qualify a binary for installation.
+
 ## Before collection
 
 - [Activate the pinned recorder](../../README.md#record-and-replay-a-trial). Use a fresh private location per replication. Automatic trial casts show progress only. Never enable raw input logging or capture provider traffic.

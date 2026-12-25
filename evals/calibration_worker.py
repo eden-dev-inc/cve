@@ -94,12 +94,16 @@ def invoke(eden, project, action):
     return receipt, None
 
 
-def binary(source, rows, observed, tools, previous=None):
+def vectors_for(rows, observed):
+    return [dict(request=cases.wire(row["request"]), expected=call["full"])
+            for row, call in zip(rows, observed, strict=True) if call["full"] in ("continue", "refuse")]
+
+
+def binary(source, rows, observed, tools, previous=None, *, all_vectors=False):
     """The CLI checks SDK parity on complete inputs. Observer agreement is never the answer key."""
     eden, archive = tools
-    vectors = [dict(request=cases.wire(row["request"]), expected=call["full"])
-               for row, call in zip(rows, observed, strict=True) if call["full"] in ("continue", "refuse")]
-    if previous is None:
+    vectors = vectors_for(rows, observed)
+    if previous is None and not all_vectors:
         vectors = vectors[:1]  # Only one practice vector is needed for isolated compatibility.
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "project"

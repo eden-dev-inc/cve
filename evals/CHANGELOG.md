@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.20.0
+
+[Evaluate a saved patch](EVALUATE.md) with one recorded command. List cases, check valid operations on two sample applications, score both sides on two fictional services and verify the private reports offline. [EDEN-4904](https://linear.app/edendev/issue/EDEN-4904)
+
 ## Unreleased · 0.19.0
 
 Run a [private signed-in calibration](CALIBRATION.md) on two fictional services. Replay first attempts and revisions, service outcomes, build diagnostics, token use and command recordings separately from registered studies. [EDEN-4894](https://linear.app/edendev/issue/EDEN-4894/run-repeatable-signed-in-model-comparisons-on-fictional-services)
