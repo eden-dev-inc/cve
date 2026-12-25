@@ -105,7 +105,10 @@ class ReadinessTests(unittest.TestCase):
                 catalogue_public.check_project_paths(root)
 
     def test_preview_record_binds_the_tools_projects_and_measurements(self):
-        manifest = catalogue_public.check_project_paths(ROOT)
+        current = catalogue_public.check_project_paths(ROOT)
+        self.assertEqual(current["manifest_sha256"], catalogue_public.CURRENT_PROJECTS)
+        self.assertEqual((current["regular_files"], current["sdk_links"]), (2442, 302))
+        manifest = catalogue_public.check_project_paths(ROOT, before_editors=True)
         self.assertEqual((manifest["regular_files"], manifest["sdk_links"]), (2434, 301))
         with TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -163,7 +166,7 @@ class ReadinessTests(unittest.TestCase):
             self.assertNotIn("sphinx", local)
             self.assertNotIn("service", local)
             # No previous run can replace the current checkout pin.
-            for record in (original, local, listener):
+            for record in (original, local, listener, {"project_files": current}):
                 with self.assertRaisesRegex(ValueError, "measured inputs"):
                     check(root, record["project_files"])
             current_local = local_path.read_bytes()
@@ -335,7 +338,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
-        self.assertEqual(result["cli_counts"], {"passed": 301, "unavailable": 11})
+        self.assertEqual(result["cli_counts"], {"passed": 301, "unavailable": 10, "unmeasured": 1})
         self.assertEqual(result["service_fixture_counts"], {"passed": 301, "unmeasured": 11})
         self.assertEqual(result["sphinx_release_counts"],
                          {"both_decisions": 81, "continuations_only": 220, "unmeasured": 11})
@@ -348,8 +351,16 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 312)
         self.assertEqual(result["counts"], {"needs_intake": 12, "held": 13, "awaiting_qualification": 287})
-        self.assertEqual(result["local_counts"], {"local": 301, "edits": 2, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 872)
+        self.assertEqual(result["local_counts"], {"local": 302, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 877)
+        self.assertEqual(sum(r["local"]["edit_cases"] for r in rows.values()), 3)
+        editor = rows["CVE-2021-44228"]["local"]
+        self.assertEqual(editor["project_actions"], ["block", "sanitize"])
+        self.assertEqual(editor["sphinx_release"], "unmeasured")
+        self.assertEqual(editor["cli"], "unmeasured")
+        self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
+        self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
+        self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])
         self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 114)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")

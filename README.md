@@ -9,8 +9,10 @@ using a module. A published version needs its own Registry receipt.
 
 [Check your CLI and Sphinx image](projects/README.md#check-your-tools) first. The checkout includes the [protocol SDK](projects/sdk/).
 All 305 HTTP/1 and seven HTTP/3 candidates use this exact build. The
-[project index](projects/INDEX.md) includes 301 directly runnable projects
-and explains the 11 exceptions. Try PyJWT from the root without signing in.
+[project index](projects/INDEX.md) includes 301 Block projects, one
+[Block or Sanitize project](projects/README.md#choose-block-or-sanitize)
+that requires edit support, and ten standalone sources.
+Try PyJWT from the root without signing in.
 These commands assume a first build. For an existing `patches/patch.bin`,
 [retest or rebuild](projects/README.md#rebuild-a-project).
 

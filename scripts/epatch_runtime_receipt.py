@@ -7,6 +7,8 @@ import os
 import subprocess
 import tarfile
 
+from catalogue_layouts import EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, reviewed_editor
+
 from epatch_catalogue_receipt import (
     KIB, MIB, canonical_uuid, check_digest, compact_json, coverage_digest,
     normalized_coverage_digest, read_bounded_file, read_json, read_receipt_trust,
@@ -159,7 +161,11 @@ def reconcile_runtime(row, plan, version_id, directory, metadata_dir, trust_path
         "eligibility": "local", "migration": "qualified", "sdk_archive_sha256": row["abi_sdk_sha256"],
         "stage": "request", "required_inputs": 0, "state_bytes": 0,
     }, "catalogue plan")
-    if plan.get("guard_hold") or plan["required_capabilities"] not in (3, 11):
+    name = plan["advisory"]
+    mask = plan["required_capabilities"]
+    regular = type(mask) is int and mask in (3, 11) and name not in EDIT_PROJECTS
+    if (plan.get("guard_hold") or name in GUARD_HOLDS or name in WITHDRAWN
+            or not (regular or reviewed_editor(plan))):
         raise ValueError("the module is on hold or requires capabilities outside the isolated profile")
     trust = read_receipt_trust(trust_path, runtime=True)
     organization = trust["organization_id"]

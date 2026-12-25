@@ -16,7 +16,9 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
-from catalogue_layouts import GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name, runtime_readme
+from catalogue_layouts import (
+    EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name, runtime_readme,
+)
 from catalogue_sdk import SDK_ARCHIVE, SDK_ARCHIVE_BYTES, SDK_MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +69,8 @@ def candidate(adapter, status, root=ROOT):
     require(isinstance(title, str) and title.isprintable() and
             re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") == project_name(row),
             "expected a title matching the reserved module name")
-    location = current_source(row, eligibility(row)[0])
+    # Load the reviewed editor from its canonical project before checking its digest.
+    location = current_source(row, "local" if advisory in EDIT_PROJECTS else eligibility(row)[0])
     source = read_file(root / location)
     require(b"native_http" not in source, "use the protocol SDK for the current callback")
     decisions = "CONTINUE | REFUSE" + (" | NEED_MORE" if mask & 8 else "") + (" | EDIT" if mask & 4 else "")
@@ -82,6 +85,7 @@ def candidate(adapter, status, root=ROOT):
                 and b"eden_gateway_remediation::http3::" in source and b"capabilities: DECISIONS," in source,
                 "expected the HTTP/3 semantic adapter")
     row.update(source=location.as_posix(), source_sha256=digest(source))
+    require(current_source(row, eligibility(row)[0]) == location, "unexpected source location")
     return row, source
 
 

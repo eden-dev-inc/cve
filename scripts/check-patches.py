@@ -130,7 +130,7 @@ def check(args):
             if args.advisory is None or args.advisory == name:
                 rows[name] = describe(row, previous, added)
                 rows[name]["local"] = projects[name]
-                if projects[name]["status"] == "withdrawn":
+                if projects[name]["status"] in ("withdrawn", "edits"):
                     rows[name]["next_action"] = projects[name]["next_step"]
         return {
             "schema": SCHEMA, "ok": True, "base": base,
@@ -201,7 +201,9 @@ def main():
             print(f'Current source · {local["source"]}')
             if local["path"]:
                 print(f'Local HTTP/1 · {local["path"]} · {local["cases"]} cases · '
-                      f'{local["refusal_cases"]} expected refusals')
+                      f'{local["refusal_cases"]} expected refusals · {local["edit_cases"]} expected edits')
+                print("Project actions · " + ", ".join(local["project_actions"]))
+                print(local["next_step"])
                 print(f'eden patch build {local["path"]}')
                 print(f'eden patch test {local["path"]}')
             else:

@@ -165,7 +165,7 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
         indexed = {row["source"] for row, _ in self.records.values()}
         projects = {p.relative_to(ROOT).as_posix() for p in (ROOT / "projects").glob("*/src/lib.rs")}
         standalone = {p.relative_to(ROOT).as_posix() for p in (ROOT / "cve").rglob("*.rs")}
-        self.assertEqual((len(indexed), len(projects), len(standalone)), (312, 301, 11))
+        self.assertEqual((len(indexed), len(projects), len(standalone)), (312, 302, 10))
         self.assertEqual(projects | standalone, indexed)
 
     def test_missing_or_aliased_callback_is_not_a_source(self):
@@ -275,6 +275,13 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
     def test_edit_permission_is_retained_only_for_reviewed_edits(self):
         edits = {code for code, (row, _) in self.records.items() if row["required_capabilities"] & 4}
         self.assertEqual(edits, {"CVE-2021-44228", "CVE-2025-29927"})
+        row = self.records["CVE-2021-44228"][0]
+        self.assertEqual(PREPARE["eligibility"](row)[0], "local")
+        self.assertEqual(PREPARE["eligibility"](self.records["CVE-2025-29927"][0])[0], "edits")
+        for change in ({"module": "different"}, {"source_sha256": "0" * 64},
+                       {"abi_version": True}, {"entrypoint": ""}, {"required_capabilities": 11}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "review the updated edit"):
+                PREPARE["eligibility"](row | change)
 
     def test_stale_input_reports_advisory(self):
         records = self.records.copy()

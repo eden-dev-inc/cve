@@ -42,7 +42,8 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(len(changed), 42)
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         for name, item in reports.items():
-            self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
+            self.assertEqual(item["cli"], "unmeasured" if item["edit_cases"] else
+                             "passed" if item["path"] else "unavailable")
             self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
             if name in changed:
                 self.assertEqual(item["preview"], "unmeasured")
@@ -60,6 +61,12 @@ class LocalProjects(unittest.TestCase):
             if name in local.GUARD_HOLDS:
                 self.assertIsNone(result["path"])
                 self.assertIn(local.GUARD_HOLDS[name], result["next_step"])
+            elif name == "CVE-2021-44228":
+                self.assertEqual(result["status"], "local")
+                self.assertEqual(result["edit_cases"], 3)
+                self.assertEqual(result["preview"], "compile_only")
+                self.assertEqual(result["service_fixture"], "unmeasured")
+                self.assertEqual(result["preview_artifact_sha256"], observations[name]["artifact_sha256"])
             elif row["required_capabilities"] & 4:
                 self.assertEqual(result["status"], "edits")
                 self.assertIsNone(result["path"])
@@ -80,8 +87,8 @@ class LocalProjects(unittest.TestCase):
         listeners = {name for name, item in results.items() if item["observation"] == "listener"}
         standalone = {name for name, (row, _) in self.records.items() if local.eligibility(row)[0] != "local"}
         self.assertEqual(listeners, checks.keys())
-        self.assertEqual(results.keys() - listeners, standalone)
-        self.assertEqual((len(listeners), len(standalone)), (301, 11))
+        self.assertEqual(results.keys() - listeners, standalone | {"CVE-2021-44228"})
+        self.assertEqual((len(listeners), len(standalone)), (301, 10))
         self.assertEqual(sum(int(results[name]["enforced_refused"]) > 0 for name in listeners), 39)
         self.assertEqual(
             {key: sum(int(results[name][key]) for name in listeners) for key in local.PREVIEW_FIELDS[7:14]},
@@ -393,9 +400,36 @@ class LocalProjects(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     local.controls(path)
 
+    def test_body_edits_use_ordered_offsets_in_the_original_request(self):
+        name = "CVE-2021-44228"
+        raw = (local.PROJECTS / self.records[name][0]["module"] / "vectors.json").read_bytes()
+        self.assertEqual(local.cases(raw, name, editable=True), (5, 0, 3))
+        with self.assertRaises(ValueError):
+            local.cases(raw, name)
+        ordinary, *_, multiple = json.loads(raw)
+        first, second = multiple["edits"]
+        frame = multiple["request"].encode()
+        middle = frame.index("é".encode()) + 1
+        for edits in (
+            [], None, [first] * 33, [second, first], [first, first],
+            [first | {"start": True}], [first | {"end": float(first["end"])}],
+            [first | {"start": first["end"]}], [first | {"start": middle}],
+            [first | {"start": 0}], [second | {"end": len(frame) + 1}],
+            [first | {"replacement": 42}], [first | {"unknown": 1}],
+            [first | {"replacement": "é" * 32768}, second],
+            [first | {"replacement": frame[first["start"]:first["end"]].decode()}],
+        ):
+            with self.subTest(fields=type(edits).__name__), self.assertRaises(ValueError):
+                local.cases(json.dumps([ordinary, multiple | {"edits": edits}]).encode(), name, editable=True)
+        for entries in ([ordinary], [ordinary | {"edits": []}, multiple],
+                        [ordinary, {k: v for k, v in multiple.items() if k != "edits"}],
+                        [ordinary, multiple | {"request": multiple["request"].replace("text/plain", "other/type")}]):
+            with self.assertRaises(ValueError):
+                local.cases(json.dumps(entries).encode(), name, editable=True)
+
     def test_case_format_and_framing(self):
         valid = dict(request="GET /books HTTP/1.1\r\nHost: library.invalid\r\n\r\n", expected="continue")
-        self.assertEqual(local.cases(json.dumps([valid]).encode(), PYJWT), (1, 0))
+        self.assertEqual(local.cases(json.dumps([valid]).encode(), PYJWT), (1, 0, 0))
         for rows in ([], [valid] * 65, [valid, valid], [valid | {"expected": "allow"}],
                      [valid | {"extra": True}], [valid | {"expected": "refuse"}],
                      [valid | {"request": valid["request"] + "leftover"}],

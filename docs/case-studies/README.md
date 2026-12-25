@@ -21,7 +21,7 @@ Vendor references describe affected software. Confirm the exact component and fo
 - [CVE-2021-22204](CVE_2021_22204.md) · [exiftool-djvu-input-guard](../../projects/exiftool-djvu-input-guard/src/lib.rs)
 - [CVE-2021-38540](CVE_2021_38540.md) · [airflow-variable-import-guard](../../projects/airflow-variable-import-guard/src/lib.rs)
 - [CVE-2021-43798](CVE_2021_43798.md) · [grafana-plugin-path-traversal-file-read-guard](../../projects/grafana-plugin-path-traversal-file-read-guard/src/lib.rs)
-- [CVE-2021-44228](CVE_2021_44228.md) · [log4j-jndi-lookup-guard](../../cve/CVE-2021-44228/http-request-filter/src/lib.rs)
+- [CVE-2021-44228](CVE_2021_44228.md) · [log4j-jndi-lookup-guard](../../projects/log4j-jndi-lookup-guard/src/lib.rs)
 - [CVE-2022-24288](CVE_2022_24288.md) · [airflow-example-dag-param-guard](../../projects/airflow-example-dag-param-guard/src/lib.rs)
 - [CVE-2022-25486](CVE_2022_25486.md) · [cuppacms-url-parameter-guard](../../projects/cuppacms-url-parameter-guard/src/lib.rs)
 - [CVE-2022-40127](CVE_2022_40127.md) · [airflow-run-id-trigger-guard](../../projects/airflow-run-id-trigger-guard/src/lib.rs)

@@ -116,7 +116,11 @@ Leave a conflicting journal in place for the original publisher to resolve.
    reviewed ledger revision. Leave them empty on every other kind of row.
    Existing proof journal hashes remain valid. Never change a proof-backed
    attempt into this mode or clear a hold. This path accepts only an eligible
-   local HTTP/1 project with the isolated profile and no edits.
+   local HTTP/1 project with the isolated profile. An editor also needs the
+   exact reviewed source, entrypoint, ABI, capabilities and application scope.
+   Preserve the declared mask through packaging, download and reconciliation.
+   The [choice of action](../projects/README.md#choose-block-or-sanitize)
+   belongs to the listener. A registration does not authorize a correction.
 
 | Column | When to fill it |
 | --- | --- |

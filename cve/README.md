@@ -19,7 +19,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2021-22204](CVE-2021-22204/README.md) | [exiftool-djvu-input-guard](../projects/exiftool-djvu-input-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2021-38540](CVE-2021-38540/README.md) | [airflow-variable-import-guard](../projects/airflow-variable-import-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2021-43798](CVE-2021-43798/README.md) | [grafana-plugin-path-traversal-file-read-guard](../projects/grafana-plugin-path-traversal-file-read-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2021-44228](CVE-2021-44228/README.md) | [log4j-jndi-lookup-guard](../cve/CVE-2021-44228/http-request-filter/src/lib.rs) | 0.1.0 | Edit-capable host | pending |
+| [CVE-2021-44228](CVE-2021-44228/README.md) | [log4j-jndi-lookup-guard](../projects/log4j-jndi-lookup-guard/src/lib.rs) | 0.1.0 | CLI · Block or Sanitize | pending |
 | [CVE-2022-24288](CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](../projects/airflow-example-dag-param-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2022-25486](CVE-2022-25486/README.md) | [cuppacms-url-parameter-guard](../projects/cuppacms-url-parameter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2022-40127](CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](../projects/airflow-run-id-trigger-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -48,7 +48,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2025-24016](CVE-2025-24016/README.md) | [wazuh-server-api-deserialization-guard](../projects/wazuh-server-api-deserialization-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2025-24813](CVE-2025-24813/README.md) | [tomcat-partial-put-path-guard](../projects/tomcat-partial-put-path-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2025-28137](CVE-2025-28137/README.md) | [totolink-a810r-command-injection-guard](../projects/totolink-a810r-command-injection-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
-| [CVE-2025-29927](CVE-2025-29927/README.md) | [next-js-middleware-header-guard](../cve/CVE-2025-29927/http-request-filter/src/lib.rs) | 0.1.0 | Edit-capable host | pending |
+| [CVE-2025-29927](CVE-2025-29927/README.md) | [next-js-middleware-header-guard](../cve/CVE-2025-29927/http-request-filter/src/lib.rs) | 0.1.0 | Edit review held | pending |
 | [CVE-2025-31161](CVE-2025-31161/README.md) | [crushftp-admin-takeover-via-session-injection-guard](../projects/crushftp-admin-takeover-via-session-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2025-32432](CVE-2025-32432/README.md) | [craft-cms-remote-code-execution-guard](../projects/craft-cms-remote-code-execution-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2025-43867](CVE-2025-43867/README.md) | [johnson-controls-fx-server-file-access-guard](../projects/johnson-controls-fx-server-file-access-guard/src/lib.rs) | 0.1.0 | CLI | pending |

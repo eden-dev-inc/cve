@@ -2,8 +2,10 @@
 
 Find your advisory in the [project index](INDEX.md). Start with the
 [PyJWT example](#try-the-pyjwt-example) or substitute another linked folder.
-You can build and test all 301 local projects without an account, Sphinx
-license file, running Service or publisher key. Each uses the same [pinned SDK](#which-sdk-do-these-modules-use).
+You can build and test these local projects with a compatible CLI without
+an account, Sphinx license, running Service or publisher key. Each uses the same
+[pinned SDK](#which-sdk-do-these-modules-use). For the Log4j project,
+[check for edit support](#choose-block-or-sanitize) first.
 
 | Goal | Start here |
 | --- | --- |
@@ -83,9 +85,88 @@ when updating PyJWT.
 
 For another advisory, check the counts in its own README. The
 [recorded local run](PREVIEW.md#local-cli-check) includes 81 projects with
-both decisions and 220 with continuations only. The other 11 sources need
-different checks or have a hold. See the [individual limits](INDEX.md)
-before using any result.
+both decisions and 220 with continuations only. That run predates the Log4j
+project. Ten standalone sources still need different checks or have a hold.
+See the [individual limits](INDEX.md) before using any result.
+
+## Choose Block or Sanitize
+
+The [Log4j project](log4j-jndi-lookup-guard/README.md) proposes replacements
+in **unsigned, plain-text bodies** on exactly `POST /api/log HTTP/1.1`.
+Other request lines pass unchanged. The marker comparison is case-sensitive.
+Use it only on a dedicated route that accepts these
+changes. Keep the application updated. Other inputs and equivalent expressions
+remain outside this demonstration.
+
+From the checkout root, use a fresh project or [rebuild](#rebuild-a-project).
+
+```sh
+project=projects/log4j-jndi-lookup-guard
+eden patch build "$project"
+eden patch test "$project"
+eden patch install --help
+```
+
+Expect **five cases**. Two continue unchanged. Three propose exact replacements,
+including two spans in a UTF-8 body. The test checks the module's proposed
+bytes. If you see `unknown variant edit` or help lacks `--action`, this CLI
+cannot complete the workflow. [Check for an update](#check-your-tools).
+Keep the expectations and capability mask intact.
+
+Use the [isolated listener setup](#try-a-module-on-a-test-listener) to select
+your Service context and an empty test interlay. Check the listener first.
+
+```sh
+eden --context sphinx interlay patch-policy get "$INTERLAY"
+```
+
+Confirm that **both** `runtime.supported_actions` from the test and
+`supported_actions` from the listener include your choice. Keep any required
+evidence policy in force. Choose **one** installation below. Each takes effect
+immediately. Use `--shadow` for observation before enforcement.
+
+**Block** is the default. A proposed edit stops the request.
+
+```sh
+eden --context sphinx patch install "$INTERLAY" "$project" --name log-redact
+```
+
+**Sanitize** allows a validated correction. An explicit refusal still blocks.
+
+```sh
+eden --context sphinx patch install "$INTERLAY" "$project" --name log-redact --action sanitize
+```
+
+Read the policy again and match the executable digest and action. In shadow,
+the original request reaches the application. After enforcement, replay the
+[five inert requests](log4j-jndi-lookup-guard/vectors.json) one at a time
+on the isolated listener. Check the actual receiver for each request.
+
+| Expected by the module | Block | Sanitize |
+| --- | --- | --- |
+| Continue | One unchanged delivery | One unchanged delivery |
+| Edit | Refused, zero deliveries | One corrected delivery with one accurate Content-Length |
+| Refusal or rejected correction | Zero deliveries | Zero deliveries |
+
+Compare each corrected body with the ordered replacements in the test file.
+Preserve all other body bytes and the unrelated test header. Count bytes,
+including multibyte characters. Stop on worker errors, duplicate deliveries
+or an unexpected body. For `PATCH_ACTION_UNSUPPORTED`, check both action lists.
+For `PATCH_EDIT_INVALID`, check the original offsets, allowed field and media type.
+
+Remove the enforcing module and verify the baseline before switching actions.
+For an unpromoted shadow, add `--shadow` to the remove command.
+
+```sh
+eden --context sphinx patch remove "$INTERLAY" log-redact --confirm
+eden --context sphinx interlay patch-policy get "$INTERLAY"
+```
+
+The [private release steps](#optional-private-packaging) use the same module.
+Select the action again on each installation, including signed-file installs.
+The other generated projects declare no edits. In particular, preserve signed
+PyJWT tokens and refuse the covered requests. The [Next.js project](../cve/CVE-2025-29927/README.md)
+remains held because the listener cannot authorize that application header.
 
 ## Rebuild a project
 
@@ -173,7 +254,7 @@ have different effects on a slot’s saved revisions.
 | Input | What consumes it |
 | --- | --- |
 | `projects/<module>/patch.toml` | The local CLI authoring workflow. The source is in `src/lib.rs`. |
-| `projects/<module>/vectors.json` | The offline emulator. A vector is one complete HTTP/1.1 request and its expected `continue` or `refuse` decision. |
+| `projects/<module>/vectors.json` | One complete HTTP/1.1 request per case. The emulator checks `continue`, `refuse` or an exact `edit` proposal on compatible builds. |
 | `cve/<advisory>/http-request-filter/epatch/` | Unsigned candidate metadata and Runtime template. The native profile has separate admission requirements. |
 
 ### Which SDK do these modules use?
@@ -302,7 +383,7 @@ See [contributing](../CONTRIBUTING.md) to update the source and its independent 
 The following steps are for contributors. Customers can run a project as checked in.
 
 1. Follow the [source procedure](../docs/sdk-catalogue.md#update-a-module) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).
-2. For a supported module, author `projects/<module>/vectors.json` as a UTF-8 JSON array with 1–64 cases and a total size of at most 1 MiB. Include at least one ordinary request. Include a harmless policy refusal when you can establish its expected outcome independently. Each entry has only `request` and `expected`. Use one complete HTTP/1.1 frame with CRLF line endings and a correct byte length for any body. Keep test values synthetic.
+2. Author `projects/<module>/vectors.json` as a UTF-8 array of 1–64 synthetic cases within 1 MiB. Include an ordinary request and any independently established refusal. Use a complete HTTP/1.1 frame with CRLF and a correct byte length. For `continue` and `refuse` supply only `request` and `expected`. For a reviewed body editor, include an `edit` case with an `edits` array of 1–32 ordered non-overlapping spans. Use zero-based `start` and exclusive `end` byte offsets in the original frame, and UTF-8 `replacement` strings totaling at most 65,536 bytes.
 3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, canonical source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
 4. Generate a preview into a new folder. Inspect the changes before copying the project files and index into your checkout. The preview uses the checked-in SDK and preserves the relative link. Keep `projects/sdk` unchanged.
 5. Run build and test from a clean checkout of the result. Record CLI, source, SDK, vectors, decisions and executable digests. Document any limits and give separate evidence for running the patch on a listener.
