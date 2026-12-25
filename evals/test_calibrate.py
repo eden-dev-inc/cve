@@ -188,6 +188,7 @@ class Study(unittest.TestCase):
             case, model, start, attempt = entry["key"]
             prior = packet.pop("own_work", None)
             self.assertEqual(set(packet), {"product", "version", "skill", "context"})
+            self.assertIn("eden_gateway_remediation::module", packet["skill"])
             if attempt == 1:
                 self.assertIsNone(prior)
             else:

@@ -6,7 +6,7 @@ Use safe, bounded, allocation-free Rust for no_std. No main, tests, crate attrib
 
 ## SDK 1.0.0
 
-The crate eden_gateway_remediation exports http1::Request, message::Availability and message::ByteRange. Its module namespace directly exports Decision, Edits, Failure and the u64 capability constants CONTINUE, REFUSE and NEED_MORE. Declare public constants STATE_BYTES (u32, zero), REQUIRED_INPUTS (u64, zero) and DECISIONS (u64, bitwise union of capabilities used).
+The crate eden_gateway_remediation exports http1::Request, message::Availability and message::ByteRange. The namespace eden_gateway_remediation::module exports Decision, Edits, Failure and the u64 capability constants CONTINUE, REFUSE and NEED_MORE. Declare public constants STATE_BYTES (u32, zero), REQUIRED_INPUTS (u64, zero) and DECISIONS (u64, bitwise union of capabilities used).
 
 Export a public evaluate function taking &Request<'_> and &mut Edits<'_> and returning Result<Decision, Failure>. Decision variants are Continue, Refuse and NeedMore. Availability variants are Ready(value), NeedMore and Unavailable.
 

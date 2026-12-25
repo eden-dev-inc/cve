@@ -57,6 +57,10 @@ asciinema play -i 2 "$history/attempts/001/terminal.cast"
 
 Use `index.html` offline, `attempts.csv` to find each recording and `summary.json` for case, group, diagnostic and paired results. Keep every file in the private history, including the plan, workload banks, responses, checks, traces and both recording types. For other operator commands use the [dedicated console](README.md#record-the-evaluation-shell). The automatic console covers the collection command through exit. Session casts cover activity and the attempt receipt. Neither records internal provider traffic.
 
+## Keep comparisons reproducible
+
+Save the kit commit alongside the plan and seal. Replay with that checkout. The authoring skill is part of the plan. If you clarify an SDK path or change a brief, start a separate study. Preserve previous submissions and report first-attempt build failures, even when a later revision builds. Never edit a submitted patch to make it scoreable.
+
 ## Interpret results
 
 Pool starts within a service. Let P be the proportion of valid operations preserved and R the proportion of over-capacity orders safely prevented. Compute `100 × 2PR / (P + R)` for each service, using zero if both rates are zero. Average the two unrounded scores equally. An incomplete observation withholds the affected score. Avoid declaring a winner when a model loses more valid work but prevents more incorrect orders.
