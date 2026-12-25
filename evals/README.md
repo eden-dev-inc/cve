@@ -6,6 +6,8 @@ The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent T
 
 For [advisory-only generation](COMPARATIVE.md#advisory-only-generation), compare first submissions on 50 independently reviewed cases with 100 fixed hidden requests each. Agents receive advisory facts and Eden tool skills. They author the source and their own tests. Inspect revisions separately. Open the private [benchmark charts](COMPARATIVE.md#read-the-benchmark-charts) to compare behavior, price, speed, build evidence and token use.
 
+For local application controls, [run the offline sample services](SAMPLE_SERVICES.md). Verify preservation on ordinary JSON and multipart operations and see which advisories still lack observations.
+
 ## Try a Sphinx 0.13 workspace
 
 From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the [current CLI](../projects/README.md#check-your-tools). Use the patch version from the starter. Add `--sdk FILE` for offline use.

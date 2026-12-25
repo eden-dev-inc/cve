@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.17.0
+
+Run [offline sample services](SAMPLE_SERVICES.md) with private control records. Verify routed JSON and multipart responses, delivery and state, then inspect catalogue coverage separately from patch scores. [EDEN-4879](https://linear.app/edendev/issue/EDEN-4879)
+
 ## Unreleased · 0.16.0
 
 Require [independent supporting records](COMPARATIVE.md#audit-the-private-evidence) and check both splits before registering a paired advisory study. The new evidence digest changes the approval format. [EDEN-4872](https://linear.app/edendev/issue/EDEN-4872)
