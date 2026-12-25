@@ -47,8 +47,12 @@ the reviewed affected versions in `targets.json` outside the project.
 Ask the catalogue owner to register missing software. Never invent an ID.
 
 ```json
-[{"software_id":"SOFTWARE_UUID","affected_versions":"AFFECTED_VERSIONS"}]
+[{"software_id":"SOFTWARE_UUID","affected_versions":"AFFECTED_VERSIONS","cve_ids":["CVE-YYYY-NNNN"]}]
 ```
+
+For a CVE package replace `CVE-YYYY-NNNN` with the exact advisory ID on
+every target. Check the tags before preview and upload. An untagged target
+prevents catalogue recovery even if the Registry accepts the package.
 
 An authorized public release needs a separate audience decision. Use
 `eden patch whoami --public`, check public visibility, omit `tenant_id`
@@ -191,3 +195,11 @@ bundle, also verify the download against the trusted key and Contract and
 compare it to the local bundle. Preserve the evidence for the
 [maintainer handoff](../../CONTRIBUTING.md#maintainer-handoff). A submission
 ID, local build or prior patch version cannot stand in for that receipt.
+
+For a qualified public catalogue entry explicitly marked `without_lean`,
+follow [signed Runtime recovery](../../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean).
+Keep the publisher's original files and get the immutable version response,
+CLI pull receipt and exact Runtime from an independent entitled reader.
+Use `--reconcile-runtime` to check both signatures and propose one update
+offline. Stop on a missing or conflicting identity. Never infer a tier,
+weaken a managed publisher's approval requirements or repeat an uncertain upload.

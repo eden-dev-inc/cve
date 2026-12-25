@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.0.1 · EDEN-4860
+
+Maintainers can [reconcile a signed HTTP/1 Runtime](../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean)
+after losing a publication response. The offline check compares both signatures,
+the immutable version and the entitled download before proposing a ledger update.
+Patch versions, SDK pins and existing release holds stay unchanged.
+
 ### 1.0.0 · EDEN-4794
 
 The [walkthrough](README.md#check-your-tools) checks installed commands and the selected image.

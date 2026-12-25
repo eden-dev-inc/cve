@@ -69,5 +69,8 @@ plans contain `migration: null`. An intake state cannot grant a tier,
 signature, release or permission to install a patch.
 
 Review the [release requirements](epatch-standard.md), including exact
-source, Runtime, artifact, proof and publisher identities. Use the
-[batch procedure](epatch-batch-release.md) only for an approved ledger group.
+source, Runtime, artifact, applicable proof and publisher identities.
+Use the [batch procedure](epatch-batch-release.md) only for an approved
+ledger group. An eligible signed Runtime without Lean has a separate
+[offline recovery check](epatch-batch-release.md#recover-a-signed-runtime-without-lean).
+It requires both signatures, the approved row and an independent download.

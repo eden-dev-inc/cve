@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Finalize catalogue entries and publish the reviewed groups to the Eden Registry.
 
-Drives every selected advisory through the stages the release guide records:
+Use --reconcile-runtime for an already uploaded, authorized signed Runtime
+without Lean. It reads one exact version offline and never publishes.
+
+The proof-backed batch path runs the following stages.
 
 1. source   — the inventory row's pinned source inputs match the checked tree.
 2. proofs   — `check-lean-proofs.py` replays the advisory's Lean decision proof.
@@ -38,8 +41,10 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import UUID
 
-from epatch_catalogue_receipt import read_receipt_trust, verify_organization_receipt
-from epatch_inventory_identity import PUBLISHER_INPUTS, SIGNED_INPUTS, inventory_row_sha256
+from epatch_catalogue_receipt import (MIB, read_bounded_file, read_json, read_receipt_trust,
+                                     verify_organization_receipt)
+from epatch_inventory_identity import PUBLISHER_INPUTS, RUNTIME_MODE, SIGNED_INPUTS, inventory_row_sha256
+from epatch_runtime_receipt import reconcile_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "docs/epatch-migration.csv"
@@ -148,7 +153,12 @@ def batch_plan(selected, ledger, signed_inputs, replay_trust_dir):
     for advisory in selected:
         row = ledger.by_advisory[advisory]
         qualification = row["qualification_status"]
-        missing = missing_release_inputs(advisory, signed_inputs, replay_trust_dir)
+        runtime = row.get("release_mode") == RUNTIME_MODE
+        if runtime:
+            missing = [name for name in ("release.epatch", "source.tar", "targets.json")
+                       if not signed_inputs or not populated_file(signed_inputs / advisory / name)]
+        else:
+            missing = missing_release_inputs(advisory, signed_inputs, replay_trust_dir)
         if qualification == "published":
             status = "already_published"
         elif qualification == "blocked":
@@ -160,12 +170,15 @@ def batch_plan(selected, ledger, signed_inputs, replay_trust_dir):
             status = "reconciliation_required"
         elif missing:
             status = "missing_inputs"
+        elif runtime:
+            status = "runtime_readback_required"
         else:
             status = "ready_for_verification"
             profile = tuple(row[field] for field in RELEASE_PROFILE)
             groups.setdefault(profile, []).append(advisory)
         entries[advisory] = {
             "status": status,
+            **({"release_mode": RUNTIME_MODE} if runtime else {}),
             "qualification_status": qualification,
             "qualification_note": row["qualification_note"],
             "inventory_row_sha256": inventory_row_sha256(row),
@@ -557,8 +570,13 @@ def stage_publish(advisory, ledger, args):
 
 def finalize(advisory, ledger, args, publish=False):
     """Run the local stages. Publication requires an already qualified inventory row."""
+    row = ledger.by_advisory[advisory]
+    if row.get("release_mode") == RUNTIME_MODE:
+        if row["qualification_status"] == "published":
+            return {"status": "skipped", "note": "already published", "stages": {}}
+        return {"status": "blocked",
+                "missing": ["use --reconcile-runtime with the independently confirmed version"], "stages": {}}
     if publish:
-        row = ledger.by_advisory[advisory]
         recorded_status = row["qualification_status"]
         if recorded_status == "published":
             return {"status": "skipped", "note": "already published", "stages": {}}
@@ -619,6 +637,40 @@ def publication_result(stages, publication):
             **{key: publication[key] for key in ("reconciliation_receipt", "ledger_update") if key in publication}}
 
 
+def runtime_update(advisory, ledger, args):
+    """Recheck a completed upload offline. Never rewrite an existing publication attempt."""
+    row = ledger.by_advisory[advisory]
+    if row.get("release_mode") != RUNTIME_MODE or row["qualification_status"] != "qualified":
+        raise ValueError("select a qualified without_lean entry")
+    prior = stage_source(advisory, ledger, args)
+    if prior.get("status") != "ok":
+        raise ValueError(prior.get("error", "catalogue source or qualification check failed"))
+    plan = read_json(read_bounded_file(ROOT / row["source_path"] / "http-request-filter/epatch/candidate.json",
+                                       MIB), dict, "candidate plan")
+    expected = inventory_row_sha256(row)
+    path = publication_attempt_path(reconciliation_directory(), row)
+    journal = read_bounded_file(path, MIB) if os.path.lexists(path) else None
+    if journal is not None:
+        attempt = read_json(journal, dict, "publication journal")
+        if (attempt.get("inventory_row_sha256") != expected
+                or attempt.get("status") != "registry_result_unresolved"
+                or attempt.get("registry_version_uuid", args.reconcile_runtime) != args.reconcile_runtime
+                or any(attempt.get(k) != row[k] for k in (
+                    "publisher_namespace", "package_name", "package_version", "advisory",
+                    "epatch_sha256", "release_source_commit", "patch_contract_sha256"))):
+            raise ValueError("resolve the conflicting publication journal first")
+    fields = reconcile_runtime(row, plan, args.reconcile_runtime, args.signed_inputs / advisory,
+                               args.registry_metadata_dir, args.receipt_trust, ROOT)
+    if (read_bounded_file(path, MIB) if os.path.lexists(path) else None) != journal:
+        raise ValueError("publication journal changed during readback")
+    current = load_inventory()
+    if any(other.get("registry_version_uuid") == args.reconcile_runtime for other in current):
+        raise ValueError("Registry version is already recorded")
+    if row not in current:
+        raise ValueError("qualification changed during readback")
+    return {"expected_inventory_row_sha256": expected, "qualification_status": "published", **fields}
+
+
 def main():
     """Process the selected catalogue entries and report every stage."""
     parser = argparse.ArgumentParser(description=__doc__,
@@ -631,7 +683,7 @@ def main():
                         help="Directory with issuer inputs grouped by advisory")
     parser.add_argument("--output", type=Path,
                         help="Directory for packed .epatch files and receipts")
-    parser.add_argument("--eden", default="eden", help="Released Eden CLI executable")
+    parser.add_argument("--eden", help="Released Eden CLI executable")
     parser.add_argument("--proof-public-key", type=Path,
                         help="Independently trusted proof key for the selected CLI and Contract")
     parser.add_argument("--contract-sha256",
@@ -642,11 +694,11 @@ def main():
                         help="Public SDK archive for artifact rebuilds")
     parser.add_argument("--lean-bin", type=Path, help="Directory with pinned lean and leanchecker")
     parser.add_argument("--release-commit", help="Release source commit recorded in the ledger")
-    parser.add_argument("--patch-api-version", default="1.0.0")
+    parser.add_argument("--patch-api-version")
     parser.add_argument("--sphinx-version", help="Explicit Sphinx release for the approved profile")
     parser.add_argument("--sphinx-image-digest",
                         help="Qualified Sphinx image digest, sha256:<64 lowercase hex>")
-    parser.add_argument("--transport", default="http1", choices=["http1", "http2", "http3"])
+    parser.add_argument("--transport", choices=["http1", "http2", "http3"])
     parser.add_argument("--publish", action="store_true",
                         help="Publish rows already qualified in the inventory after successful replay")
     parser.add_argument("--dry-run", action="store_true",
@@ -658,8 +710,37 @@ def main():
     parser.add_argument("--registry-metadata-dir", type=Path,
                         help="Private directory with independently fetched <Registry version UUID>.json responses")
     parser.add_argument("--report", type=Path, help="Write the full stage report as JSON")
+    parser.add_argument("--reconcile-runtime", metavar="VERSION_UUID",
+                        help="Verify the independent readback of one qualified signed Runtime without uploading")
     args = parser.parse_args()
 
+    if args.reconcile_runtime is not None:
+        if (args.all or len(args.advisory or []) != 1 or args.publish or args.dry_run or args.plan
+                or any(value is not None for value in (args.transport, args.eden, args.patch_api_version))
+                or not all((args.signed_inputs, args.receipt_trust, args.registry_metadata_dir, args.report))
+                or any((args.lean_bin, args.proof_public_key, args.replay_trust_dir, args.output, args.sdk_archive,
+                        args.release_commit, args.contract_sha256, args.sphinx_version, args.sphinx_image_digest))):
+            parser.error("--reconcile-runtime requires one --advisory, --signed-inputs, --receipt-trust, "
+                         "--registry-metadata-dir and a new --report without pack or publish options")
+        advisory = args.advisory[0]
+        try:
+            if advisory not in advisory_identifiers():
+                raise ValueError("advisory requires separate intake")
+            update = runtime_update(advisory, Ledger(), args)
+            report = {"verified_ledger_updates": {advisory: update}, "published_this_run": 0}
+            with args.report.open("x", encoding="utf-8") as handle:
+                handle.write(json.dumps(report, indent=2) + "\n")
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError) as error:
+            parser.exit(1, f"Runtime reconciliation refused: {error}\n")
+        print(json.dumps({"verified_publications": 1, "published_this_run": 0}))
+        return 0
+
+    if args.transport is None:
+        args.transport = "http1"
+    if args.eden is None:
+        args.eden = "eden"
+    if args.patch_api_version is None:
+        args.patch_api_version = "1.0.0"
     if args.dry_run and args.publish:
         parser.error("--dry-run cannot be combined with --publish")
     if args.plan and (args.dry_run or args.publish):
@@ -710,6 +791,8 @@ def main():
         print(report)
         return 0
     if args.publish and args.advisory:
+        if any(ledger.by_advisory[a].get("release_mode") == RUNTIME_MODE for a in selected):
+            parser.error("signed Runtimes use --reconcile-runtime after separate CLI publication")
         unqualified = [a for a in selected
                        if ledger.by_advisory[a]["qualification_status"] not in {"qualified", "published"}]
         if unqualified:

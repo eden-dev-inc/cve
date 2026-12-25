@@ -33,6 +33,7 @@ ACTIONS = {
     "awaiting_qualification": "Review the target and qualify the exact release inputs.",
     "missing_inputs": "Supply the missing signed inputs to the private release planner.",
     "reconciliation_required": "Reconcile the existing attempt before another upload.",
+    "runtime_readback_required": "Verify the entitled download by immutable version with --reconcile-runtime.",
     "already_published": "Compare the recorded version and digest before proposing a new release.",
 }
 
@@ -59,6 +60,8 @@ def describe(row, previous, added):
     compatibility = manifest["compatibility"]
     status = previous["status"] if previous else "needs_intake"
     action = ACTIONS[status]
+    if previous and previous.get("release_mode") == RELEASE["RUNTIME_MODE"] and status == "missing_inputs":
+        action = "Supply the signed Runtime inputs and verify the independent readback with --reconcile-runtime."
     hold = SDK["GUARD_HOLDS"].get(name)
     if hold:
         action = f"Do not deploy. {hold} Review the guard limits before requalification."
