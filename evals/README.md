@@ -21,7 +21,7 @@ python3 -IB evaluate.py --list
 python3 -IB evaluate.py --case bindery --patch ./lib.rs --out ./trial
 ```
 
-[Choose a case and verify the result](EVALUATE.md). The CVE examples measure valid traffic only. The two fictional services exercise full behavior scoring.
+[Choose a case and verify the result](EVALUATE.md). The CVE examples measure valid traffic only. The two public fictional services exercise full behavior scoring. For an isolated application with both valid and unwanted operations, [freeze the private notebook](EVALUATE.md#freeze-the-private-notebook) once before collecting submissions.
 
 ## Try a Sphinx 0.13 workspace
 

@@ -63,6 +63,8 @@ def summarize(plan, case, data):
                   missing_exports=sorted(set(missing)), external_symbols=symbols[1].split(", ") if symbols else [],
                   parity=0, scheduled=len(rows), unknown=len(rows), groups={}, errors=[],
                   preservation=None, remediation=None, score=None, full_pass=None, exit=3)
+    if case["service"] == cases.private.APP:
+        result["review_sha256"] = plan["case"]["review_sha256"]
     if status != "observed" or build["status"] != "built":
         reason = status if status != "observed" else build["status"]
         require(reason in REASONS and trace is None, "unrecognized or contradictory failure")
@@ -80,13 +82,16 @@ def summarize(plan, case, data):
         counts.update(split=int(row["split"]), premature=int(call["prefix"] not in (None, "need_more")),
                       refused=int(final == "refuse"), inconclusive=int(final in ("error", "need_more")))
         groups[row["group"]].update(counts)
-        errors = [k for k in ("false_positives", "residual", "unacceptable", "premature", "inconclusive")
+        errors = [k for k in ("false_positives", "residual", "unacceptable", "premature", "inconclusive", "unknown")
                   if counts[k]]
         if errors:
             result["errors"].append(dict(position=i, group=row["group"], errors=errors, decision=final))
     total = sum(groups.values(), collections.Counter())
-    require(not total["unknown"] and total["scheduled"] == len(rows), "incomplete service observations")
-    result.update({k: total[k] for k in METRICS}, unknown=0)
+    require(total["scheduled"] == len(rows), "incomplete service observations")
+    result.update({k: total[k] for k in METRICS}, unknown=total["unknown"])
+    if result["unknown"] or ("review_sha256" in result and result["parity"] != len(rows)):
+        result["reason"] = "Incomplete application observations or CLI checks. No behavior score."
+        return result
     result["groups"] = {g: {k: counts[k] for k in METRICS} for g, counts in groups.items()}
     result["preservation"] = outcomes.percent(Fraction(total["preserved"], total["legitimate"]))
     if case["mode"] == "preservation":
@@ -109,6 +114,12 @@ def display(value):
 def details(r):
     lines = [f'Build {r["build"]}   Runtime {r["runtime"] or "unchecked"}   SDK {r["observer"]}',
              f'Score {display(r["score"])}   Full behavior pass {display(r["full_pass"])}']
+    if "review_sha256" in r:
+        lines.append("Fictional controls only · HTTP/1 Block")
+        lines.append("Review SHA-256 " + r["review_sha256"])
+    if not r["groups"] and "premature" in r:
+        lines.append(f'Early decisions {r["premature"]}   Inconclusive {r["inconclusive"]}   '
+                     f'Complete CLI checks {r["parity"]}/{r["scheduled"]}')
     if r["compiler_codes"] or r["code"]:
         lines.append("Diagnostics " + " ".join(r["compiler_codes"] + ([r["code"]] if r["code"] else [])))
     if r["missing_exports"]:
@@ -124,7 +135,12 @@ def details(r):
 
 def text(r):
     lines = [f'{r["case"]}   {r["product"]} {r["version"]}   {r["mode"]}', *details(r), r["reason"]]
-    if r["unknown"]:
+    if r["preservation"] is not None:
+        rates = f'Preservation {r["preservation"]}%'
+        if r["remediation"] is not None:
+            rates += f'   Prevention {r["remediation"]}%'
+        lines.append(rates)
+    if not r["groups"]:
         lines.append(f'{r["unknown"]} of {r["scheduled"]} requests unmeasured')
     else:
         lines.extend([f'Valid work kept {r["preserved"]}/{r["legitimate"]}   False positives {r["false_positives"]}',
@@ -142,8 +158,8 @@ def text(r):
             blocked = f'{x["prevented"]}/{x["harmful"]}' if x["harmful"] else "-"
             lines.append(f'{group:<14} {x["scheduled"]:6} {kept:>11} {blocked:>11} '
                          f'{x["premature"]:6} {x["refused"]:8}')
-        if r["errors"]:
-            lines.append("See summary.json for failed request positions in panel.json (one-based).")
+    if r["errors"]:
+        lines.append("See summary.json for failed request positions in panel.json (one-based).")
     lines.extend(["", "Patch SHA-256 " + r["patch_sha256"], "Panel SHA-256 " + r["panel_sha256"]])
     return "\n".join(lines) + "\n"
 
@@ -157,7 +173,7 @@ def page(r):
             f'<strong>{value}{" / 100" if key == "score" else "%"}</strong>'
             f'<div class="track" aria-hidden="true"><span style="width:{value}%"></span></div>')
         cards.append(f"<article><h3>{label}</h3>{body}</article>")
-    results = f'<p>{r["unknown"]} requests unmeasured.</p>'
+    results = f'<p>{r["unknown"]} of {r["scheduled"]} requests unmeasured.</p>'
     if r["groups"]:
         table = []
         for key, label in (("good", "Ordinary"), ("lookalike", "Valid lookalike"),

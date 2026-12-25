@@ -1,4 +1,4 @@
-"""Two benign notebook applications. Only the offline runner supplies inputs."""
+"""Benign notebook applications. Only the offline runner supplies inputs."""
 import asyncio
 import copy
 import hashlib
@@ -57,6 +57,32 @@ class Notebook:
         else:
             raise ValueError("unknown operation")
         return (201 if key == "N2" else 200), dict(id=key, note=self.state[key])
+
+
+class PublishingNotebook(Notebook):
+    """Fictional desk. The notification can fail after the public entry was written."""
+
+    def __init__(self, state):
+        super().__init__(state)
+        self.publications = []
+
+    def apply(self, operation, fields):
+        self.calls += 1
+        self.operation = operation
+        if set(fields) != {"title", "text"} or not all(isinstance(v, str) for v in fields.values()):
+            raise ValueError("invalid publication fields")
+        if operation == "preview":
+            return 200, dict(preview=fields)
+        if operation == "save":
+            self.state["draft"] = fields
+            return 200, dict(saved=fields)
+        if operation != "publish":
+            raise ValueError("unknown publication operation")
+        self.state["public"].append(fields)
+        self.publications.append(fields)
+        if self.state["notifications"] == "busy":
+            return 409, dict(error="notification delayed")
+        return 201, dict(published=fields)
 
 
 def django_app():
@@ -164,11 +190,12 @@ async def run():
     for line in sys.stdin.buffer:
         item = json.loads(line)
         req = item["request"]
-        book = Notebook(item["initial"])
+        publishing = item["application"] == "notebook-v1"
+        book = (PublishingNotebook if publishing else Notebook)(item["initial"])
         raw = req["body_utf8"].encode()
         cut = req["chunks"][0]
         parts = [raw[:cut], raw[cut:]] if cut < len(raw) else [raw]
-        if item["application"] == "notes-json":
+        if publishing or item["application"] == "notes-json":
             route = route_json(app, book, item, parts)
             component, version = "djangorestframework", rest_framework.VERSION
         elif item["application"] == "notes-form":
@@ -179,6 +206,8 @@ async def run():
         status, media, body = await asyncio.wait_for(route, timeout=5)
         result = dict(status=status, media_type=media.split(";")[0], json=json.loads(body),
                       calls=book.calls, final_state=book.state, before_final_fragment_calls=book.early)
+        if publishing:
+            result["publications"] = book.publications
         print(json.dumps(dict(id=item["id"], input_sha256=hashlib.sha256(line).hexdigest(),
                               operation=book.operation, component=component,
                               release=version, outcome=result), allow_nan=False), flush=True)

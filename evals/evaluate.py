@@ -22,6 +22,7 @@ from service_outcomes import LIMIT, pin, verified
 
 FILES = ("VERSION requirements.txt sample-requirements.txt suite.json bench.py evaluate.py "
          "benchmark_cases.py benchmark_report.py benchmark.html calibration_cases.py calibration_worker.py "
+         "notebook_case.py rounds/notebook.md rounds/calibration-tools.md "
          "service_outcomes.py outcome_report.py sample_services.py sample_apps.py author_tools.py "
          "sdk_evaluator.py http-013/patch.toml http-013/observe.rs recording.py console.py").split()
 
@@ -34,9 +35,10 @@ def plan(spec, source):
 
 def restore(root, digest):
     manifest = verified(root / "plan.json", digest)
+    case = cases.materialize(manifest["case"])
     source = b.read(root / "submission.rs")
     require(pin(plan(manifest["case"], source)) == digest, "different patch, kit or plan")
-    return manifest, cases.materialize(manifest["case"]), source.decode()
+    return manifest, case, source.decode()
 
 
 def session(root, digest):
@@ -94,7 +96,8 @@ def files(root, digest, observations, receipt):
 
 
 def evaluate(args):
-    spec = cases.descriptor(args.case, args.cases)
+    spec = cases.descriptor(args.case, args.cases, args.review_sha256)
+    cases.materialize(spec)  # Check the frozen contract and baseline before opening the submission.
     source = b.read(args.patch)
     source.decode()  # Retain exactly the operator's bytes, including newlines.
     manifest = plan(spec, source)
@@ -140,12 +143,28 @@ def verify(root, digest):
     return 0
 
 
-def listing(directory):
+def freeze(directory):
+    require(directory.resolve() != cases.DIRECTORY.resolve(), "use --cases with a private directory")
+    digest = cases.private.freeze(directory)
+    case = cases.materialize(cases.descriptor(cases.private.ID, directory, digest))
+    print(case["case"], "· controls-only · HTTP/1 Block ·", len(case["rows"]), "frozen application outcomes")
+    print("Panel SHA-256", pin(case))
+    print("Review SHA-256", digest)
+    return 0
+
+
+def listing(directory, review=None):
     entries = [p for p in sorted(directory.iterdir()) if p.is_dir()]
     require(entries, "no case directories found")
+    require(review is None or directory / cases.private.ID in entries, "no private notebook in the collection")
     print("Case                 Mode           Requests  Product and sample version")
     for folder in entries:
-        case = cases.materialize(cases.descriptor(folder.name, directory))
+        private = folder.name == cases.private.ID
+        if private and review is None:
+            require(not folder.is_symlink(), "invalid private notebook directory")
+            print(f'{folder.name:<20} {"unverified":<15} {"-":>6}    Supply the retained --review-sha256')
+            continue
+        case = cases.materialize(cases.descriptor(folder.name, directory, review if private else None))
         print(f'{case["case"]:<20} {case["mode"]:<15} {len(case["rows"]):>6}    '
               f'{case["product"]} {case["version"]}')
     print("Preservation measures valid traffic only. Simulations score fictional rules.")
@@ -156,22 +175,27 @@ def command():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list", action="store_true", help="list supported cases and coverage")
+    mode.add_argument("--freeze", choices=[cases.private.ID], help="prepare a fresh private application panel")
     mode.add_argument("--case", help="evaluate a case from the directory")
     mode.add_argument("--verify", type=Path, help="check a saved history without executing the source")
     mode.add_argument("--collect", help=argparse.SUPPRESS)
     parser.add_argument("--cases", type=Path, default=cases.DIRECTORY, help="trusted case directory")
+    parser.add_argument("--review-sha256", help="independently retained private case digest")
     parser.add_argument("--patch", type=Path, help="submitted Rust source, e.g. src/lib.rs")
     parser.add_argument("--out", type=Path, help="new private directory for this submission")
     parser.add_argument("--seal", help="independently retained SHA-256 from evaluation")
     args = parser.parse_args()
     if args.case is not None:
-        if not (args.patch and args.out) or args.seal:
+        if not (args.patch and args.out) or args.seal is not None:
             parser.error("use --case ID --patch FILE --out NEW_DIRECTORY")
         return evaluate(args)
-    if args.patch or args.out or bool(args.verify) != bool(args.seal):
-        parser.error("use --list or --verify DIRECTORY --seal SHA256")
+    if (args.patch or args.out or (args.review_sha256 is not None and not args.list)
+            or (args.verify is None) != (args.seal is None)):
+        parser.error("use --freeze notebook --cases DIRECTORY, --list or --verify DIRECTORY --seal SHA256")
+    if args.freeze:
+        return freeze(args.cases)
     if args.list:
-        return listing(args.cases)
+        return listing(args.cases, args.review_sha256)
     if args.verify:
         return verify(args.verify, args.seal)
     return collect(args.collect)
@@ -188,6 +212,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as error:
         print(f"Evaluation stopped ({type(error).__name__}) {error}", file=sys.stderr)
         sys.exit(2)

@@ -11,6 +11,8 @@ Work from the trusted `evals/` revision used for collection. Before freezing a s
 
 After [setup](../../EVALUATE.md#one-time-operator-setup), use `python3 -IB evaluate.py --list` from `evals/`. Run `python3 -IB evaluate.py --case ID --patch FILE --out NEW_DIRECTORY` in the operator workspace. The command records the evaluation automatically. Start a separate console first for any earlier shell work. Keep the printed seal independently and retain the whole directory, including failed or partial trials. CVE preservation checks return 3 without a quality score.
 
+For the [private notebook](../../EVALUATE.md#freeze-the-private-notebook), start a dedicated operator console before running `python3 -IB evaluate.py --freeze notebook --cases PRIVATE_DIRECTORY`. Retain the printed review digest separately before authoring. Only the task and SDK skill go to the author. Reuse the same frozen folder and append `--cases PRIVATE_DIRECTORY --review-sha256 SHA256` to each notebook evaluation. Keep the three frozen data files and freeze console alongside the histories. The receipt is for fictional controls only.
+
 Use `python3 -IB evaluate.py --verify DIRECTORY --seal SHA256` before playing `DIRECTORY/consoles/evaluate/console.cast`. Verification recomputes reports without running the submission. It cannot recover a missing observation or qualify a binary for installation.
 
 ## Before collection
