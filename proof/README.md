@@ -30,8 +30,8 @@ that revision. Use the current tables below for this checkout.
 | --- | --- |
 | [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
 | [Released CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
-| [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for each current local project |
-| [Service fixture](service-encoding-2.41.1.csv) | Observed listener decisions and origin counts under the released CLI for each project |
+| [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
+| [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
 | [Prior CLI check](cli-controls-2.41.1.json) | [Offline results](local-checks-2.41.1.csv) before revising the two Tinyproxy inputs |
 | [Sphinx preview](sphinx-preview-2.38.2.csv) | Historical listener counters or an explicit compile-only result for the [original inputs](local-checks-2.38.2.csv) |
 | [SDK control results](sdk-control-results.csv) | Nine freshly built modules and [their isolated controls](sdk-controls.rs) |
@@ -151,7 +151,9 @@ projects to the original manifest and verifies the 302-project checkout
 separately. Its five new cases add no earlier CLI or listener passes.
 
 The comparison covers regular files under
-each project directory and the shared SDK. It excludes files directly in
+each project directory and the shared SDK. Compare both manifests from
+the repository root in a full checkout that includes the [encoding revision](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
+The earlier run excludes the new editor. Each manifest excludes files directly in
 `projects/` and local build outputs. Each project SDK link must point to
 `../sdk` and is counted separately.
 
@@ -167,19 +169,25 @@ from pathlib import Path
 import json, subprocess
 tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "projects"])
 paths = sorted(Path(name) for name in tracked.decode().split("\0") if name)
-manifest = sha256()
-files = links = 0
-for path in paths:
-    if len(path.parts) < 3:
-        continue
-    if path.is_symlink():
-        assert path.name == "sdk" and path.readlink() == Path("../sdk")
-        links += 1
-        continue
-    digest = sha256(path.read_bytes()).hexdigest()
-    manifest.update(f"{digest}  {path.as_posix()}\n".encode())
-    files += 1
-actual = dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
+def project_files(*, measured):
+    manifest = sha256()
+    files = links = 0
+    for path in paths:
+        if len(path.parts) < 3 or (measured and path.parts[1] == "log4j-jndi-lookup-guard"):
+            continue
+        if path.is_symlink():
+            assert path.name == "sdk" and path.readlink() == Path("../sdk")
+            links += 1
+            continue
+        digest = sha256(path.read_bytes()).hexdigest()
+        manifest.update(f"{digest}  {path.as_posix()}\n".encode())
+        files += 1
+    return dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
+
+current = project_files(measured=False)
+assert current == dict(regular_files=2442, sdk_links=302,
+                       manifest_sha256="39ffd8ebb11aec6bce921fed8a526b0422d34a3d154daec1caf346eebe08c23f")
+actual = project_files(measured=True)
 release = json.loads(Path("proof/cli-encoding-2.41.1.json").read_bytes())
 routed = json.loads(Path("proof/cli-routed-2.41.1.json").read_bytes())
 controls = json.loads(Path("proof/cli-controls-2.41.1.json").read_bytes())
@@ -196,7 +204,9 @@ assert listener["project_files"] == actual | {"manifest_sha256": "36ac779ec999f1
 for receipt in (release, routed, controls, original, local, listener):
     for filename, expected in receipt["proof_files_sha256"].items():
         path = Path("proof") / filename
-        if receipt is routed and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+        if receipt is release and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+            data = subprocess.check_output(["git", "show", f"{release['catalogue_revision']}:{path.as_posix()}"])
+        elif receipt is routed and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
             data = subprocess.check_output(["git", "show", f"6d57020e5f280b73d2f4d1d0bd3bf25994917e58:{path.as_posix()}"])
         elif receipt is controls and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
             data = subprocess.check_output(["git", "show", f"aac480db53bad29c02487015013fa5a2392d5f94:{path.as_posix()}"])
@@ -206,7 +216,8 @@ for receipt in (release, routed, controls, original, local, listener):
             data = path.read_bytes()
         assert sha256(data).hexdigest() == expected
 
-print(actual)
+print("Recorded run", actual)
+print("Current checkout", current)
 PY
 ```
 

@@ -53,14 +53,14 @@ outside this test.
 
 **Coverage matters.** 81 projects demonstrated both decisions. The
 other 220 demonstrated forwarding only. The [index](INDEX.md) identifies
-the 11 entries without a runnable local project. A successful case does
+the 11 entries without a measurement in this run. A successful case does
 not establish complete vulnerability coverage, a tier or a Lean proof.
 The older preview observations below are retained for comparison.
 
 ## Local CLI check
 
 On 23 December 2026, the released Linux AMD64 [Eden CLI 2.41.1](../proof/cli-encoding-2.41.1.json)
-built and tested all 301 [local projects](INDEX.md) offline. PyJWT passed
+built and tested the 301 [projects](INDEX.md) available then. PyJWT passed
 first with 15 continuations and five refusals. The
 [per-project results](../proof/local-encoding-2.41.1.csv) cover 872 decisions,
 including 758 continuations and 114 refusals. All matched expectations.
@@ -86,16 +86,40 @@ the prior results for 297 projects with identical inputs. The size guards now
 read parsed headers. A plain-text body containing a header-like line passes.
 These controls test the encoded size policy. They do not test a decoder.
 The [original image run](#private-listener-run) still matches 259 projects.
-The 42 updated projects are `unmeasured` in that column. All 301 local projects
+The 42 updated projects are `unmeasured` in that column. All 301 measured projects
 have [released image results](#released-sphinx-image) and separate
 [Service fixture results](#service-fixture) for their current cases.
 [Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
-Eleven sources have no local project. Seven HTTP/3 modules need a semantic
-producer and remain on hold. Two HTTP/1 callbacks need edit capability 15.
-Marimo has a guard hold and Barracuda is withdrawn. See the
-[index](INDEX.md) for each reason. All eleven compiled separately.
-Compilation alone provides no listener evidence.
+Eleven sources compiled separately at the time. Ten remain standalone.
+Seven HTTP/3 modules need a semantic producer and remain on hold.
+Next.js needs an application header change beyond the permitted fields.
+Marimo has a guard hold and Barracuda is withdrawn.
+
+## Log4j edit checks
+
+The [Log4j project](README.md#choose-block-or-sanitize) was added after the
+released-image checks. On 25 December 2026, the published CLI 2.41.1 built
+the module but rejected `edit` in the test file. A development build of
+CLI 2.42.2 compiled the same executable, matched two continuations and
+three exact edit proposals and created the unsigned local release.
+
+In earlier isolated tests with CLI 2.42.0 and Full Service 1.174.0,
+both a source install and a signed-file install used that same executable.
+Each 15-request run delivered four unchanged and six corrected bodies
+exactly once, with the expected byte lengths. Four Block refusals and one
+rejected correction under Sanitize had zero origin deliveries. The
+receiver accepted inert text on one HTTP/1.1 route. These observations are
+limited to that module, development build and request set.
+
+A separate [project snapshot](https://github.com/eden-dev-inc/cve/tree/4884f043210a510ce6f47e6f1caccb28ebdaced7/projects/log4j-jndi-lookup-guard)
+went through a network-isolated Registry with disposable signing identities,
+a simulated prior qualification and a synthetic software target.
+The authorized upload and identical retry created one version and one
+storage write. An unauthorized publisher could not write. The pull matched
+all 15,360 Runtime bytes, and the verifier checked both signatures and
+recovered the 24,576-byte signed file. No production record, tier or
+application qualification follows from this packaging test.
 
 ## Service fixture
 

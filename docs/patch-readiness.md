@@ -26,7 +26,8 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
 | `measured_versions` | `cli` and `sphinx_release` identify the released pair. `listener_cli` and `sphinx` identify the earlier preview. For a new run, [check your tools](../projects/README.md#check-your-tools). |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
-| `local.cases`, `local.refusal_cases` | Expected control counts. Zero refusals means ordinary requests only. |
+| `local.cases`, `local.refusal_cases`, `local.edit_cases` | Total requests, explicit refusals and edit proposals. Subtract refusals and edits from the total to count ordinary requests. |
+| `local.project_actions` | Actions offered by the checked project. An empty list means no local project. The running listener must support the chosen action. |
 | `local.cli`, `local.cli_artifact_sha256` | Measured CLI result and executable digest, independent of listener status |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
 | `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |

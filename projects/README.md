@@ -254,7 +254,7 @@ have different effects on a slot’s saved revisions.
 | Input | What consumes it |
 | --- | --- |
 | `projects/<module>/patch.toml` | The local CLI authoring workflow. The source is in `src/lib.rs`. |
-| `projects/<module>/vectors.json` | The offline emulator. A vector is one complete HTTP/1.1 request and its expected `continue` or `refuse` decision. |
+| `projects/<module>/vectors.json` | One complete HTTP/1.1 request per case. The emulator checks `continue`, `refuse` or an exact `edit` proposal on compatible builds. |
 | `cve/<advisory>/http-request-filter/epatch/` | Unsigned candidate metadata and Runtime template. The native profile has separate admission requirements. |
 
 ### Which SDK do these modules use?
