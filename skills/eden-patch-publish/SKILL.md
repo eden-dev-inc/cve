@@ -13,6 +13,12 @@ module, unresolved hold or unverified publisher. Review the exact source,
 license, notices, application scope and [release intake](../../docs/patch-readiness.md).
 Check name and version availability and obtain authorization before uploading.
 
+For a [reviewed editor](../../projects/README.md#choose-block-or-sanitize),
+preserve the exact capability mask through the test, release, publisher
+archive and Registry download. Verify both actions against the same module.
+Stop if the installer, receiver or Registry lacks support. Never remove the
+edit declaration to get an upload through. Installation chooses the action.
+
 ## Identify the publisher and software
 
 The isolated HTTP/1 example targets a **private organization**. Use a current

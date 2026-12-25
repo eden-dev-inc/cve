@@ -1,12 +1,13 @@
-# Local project index · 1.0.1
+# Local project index · 1.1.0
 
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
-Zero refusals means the examples only check continued traffic.
-The [released Sphinx image](../proof/sphinx-released-0.13.0.json) ran the [same CLI projects](../proof/cli-encoding-2.41.1.json) on an isolated HTTP/1 listener.
+A project with no refusals or edits checks continued traffic only. Edit counts are proposals, not delivery results.
+Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
+The [released Sphinx image](../proof/sphinx-released-0.13.0.json) ran the [recorded CLI projects](../proof/cli-encoding-2.41.1.json) on an isolated HTTP/1 listener.
 See [per-project results](../proof/sphinx-released-0.13.0.csv) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).
-[Current CLI results](../proof/local-encoding-2.41.1.csv) and [Service fixture results](../proof/service-encoding-2.41.1.csv) cover the local projects in this checkout.
+[CLI results](../proof/local-encoding-2.41.1.csv) and [Service fixture results](../proof/service-encoding-2.41.1.csv) cover only the projects measured in those runs.
 The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.
 Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.
 
@@ -25,7 +26,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2021-22204](../cve/CVE-2021-22204/README.md) | [exiftool-djvu-input-guard](exiftool-djvu-input-guard/) | 4 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2021-38540](../cve/CVE-2021-38540/README.md) | [airflow-variable-import-guard](airflow-variable-import-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2021-43798](../cve/CVE-2021-43798/README.md) | [grafana-plugin-path-traversal-file-read-guard](grafana-plugin-path-traversal-file-read-guard/) | 4 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2021-44228](../cve/CVE-2021-44228/README.md) | [Source](../cve/CVE-2021-44228/http-request-filter/src/lib.rs) · The local CLI rejects edit capability 15. Verify the final request with an edit-capable host. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | pending |
+| [CVE-2021-44228](../cve/CVE-2021-44228/README.md) | [log4j-jndi-lookup-guard](log4j-jndi-lookup-guard/) · Block or Sanitize · 3 edits | 5 | 0 | unmeasured | unmeasured | unmeasured | compile only | pending |
 | [CVE-2022-24288](../cve/CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](airflow-example-dag-param-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2022-25486](../cve/CVE-2022-25486/README.md) | [cuppacms-url-parameter-guard](cuppacms-url-parameter-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2022-40127](../cve/CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](airflow-run-id-trigger-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
@@ -54,7 +55,7 @@ Check [release intake](../docs/epatch-migration.csv) before use. Each hold appli
 | [CVE-2025-24016](../cve/CVE-2025-24016/README.md) | [wazuh-server-api-deserialization-guard](wazuh-server-api-deserialization-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2025-24813](../cve/CVE-2025-24813/README.md) | [tomcat-partial-put-path-guard](tomcat-partial-put-path-guard/) | 12 | 4 | passed | both decisions | passed | unmeasured | blocked |
 | [CVE-2025-28137](../cve/CVE-2025-28137/README.md) | [totolink-a810r-command-injection-guard](totolink-a810r-command-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | blocked |
-| [CVE-2025-29927](../cve/CVE-2025-29927/README.md) | [Source](../cve/CVE-2025-29927/http-request-filter/src/lib.rs) · The local CLI rejects edit capability 15. Verify the final request with an edit-capable host. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | pending |
+| [CVE-2025-29927](../cve/CVE-2025-29927/README.md) | [Source](../cve/CVE-2025-29927/http-request-filter/src/lib.rs) · Held. The listener does not authorize edits to this application header. | 0 | 0 | unavailable | unmeasured | unmeasured | compile only | pending |
 | [CVE-2025-31161](../cve/CVE-2025-31161/README.md) | [crushftp-admin-takeover-via-session-injection-guard](crushftp-admin-takeover-via-session-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2025-32432](../cve/CVE-2025-32432/README.md) | [craft-cms-remote-code-execution-guard](craft-cms-remote-code-execution-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2025-43867](../cve/CVE-2025-43867/README.md) | [johnson-controls-fx-server-file-access-guard](johnson-controls-fx-server-file-access-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |

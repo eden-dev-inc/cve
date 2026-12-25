@@ -18,7 +18,7 @@ import sys
 import tempfile
 import tomllib
 
-from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name, runtime_readme
+from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name, reviewed_editor, runtime_readme
 from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,22 +98,49 @@ def unique_fields(items):
     return result
 
 
-def cases(data, name):
+def body_edits(edits, frame, body, label):
+    """Check a plain-text editor's expectations in the original request byte space."""
+    require(isinstance(edits, list) and 1 <= len(edits) <= 32, f"{label}: supply 1 to 32 edits")
+    previous = len(frame) - len(body)
+    total = 0
+    for edit in edits:
+        require(isinstance(edit, dict) and edit.keys() == {"start", "end", "replacement"}
+                and type(edit["start"]) is int and type(edit["end"]) is int
+                and isinstance(edit["replacement"], str), f"{label}: invalid edit fields")
+        start, end = edit["start"], edit["end"]
+        require(previous <= start < end <= len(frame), f"{label}: use ordered, disjoint body byte ranges")
+        try:
+            frame[start:end].decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{label}: edit splits a UTF-8 character") from error
+        replacement = edit["replacement"].encode()
+        require(frame[start:end] != replacement, f"{label}: edit must change the selected bytes")
+        total += len(replacement)
+        previous = end
+    require(total <= 65536, f"{label}: limit total replacement bytes to 65536")
+
+
+def cases(data, name, *, editable=False):
     """Reject placeholder cases and broken lengths. Eden validates full HTTP framing."""
     require(0 < len(data) <= 1024 * 1024, f"{name}: use at most 1 MiB for vectors.json")
     entries = json.loads(data.decode(), object_pairs_hook=unique_fields)
     require(isinstance(entries, list) and 1 <= len(entries) <= 64,
             f"{name}: supply 1 to 64 local cases")
     seen = set()
+    edited = 0
     for n, entry in enumerate(entries, 1):
         label = f"{name} case {n}"
-        require(isinstance(entry, dict) and entry.keys() == {"request", "expected"}
-                and isinstance(entry["request"], str) and entry["expected"] in ("continue", "refuse"),
-                f"{label}: use request and expected with continue or refuse")
+        require(isinstance(entry, dict), f"{label}: expected a request case")
+        edit = editable and entry.get("expected") == "edit"
+        fields = {"request", "expected", "edits"} if edit else {"request", "expected"}
+        require(entry.keys() == fields and isinstance(entry["request"], str)
+                and (edit or entry["expected"] in ("continue", "refuse")),
+                f"{label}: check the expected decision and edit fields for this module")
         request = entry["request"]
         require(request not in seen, f"{label}: duplicate request")
         seen.add(request)
-        head, separator, body = request.encode().partition(b"\r\n\r\n")
+        frame = request.encode()
+        head, separator, body = frame.partition(b"\r\n\r\n")
         lines = head.split(b"\r\n")
         require(separator and re.fullmatch(rb"\S+ \S+ HTTP/1\.1", lines[0])
                 and all(b"\n" not in line and b"\r" not in line and b":" in line for line in lines[1:]),
@@ -122,11 +149,18 @@ def cases(data, name):
                    if k.lower() == b"content-length"]
         require(lengths == [str(len(body)).encode()] or (not lengths and not body),
                 f"{label}: check the Content-Length in bytes")
+        if edit:
+            types = [v.strip().lower() for k, _, v in (h.partition(b":") for h in lines[1:])
+                     if k.lower() == b"content-type"]
+            require(types == [b"text/plain"], f"{label}: use plain text for body edits")
+            body_edits(entry["edits"], frame, body, label)
+            edited += 1
         require(not (lines[0] == b"POST /route HTTP/1.1" and b"x-test:" in head.lower()
                      and body == b"body"), f"{label}: replace the SDK starter with module controls")
     require(any(v["expected"] == "continue" for v in entries),
             f"{name}: include an ordinary request that must continue")
-    return len(entries), sum(v["expected"] == "refuse" for v in entries)
+    require(not editable or edited, f"{name}: include at least one expected edit")
+    return len(entries), sum(v["expected"] == "refuse" for v in entries), edited
 
 
 def controls(path):
@@ -149,7 +183,7 @@ def controls(path):
     return rows
 
 
-def project_files(row, source, control, count, refused):
+def project_files(row, source, control, count, refused, edited):
     """Derive source and metadata only. Expected decisions are independently authored."""
     name = row["advisory"]
     slug = project_name(row)
@@ -165,6 +199,9 @@ def project_files(row, source, control, count, refused):
              .replace('license = "Apache-2.0"', 'license = "MIT"')
              .replace('path = "../.."', 'path = "sdk"'))
     limits = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+    if edited:
+        limits = ("Only exact marker matches in eligible unsigned plain text on POST /api/log HTTP/1.1 "
+                  "are covered. Other request lines pass unchanged. Upgrade the application.")
     example = read(PROJECTS / "epatch.example.toml.in").decode()
     fields = {k: meta[k] for k in ("name", "version", "title", "summary", "advisory", "license")}
     fields.update(affected_component="REVIEW_COMPONENT",
@@ -186,6 +223,12 @@ def project_files(row, source, control, count, refused):
     coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
     if not refused:
         coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."
+    if edited:
+        coverage = (f"{edited} expect exact edits, {refused} expect refusal and {count - edited - refused} "
+                    "expect unchanged delivery. Local tests check proposals only.\n\n"
+                    "[Choose Block or Sanitize](../README.md#choose-block-or-sanitize) on a test listener. "
+                    "Block is the default. Sanitize requires support from the CLI and the running listener. "
+                    "Verify the corrected bytes, byte length and delivery count at your application.")
     notice = read(ROOT / "PATCH-LICENSE")
     about = f"""# {meta['title']}
 
@@ -244,7 +287,7 @@ def local_results(path, records):
                 and re.fullmatch("[1-9][0-9]*", check["artifact_bytes"]),
                 f"{name}: invalid CLI result, source, version or SDK")
         vectors = read(PROJECTS / project_name(row) / "vectors.json")
-        count, refused = cases(vectors, name)
+        count, refused, _ = cases(vectors, name)
         decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
         require(check["vectors_sha256"] == digest(vectors) and check["cases_passed"] == str(count)
                 and check["expected_refusals"] == str(refused)
@@ -343,6 +386,9 @@ def preview_results(path, checks):
 
 def preview_match(row, report, vectors, observation):
     """Only report a result for the measured release, source, profile and cases."""
+    if observation and observation["observation"] == "compile_only":
+        # The original compilation had no cases, even if a project was added later.
+        vectors = ""
     if not observation or (
         row["module"], row["profile"], row["source_sha256"], vectors, ARCHIVE, MANIFEST, row["candidate_version"]
     ) != (
@@ -350,7 +396,7 @@ def preview_match(row, report, vectors, observation):
         observation["vectors_sha256"], *(observation[k] for k in PIN_FIELDS)
     ):
         return "unmeasured"
-    if report["path"] is None:
+    if report["path"] is None or observation["observation"] == "compile_only":
         return "compile_only" if observation["observation"] == "compile_only" else "unmeasured"
     require(observation["observation"] == "listener"
             and int(observation["baseline_forwarded"]) == report["cases"]
@@ -366,10 +412,11 @@ def index(records, reports):
         "Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).",
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
-        "Zero refusals means the examples only check continued traffic.",
-        f"The [released Sphinx image](../proof/{SPHINX_RECORD.name}) ran the [same CLI projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
+        "A project with no refusals or edits checks continued traffic only. Edit counts are proposals, not delivery results.",
+        "Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).",
+        f"The [released Sphinx image](../proof/{SPHINX_RECORD.name}) ran the [recorded CLI projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",
-        f"[Current CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover the local projects in this checkout.",
+        f"[CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
         "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
         "Check [release intake](../docs/epatch-migration.csv) before use. Each hold applies independently.",
         "",
@@ -386,6 +433,8 @@ def index(records, reports):
         status = row["migration"] or "No ledger entry"
         if name in GUARD_HOLDS:
             note = "**Do not deploy.** " + note
+        if result["edit_cases"]:
+            note += f' · Block or Sanitize · {result["edit_cases"]} edits'
         lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
                      f'{result["cli"]} | {result["sphinx_release"].replace("_", " ")} | '
                      f'{result["service_fixture"]} | {label} | {status} |')
@@ -395,10 +444,10 @@ def index(records, reports):
 def verify_project(project, row, source, control, output=None):
     name = row["advisory"]
     raw = read(project / "vectors.json")
-    count, refused = cases(raw, name)
+    count, refused, edited = cases(raw, name, editable=reviewed_editor(row))
     require(digest(raw) == control["vectors_sha256"],
             f"{name}: review the expected decisions and update vectors_sha256 in {CONTROLS.name}")
-    files = project_files(row, source, control, count, refused)
+    files = project_files(row, source, control, count, refused, edited)
     if output:
         target = output / project.name
         (target / "src").mkdir(parents=True)
@@ -411,7 +460,7 @@ def verify_project(project, row, source, control, output=None):
             require(read(project / filename) == data, f"{name}: stale {project.name}/{filename}")
         link = project / "sdk"
         require(link.is_symlink() and os.readlink(link) == "../sdk", f"{name}: restore sdk -> ../sdk")
-    return count, refused
+    return count, refused, edited
 
 
 def verify(records, output=None):
@@ -434,14 +483,17 @@ def verify(records, output=None):
         state, action = eligibility(row)
         project = PROJECTS / slug
         current = current_source(row, state)
-        report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0,
-                      source=str(current))
+        report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
+                      project_actions=[], source=str(current))
         vectors = ""
         if state == "local":
             require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
             vectors = bindings[name]["vectors_sha256"]
-            count, refused = verify_project(project, row, source, bindings.pop(name), output)
-            report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused)
+            count, refused, edited = verify_project(project, row, source, bindings.pop(name), output)
+            report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused, edit_cases=edited,
+                          project_actions=["block", "sanitize"] if edited else ["block"])
+            if not edited:
+                report["next_step"] += " This module declares no edit operation."
         else:
             require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
             require(read(ROOT / current) == source and digest(source) == row["source_sha256"],

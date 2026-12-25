@@ -13,8 +13,10 @@ description: Review a current protocol SDK patch and verify its behavior on an a
 2. Use the matching CLI, [protocol SDK](../../docs/sdk-catalogue.md) and Sphinx Full image.
    Read the patch version from the project manifest. Match the SDK, source, cases and artifact digests.
 3. Follow [local testing](../eden-patch-quickstart/SKILL.md). Record the
-   expected decisions. The local profile accepts HTTP/1 continuations and
-   refusals. Edit and HTTP/3 modules require separate host verification.
+   expected decisions. [For an editor](../../projects/README.md#choose-block-or-sanitize),
+   check the original byte offsets and both action lists. Block is the default.
+   Require one correctly framed delivery per accepted correction and zero
+   deliveries on refusals. Keep HTTP/3 on the matching semantic producer.
 4. Follow the [listener procedure](../../docs/sphinx-remediation.md) only
    with explicit authorization for that isolated test. Clear Service overrides,
    verify `eden --context sphinx doctor` and keep the chosen context on

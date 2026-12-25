@@ -14,6 +14,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+import catalogue_layouts
+
 from epatch_catalogue_receipt import coverage_digest
 from epatch_inventory_identity import RUNTIME_COLUMNS, RUNTIME_RECEIPTS, inventory_row_sha256
 from epatch_runtime_receipt import members, reconcile_runtime
@@ -58,7 +60,9 @@ def archive(files):
     return bytes(result) + bytes(1024)
 
 
-class RuntimeTest(unittest.TestCase):
+class RuntimeFixture(unittest.TestCase):
+    CAPABILITIES = 11
+
     def setUp(self):
         scratch = TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
@@ -80,7 +84,8 @@ class RuntimeTest(unittest.TestCase):
         commit = subprocess.check_output(git + ["rev-parse", "HEAD"], cwd=root, text=True).strip()
         self.plan = dict(advisory=ADVISORY, module=name, candidate_version=version, eligibility="local",
                          migration="qualified", sdk_archive_sha256=digest(b"sdk"), source=path,
-                         source_sha256=digest(callback), required_capabilities=11,
+                         source_sha256=digest(callback), required_capabilities=self.CAPABILITIES,
+                         profile="native-http-proof-v1", abi_version=1,
                          stage="request", required_inputs=0, state_bytes=0,
                          entrypoint="eden_http_proof_remediation_v1")
         self.row = row = dict.fromkeys(INVENTORY.FIELDS.union(RUNTIME_COLUMNS), "")
@@ -104,7 +109,7 @@ class RuntimeTest(unittest.TestCase):
             artifact_bytes=len(module), readme_sha256=digest(readme), permissions=[], signatures=[], license="MIT",
             remediation=dict(profile="http1-sdk-isolated-v1", version=1,
                              policy=dict(sdk_sha256=digest(b"sdk"), target="x86_64-unknown-linux-gnu")),
-            compatibility=dict(stage="request", capabilities=11, entrypoint=self.plan["entrypoint"],
+            compatibility=dict(stage="request", capabilities=self.CAPABILITIES, entrypoint=self.plan["entrypoint"],
                                required_inputs=0, native_manifest=None, native_manifest_sha256=None))
         files = [("manifest.json", encode(manifest)), ("README.md", readme), ("LICENSE", license_text),
                  ("patches/patch.bin", module)]
@@ -156,6 +161,8 @@ class RuntimeTest(unittest.TestCase):
     def readback(self):
         return reconcile_runtime(self.row, self.plan, VERSION, self.directory, self.root, self.trust_path, self.root)
 
+
+class RuntimeTest(RuntimeFixture):
     def test_recovery_is_offline_and_idempotent(self):
         args = SimpleNamespace(signed_inputs=self.root, registry_metadata_dir=self.root, reconcile_runtime=VERSION,
                                receipt_trust=self.trust_path)
@@ -320,6 +327,27 @@ class RuntimeTest(unittest.TestCase):
                      archive([("ok", b"x")]) + b"unexpected", b"invalid"):
             with self.assertRaises(ValueError):
                 members(data, ["ok"])
+
+
+class EditableRuntimeTest(RuntimeFixture):
+    CAPABILITIES = 15
+
+    def test_editor_needs_both_review_and_exact_signed_declaration(self):
+        with self.assertRaisesRegex(ValueError, "capabilities"):
+            self.readback()
+        pin = (self.plan["module"], self.plan["source_sha256"])
+        with patch.dict(catalogue_layouts.EDIT_PROJECTS, {ADVISORY: pin}):
+            self.assertEqual(self.readback()["registry_version_uuid"], VERSION)
+            original = self.plan
+            for change in ({"required_capabilities": 11}, {"required_capabilities": 15.0},
+                           {"source_sha256": "a" * 64}, {"profile": "other"},
+                           {"entrypoint": "other"}, {"abi_version": True}, {"guard_hold": True}):
+                self.plan = original | change
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    self.readback()
+        self.plan = original | {"required_capabilities": 11}
+        with self.assertRaisesRegex(ValueError, "Runtime compatibility"):
+            self.readback()
 
 
 if __name__ == "__main__":

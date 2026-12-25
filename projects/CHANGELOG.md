@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 1.1.0 · EDEN-4883
+
+The [Log4j project](README.md#choose-block-or-sanitize) uses one HTTP/1
+module for default Block and optional Sanitize. Its five cases require an
+edit-capable CLI. The project index separates edit proposals from refusals
+and preserves the earlier CLI and listener results. The Next.js header
+edit remains held. The SDK and patch versions are unchanged.
+
 ### 1.0.1 · EDEN-4860
 
 Maintainers can [reconcile a signed HTTP/1 Runtime](../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean)

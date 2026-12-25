@@ -9,7 +9,7 @@ import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
-from catalogue_layouts import GUARD_HOLDS, WITHDRAWN, read
+from catalogue_layouts import EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, read
 from catalogue_sdk import SDK_ARCHIVE, SDK_MANIFEST
 import local_projects
 
@@ -51,7 +51,8 @@ LISTENER_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b50424
 CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
 ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
-CURRENT_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
+ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
+CURRENT_PROJECTS = "39ffd8ebb11aec6bce921fed8a526b0422d34a3d154daec1caf346eebe08c23f"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -68,6 +69,14 @@ PROOF_CSV = (*CLI_CSV, *PREVIEW_CSV, CONTROL_CHECKS, ROUTED_CHECKS, ROUTED_SERVI
 ORIGINAL_INDEXES = {
     "sdk-catalogue.csv": "2359f741073a7657c2146e8e3d47d468cbcd843a22b2d503ee9de5fb76685fc1",
     "local-controls.csv": "789a406866c8e45e1100c06a6f9f68e68ea8db667633d01467871e7e403ad3d8",
+}
+ENCODING_INDEXES = {
+    "sdk-catalogue.csv": "a0f03ef0f2203bbe15763153b7cdd6192b27f8fad92681981df439613155e43e",
+    "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
+}
+CURRENT_INDEXES = {
+    "sdk-catalogue.csv": "6138d0211a28aba4dce4b6852ccfa418481ea17e6448d1ca838c2dbfc48c150e",
+    "local-controls.csv": "760b5574e9b9921b7370ec7535bf42f546e08f7660f4baafd59858364ce5c787",
 }
 
 
@@ -90,7 +99,9 @@ def verify_preview_record(root, files):
     """Check the active CLI run and preserve independent historical receipts."""
     proof = root / "proof"
     hashes = {name: sha256(local_projects.read(proof / name)).hexdigest() for name in PROOF_CSV}
-    current = {name: hashes[name] for name in CLI_CSV}
+    if any(hashes[name] != pin for name, pin in CURRENT_INDEXES.items()):
+        raise ValueError("catalogue observations differ from the reviewed project indexes")
+    measured = ENCODING_INDEXES | {local_projects.LOCAL_CHECKS.name: hashes[local_projects.LOCAL_CHECKS.name]}
     if hashes[ROUTED_SERVICE] != "7e19c3b5b4fa1fb9da6099a2b0b87fa3be8e82770ca62fc8832b6d589bb555cd":
         raise ValueError(f"{ROUTED_SERVICE}: observations differ from the historical Service results")
     routed = {
@@ -109,7 +120,7 @@ def verify_preview_record(root, files):
     cli_inputs = files | {"manifest_sha256": CLI_PROJECTS}
     listener_inputs = files | {"manifest_sha256": LISTENER_PROJECTS}
     release = reviewed_record(proof, RELEASE_RECORD, RELEASE_SHA256, "eden.catalogue.local-release.v1",
-                              files, current)
+                              files, measured)
     reviewed_record(proof, ROUTED_RELEASE, ROUTED_SHA256, "eden.catalogue.local-release.v1",
                     files | {"manifest_sha256": ROUTED_PROJECTS}, routed)
     reviewed_record(proof, CONTROL_RELEASE, CONTROL_SHA256, "eden.catalogue.local-release.v1",
@@ -127,7 +138,7 @@ def verify_preview_record(root, files):
          local_projects.LOCAL_CHECKS.name: hashes[local_projects.LOCAL_CHECKS.name]})
     if any(installed[k] != release[k] for k in ("cli", "sdk", "catalogue_revision")):
         raise ValueError("The released image and offline results require the same CLI, SDK and projects")
-    if (files["manifest_sha256"] != CURRENT_PROJECTS
+    if (files["manifest_sha256"] != ENCODING_PROJECTS
             or release["cli"] != first["cli"] or release["sdk"] != first["sdk"]
             or release["sdk"] != local["sdk"] or local["sdk"] != receipt["sdk"]):
         raise ValueError("measured inputs differ from the catalogue or SDK")
@@ -234,7 +245,7 @@ def verify_adapter(folder, row, evidence_files):
         raise ValueError(f"unexpected module file or signature sidecar {path}")
 
 
-def check_project_paths(root):
+def check_project_paths(root, *, before_editors=False):
     """Bind the regular project files in path-component order and verify each SDK link."""
     output = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "projects"],
@@ -244,9 +255,12 @@ def check_project_paths(root):
                "rust-toolchain.toml", "sdk", "src/lib.rs", "vectors.json"}
     manifest = sha256()
     files = links = 0
+    excluded = {slug for slug, _ in EDIT_PROJECTS.values()} if before_editors else set()
     for path in sorted(Path(name) for name in output.decode().split("\0") if name):
         full = root / path
         if len(path.parts) < 3 or not (full.exists() or full.is_symlink()):
+            continue
+        if path.parts[1] in excluded:
             continue
         member = "/".join(path.parts[2:])
         if path.parts[1] != "sdk" and member not in allowed:
@@ -305,7 +319,9 @@ def check_page(path, text, root):
 def verify_public_tree(records, evidence_files, projects, root=ROOT):
     """Check all maintained paths. The vendored SDK has a separate exact member check."""
     files = check_project_paths(root)
-    measured = verify_preview_record(root, files)
+    if files["manifest_sha256"] != CURRENT_PROJECTS:
+        raise ValueError("project contents differ from the reviewed catalogue")
+    measured = verify_preview_record(root, check_project_paths(root, before_editors=True))
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")

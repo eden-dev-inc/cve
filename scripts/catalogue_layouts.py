@@ -9,6 +9,11 @@ from catalogue_sdk import SDK_ARCHIVE, sdk_version
 ROOT = Path(__file__).resolve().parents[1]
 
 WITHDRAWN = {"CVE-2026-116606"}
+# A capability declaration alone cannot authorize a correction. Review the exact
+# source and field scope before adding a project here.
+EDIT_PROJECTS = {
+    "CVE-2021-44228": ("log4j-jndi-lookup-guard", "99770c0220954abe18b071ca8e7b416ce0c6c82abd5331bbe9aa39607927504a"),
+}
 GUARD_HOLDS = {
     "CVE-2026-0342": "A body marker cannot verify the identity provider's signature.",
     "CVE-2026-130807": "Every request is refused. TLS shutdown needs a transport fix.",
@@ -49,6 +54,16 @@ def runtime_readme(body, notice):
     return data
 
 
+def reviewed_editor(row):
+    """Accept only the reviewed HTTP/1 callback, including at receipt recovery."""
+    pin = EDIT_PROJECTS.get(row.get("advisory"))
+    return (pin is not None and (row.get("module"), row.get("source_sha256")) == pin
+            and row.get("profile") == "native-http-proof-v1"
+            and type(row.get("abi_version")) is int and row["abi_version"] == 1
+            and row.get("entrypoint") == "eden_http_proof_remediation_v1"
+            and type(row.get("required_capabilities")) is int and row["required_capabilities"] == 15)
+
+
 def eligibility(row):
     """Local test support and release intake are independent."""
     name = row["advisory"]
@@ -59,8 +74,14 @@ def eligibility(row):
         return "http3", "Use the HTTP/3 producer and semantic tests." + (f" {guard}" if guard else "")
     if guard:
         return "guard_hold", guard
+    if name in EDIT_PROJECTS:
+        if not reviewed_editor(row):
+            raise ValueError(f"{name}: review the updated edit source and field scope before generating a project")
+        return "local", "Block by default. Sanitize only eligible unsigned plain text on a compatible listener."
     if row["required_capabilities"] & 4:
-        return "edits", "The local CLI rejects edit capability 15. Verify the final request with an edit-capable host."
+        if name == "CVE-2025-29927":
+            return "edits", "Held. The listener does not authorize edits to this application header."
+        return "edits", "Held for review of edit scope and final request delivery."
     if not (row["profile"] == "native-http-proof-v1" and row["abi_version"] == 1
             and row["entrypoint"] == "eden_http_proof_remediation_v1"
             and row["required_capabilities"] in (3, 11)):
@@ -228,6 +249,8 @@ def adapter_page(adapter, row, title, http3, state, action, source_path):
     lines.append(f"- [Source](../../../{source_path}) · [Module declaration](module.toml)")
     if state == "local":
         lines.append("- Review the [case and refusal counts](../../../projects/INDEX.md) before use.")
+        if reviewed_editor(row):
+            lines.append("- " + action)
     else:
         lines.append("- " + ("**Do not deploy.** " if advisory in GUARD_HOLDS else "") + action)
     if row["notice"] and state != "withdrawn":
@@ -258,7 +281,9 @@ def source_index(records):
     for name, (row, _) in records.items():
         state, _ = eligibility(row)
         profile = {"local": "CLI", "http3": "HTTP/3", "guard_hold": "Hold",
-                   "withdrawn": "Withdrawn", "edits": "Edit-capable host"}[state]
+                   "withdrawn": "Withdrawn", "edits": "Edit review held"}[state]
+        if state == "local" and reviewed_editor(row):
+            profile = "CLI · Block or Sanitize"
         if state == "http3" and name in GUARD_HOLDS:
             profile += " · Hold"
         lines.append(f"| [{name}]({name}/README.md) | [{row['module']}](../{row['source']}) | "

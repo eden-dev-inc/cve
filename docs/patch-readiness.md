@@ -52,10 +52,16 @@ inputs before relying on the report.
 
 ## Local scope
 
-The [project index](../projects/INDEX.md) lists 301 local projects and
-11 standalone sources. Of the local projects, 81 include refusal controls
-and 220 check ordinary traffic only. Edit capability 15 exceeds the isolated
-profile. The seven HTTP/3 modules require their own semantic producer and
+The [project index](../projects/INDEX.md) lists 302 local projects and
+10 standalone sources. Of the local projects, 81 include refusal controls,
+220 check ordinary traffic only and one checks exact body edits.
+`local.project_actions` lists choices in the project. Confirm the listener
+permits the action before installation. `local.edit_cases` counts requests
+with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)
+requires an edit-capable CLI. Its new cases were outside the recorded
+released CLI and image runs. Next.js remains held because the application
+header it needs to change is outside the allowed fields.
+The seven HTTP/3 modules require their own semantic producer and
 have deployment holds. The Marimo guard has an authentication hold.
 The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.
 

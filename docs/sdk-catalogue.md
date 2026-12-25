@@ -74,11 +74,13 @@ x86-64 ELF shared object with the expected export and no dynamic imports.
 | `native-http-proof-v1` | 305 callbacks use `eden_gateway_remediation::http1::Request`. The SDK supplies the `eden_http_proof_remediation_v1` host. |
 | `http3-native-incremental-v1` | Seven semantic adapters use `eden_gateway_remediation::http3` and export `eden_http3_remediation_v1`. An ELF check grants no HTTP/3 execution evidence. Use the matching HTTP/3 producer for qualification. |
 
-The [project index](../projects/INDEX.md) identifies all 301 CLI projects.
-The two edit modules require capability mask 15 and a host that verifies edits.
+The [project index](../projects/INDEX.md) identifies 302 CLI projects.
+Two sources declare capability mask 15. Only [Log4j](../projects/README.md#choose-block-or-sanitize)
+has reviewed plain-text replacements for a compatible listener. Next.js
+requires an application header change that the listener cannot authorize.
 The remaining HTTP/1 exclusions are withdrawn or held. All seven HTTP/3
 entries have deployment holds. The [readiness report](patch-readiness.md)
-gives the reason for each. Inspect all 11 standalone sources without loading
+gives the reason for each. Inspect all 10 standalone sources without loading
 their artifacts using the following command.
 
 ```sh

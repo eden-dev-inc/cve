@@ -28,7 +28,7 @@ that revision. Use the current tables below for this checkout.
 
 | Input or result | What it binds |
 | --- | --- |
-| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 301 projects |
+| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
 | [Released CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
 | [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for each current local project |
 | [Service fixture](service-encoding-2.41.1.csv) | Observed listener decisions and origin counts under the released CLI for each project |
@@ -143,6 +143,12 @@ to 42 projects. The previous [CLI receipt](cli-routed-2.41.1.json),
 [local checks](local-routed-2.41.1.csv) and [Service observations](service-checks-2.41.1.csv)
 preserve the results before the four content coding changes. The [project index](../projects/INDEX.md) identifies the
 259 local projects that still match the historical listener measurements.
+
+The [Log4j editor](../projects/README.md#choose-block-or-sanitize) moved
+unchanged into the project kit after those runs. Its earlier compile-only
+record cannot establish delivery. The checker compares the 301 measured
+projects to the original manifest and verifies the 302-project checkout
+separately. Its five new cases add no earlier CLI or listener passes.
 
 The comparison covers regular files under
 each project directory and the shared SDK. It excludes files directly in

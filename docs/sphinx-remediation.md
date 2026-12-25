@@ -6,6 +6,10 @@ Use an approved build of each component. The catalogue has no release authority.
 
 ## Select a module
 
+For editable text, use the [Block or Sanitize walkthrough](../projects/README.md#choose-block-or-sanitize).
+It covers a dedicated plain-text route and the application bytes to verify.
+The PyJWT example below preserves signed tokens and uses Block.
+
 Open the [project index](../projects/INDEX.md), confirm the affected software
 and read the advisory's limits. Read the version in the project manifest. Select the
 existing project directory for the module you want to test. For an existing
