@@ -36,6 +36,35 @@ class SupplementalIntakeTests(unittest.TestCase):
     PYJWT = "CVE-2026-102265"
     HELD = "CVE-2026-0342"
 
+    def test_project_and_sdk_reject_extra_inputs_but_allow_build_outputs(self):
+        inventory = load_script("check-epatch-inventory")
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = root / "projects/example"
+            sdk = root / "projects/sdk"
+            project.mkdir(parents=True)
+            sdk.mkdir()
+            (project / "Cargo.toml").write_text("[package]\n")
+            (sdk / "lib.rs").write_text("")
+            ignores = Path(inventory.ROOT, "projects/.gitignore").read_bytes()
+            (root / "projects/.gitignore").write_bytes(ignores)
+            paths = ["projects/example", "projects/sdk", "projects/.gitignore"]
+            with patch.object(inventory, "ROOT", root):
+                inventory.git("init", "-q")
+                inventory.git("add", "projects")
+                tree = inventory.git("write-tree").strip()
+                with patch.object(inventory, "SUPPLEMENT_COMMIT", tree):
+                    (project / "dist").mkdir()
+                    (project / "dist/runtime.tar").write_bytes(b"test")
+                    self.assertTrue(inventory.reviewed_inputs_match(paths))
+                    for extra in (project / "build.rs", sdk / "extra.rs"):
+                        with self.subTest(extra=extra.name):
+                            extra.write_text("")
+                            self.assertFalse(inventory.reviewed_inputs_match(paths))
+                            extra.unlink()
+                    (sdk / "lib.rs").write_text("// changed\n")
+                    self.assertFalse(inventory.reviewed_inputs_match(paths))
+
     def command(self, *args, tool=FINALIZER.__file__, status=0):
         result = subprocess.run([sys.executable, "-B", tool, *args], capture_output=True, text=True)
         self.assertEqual(result.returncode, status, result.stderr)

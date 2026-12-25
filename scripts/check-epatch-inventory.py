@@ -165,6 +165,15 @@ def check_release(row, status):
     return errors
 
 
+def reviewed_inputs_match(paths, revision=None):
+    """Compare the worktree or a release commit with the reviewed input tree."""
+    if revision is None and git("ls-files", "--others", "--exclude-per-directory=.gitignore",
+                                "-z", "--", *paths):
+        return False
+    refs = [SUPPLEMENT_COMMIT] if revision is None else [SUPPLEMENT_COMMIT, revision]
+    return not git("diff", "--no-ext-diff", "--no-textconv", "--name-only", *refs, "--", *paths)
+
+
 def check_supplement(row):
     """Bind the current build inputs to an independently pinned advisory and project."""
     advisory = row["advisory"]
@@ -189,11 +198,8 @@ def check_supplement(row):
 
     # Changing the ledger status regenerates the unsigned plan and documentation.
     # All build inputs, including the CLI project outside cve/ and its SDK, stay pinned.
-    paths = [f"{adapter}/module.toml", f"{adapter}/epatch/epatch.toml.in", project or source, "projects/sdk"]
-
-    def matches(*refs):
-        return not git("diff", "--no-ext-diff", "--no-textconv", "--name-only",
-                       SUPPLEMENT_COMMIT, *refs, "--", *paths)
+    paths = [f"{adapter}/module.toml", f"{adapter}/epatch/epatch.toml.in", project or source,
+             "projects/sdk", "projects/.gitignore"]
 
     plan["migration"] = row["qualification_status"]
     expected = (json.dumps(plan, indent=2, sort_keys=True) + "\n").encode()
@@ -201,13 +207,13 @@ def check_supplement(row):
         path = ROOT / name
         if path.resolve() != path or not path.is_file() or sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"{advisory}: changed supplemental input {name}")
-    if not matches():
+    if not reviewed_inputs_match(paths):
         raise ValueError(f"{advisory}: supplemental project or SDK differs from reviewed inputs")
     if row["qualification_status"] in {"qualified", "published"}:
         ref = row["release_source_commit"]
         if (row.get("release_mode") != RUNTIME_MODE or row["package_name"] != module
                 or row["package_version"] != plan["candidate_version"] or row["abi_sdk_sha256"] != SDK_ARCHIVE
-                or git("cat-file", "-t", ref).strip() != "commit" or not matches(ref)):
+                or git("cat-file", "-t", ref).strip() != "commit" or not reviewed_inputs_match(paths, ref)):
             raise ValueError(f"{advisory}: signed Runtime differs from reviewed release inputs")
     return {
         "advisory": advisory, "qualification_status": row["qualification_status"],

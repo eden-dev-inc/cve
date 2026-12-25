@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 1.2.0 · EDEN-4901
+### 1.2.0 · EDEN-4901 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
 
 The [planner](../docs/epatch-batch-release.md#check-coverage-first) accepts
 twelve later advisories by ID. Five HTTP/1 projects await qualification and
