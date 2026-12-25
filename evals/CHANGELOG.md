@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.19.0
+
+Run a [private signed-in calibration](CALIBRATION.md) on two fictional services. Replay first attempts and revisions, service outcomes, build diagnostics, token use and command recordings separately from registered studies. [EDEN-4894](https://linear.app/edendev/issue/EDEN-4894/run-repeatable-signed-in-model-comparisons-on-fictional-services)
+
 ## Unreleased · 0.18.1
 
 Match [offline HTTP/1 header values](COMPARATIVE.md#grade-source-offline) to CLI 2.41.1, accept the restrictive unsafe-code lint and identify invalid decision masks in the report. [EDEN-4891](https://linear.app/edendev/issue/EDEN-4891)
