@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.18.0
+
+Grade [offline service outcomes](SERVICE_OUTCOMES.md) with separate preservation and remediation rates, equal weight per CVE and reproducible private text and web reports. Keep Block and Sanitize runs separate. [EDEN-4878](https://linear.app/edendev/issue/EDEN-4878)
+
 ## Unreleased · 0.17.0
 
 Run [offline sample services](SAMPLE_SERVICES.md) with private control records. Verify routed JSON and multipart responses, delivery and state, then inspect catalogue coverage separately from patch scores. [EDEN-4879](https://linear.app/edendev/issue/EDEN-4879)

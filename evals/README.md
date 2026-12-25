@@ -8,6 +8,8 @@ For [advisory-only generation](COMPARATIVE.md#advisory-only-generation), compare
 
 For local application controls, [run the offline sample services](SAMPLE_SERVICES.md). Verify preservation on ordinary JSON and multipart operations and see which advisories still lack observations.
 
+For [service outcome grading](SERVICE_OUTCOMES.md), import reviewed offline baseline and candidate observations. Compare preservation and remediation separately for each submission. This profile leaves the decision-based histories on their original kit.
+
 ## Try a Sphinx 0.13 workspace
 
 From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the [current CLI](../projects/README.md#check-your-tools). Use the patch version from the starter. Add `--sdk FILE` for offline use.
