@@ -3,6 +3,7 @@
 import argparse
 import collections
 import csv
+import importlib.metadata
 import io
 import json
 import os
@@ -44,6 +45,8 @@ def load_plan(path, pin):
     inventory = b.read(path.parent / "coverage.csv", LIMIT)
     require(b.digest(inventory) == b.sha(plan["inventory_sha256"]), "different inventory")
     rows = list(csv.DictReader(io.StringIO(inventory.decode())))
+    require(all(r["scope"] and r["issuer_state"] in {"PUBLISHED", "REJECTED", ""}
+                for r in rows), "invalid inventory")
     index = {r["advisory"]: r for r in rows}
     require(len(index) == len(rows) == len(ids) > 0 and set(index) == {i.decode() for i in ids},
             "catalogue coverage mismatch")
@@ -55,6 +58,36 @@ def load_plan(path, pin):
 def release(component):
     locks = (ROOT / "sample-requirements.txt").read_text().splitlines()
     return next(line.split()[0].split("==")[1] for line in locks if line.startswith(component + "=="))
+
+
+def check_references(folder, contracts, controls):
+    """Match each allowed alternative to a separately retained notebook observation."""
+    samples = {x["id"]: x for x in controls}
+    alternatives = collections.defaultdict(set)
+    for pin in {app["contract_sha256"] for app in contracts.values()}:
+        raw = b.read(folder / (pin + ".jsonl"), LIMIT)
+        require(b.digest(raw) == pin, "changed reference source")
+        for line in raw.splitlines():
+            ref = read_json(line)
+            if ref["id"] not in samples:
+                continue
+            x = samples[ref["id"]]
+            app = contracts[x["cve"], x["framework"], x["operation"]]
+            require(pin == app["contract_sha256"] and ref["version"] == app["release"]
+                    and ref["fixture"] == app["configuration"] and all(
+                        b.encode(ref[k]) == b.encode(x[k])
+                        for k in ("cve", "framework", "request", "request_sha256", "initial")),
+                    "reference belongs to a different control")
+            r = ref["reference"]
+            early = r["premature_dispatch"]
+            require(early is None or early is False, "invalid early dispatch")
+            outcome = dict(status=r["status"], media_type=r["headers"]["content-type"].split(";")[0],
+                           json=r["body_json"], calls=r["dispatch_count"], final_state=r["after"],
+                           before_final_fragment_calls=None if early is None else 0)
+            alternatives[x["id"]].add(fingerprint(outcome))
+    for x in controls:
+        require(alternatives[x["id"]] == set(map(fingerprint, x["acceptable_outcomes"])),
+                "missing or unsupported outcome")
 
 
 def check_request(req, operation, media):
@@ -110,7 +143,8 @@ def prepare(plan, inventory, controls):
         identity = x["cve"], x["framework"], x["operation"]
         require(identity in contracts, "unmapped control")
         app = contracts[identity]
-        require(x["versions"][-1] == app["release"], "reference release mismatch")
+        require(isinstance(x["versions"], list) and x["versions"]
+                and x["versions"][-1] == app["release"], "reference release mismatch")
         req = x["request"]
         check_request(req, x["operation"], APPS[app["application"]][1])
         raw = json.dumps(req, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -120,6 +154,12 @@ def prepare(plan, inventory, controls):
         seen.update((x["id"], token))
         require(isinstance(x["acceptable_outcomes"], list) and x["acceptable_outcomes"],
                 "missing separate expectation")
+        for alt in x["acceptable_outcomes"]:
+            b.exact(alt, "status media_type json calls final_state before_final_fragment_calls")
+            early = alt["before_final_fragment_calls"]
+            require(type(alt["status"]) is int and type(alt["calls"]) is int and alt["calls"] == 1
+                    and (early is None if len(req["chunks"]) == 1 else type(early) is int and early == 0),
+                    "invalid preservation expectation")
         inputs.append(dict(id=x["id"], application=app["application"], initial=x["initial"], request=req))
         identities.append(identity)
     require(inputs, "no service controls")
@@ -129,6 +169,9 @@ def prepare(plan, inventory, controls):
 def isolated(inputs):
     """Expose only the app module, locked runtime and ordinary inputs to the child."""
     require(sys.prefix != sys.base_prefix, "activate the dedicated service venv")
+    for line in (ROOT / "sample-requirements.txt").read_text().splitlines():
+        package, version = line.split()[0].split("==")
+        require(importlib.metadata.version(package) == version, "different service dependency")
     command = ["bwrap", "--die-with-parent", "--unshare-net", "--unshare-pid", "--new-session",
                "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin",
                "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
@@ -150,13 +193,14 @@ def csv_bytes(rows):
 
 
 def reconcile(inventory, controls, prepared, observed, pin):
-    status, contracts, identities, _ = prepared
+    status, contracts, identities, inputs = prepared
     counts = collections.Counter()
     matched = collections.Counter()
     evidence = []
-    for x, identity, actual in zip(controls, identities, observed, strict=True):
+    for x, identity, sent, actual in zip(controls, identities, inputs, observed, strict=True):
         app = contracts[identity]
-        b.exact(actual, "id operation component release outcome")
+        b.exact(actual, "id input_sha256 operation component release outcome")
+        require(actual["input_sha256"] == fingerprint(sent), "different application input")
         require((actual["id"], actual["operation"], actual["component"], actual["release"]) ==
                 (x["id"], x["operation"], app["component"], app["release"]), "unmatched observation")
         result = actual["outcome"]
@@ -200,6 +244,7 @@ def receipt(files):
 def execute(args):
     plan, inventory, controls = load_plan(args.plan, args.pin)
     prepared = prepare(plan, inventory, controls)
+    check_references(args.plan.parent / "references", prepared[1], controls)
     root = args.out
     name = "Offline sample services " + args.pin[:16]
     cast = root / "terminal.cast"

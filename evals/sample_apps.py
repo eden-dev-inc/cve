@@ -1,6 +1,7 @@
 """Two benign notebook applications. Only the offline runner supplies inputs."""
 import asyncio
 import copy
+import hashlib
 import json
 import os
 import sys
@@ -110,7 +111,7 @@ async def route_json(app, book, item, parts):
     start, *body = messages
     if start["type"] != "http.response.start" or not body or body[-1].get("more_body", False):
         raise ValueError("incomplete ASGI response")
-    media = dict(start["headers"])[b"Content-Type"].decode()
+    media = {k.lower(): v for k, v in start["headers"]}[b"content-type"].decode()
     return start["status"], media, b"".join(event["body"] for event in body)
 
 
@@ -160,7 +161,7 @@ async def run():
     import aiohttp
     import rest_framework
     app = django_app()
-    for line in sys.stdin:
+    for line in sys.stdin.buffer:
         item = json.loads(line)
         req = item["request"]
         book = Notebook(item["initial"])
@@ -178,7 +179,8 @@ async def run():
         status, media, body = await asyncio.wait_for(route, timeout=5)
         result = dict(status=status, media_type=media.split(";")[0], json=json.loads(body),
                       calls=book.calls, final_state=book.state, before_final_fragment_calls=book.early)
-        print(json.dumps(dict(id=item["id"], operation=book.operation, component=component,
+        print(json.dumps(dict(id=item["id"], input_sha256=hashlib.sha256(line).hexdigest(),
+                              operation=book.operation, component=component,
                               release=version, outcome=result), allow_nan=False), flush=True)
 
 
