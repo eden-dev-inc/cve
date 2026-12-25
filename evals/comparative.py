@@ -194,7 +194,7 @@ def check_observation(result, rows):
     actual = result["observed"]
     if actual is None:
         require(result["eligible"] is False or
-                (result["eligible"] is None and result["diagnostics"] == sdk_eval.COMPILE_ERROR),
+                (result["eligible"] is None and result["diagnostics"] in sdk_eval.SOURCE_ERRORS),
                 "missing observations")
     else:
         require(type(actual) is list and len(actual) == len(rows), "incomplete observations")
