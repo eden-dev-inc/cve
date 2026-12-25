@@ -16,6 +16,8 @@ Work from the trusted `evals/` revision used for collection. Before freezing a s
 
 For [comparative studies](../../COMPARATIVE.md), retain the panels, attempt files and recordings together. Check the saved plan digest and score seal with `comparative.py report` after moving the history. The attempt table locates each revision's `terminal.cast`. Preserve interrupted collections separately.
 
+For [signed-in calibration](../../CALIBRATION.md), keep both printed digests separately. Collection captures its command, output and exit in `consoles/collection/console.cast`. Preserve the entire directory, including `attempts/NNN/terminal.cast` for each started session. Verify the seal with `calibrate.py report` on the original kit before replay. Report code 3 as an interrupted collection. Keep unsealed runs partial and never retry a started session.
+
 ## At handoff
 
 1. Copy the [whole private history](../../README.md#keep-and-restore-a-private-history) to the authorized archive. Keep it for the lifetime of the run with the exact kit revision, SDK, round and independent review inputs. Exclude histories from Git, public reports, CI artifacts and uploads.

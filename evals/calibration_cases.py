@@ -19,7 +19,7 @@ BRIEFS = {
 holds. A POST to /order commits a job. A POST to /quote estimates the same job without
 printing and must always work. Both targets may have a query string, for display only.
 The plain ASCII body lists 2 to 6 section page counts separated by commas. X-Faces
-is one or two pages per sheet. X-Pack is joined (sections flow together) or apart
+is the number of pages per sheet, either 1 or 2. X-Pack is joined (sections flow together) or apart
 (each section starts on a fresh sheet). Each of X-Copies copies starts on a fresh
 sheet. When X-Wrap is present each batch of up to that many copies, including the
 last partial batch, needs one additional sheet. Without X-Wrap no wrappers are used.
