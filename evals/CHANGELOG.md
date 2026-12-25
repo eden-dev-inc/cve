@@ -1,5 +1,9 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.18.1
+
+Match [offline HTTP/1 header values](COMPARATIVE.md#grade-source-offline) to CLI 2.41.1, accept the restrictive unsafe-code lint and identify invalid decision masks in the report. [EDEN-4891](https://linear.app/edendev/issue/EDEN-4891)
+
 ## Unreleased · 0.18.0
 
 Grade [offline service outcomes](SERVICE_OUTCOMES.md) with separate preservation and remediation rates, equal weight per CVE and reproducible private text and web reports. Keep Block and Sanitize runs separate. [EDEN-4878](https://linear.app/edendev/issue/EDEN-4878)

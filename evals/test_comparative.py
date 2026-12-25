@@ -493,6 +493,46 @@ class AdvisoryPilot(unittest.TestCase):
 
 
 class SourceChecks(unittest.TestCase):
+    def test_header_encoding(self):
+        request = dict(method="GET", target="/colors", body_hex="", complete=True,
+                       headers=["X-Color:\t blue \t", "X-Color:blue", "X-Note: a:\tb", "Y:"])
+        self.assertEqual(c.sdk_eval.encode_request(request),
+                         "0|GET|/colors||X-Color:\t blue \t|X-Color:blue|X-Note: a:\tb|Y:")
+        for bad in ("X-Color", ":value", " name:v", "name :v", "na\tme:v", "X(a):v",
+                    "X:ab|c", "X:a\nb", "X:a\rb", "X:\v", "X:\0", "X:\x7f", "X:é", None):
+            with self.subTest(field=bad), self.assertRaisesRegex(ValueError, "unsupported HTTP"):
+                c.sdk_eval.encode_request(dict(request, headers=[bad]))
+        for changes in (dict(method="GE:T"), dict(method="G\tT"), dict(target="/a\tb")):
+            with self.assertRaisesRegex(ValueError, "unsupported HTTP"):
+                c.sdk_eval.encode_request(dict(request, **changes))
+
+    def test_source_restrictions(self):
+        c.sdk_eval.check_source("#![no_std]\n#![forbid(unsafe_code)]\n")
+        for extra in ("#![allow(unsafe_code)]", "#![forbid(unsafe_code, warnings)]",
+                      "unsafe fn f() {}", "extern crate other;", '#[path="other.rs"] mod x;',
+                      'env!("SOMETHING")'):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "unsupported SDK"):
+                c.sdk_eval.check_source("#![forbid(unsafe_code)]\n" + extra)
+
+    def test_observer_diagnostic(self):
+        error = dict(level="error", code=dict(code="E0080"),
+                     message="evaluation panicked: assertion failed: valid_decision_mask",
+                     spans=[dict(is_primary=True, file_name="observe.rs")])
+        record = b.encode(error)
+        self.assertTrue(c.sdk_eval.candidate_error([record], "observe.rs"))
+        self.assertFalse(c.sdk_eval.candidate_error([record], "candidate.rs"))
+        for change in (dict(code=None), dict(code=dict(code="E0308")), dict(message="other error"),
+                       dict(spans=[]),
+                       dict(spans=[dict(is_primary=False, file_name="observe.rs")])):
+            other = b.encode(dict(error, **change))
+            self.assertFalse(c.sdk_eval.candidate_error([record, other], "observe.rs"))
+        for other in (b"worker failure", b"[]"):
+            self.assertFalse(c.sdk_eval.candidate_error([record, other], "observe.rs"))
+        c.check_observation(dict(eligible=None, diagnostics="invalid_decision_mask",
+                                 observed=None), [])
+        with self.assertRaisesRegex(ValueError, "missing observations"):
+            c.check_observation(dict(eligible=None, diagnostics="worker failure", observed=None), [])
+
     @staticmethod
     def http_panel(home):
         args = advisory_fixture(home)
@@ -527,6 +567,49 @@ class SourceChecks(unittest.TestCase):
                     c.evaluate(args, plan, CASE, reply, rows)
 
     @unittest.skipUnless(os.getenv("EVAL_ADVISORY_CLI"), "needs isolated SDK worker")
+    def test_field_ranges(self):
+        source = r"""#![no_std]
+#![forbid(unsafe_code)]
+use eden_gateway_remediation::{http1::Request, message::Availability::Ready, module::*};
+pub const STATE_BYTES: u32 = 0;
+pub const REQUIRED_INPUTS: u64 = 0;
+pub const DECISIONS: u64 = CONTINUE | REFUSE;
+pub fn evaluate(r: &Request<'_>, _: &mut Edits<'_>) -> Result<Decision, Failure> {
+    let wire = r.message().prefix();
+    if let (Ready(Some((_, first))), Ready(Some((_, last)))) = (r.header(0)?, r.header(2)?) {
+        if matches!(first, b"blue" | b"b \t e" | b"") && last == b"red"
+            && wire.iter().rev().nth(4) == Some(&b'\t') {
+            return Ok(Decision::Continue);
+        }
+    }
+    Ok(Decision::Refuse)
+}
+"""
+        lines, tests = [], []
+        for value in ("blue", " blue", "  blue", "blue ", " blue ", "\tblue \t", " b \t e ",
+                      "", " \t ", "red", "b   e", "b lue"):
+            fields = ["X-Color:" + value, "Host: example.invalid", "X-Color: red\t"]
+            request = dict(method="GET", target="/colors", headers=fields, body_hex="", complete=True)
+            lines.append(c.sdk_eval.encode_request(request))
+            raw = "GET /colors HTTP/1.1\r\n" + "\r\n".join(fields) + "\r\n\r\n"
+            expected = "refuse" if value in ("red", "b   e", "b lue") else "continue"
+            tests.append(dict(request=raw, expected=expected))
+        self.assertEqual(len(set(lines)), len(tests))
+        sdk = Path(os.environ["EVAL_013_SDK"])
+        check = c.author_tools.prepare(Path(os.environ["EVAL_ADVISORY_CLI"]), sdk)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            c.sdk_eval.check_source(source)
+            self.assertTrue(c.sdk_eval.compile_source(root, source, sdk))
+            self.assertEqual((root/"candidate.rs").read_bytes(), source.encode())
+            for step in (1, -1):
+                expected = [t["expected"] for t in tests[::step]]
+                self.assertEqual(c.sdk_eval.decisions(root/"observe", lines[::step]), expected)
+                result = check(dict(action="test", source=source, tests=tests[::step]), 60)
+                self.assertTrue(result["success"], result["output"])
+                self.assertIn("isolated_compatible", result["output"])
+
+    @unittest.skipUnless(os.getenv("EVAL_ADVISORY_CLI"), "needs isolated SDK worker")
     def test_measured_source(self):
         with tempfile.TemporaryDirectory() as d:
             home = Path(d)
@@ -543,6 +626,14 @@ class SourceChecks(unittest.TestCase):
                                          observed=None))
             c.collect(args, plan)
             first = next(c.records(args, plan))[1]["response"]
+            for mask in ("0", "1 << 63"):
+                invalid = first["source"].replace("CONTINUE | NEED_MORE | REFUSE", mask)
+                result = c.evaluate(args, plan, CASE, dict(first, source=invalid), rows)
+                self.assertEqual(result, dict(eligible=None, diagnostics="invalid_decision_mask",
+                                              observed=None))
+            state = first["source"].replace("STATE_BYTES: u32 = 0", "STATE_BYTES: u32 = 1")
+            with self.assertRaisesRegex(ValueError, "SDK worker failed"):
+                c.evaluate(args, plan, CASE, dict(first, source=state), rows)
             ordinary = dict(first, source=first["source"].removeprefix("#![no_std]\n"))
             decisions = c.evaluate(args, plan, CASE, ordinary, rows)["observed"]
             self.assertEqual(decisions, ["continue"]*100)

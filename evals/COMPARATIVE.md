@@ -87,11 +87,22 @@ Use the same inventory and seed at freeze. Repeat with the full bank and `--coho
 
 Register `sdk_evaluator.py` for advisory studies. The plan pins the Python grader, its [driver](http-013/observe.rs), the SDK and the kit. Use a separate unprivileged Linux AMD64 worker with the toolchain above, Bubblewrap and prlimit. Only the source and SDK enter the compiler workspace alongside the driver. The executable receives the inputs on stdin in both orders with no build mounts or network. Keep the review and expected results outside both sandboxes.
 
-For this stateless profile, each private request is an object with `method`, `target`, `headers` (ordered text fields including the colon), `body_hex` (lowercase pairs) and `complete` (boolean). Text fields use printable ASCII without the pipe delimiter. Incomplete observations stop before the final header's CRLF and have an empty body. The grader validates all 100 distinct inputs at registration. Use a custom evaluator for offline rehearsal only.
+For this stateless profile, each private request is an object with `method`, `target`, `headers` (ordered text fields including the colon), `body_hex` (lowercase pairs) and `complete` (boolean). Use ASCII tokens for the method and field names. The target must be printable ASCII without spaces. Field values allow printable ASCII and horizontal tabs. The pipe delimiter is reserved throughout these text fields. Incomplete observations stop before the final header's CRLF and have an empty body. The grader validates all 100 distinct inputs at registration. Use a custom evaluator for offline rehearsal only.
 
-`attempts.csv` records `source_check` as `observed`, `compile_error` or `no_source`. The SDK check leaves binary eligibility unknown. A structured compiler error on the submission counts as a failed candidate. A supported but incorrect callback produces measured errors. Unsupported inputs, worker errors, missing results or timeouts stop scoring without a seal. Restore the worker and resume with the same pins. If the grader changes, register a new study. Keep older histories with their matching kit revision.
+The observer preserves the original wire bytes, order and repeated fields. Like CLI 2.41.1, the header accessor excludes spaces and horizontal tabs at the two edges of a value. It preserves internal whitespace. Keep distinct wire inputs separate even when their accessors return the same value. Compile the source unchanged, including supported `#![no_std]` and `#![forbid(unsafe_code)]` attributes.
 
-To check real compilation, both forms of the source and offline replay, run `EVAL_013_SDK="$sdk013" EVAL_ADVISORY_CLI="$eden" python3 -IB test_comparative.py SourceChecks`.
+Read `source_check` in `attempts.csv` separately from binary eligibility, which remains unknown in this check.
+
+| Source check | Evidence |
+| --- | --- |
+| `observed` | The callback produced decisions. Count incorrect outcomes. |
+| `compile_error` | The compiler rejected the submitted source. |
+| `invalid_decision_mask` | The pinned observer confirmed a zero decision mask or a bit outside the HTTP/1 SDK capabilities. |
+| `no_source` | The attempt supplied no submission. Read its status. |
+
+Keep failed submissions in the history without inventing request outcomes. Unsupported inputs, other observer failures, worker errors, missing results or timeouts stop scoring without a seal. Restore the worker and resume with the same pins. If the grader changes, register a new study. Use the original kit to replay older histories and label any corrected recheck separately.
+
+To check compilation, header values in both orders against the CLI, diagnostic attribution and offline replay, run `EVAL_013_SDK="$sdk013" EVAL_ADVISORY_CLI="$eden" python3 -IB test_comparative.py SourceChecks`.
 
 ### Text-only transport
 

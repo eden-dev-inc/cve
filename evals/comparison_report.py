@@ -11,6 +11,7 @@ from pathlib import Path
 
 import bench as b
 import recording
+import sdk_evaluator as sdk_eval
 import transport
 import request_sets as sets
 from comparative import check_observation
@@ -325,7 +326,8 @@ def render(args, plan, records, seal, out):
                 row.update(intelligence=intelligence(counts), input_sha256=response["input_sha256"])
             if plan.get("grader") == "sdk-http1-v1":
                 row["source_check"] = ("no_source" if obs is None else
-                                       "observed" if obs["observed"] is not None else "compile_error")
+                                       "observed" if obs["observed"] is not None else
+                                       sdk_eval.SOURCE_ERRORS[obs["diagnostics"]])
             if writer is None:
                 writer = csv.DictWriter(attempts, list(row))
                 writer.writeheader()
