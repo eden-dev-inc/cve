@@ -11,6 +11,8 @@ Work from a trusted checkout of `evals/`. Use the [Pi reference workflow](../../
 
 ## Compare first attempts and revisions
 
+For [service outcome comparisons](../../SERVICE_OUTCOMES.md), check the reviewed panel against its independent digest before collecting observations. Keep Block and Sanitize separate. Retain the complete private baseline and candidate traces and the independently pinned history. Regenerate both views with the original kit. Report missing outcomes, preservation and remediation separately. Never convert an old decision history or a rehearsal into a service result.
+
 Use [advisory-only generation](../../COMPARATIVE.md#advisory-only-generation) for the full benchmark. Check that each start gets only the CVE, affected software, versions, disclosure facts and local authoring skill. Obtain a separate reviewer’s approval of these exact inputs and hidden outcomes. Register the reviewer’s file digest before collection. Keep the old synthetic cases for rehearsal.
 
 [Audit supporting records](../../COMPARATIVE.md#audit-the-private-evidence) before and after independent review. Preserve both reports. Check all 640 independent outcomes, the 100 selected decisions, disjoint practice families, material distinctions and the evidence digest. Hold cases with missing proof or unresolved disagreement. Never count a scripted comparison as approval.

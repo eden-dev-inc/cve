@@ -4,6 +4,8 @@ Use this private research workflow to compare independently authored patches and
 
 ## Advisory-only generation
 
+For a separate comparison based on what happened in the application, use the [offline service outcome grader](SERVICE_OUTCOMES.md). It needs reviewed response and effect evidence. SDK decisions alone are insufficient.
+
 The full comparison defaults to `advisory-100`. Each model receives the CVE, affected software and versions, factual advisory context and the pinned [local authoring skill](rounds/advisory-tools.md). It infers the policy and writes its own patch. The runner supplies no starter, Eden case study, reference patch, test examples or prior session. Local checks use only the participant’s source and tests. No grader runs during authoring. Reserve synthetic policies for rehearsals.
 
 ### Review and register
