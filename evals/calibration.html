@@ -45,13 +45,13 @@ small{{color:#475e56}}.log{{font-size:.84rem}}.log details{{padding:.65rem 0}}
 <h1>From first attempt to second revision</h1>
 <p class="lede">Can a model correct an overbooked studio or a print order that exceeds its tray limit while preserving every valid operation?</p>
 <nav><a href="#results">Outcomes</a><a href="#revisions">Revisions</a><a href="#sessions">Builds and usage</a><a href="#diagnostics">Diagnostics</a><a href="#method">Method</a></nav>
-<div class="numbers"><div><b>{runs} / {planned}</b>Sessions started</div><div><b>200</b>Distinct scored inputs</div>
+<div class="numbers"><div><b>{runs} / {planned}</b>Sessions started</div><div><b>200</b>Distinct selected inputs</div>
 <div><b>{inputs}</b>Input tokens</div><div><b>{outputs}</b>Output tokens</div></div>
 <h2 id="results">Service outcomes</h2>
 <p>Each bar shows a score out of 100. Every model has the same number of fresh starts per service ({starts}). A dash means evidence is incomplete. A registered CVE comparison requires separate service records and independent review.</p>
 {charts}
 {score_table}
-<p>Preservation measures valid work kept. Remediation measures incorrect orders safely prevented. Residual counts incorrect orders placed. Other misses include failures that prevent delivery without the required response. Inspect both rates when models trade one error type for another.</p>
+<p>Preservation measures valid work kept. Remediation measures incorrect orders safely prevented. Misses include incorrect orders placed and cases where delivery stopped without the required response. Error counts cover measured operations only. Inspect both rates when models trade one error type for another.</p>
 {services}
 <h2 id="revisions">What changed on the same requests?</h2>
 <p>Pair each observation with the same model, start and request. A fix restores an incorrect result. A regression loses a previously correct result. Repeated observations do not increase the number of independent inputs.</p>

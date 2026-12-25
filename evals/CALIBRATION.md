@@ -38,6 +38,8 @@ Each ephemeral session gets an empty working directory, a response schema, a fic
 
 A revision gets only the immediately preceding source and scope for the same model, service and start, build diagnostics and up to five failures in fixed practice order. The runner keeps the original submission even when it fails to compile. A fresh process handles each call. No participant has a shell or sees the panel. The coordinator closes submissions before running hidden checks. Builds use the existing isolated CLI and SDK workers. No candidate is installed.
 
+A turn can emit progress before its final message. The collector compares the [client's final output file](https://learn.chatgpt.com/docs/non-interactive-mode) with the last completed message. It keeps message digests, the submitted answer and usage. No earlier message can replace a failed submission. A missing or inconsistent final file stops collection as a transport problem.
+
 A timeout, unexpected tool, transport interruption or failed practice worker stops further calls. A sealed stop exits with code 3. Report the partial result normally. A process killed before sealing may leave only a partial history. Preserve it, check settlement and account for possible missing usage before authorizing new work. There is no automatic resume or retry.
 
 ## Verify and replay without model calls

@@ -76,7 +76,7 @@ def submission(text):
         return None
 
 
-def parse(raw, stderr, code, stopped, elapsed):
+def parse(raw, stderr, code, stopped, elapsed, final=None):
     """Keep only a final submission, hashes and numeric receipts. Never persist client logs."""
     snapshots, threads, answers, tools = [], [], [], set()
     started = 0
@@ -101,6 +101,7 @@ def parse(raw, stderr, code, stopped, elapsed):
                     diagnostics += str(item.get("message", "")).lower()
                     fault = True
                 elif kind == "item.completed" and item["type"] == "agent_message":
+                    require(isinstance(item["text"], str), "invalid agent message")
                     answers.append(item["text"])
             else:
                 fault = True
@@ -124,19 +125,30 @@ def parse(raw, stderr, code, stopped, elapsed):
         status = "tool"
     elif (not stopped and not fault and not code and session and started == 1
           and len(snapshots) == 1 and not labels):
-        answer = submission(answers[0]) if len(answers) == 1 else None
-        status = "submitted" if answer else "invalid"
+        # A single turn can include progress messages. Only the client's final
+        # output is eligible and it must match the last completed message.
+        if final is None or not answers:
+            labels.append("missing final message")
+        elif final.strip() != answers[-1].strip():
+            labels.append("final message mismatch")
+        else:
+            answer = submission(final)
+            status = "submitted" if answer else "invalid"
+            if not answer:
+                labels.append("final message did not satisfy the submission schema")
     usage = dict(**counters, wall_ms=elapsed, model_calls=1, tool_calls=len(tools),
                  billed_usd=None, status=status if status in ("submitted", "invalid", "timeout") else "infra")
     return dict(outcome=status, session_sha256=session, usage=usage, answer=answer,
-                message_sha256=[pin(text) for text in answers if isinstance(text, str)],
+                message_sha256=[pin(text.strip()) for text in answers],
+                final_sha256=pin(final.strip()) if final is not None else None,
                 exit_code=code, diagnostics=labels, snapshots=len(snapshots))
 
 
 def execute(binary, model, request, timeout):
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "answer.json").write_bytes(b.encode(SCHEMA))
-        args = [binary, *FLAGS, "--model", model, "--output-schema", "answer.json", "-"]
+        args = [binary, *FLAGS, "--model", model, "--output-schema", "answer.json",
+                "--output-last-message", "final.json", "-"]
         started = time.monotonic()
         stopped = None
         with subprocess.Popen(args, cwd=tmp, env=environment(tmp), start_new_session=True,
@@ -150,7 +162,12 @@ def execute(binary, model, request, timeout):
                 except ProcessLookupError:
                     pass
                 out, err = proc.communicate()
-        return parse(out, err, proc.returncode, stopped, math.ceil((time.monotonic() - started) * 1000))
+        elapsed = math.ceil((time.monotonic() - started) * 1000)
+        try:
+            final = b.read(Path(tmp) / "final.json").decode()
+        except (OSError, ValueError):
+            final = None
+        return parse(out, err, proc.returncode, stopped, elapsed, final)
 
 
 def collect(folder, study, key, request, binary, timeout):
@@ -189,6 +206,7 @@ def verify(folder, study, key, request, sessions, entry_sha256):
         sessions.add(session)
     if record["outcome"] == "submitted":
         require(session and not record["usage"]["tool_calls"] and record["snapshots"] == 1
+                and record["message_sha256"] and b.sha(record["final_sha256"]) == record["message_sha256"][-1]
                 and record["answer"] and submission(b.encode(record["answer"])) == record["answer"],
                 "invalid submission receipt")
     else:

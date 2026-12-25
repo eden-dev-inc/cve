@@ -81,6 +81,39 @@ class Client(unittest.TestCase):
         self.assertEqual(agent.parse(events(1), b"retrying", 0, None, 1)["outcome"], "transport")
         self.assertIsNone(agent.submission('{"action":"submit","source":"bad"}'))
 
+    def test_final_message_after_progress(self):
+        progress = {"type": "item.completed", "item": dict(type="agent_message", text="working")}
+        raw = events(1, [progress])
+        final = json.loads(raw.splitlines()[-2])["item"]["text"]
+        result = agent.parse(raw, b"", 0, None, 0, final + "\n")
+        self.assertEqual(result["outcome"], "submitted")
+        self.assertEqual(result["answer"]["source"], "work 1")
+        self.assertEqual(result["message_sha256"][-1], result["final_sha256"])
+        self.assertNotIn(b"working", b.encode(result))
+        self.assertEqual(agent.parse(raw, b"", 0, None, 0, "working")["outcome"], "transport")
+        self.assertEqual(agent.parse(raw, b"", 0, None, 0)["outcome"], "transport")
+        self.assertEqual(agent.parse(raw + raw, b"", 0, None, 0, final)["outcome"], "transport")
+        invalid = raw.replace(json.dumps(final).encode(), b'"invalid"')
+        self.assertEqual(agent.parse(invalid, b"", 0, None, 0, "invalid")["outcome"], "invalid")
+
+    def test_client_last_message_file(self):
+        extra = {"type": "item.completed", "item": dict(type="agent_message", text="progress")}
+        raw = events(3, [extra])
+
+        def client(argv, cwd, **kwargs):
+            final = Path(cwd) / argv[argv.index("--output-last-message") + 1]
+            final.write_text(json.loads(raw.splitlines()[-2])["item"]["text"])
+            process = mock.MagicMock(returncode=0)
+            process.communicate.return_value = raw, b""
+            process.__enter__.return_value = process
+            return process
+
+        with mock.patch.object(agent.subprocess, "Popen", side_effect=client) as start:
+            response = agent.execute("codex", "gpt-fixture", b"{}", 5)
+        start.assert_called_once()
+        self.assertEqual(response["answer"]["source"], "work 3")
+        self.assertEqual(response["usage"]["model_calls"], 1)
+
     def test_session_environment(self):
         with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "dummy", "EVAL_013_SDK": "secret"}):
             env = agent.environment("/tmp/empty")
@@ -104,7 +137,8 @@ def offline_fixture():
         n = next(counter)
         if n == 2 and os.environ["FIXTURE"] == "timeout":
             return agent.parse(b"", b"", 1, "timeout", 0)
-        return agent.parse(events(n), b"", 0, None, 0)
+        raw = events(n)
+        return agent.parse(raw, b"", 0, None, 0, json.loads(raw.splitlines()[-2])["item"]["text"])
 
     def observe(source, rows, _):
         first = source in ("work 1", "work 2")
@@ -197,6 +231,8 @@ class Study(unittest.TestCase):
         self.assertEqual(data["totals"]["input_tokens"], 35)
         self.assertEqual(data["attempts"][2]["outcome"], "unstarted")
         self.assertIn("35+", report.text_view(data))
+        self.assertNotIn("0/130", report.text_view(data))
+        self.assertNotIn("0/130", report.html_view(data))
 
     def test_report_pins(self):
         plan = b.load(self.root / "plan.json")

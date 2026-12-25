@@ -130,9 +130,12 @@ def tokens(row, name):
 
 
 def format_row(row):
-    return (STEPS[row["attempt"]], outcome_report.display(row["score"]),
-            f'{row["preserved"]}/{row["legitimate"]}', f'{row["prevented"]}/{row["harmful"]}',
-            row["false_positives"], row["residual"] + row["unacceptable"], row["unknown"])
+    kept = f'{row["preserved"]}/{row["legitimate"]}' if not row["unknown"] else "—"
+    safe = f'{row["prevented"]}/{row["harmful"]}' if not row["unknown"] else "—"
+    any_observed = row["scheduled"] > row["unknown"]
+    return (STEPS[row["attempt"]], outcome_report.display(row["score"]), kept, safe,
+            row["false_positives"] if any_observed else "—",
+            row["residual"] + row["unacceptable"] if any_observed else "—", row["unknown"])
 
 
 def text_view(report):
@@ -193,6 +196,13 @@ def chart(rows):
     return '<div class="chart">' + "".join(groups) + "</div>"
 
 
+def results(rows):
+    return table(["Model", "Submission", "Score", "Kept", "Stopped", "False positives",
+                  "Misses", "Unknown", "Preservation", "Remediation"],
+                 ([r["model"], *format_row(r), outcome_report.display(r["preservation"]),
+                   outcome_report.display(r["remediation"])] for r in rows))
+
+
 def html_view(data):
     totals = data["totals"]
     overall = data["overall"]
@@ -209,7 +219,7 @@ def html_view(data):
     for name, brief in cases.BRIEFS.items():
         rows = [r for r in data["by_service"] if r["service"] == name]
         sections.append(f'<details><summary>{escape(brief["product"])}</summary>'
-                        f'{chart(rows)}{outcome_report.html_table(rows)}</details>')
+                        f'{chart(rows)}{results(rows)}</details>')
     attempts = []
     for a in data["attempts"]:
         values = [f'{a["index"]:03}', a["model"], a["service"], str(a["start"]), STEPS[a["attempt"]],
@@ -223,7 +233,7 @@ def html_view(data):
                            runs=totals["sessions"], planned=totals["scheduled_sessions"],
                            starts=data["starts"], inputs=tokens(totals, "input_tokens"),
                            outputs=tokens(totals, "output_tokens"), charts=chart(overall),
-                           score_table=outcome_report.html_table(overall), pairs=pairs, costs=efficiency,
+                           score_table=results(overall), pairs=pairs, costs=efficiency,
                            services="".join(sections), attempts="".join(attempts),
                            plan=data["plan_sha256"], seal=data["seal_sha256"])
 
