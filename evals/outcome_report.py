@@ -49,8 +49,9 @@ def html_table(rows):
 def render(report):
     kind = ("Synthetic controls only · No model benchmark" if report["kind"] == "controls-only"
             else "Reviewed offline observations")
-    scope = (f'{report["mode"]} · {report["cases"]} CVEs · {report["starts"]} '
-             'start(s) per CVE · 100 requests per start · 0–100')
+    cases = "1 CVE" if report["cases"] == 1 else f'{report["cases"]} CVEs'
+    starts = "1 start" if report["starts"] == 1 else f'{report["starts"]} starts'
+    scope = f'{report["mode"]} · {cases} · {starts} per CVE · 100 requests per start · 0–100'
     legend = ("Counts cover scheduled requests, legitimate operations and documented effects. "
               "Other misses removed an effect without an acceptable result. "
               "A dash means evidence is incomplete or a denominator is empty.")

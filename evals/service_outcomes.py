@@ -282,7 +282,8 @@ def main():
         kind, panel, cases = review(args.folder, args.review_sha256)
         missing = sum(not row[-1] for case in cases.values() for row in case.values())
         require(not missing, f"{missing} unsupported baseline observations")
-        print(f"{kind} · {panel['mode']} · {len(cases)} cases · 100 baseline observations per case")
+        total = "1 case" if len(cases) == 1 else f"{len(cases)} cases"
+        print(f"{kind} · {panel['mode']} · {total} · 100 baseline observations per case")
         if kind == "controls-only":
             print("Synthetic controls only. Excluded from model comparisons.")
         return
