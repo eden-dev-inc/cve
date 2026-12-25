@@ -48,7 +48,7 @@ def packet(case, skill):
 
 def wire(request):
     top = [request["method"] + " " + request["target"] + " HTTP/1.1", *request["headers"]]
-    return "\r\n".join(top) + "\r\n\r\n" + bytes.fromhex(request["body_hex"]).decode("ascii")
+    return "\r\n".join(top) + "\r\n\r\n" + bytes.fromhex(request["body_hex"]).decode("utf-8")
 
 
 def prefix(request):

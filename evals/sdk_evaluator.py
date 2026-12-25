@@ -66,6 +66,10 @@ class InvalidDecisionMask(ValueError):
     """The observer's compile-time assertion rejected the candidate's mask."""
 
 
+class ObserverCompileError(ValueError):
+    """The SDK driver did not compile. Its failure alone cannot classify the submission."""
+
+
 def candidate_error(stderr, unit):
     """Require a primary rustc error for this compilation. Fail closed on mixed failures."""
     found = False
@@ -107,6 +111,8 @@ def worker(mounts, command, data=b"", *, compilation=None):
                     if compilation == "observe.rs":
                         raise InvalidDecisionMask(INVALID_DECISION_MASK)
                     return None
+                if compilation == "observe.rs":
+                    raise ObserverCompileError("SDK worker failed, stop grading")
             raise ValueError("SDK worker failed, stop grading")
         out.seek(0)
         return out.read()

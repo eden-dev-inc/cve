@@ -12,6 +12,17 @@ For [service outcome grading](SERVICE_OUTCOMES.md), import reviewed offline base
 
 For a [signed-in calibration](CALIBRATION.md), run fresh ChatGPT sessions against two fictional business services. Compare first attempts and revisions privately, outside the registered advisory study.
 
+## Evaluate an existing patch
+
+After [one-time setup](EVALUATE.md#one-time-operator-setup), run a saved submission from this directory. Use a new private output directory for each trial.
+
+```sh
+python3 -IB evaluate.py --list
+python3 -IB evaluate.py --case bindery --patch ./lib.rs --out ./trial
+```
+
+[Choose a case and verify the result](EVALUATE.md). The CVE examples measure valid traffic only. The two fictional services exercise full behavior scoring.
+
 ## Try a Sphinx 0.13 workspace
 
 From `evals/`, on Linux AMD64 with the [CLI prerequisites](SPHINX-013.md#local-workspace), prepare one task. The first command fetches the [verified protocol SDK](../docs/sdk-catalogue.md#verify-the-sdk) for the [current CLI](../projects/README.md#check-your-tools). Use the patch version from the starter. Add `--sdk FILE` for offline use.
