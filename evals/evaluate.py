@@ -153,16 +153,18 @@ def freeze(directory):
     return 0
 
 
-def listing(directory):
+def listing(directory, review=None):
     entries = [p for p in sorted(directory.iterdir()) if p.is_dir()]
     require(entries, "no case directories found")
+    require(review is None or directory / cases.private.ID in entries, "no private notebook in the collection")
     print("Case                 Mode           Requests  Product and sample version")
     for folder in entries:
-        if folder.name == cases.private.ID:
-            require(not folder.is_symlink() and (folder / "review.json").is_file(), "incomplete private notebook")
-            print(f'{folder.name:<20} {"simulation":<15}    100    Field Notebook 1.0 (requires --review-sha256)')
+        private = folder.name == cases.private.ID
+        if private and review is None:
+            require(not folder.is_symlink(), "invalid private notebook directory")
+            print(f'{folder.name:<20} {"unverified":<15} {"-":>6}    Supply the retained --review-sha256')
             continue
-        case = cases.materialize(cases.descriptor(folder.name, directory))
+        case = cases.materialize(cases.descriptor(folder.name, directory, review if private else None))
         print(f'{case["case"]:<20} {case["mode"]:<15} {len(case["rows"]):>6}    '
               f'{case["product"]} {case["version"]}')
     print("Preservation measures valid traffic only. Simulations score fictional rules.")
@@ -187,12 +189,13 @@ def command():
         if not (args.patch and args.out) or args.seal is not None:
             parser.error("use --case ID --patch FILE --out NEW_DIRECTORY")
         return evaluate(args)
-    if args.patch or args.out or args.review_sha256 is not None or (args.verify is None) != (args.seal is None):
+    if (args.patch or args.out or (args.review_sha256 is not None and not args.list)
+            or (args.verify is None) != (args.seal is None)):
         parser.error("use --freeze notebook --cases DIRECTORY, --list or --verify DIRECTORY --seal SHA256")
     if args.freeze:
         return freeze(args.cases)
     if args.list:
-        return listing(args.cases)
+        return listing(args.cases, args.review_sha256)
     if args.verify:
         return verify(args.verify, args.seal)
     return collect(args.collect)

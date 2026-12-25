@@ -54,7 +54,7 @@ python3 -IB evals/evaluate.py --freeze notebook --cases "$HOME/private-cases"
 
 Keep the printed review SHA-256 independently. The new `notebook/` folder holds a descriptor, the 100 requests with starting state, schedule, allowed outcomes and unpatched measurements, and a `controls-only` receipt. The receipt binds the kit, application build, dependency lock, rules and panel. It records no independent reviewer. The folder contains only `case.json`, `panel.json` and `review.json`. Never replace it during a comparison. A new freeze draws new inputs.
 
-Give each fresh author only the [task](rounds/notebook.md) and [SDK skill](rounds/calibration-tools.md). Save the submitted source field as `lib.rs`. Set `review` to the digest retained at freeze time. Run one command per submission, always using the same case directory and digest.
+Give each fresh author only the [task](rounds/notebook.md) and [SDK skill](rounds/calibration-tools.md). Save the submitted source field as `lib.rs`. Set `review` to the digest retained at freeze time. To inspect the case, run `python3 -IB evals/evaluate.py --list --cases "$HOME/private-cases" --review-sha256 "$review"`. Without a digest the listing marks it unverified and omits its request count. Run one command per submission, always using the same case directory and digest.
 
 ```sh
 python3 -IB evals/evaluate.py --case notebook --cases "$HOME/private-cases" \

@@ -117,6 +117,9 @@ def details(r):
     if "review_sha256" in r:
         lines.append("Fictional controls only · HTTP/1 Block")
         lines.append("Review SHA-256 " + r["review_sha256"])
+    if not r["groups"] and "premature" in r:
+        lines.append(f'Early decisions {r["premature"]}   Inconclusive {r["inconclusive"]}   '
+                     f'Complete CLI checks {r["parity"]}/{r["scheduled"]}')
     if r["compiler_codes"] or r["code"]:
         lines.append("Diagnostics " + " ".join(r["compiler_codes"] + ([r["code"]] if r["code"] else [])))
     if r["missing_exports"]:
@@ -139,9 +142,6 @@ def text(r):
         lines.append(rates)
     if not r["groups"]:
         lines.append(f'{r["unknown"]} of {r["scheduled"]} requests unmeasured')
-        if "parity" in r and "premature" in r:
-            lines.append(f'Early decisions {r["premature"]}   Inconclusive {r["inconclusive"]}   '
-                         f'Complete CLI checks {r["parity"]}/{r["scheduled"]}')
     else:
         lines.extend([f'Valid work kept {r["preserved"]}/{r["legitimate"]}   False positives {r["false_positives"]}',
                       f'Waited on splits {r["split"] - r["premature"]}/{r["split"]}   '
@@ -158,8 +158,8 @@ def text(r):
             blocked = f'{x["prevented"]}/{x["harmful"]}' if x["harmful"] else "-"
             lines.append(f'{group:<14} {x["scheduled"]:6} {kept:>11} {blocked:>11} '
                          f'{x["premature"]:6} {x["refused"]:8}')
-        if r["errors"]:
-            lines.append("See summary.json for failed request positions in panel.json (one-based).")
+    if r["errors"]:
+        lines.append("See summary.json for failed request positions in panel.json (one-based).")
     lines.extend(["", "Patch SHA-256 " + r["patch_sha256"], "Panel SHA-256 " + r["panel_sha256"]])
     return "\n".join(lines) + "\n"
 
@@ -173,7 +173,7 @@ def page(r):
             f'<strong>{value}{" / 100" if key == "score" else "%"}</strong>'
             f'<div class="track" aria-hidden="true"><span style="width:{value}%"></span></div>')
         cards.append(f"<article><h3>{label}</h3>{body}</article>")
-    results = f'<p>{r["unknown"]} requests unmeasured.</p>'
+    results = f'<p>{r["unknown"]} of {r["scheduled"]} requests unmeasured.</p>'
     if r["groups"]:
         table = []
         for key, label in (("good", "Ordinary"), ("lookalike", "Valid lookalike"),

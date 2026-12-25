@@ -178,6 +178,16 @@ class PrivateNotebook(unittest.TestCase):
         data = dict(observer="observed", calls=calls, build=build, trace=trace)
         return report.summarize(plan, self.case, data)
 
+    def test_listing_only_shows_verified_coverage(self):
+        for review, wanted, other in [(None, "unverified", "100"), (self.digest, "100", "unverified")]:
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                app.listing(self.root, review)
+            self.assertIn(wanted, output.getvalue())
+            self.assertNotIn(other, output.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(ValueError, "changed review"):
+            app.listing(self.root, "0" * 64)
+
     def test_freeze_before_source_and_reject_changed_evidence(self):
         with self.assertRaises(FileExistsError):
             cases.private.freeze(self.root)
@@ -249,6 +259,12 @@ class PrivateNotebook(unittest.TestCase):
         next(c for c in self.calls if c["prefix"] and c["full"] == "refuse")["prefix"] = "refuse"
         early = self.grade(self.calls, trace)
         self.assertEqual((100, 1, False, 1), (early["score"], early["premature"], early["full_pass"], early["exit"]))
+        # A correct complete callback cannot undo a refusal on the first fragment.
+        for call in self.calls:
+            if call["prefix"]:
+                call["prefix"] = "refuse"
+        bound = self.grade(self.calls, cases.deliver(self.case, self.calls))
+        self.assertEqual((96, 10, 5), (bound["score"], bound["premature"], bound["false_positives"]))
 
     def test_incomplete_traces_cannot_score_and_changes_are_detected(self):
         trace = cases.deliver(self.case, self.calls)
@@ -273,6 +289,10 @@ class PrivateNotebook(unittest.TestCase):
         self.calls[0]["full"] = "error"
         failed = self.grade(self.calls, cases.deliver(self.case, self.calls))
         self.assertEqual((None, 1, 99), (failed["score"], failed["inconclusive"], failed["parity"]))
+        for output in (report.page(failed), report.text(failed)):
+            self.assertIn("1 of 100 requests unmeasured", output)
+            self.assertIn("Inconclusive 1", output)
+            self.assertIn("99/100", output)
         trace["baseline"][0]["outcome"]["status"] = 500
         with self.assertRaisesRegex(ValueError, "baseline differs"):
             self.grade(self.calls, trace)
