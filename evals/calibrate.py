@@ -39,7 +39,8 @@ def materials(models, starts, seed, frozen_at=None):
         banks[case] = dict(packet=cases.packet(case, skill), rows=rows, panel=cases.panel(case, rows))
     code = comparative.code_pins()
     for name in (SKILL, "requirements.txt", "console.py", "service_outcomes.py",
-                 "calibrate.py", "calibration_cases.py", "calibration_worker.py", "calibration_agent.py"):
+                 "calibrate.py", "calibration_cases.py", "calibration_worker.py", "calibration_agent.py",
+                 "calibration_report.py", "calibration.html", "outcome_report.py"):
         code[name] = b.digest(b.read(ROOT / name))
     order = list(comparative.schedule(banks, models, starts, seed))
     plan = dict(profile=PROFILE, kit=b.VERSION, code=code, seed=seed, models=models, starts=starts,
@@ -130,8 +131,8 @@ def collect(root, digest, plan, banks, binary, client, tools):
         folder = attempt_dir(root, index)
         packet = prompt(bank, key, previous)
         print(f"{index}/{len(plan['schedule'])}", *key, flush=True)
-        agent.collect(folder, digest, key, packet, binary, plan["timeout_seconds"])
-        entry = agent.verify(folder, digest, key, packet, sessions)
+        saved = agent.collect(folder, digest, key, packet, binary, plan["timeout_seconds"])
+        entry = agent.verify(folder, digest, key, packet, sessions, pin(saved))
         rows = [r for r in bank["rows"] if r["practice"]]
         check = worker_check(worker.practice, entry["answer"], rows, tools)
         comparative.save(folder, "practice.json", check)
@@ -214,8 +215,7 @@ def replay(root, seal_sha):
         key = plan["schedule"][index-1]
         bank = banks[key[0]]
         folder = attempt_dir(root, index)
-        entry = agent.verify(folder, digest, key, prompt(bank, key, previous), sessions)
-        require(pin(entry) == receipt["entry"], "attempt changed")
+        entry = agent.verify(folder, digest, key, prompt(bank, key, previous), sessions, receipt["entry"])
         check = verified(folder / "practice.json", receipt["practice"])
         previous[tuple(key[:3])] = (entry, check)
         trace = verified(folder / "hidden.json", sha)

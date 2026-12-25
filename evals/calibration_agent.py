@@ -16,7 +16,7 @@ import comparative
 import openai_text
 import recording
 from bench import require
-from service_outcomes import pin
+from service_outcomes import pin, verified
 
 INSTRUCTIONS = ("Return one source submission for the fictional business application in the JSON. "
                 "Use only its brief, Eden skill and own_work if present. Do not use tools, files, "
@@ -178,8 +178,8 @@ def collect(folder, study, key, request, binary, timeout):
     return entry
 
 
-def verify(folder, study, key, request, sessions):
-    record = b.load(folder / "attempt.json")
+def verify(folder, study, key, request, sessions, entry_sha256):
+    record = verified(folder / "attempt.json", entry_sha256)
     raw = b.read(folder / "input.json")
     require(record["study"] == study and record["key"] == list(key) and raw == b.encode(request)
             and b.digest(raw) == record["input_sha256"], "changed participant input or schedule")

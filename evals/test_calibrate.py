@@ -178,10 +178,10 @@ class Study(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "never retry"):
             cal.command(self.root, self.plan, 6)
         first = cal.attempt_dir(self.root, 1)
-        for path in (first / "hidden.json", first / "input.json", first / "terminal.cast",
+        for path in (first / "attempt.json", first / "hidden.json", first / "input.json", first / "terminal.cast",
                      self.root / "consoles/collection/console.cast"):
             data = path.read_bytes()
-            path.write_bytes(data + b"x")
+            path.write_bytes(data + b" ")  # Still valid JSON. Require identical original bytes.
             with self.assertRaises(ValueError):
                 cal.replay(self.root, self.digest)
             path.write_bytes(data)
@@ -197,6 +197,19 @@ class Study(unittest.TestCase):
         self.assertEqual(data["totals"]["input_tokens"], 35)
         self.assertEqual(data["attempts"][2]["outcome"], "unstarted")
         self.assertIn("35+", report.text_view(data))
+
+    def test_report_pins(self):
+        plan = b.load(self.root / "plan.json")
+        for name in ("calibration_report.py", "calibration.html", "outcome_report.py"):
+            self.assertEqual(plan["code"][name], b.digest(b.read(b.ROOT / name)))
+
+        read = b.read
+
+        def altered(path, *args):
+            return read(path, *args) + (b" " if path.name == "calibration.html" else b"")
+
+        with mock.patch.object(b, "read", side_effect=altered), self.assertRaisesRegex(ValueError, "kit"):
+            cal.restore(self.root, self.plan)
 
     def test_plan_and_quota(self):
         with self.assertRaisesRegex(ValueError, "session count"):
