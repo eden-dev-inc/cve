@@ -14,6 +14,7 @@ from service_outcomes import pin
 DECISIONS = ("continue", "refuse", "need_more", "error")
 REASONS = {
     "unsupported_source": "The source uses a capability outside this SDK observer.",
+    "observer_compile_failed": "The SDK evaluator failed to compile with this submission.",
     "source_compile_error": "The submitted source did not compile.",
     "invalid_decision_mask": "The declared decision mask is invalid for this profile.",
     "order_disagreement": "Decisions changed when the request order was reversed.",
@@ -53,11 +54,13 @@ def summarize(plan, case, data):
     diagnostic = build.get("diagnostic", "")
     # Only report reviewed fields. Compiler output can quote arbitrary author text.
     symbols = re.fullmatch(r"External symbols in this binary: ([A-Za-z_0-9, ]+)", diagnostic)
+    missing = re.findall(r"cannot find (?:value|function) `(DECISIONS|STATE_BYTES|REQUIRED_INPUTS|evaluate)`"
+                         r" in module `patch`", diagnostic)
     result.update(kit=b.VERSION, patch_sha256=plan["patch_sha256"], panel_sha256=pin(case),
                   observer=status, build=build["status"], runtime=build.get("runtime"),
                   code=build.get("code"), artifact_sha256=build.get("artifact_sha256"),
                   compiler_codes=sorted(set(re.findall(r"(?m)^error\[(E[0-9]{4})\]", diagnostic))),
-                  external_symbols=symbols[1].split(", ") if symbols else [],
+                  missing_exports=sorted(set(missing)), external_symbols=symbols[1].split(", ") if symbols else [],
                   parity=0, scheduled=len(rows), unknown=len(rows), groups={}, errors=[],
                   preservation=None, remediation=None, score=None, full_pass=None, exit=3)
     if status != "observed" or build["status"] != "built":
@@ -103,19 +106,24 @@ def display(value):
     return "unavailable" if value is None else str(value)
 
 
-def text(r):
-    lines = [f'{r["case"]}   {r["product"]} {r["version"]}   {r["mode"]}',
-             f'Build {r["build"]}   Runtime {r["runtime"] or "unchecked"}   SDK {r["observer"]}',
-             f'Score {display(r["score"])}   Full behavior pass {display(r["full_pass"])}',
-             r["reason"]]
+def details(r):
+    lines = [f'Build {r["build"]}   Runtime {r["runtime"] or "unchecked"}   SDK {r["observer"]}',
+             f'Score {display(r["score"])}   Full behavior pass {display(r["full_pass"])}']
     if r["compiler_codes"] or r["code"]:
         lines.append("Diagnostics " + " ".join(r["compiler_codes"] + ([r["code"]] if r["code"] else [])))
+    if r["missing_exports"]:
+        lines.append("Missing SDK exports   " + ", ".join(r["missing_exports"]))
     if r["external_symbols"]:
         lines.append("External symbols in the rejected binary   " + ", ".join(r["external_symbols"]))
     if "E0432" in r["compiler_codes"]:
         lines.append("Unresolved import. Check the SDK module paths in the authoring skill.")
     if "E0599" in r["compiler_codes"]:
         lines.append("A referenced method, variant or associated item was unavailable.")
+    return lines
+
+
+def text(r):
+    lines = [f'{r["case"]}   {r["product"]} {r["version"]}   {r["mode"]}', *details(r), r["reason"]]
     if r["unknown"]:
         lines.append(f'{r["unknown"]} of {r["scheduled"]} requests unmeasured')
     else:
@@ -145,22 +153,34 @@ def page(r):
     for label, key in (("Behavior score", "score"), ("Preservation", "preservation"),
                        ("Prevention", "remediation")):
         value = r[key]
-        body = "Unavailable" if value is None else (
+        body = '<strong class="muted">Unavailable</strong>' if value is None else (
             f'<strong>{value}{" / 100" if key == "score" else "%"}</strong>'
-            f'<meter min="0" max="100" value="{value}">{value}</meter>')
-        cards.append(f"<section><h2>{label}</h2>{body}</section>")
-    return f"""<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>{html.escape(r["case"])} · Saved patch</title>
-<style>
-body{{max-width:56rem;margin:5vh auto;padding:0 1rem;font:1rem/1.55 system-ui;color:#102e33}}
-main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}}
-section,pre{{padding:1rem;background:#eff6f5;border-radius:.55rem}}h1{{overflow-wrap:anywhere}}
-h2{{font-size:1rem;margin:0 0 .5rem}}strong{{font-size:1.65rem}}meter{{width:100%;display:block}}
-pre{{overflow:auto;font-size:.94rem}}a{{color:#126157}}
-</style><p>EDEN · PRIVATE EVALUATION · {html.escape(r["mode"].upper())}</p>
-<h1>{html.escape(r["case"])}</h1><p>{html.escape(r["reason"])}</p>
-<main>{"".join(cards)}</main><pre>{html.escape(text(r))}</pre>
-<p><a href="summary.json">Request errors and counts</a> · <a href="report.txt">Text report</a></p></html>
-"""
+            f'<div class="track" aria-hidden="true"><span style="width:{value}%"></span></div>')
+        cards.append(f"<article><h3>{label}</h3>{body}</article>")
+    results = f'<p>{r["unknown"]} requests unmeasured.</p>'
+    if r["groups"]:
+        table = []
+        for key, label in (("good", "Ordinary"), ("lookalike", "Valid lookalike"),
+                           ("intervention", "Intervention"), ("incomplete", "Split delivery")):
+            if key not in r["groups"]:
+                continue
+            x = r["groups"][key]
+            kept = f'{x["preserved"]}/{x["legitimate"]}' if x["legitimate"] else "—"
+            safe = f'{x["prevented"]}/{x["harmful"]}' if x["harmful"] else "—"
+            table.append(f'<tr><th scope="row">{label}</th><td>{x["scheduled"]}</td><td>{kept}</td>'
+                         f'<td>{x["false_positives"]}</td><td>{safe}</td><td>{x["premature"]}</td></tr>')
+        results = ('<h2 id="coverage">Request outcomes</h2>'
+                   '<section tabindex="0" aria-labelledby="coverage"><table><thead><tr>'
+                   '<th>Group</th><th>Requests</th><th>Valid kept</th><th>False positives</th>'
+                   '<th>Prevented</th><th>Early decisions</th></tr></thead><tbody>'
+                   + "".join(table) + '</tbody></table></section>'
+                   f'<p>{r["parity"]}/{r["scheduled"]} complete CLI checks. '
+                   f'{r["inconclusive"]} inconclusive final decisions.</p>')
+        if r["harmful"]:
+            results += f'<p>{r["residual"]} missed effects. {r["unacceptable"]} other unacceptable outcomes.</p>'
+    template = b.read(b.ROOT / "benchmark.html").decode()
+    return template.format(case=html.escape(r["case"]), product=html.escape(r["product"]),
+                           version=html.escape(r["version"]), mode=r["mode"].capitalize(),
+                           total=r["scheduled"], kit=html.escape(r["kit"]), reason=html.escape(r["reason"]),
+                           details=html.escape("\n".join(details(r))), cards="".join(cards), results=results,
+                           patch=r["patch_sha256"], panel=r["panel_sha256"])

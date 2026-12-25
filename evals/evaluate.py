@@ -21,7 +21,7 @@ from bench import require
 from service_outcomes import LIMIT, pin, verified
 
 FILES = ("VERSION requirements.txt sample-requirements.txt suite.json bench.py evaluate.py "
-         "benchmark_cases.py benchmark_report.py calibration_cases.py calibration_worker.py "
+         "benchmark_cases.py benchmark_report.py benchmark.html calibration_cases.py calibration_worker.py "
          "service_outcomes.py outcome_report.py sample_services.py sample_apps.py author_tools.py "
          "sdk_evaluator.py http-013/patch.toml http-013/observe.rs recording.py console.py").split()
 
@@ -55,10 +55,14 @@ def collect(digest):
     print(case["case"], case["mode"], len(case["rows"]), "requests", flush=True)
     tools = worker.prepare(Path(os.environ["EVAL_ADVISORY_CLI"]), Path(os.environ["EVAL_013_SDK"]))
     print("Checking SDK decisions in both orders", flush=True)
-    status, calls = worker.observe(source, case["rows"], tools[1])
+    try:
+        status, calls = worker.observe(source, case["rows"], tools[1])
+    except sdk.ObserverCompileError:
+        # A valid Rust crate can omit required SDK exports. Retain the independent CLI diagnosis.
+        status, calls = "observer_compile_failed", []
     print("Source observation", status, flush=True)
     build = dict(status="not_run")
-    if status in ("observed", *sdk.SOURCE_ERRORS):
+    if status in ("observed", "observer_compile_failed", *sdk.SOURCE_ERRORS):
         print("Running eden patch build and complete-request parity checks in isolation", flush=True)
         build = worker.binary(source, case["rows"] if calls else [], calls, tools, all_vectors=True)
         print("Build", build["status"], "runtime", build.get("runtime") or "unavailable", flush=True)
@@ -100,6 +104,7 @@ def evaluate(args):
             "set EVAL_ADVISORY_CLI and EVAL_013_SDK to the pinned tools")
     recording.preflight(root)
     root.mkdir(mode=0o700)
+    b.save(root / ".gitignore", b"*\n")
     b.save(root / "plan.json", b.encode(manifest))
     b.save(root / "submission.rs", source)
     env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "EVAL_013_SDK", "EVAL_ADVISORY_CLI")
@@ -147,7 +152,7 @@ def listing(directory):
     return 0
 
 
-def main():
+def command():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list", action="store_true", help="list supported cases and coverage")
@@ -172,8 +177,15 @@ def main():
     return collect(args.collect)
 
 
+def main():
+    previous = os.umask(0o077)
+    try:
+        return command()
+    finally:
+        os.umask(previous)
+
+
 if __name__ == "__main__":
-    os.umask(0o077)
     try:
         sys.exit(main())
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:

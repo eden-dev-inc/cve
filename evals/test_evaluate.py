@@ -89,6 +89,33 @@ class Cases(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "trace differs"):
                 summary(case, calls, trace)
 
+    def test_observer_rejection_retains_separate_author_diagnosis(self):
+        case = example()
+        plan = app.plan(cases.descriptor("bindery"), b"missing SDK exports")
+        build = dict(status="build_failed", diagnostic=(
+            "error[E0425]: cannot find value `DECISIONS` in module `patch`\nAuthor-controlled text"))
+        result = report.summarize(plan, case, dict(observer="observer_compile_failed", calls=[],
+                                                   build=build, trace=None))
+        self.assertEqual((None, 100, 3), (result["score"], result["unknown"], result["exit"]))
+        self.assertIn("E0425", report.text(result))
+        self.assertIn("DECISIONS", report.text(result))
+        self.assertNotIn("Author-controlled text", report.page(result))
+
+    def test_compatibility_is_separate_and_parity_is_required(self):
+        case = example()
+        plan = app.plan(cases.descriptor("bindery"), b"demo")
+        rows, calls = case["rows"], decisions(case)
+        build = receipts("demo", rows, calls, None, all_vectors=True)
+        build.update(runtime="blocked", code="PATCH_MODULE_INVALID")
+        for batch in build["batches"]:
+            batch["runtime"].update(status=build["runtime"], code=build["code"])
+        data = dict(observer="observed", calls=calls, build=build, trace=cases.deliver(case, calls))
+        result = report.summarize(plan, case, data)
+        self.assertEqual((100, True, 1), (result["score"], result["full_pass"], result["exit"]))
+        build["batches"][0]["vectors_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "CLI receipt"):
+            report.summarize(plan, case, data)
+
     def test_only_continued_requests_reach_the_notebook(self):
         for name in ("CVE-2026-114136", "CVE-2026-128127"):
             case = example(name)
@@ -114,6 +141,7 @@ class Cases(unittest.TestCase):
 class History(unittest.TestCase):
     def test_record_verify_and_reject_changed_files(self):
         record = console.record_command
+        self.addCleanup(os.umask, os.umask(0o022))  # A typical operator shell, including hosted CI.
 
         def fixture(run, command, env):
             command[2] = str(Path(__file__).resolve())
@@ -128,6 +156,8 @@ class History(unittest.TestCase):
                 self.assertEqual(0, app.main())
                 with self.assertRaises(FileExistsError):
                     app.main()
+            for path in (root, *root.rglob("*")):
+                self.assertEqual(0, path.stat().st_mode & 0o077, path)
             self.assertEqual(source.read_bytes(), (root / "submission.rs").read_bytes())
             source.unlink()
             digest = console.fingerprint(root / "seal.json")

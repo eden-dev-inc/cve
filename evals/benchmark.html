@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>{case} · Saved patch · Eden</title>
+<style>
+*{{box-sizing:border-box}}
+body{{background:#fcfbf7;color:#132d28;font:16px/1.5 system-ui,sans-serif;margin:0}}
+main{{max-width:1040px;margin:auto;padding:0 clamp(16px,4vw,44px) 3rem}}
+header,footer,nav{{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.5rem}}
+header,footer{{font-size:.9rem;padding:1.15rem 0;border-bottom:1px solid #b6c6bd}}
+h1,h2,h3{{font-weight:550;letter-spacing:-.04em;line-height:1.1;overflow-wrap:anywhere}}
+h1{{font-size:clamp(2rem,5.6vw,4rem);margin:2.5rem 0 .6rem}}
+h2{{font-size:1.55rem;margin:2.25rem 0 1rem}}h3{{margin:0;font-size:1rem;letter-spacing:0}}
+p{{color:#36554d;max-width:74ch}}a{{color:#065e50;text-underline-offset:4px}}
+.metrics{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1.8rem 0}}
+article{{background:#e6f0e9;padding:1.15rem;border-radius:8px}}article:first-child{{background:#153e37;color:white}}
+strong{{display:block;margin:.5rem 0;font-size:1.85rem;line-height:1.2;font-weight:560;letter-spacing:-.04em}}
+.muted{{font-size:1.2rem;letter-spacing:0}}.track{{height:.47rem;background:#132d2820}}
+.track span{{background:#0b7560;display:block;height:100%}}
+article:first-child .track{{background:#ffffff30}}article:first-child .track span{{background:#8de7bc}}
+section{{overflow-x:auto}}table{{border-collapse:collapse;font-size:.94rem;width:100%;font-variant-numeric:tabular-nums}}
+td,th{{text-align:right;border-bottom:1px solid #cdd9d0;padding:.8rem .65rem;white-space:nowrap}}
+tr :first-child{{text-align:left;padding-left:0}}th{{font-weight:600}}td{{color:#274b41}}
+pre,code{{overflow-wrap:anywhere;white-space:pre-wrap;font:.86rem/1.65 ui-monospace,monospace}}
+pre{{padding:1rem;background:#edf0eb;border-left:3px solid #47786c}}
+details{{margin-top:1.6rem}}summary{{cursor:pointer}}footer{{border-top:1px solid #b6c6bd;border-bottom:none;margin-top:2rem}}
+</style>
+</head>
+<body><main>
+<header><b>Eden &nbsp; / &nbsp; Saved patch</b><span>Private · {mode} · Kit {kit}</span></header>
+<h1>{case}</h1>
+<div>{product} {version} &nbsp; · &nbsp; {total} requests scheduled</div>
+<p>{reason}</p>
+<div class="metrics">{cards}</div>
+{results}
+<h2>Build and verification</h2>
+<pre>{details}</pre>
+<details><summary>Submission and request set</summary>
+<p>Patch SHA-256<br><code>{patch}</code></p>
+<p>Panel SHA-256<br><code>{panel}</code></p></details>
+<footer><nav><a href="summary.json">Counts and errors</a><a href="report.txt">Text report</a></nav>
+<span>Offline check · No installation</span></footer>
+</main></body></html>
