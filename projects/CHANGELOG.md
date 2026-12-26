@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### 1.2.2 · EDEN-4933
+
+Three HTTP/1 projects now check the declared JSON policy at its boundary.
+The [report](../docs/case-studies/CVE_2026_126613.md) and
+[MCP](../docs/case-studies/CVE_2026_63655.md) limits apply to small bodies.
+The [message guard](../docs/case-studies/CVE_2026_126623.md) ignores quoted
+punctuation when counting nested arrays and objects. Check the deployment
+scope before use. Prior listener results stay with their original modules.
+
 ### 1.2.1 · EDEN-4752 · [#21](https://github.com/eden-dev-inc/cve/pull/21)
 
 The [PyJWT walkthrough](../docs/verify-pyjwt.md) checks the module with

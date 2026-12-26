@@ -31,7 +31,7 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports[PYJWT]["path"], "projects/pyjwt-deeply-nested-token-header-guard")
         self.assertEqual(reports[PYJWT]["cases"], 20)
         self.assertEqual(reports[PYJWT]["refusal_cases"], 5)
-        checks = local.local_results(local.LOCAL_CHECKS, self.records)
+        checks = local.check_rows(local.LOCAL_CHECKS)
         self.assertEqual(len(checks), 301)
         self.assertEqual(sum(int(item["cases_passed"]) for item in checks.values()), 872)
         self.assertEqual(sum(int(item["expected_refusals"]) for item in checks.values()), 114)
@@ -41,7 +41,18 @@ class LocalProjects(unittest.TestCase):
         changed = {name for name in checks if checks[name] != prior[name]}
         self.assertEqual(len(changed), 42)
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
+        version, branch = local.branch_results()
+        self.assertEqual(set(branch), {"CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655"})
         for name, item in reports.items():
+            if name in branch:
+                self.assertEqual(item["branch_cli"], {"version": version,
+                                                     "artifact_sha256": branch[name]["artifact_sha256"]})
+                self.assertTrue(all(item[key] == "unmeasured"
+                                    for key in ("cli", "service_fixture", "sphinx_release", "preview")))
+                self.assertIsNone(item["cli_artifact_sha256"])
+                self.assertIsNone(item["preview_artifact_sha256"])
+                continue
+            self.assertNotIn("branch_cli", item)
             self.assertEqual(item["cli"], "unmeasured" if item["edit_cases"] else
                              "passed" if item["path"] else "unavailable")
             self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
@@ -79,11 +90,41 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
 
+    def test_revised_modules_require_fresh_source_version_and_cases(self):
+        _, branch = local.branch_results()
+        with self.assertRaisesRegex(ValueError, "invalid CLI result"):
+            local.local_results(local.LOCAL_CHECKS, self.records)
+        name = "CVE-2026-126623"
+        for field in ("source_sha256", "patch_version", "vectors_sha256", "decisions_sha256"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                old = local.check_rows(local.LOCAL_CHECKS)[name]
+                changed = branch | {name: branch[name] | {field: old[field]}}
+                local.local_results(local.LOCAL_CHECKS, self.records, replacements=changed)
+        with patch.object(local, "BRANCH_SHA256", "0" * 64), self.assertRaisesRegex(ValueError, "measurements"):
+            local.branch_results()
+
+    def test_json_limits_use_original_body_bytes_and_path_boundaries(self):
+        for number, limit in (("126613", 16384), ("63655", 32768)):
+            row = self.records[f"CVE-2026-{number}"][0]
+            entries = json.loads((local.PROJECTS / row["module"] / "vectors.json").read_bytes())
+            route = entries[0]["request"].split()[1]
+            checks = set()
+            for entry in entries:
+                path = entry["request"].split()[1]
+                body = entry["request"].split("\r\n\r\n")[1]
+                if body:
+                    json.loads(body)
+                    checks.add((path, len(body.encode()), entry["expected"]))
+            self.assertIn((route, limit, "continue"), checks)
+            self.assertIn((route, limit + 1, "refuse"), checks)
+            self.assertIn((route + "?view=summary", limit + 1, "refuse"), checks)
+            self.assertIn((route + "-status", limit + 1, "continue"), checks)
+
     def test_measured_listener_coverage_excludes_standalone_sources(self):
         checks = local.check_rows(local.PREVIEW_CHECKS)
         results = local.preview_results(local.PREVIEW, checks)
         with self.assertRaisesRegex(ValueError, "matching CLI result"):
-            local.preview_results(local.PREVIEW, local.local_results(local.LOCAL_CHECKS, self.records))
+            local.preview_results(local.PREVIEW, local.check_rows(local.LOCAL_CHECKS))
         listeners = {name for name, item in results.items() if item["observation"] == "listener"}
         standalone = {name for name, (row, _) in self.records.items() if local.eligibility(row)[0] != "local"}
         self.assertEqual(listeners, checks.keys())

@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "tsparticles-mcp-unbounded-request-body-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Tsparticles MCP Unbounded Request Body Guard"
 summary = "An unauthenticated caller can force the affected tsParticles MCP HTTP server to buffer an unbounded request body and exhaust memory."
 visibility = "tenant_private"

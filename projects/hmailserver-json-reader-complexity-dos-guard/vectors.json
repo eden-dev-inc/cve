@@ -10,5 +10,41 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126623.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 577\r\n\r\n{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 586\r\n\r\n{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 231\r\n\r\n{\"message\": \"literal {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 114\r\n\r\n{\"text\": \"a quoted \\\"word\\\" with \\\\\\\\[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/messages?view=full HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 137\r\n\r\n{\"items\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/messages/draft HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 139\r\n\r\n{\"items\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/messages-status HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 586\r\n\r\n{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 602\r\n\r\n{\"note\":\"end\\\\\",\"items\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/messages HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 672\r\n\r\n{\"note\":\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\",\"items\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":{\"item\":0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "expected": "refuse"
   }
 ]

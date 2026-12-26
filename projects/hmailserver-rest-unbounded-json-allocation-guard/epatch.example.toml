@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "hmailserver-rest-unbounded-json-allocation-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "hMailServer REST Unbounded JSON Allocation Guard"
 summary = "Unbounded JSON parsing in affected Progressive Robot hMailServer can exhaust memory and occupy threads, interrupting mail, REST, and webmail."
 visibility = "tenant_private"

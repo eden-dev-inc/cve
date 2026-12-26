@@ -77,7 +77,7 @@ each case once. The run made no listener requests or Registry calls.
 The [first released CLI run](../proof/cli-2.41.1.json) and
 [private CLI preview](../proof/preview-2.41.0.json) matched the
 [original case and executable digests](../proof/local-checks-2.38.2.csv).
-Since then, twelve callbacks changed and 42 projects gained cases.
+Between the preview and the released run, twelve callbacks changed and 42 projects gained cases.
 The incremental offline comparison retested the [bundled Brotli](bundled-brotli-stream-guard/README.md),
 [FrankenPHP](frankenphp-brotli-decoder-out-of-bounds-write-guard/README.md),
 [aiohttp](aiohttp-concatenated-stream-guard/README.md) and
@@ -85,10 +85,10 @@ The incremental offline comparison retested the [bundled Brotli](bundled-brotli-
 the prior results for 297 projects with identical inputs. The size guards now
 read parsed headers. A plain-text body containing a header-like line passes.
 These controls test the encoded size policy. They do not test a decoder.
-The [original image run](#private-listener-run) still matches 259 projects.
-The 42 updated projects are `unmeasured` in that column. All 301 measured projects
-have [released image results](#released-sphinx-image) and separate
-[Service fixture results](#service-fixture) for their current cases.
+The [original image run](#private-listener-run) still matches 256 projects.
+The released image and the [Service fixture](#service-fixture) still
+match 298. Three revised JSON projects have separate [branch checks](../proof/branch-checks.json).
+Earlier results do not apply to the new versions.
 [Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
 Eleven sources compiled separately at the time. Ten remain standalone.

@@ -24,6 +24,8 @@ from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
+BRANCH_RECORD = ROOT / "proof/branch-checks.json"
+BRANCH_SHA256 = "aecdcbf94903f6957975612840db4acdcede777c56180730cab22c1ad9fa55cb"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
@@ -273,9 +275,29 @@ def check_rows(path):
     return results
 
 
-def local_results(path, records):
-    """Bind each current CLI result to its source, SDK and ordered cases."""
+def branch_results():
+    """A reviewed observation identifies the test binary, never the CLI to install."""
+    raw = read(BRANCH_RECORD)
+    require(digest(raw) == BRANCH_SHA256, "Review changed branch measurements")
+    record = json.loads(raw, object_pairs_hook=unique_fields)
+    require(re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", record["cli_version"])
+            and re.fullmatch("[0-9a-f]{64}", record["cli_sha256"]), "Missing branch CLI identity")
+    measured = {}
+    for row in record["checks"]:
+        name = row["advisory"]
+        require(set(row) == set(CHECK_FIELDS) and name not in measured, "Invalid branch result")
+        measured[name] = {key: str(value) for key, value in row.items()}
+    return record["cli_version"], measured
+
+
+def local_results(path, records, *, replacements=None):
+    """Require matching inputs for every project, including any reviewed replacement."""
     results = check_rows(path)
+    for name, row in (replacements or {}).items():
+        require(name in results and row["source_sha256"] != results[name]["source_sha256"]
+                and row["patch_version"] != results[name]["patch_version"],
+                f"{name}: review the changed source and bump its candidate version")
+        results[name] = row
     for name, check in results.items():
         require(name in records, f"Check advisory IDs in {path.name}")
         row, source = records[name]
@@ -417,6 +439,7 @@ def index(records, reports):
         f"The [released Sphinx image](../proof/{SPHINX_RECORD.name}) ran the [recorded CLI projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",
         f"[CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
+        f"Entries marked branch passed the [offline branch checks](../proof/{BRANCH_RECORD.name}). Older listener results do not apply to those revisions.",
         "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
         "Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.",
         "",
@@ -435,8 +458,9 @@ def index(records, reports):
             note = "**Do not deploy.** " + note
         if result["edit_cases"]:
             note += f' · Block or Sanitize · {result["edit_cases"]} edits'
+        cli = "branch" if "branch_cli" in result else result["cli"]
         lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
-                     f'{result["cli"]} | {result["sphinx_release"].replace("_", " ")} | '
+                     f'{cli} | {result["sphinx_release"].replace("_", " ")} | '
                      f'{result["service_fixture"]} | {label} | {status} |')
     return ("\n".join(lines) + "\n").encode()
 
@@ -466,10 +490,15 @@ def verify_project(project, row, source, control, output=None):
 def verify(records, output=None):
     verify_sdk(PROJECTS / "sdk")
     bindings = controls(CONTROLS)
-    checks = local_results(LOCAL_CHECKS, records)
+    branch_version, branch = branch_results()
+    checks = local_results(LOCAL_CHECKS, records, replacements=branch)
     prior = check_rows(PREVIEW_CHECKS)
-    fixture = service_results(SERVICE_CHECKS, records, checks)
-    released = released_results(records, checks)
+    # Validate both complete historical runs before selecting still-applicable rows.
+    original = check_rows(LOCAL_CHECKS)
+    fixture = service_results(SERVICE_CHECKS, records, original) - branch.keys()
+    released = released_results(records, original)
+    for name in branch:
+        released.pop(name)
     observations = preview_results(PREVIEW, prior)
     require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
             "The listener run must have its original CLI results")
@@ -498,8 +527,11 @@ def verify(records, output=None):
             require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
             require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
                     f"{name}: stale SDK source {current}")
-        report["cli"] = "unavailable" if state != "local" else ("passed" if name in checks else "unmeasured")
-        report["cli_artifact_sha256"] = checks.get(name, {}).get("artifact_sha256")
+        report["cli"] = "unavailable" if state != "local" else (
+            "passed" if name in checks and name not in branch else "unmeasured")
+        report["cli_artifact_sha256"] = checks[name]["artifact_sha256"] if report["cli"] == "passed" else None
+        if name in branch:
+            report["branch_cli"] = dict(version=branch_version, artifact_sha256=branch[name]["artifact_sha256"])
         report["service_fixture"] = "passed" if name in fixture else "unmeasured"
         report["sphinx_release"] = released.get(name, "unmeasured")
         report["preview"] = preview_match(row, report, vectors, observations.get(name))
@@ -508,7 +540,7 @@ def verify(records, output=None):
             require(name in checks and name in prior
                     and observations[name]["module"] == slug
                     and observations[name]["source_profile"] == row["profile"]
-                    and all(checks[name][key] == prior[name][key] for key in PIN_FIELDS)
+                    and all(original[name][key] == prior[name][key] for key in PIN_FIELDS)
                     and any(checks[name][key] != prior[name][key] for key in ("source_sha256", "vectors_sha256")),
                     f"{name}: unexpected change to the measured profile or inputs")
         if name in prior:
