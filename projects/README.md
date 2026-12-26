@@ -431,14 +431,17 @@ The following steps are for contributors. Customers can run a project as checked
 1. Follow the [source procedure](../docs/sdk-catalogue.md#update-a-module) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).
 2. Author `projects/<module>/vectors.json` as a UTF-8 array of 1–64 synthetic cases within 1 MiB. Include an ordinary request and any independently established refusal. Use a complete HTTP/1.1 frame with CRLF and a correct byte length. For `continue` and `refuse` supply only `request` and `expected`. For a reviewed body editor, include an `edit` case with an `edits` array of 1–32 ordered non-overlapping spans. Use zero-based `start` and exclusive `end` byte offsets in the original frame, and UTF-8 `replacement` strings totaling at most 65,536 bytes.
 3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, canonical source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
-4. Generate a preview into a new folder. Inspect the changes before copying the project files and index into your checkout. The preview uses the checked-in SDK and preserves the relative link. Keep `projects/sdk` unchanged.
+4. Generate a preview into a new folder. Inspect the changes before copying the project files into your checkout. Keep `projects/sdk` unchanged. If a measurement is missing or stale, the preview marks all CLI projects unmeasured. Leave that preview index outside your checkout.
 5. [Measure the branch](#check-the-branch) after reviewing the changed files. Compare the SDK, compiler, CLI, source, cases, decisions and module bytes. Keep the full measurement separate from the single-project output. A maintainer must review the complete record and its digest before replacing `proof/cli-current.json` and the corresponding digest in `scripts/local_projects.py`. Document any limits and give separate evidence for running the patch on a listener.
 
 ```sh
 sha256sum "$project/vectors.json"
 preview=$(mktemp -d)
 python3 -B scripts/local_projects.py --render "$preview/projects"
-# Review and apply the intended files, then run the repository checks.
+# Review and apply the intended project files. Measure and review the complete checkout.
+# After updating the reviewed record and digest, render again into a fresh folder.
+python3 -B scripts/local_projects.py --render "$preview/measured"
+# Review and apply the measured INDEX.md before running the repository checks.
 python3 -B scripts/check-patches.py --base origin/main
 python3 -B scripts/test-local-projects.py
 ```

@@ -478,22 +478,23 @@ def preview_match(row, report, vectors, observation):
     return "listener"
 
 
-def index(records, reports):
+def index(records, reports, *, preview=False):
     target = release_target()
     previous = json.loads(read(SPHINX_RECORD))
-    passed = [r for r in reports.values() if r["cli"] == "passed"]
-    continued = sum(not r["refusal_cases"] and not r["edit_cases"] for r in passed)
+    available = [r for r in reports.values() if r["path"]]
+    continued = sum(not r["refusal_cases"] and not r["edit_cases"] for r in available)
     lines = [
         f"# Local project index · {version()}",
         "",
         "Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).",
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
-        f"Of {len(passed)} CLI projects, {continued} check continued traffic only. "
+        f"Of {len(available)} CLI projects, {continued} check continued traffic only. "
         "They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.",
         "Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).",
-        f"CLI check uses [measured CLI results](../proof/{CURRENT_RECORD.name}) for {target['cli']['version']}. "
-        "Run the [branch check](README.md#check-the-branch) again after changing tools or source.",
+        ("**Unmeasured preview.** Review the project files and measure the branch before updating the published index."
+         if preview else f"CLI check uses [measured CLI results](../proof/{CURRENT_RECORD.name}) for {target['cli']['version']}. "
+        "Run the [branch check](README.md#check-the-branch) again after changing tools or source."),
         f"The [target image](../proof/{RELEASE_TARGET.name}) is Full {target['sphinx']['version']} for Linux AMD64. "
         "Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.",
         f"The [earlier image](../proof/{SPHINX_RECORD.name}) ran [these projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
@@ -547,15 +548,68 @@ def verify_project(project, row, source, control, output=None):
     return count, refused, edited
 
 
+def prepare_projects(records, output):
+    """Review project files before consulting the measurements they produce."""
+    bindings = controls(CONTROLS)
+    reports = {}
+    seen = set()
+    for name, (row, source) in records.items():
+        slug = project_name(row)
+        require(slug not in seen, f"{name}: duplicate local project name {slug}")
+        seen.add(slug)
+        state, action = eligibility(row)
+        project = PROJECTS / slug
+        current = current_source(row, state)
+        report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
+                      project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW)
+        if state == "local":
+            require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
+            report["vectors_sha256"] = bindings[name]["vectors_sha256"]
+            count, refused, edited = verify_project(project, row, source, bindings.pop(name), output)
+            report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused, edit_cases=edited,
+                          project_actions=["block", "sanitize"] if edited else ["block"])
+            if not edited:
+                report["next_step"] += " This module declares no edit operation."
+        else:
+            require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
+            require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
+                    f"{name}: stale SDK source {current}")
+        reports[name] = report
+    require(not bindings, f"Remove stale local control bindings for {sorted(bindings)}")
+    expected = {records[n][0]["module"] for n, r in reports.items() if r["path"]} | {"sdk"}
+    actual = {p.name for p in PROJECTS.iterdir() if p.is_dir() or p.is_symlink()}
+    require(actual == expected, f"Unexpected or absent project folders {sorted(actual ^ expected)}")
+    return reports
+
+
+def matches_inputs(row, report, observation):
+    return (observation is not None
+            and observation["source_sha256"] == row["source_sha256"]
+            and observation["vectors_sha256"] == report["vectors_sha256"]
+            and observation["patch_version"] == row["candidate_version"])
+
+
 def verify(records, output=None):
     verify_sdk(PROJECTS / "sdk")
+    reports = prepare_projects(records, output)
     observed = current_results()
     measured = observed["checks"]
     excluded = observed["excluded"]
-    require(isinstance(measured, dict) and isinstance(excluded, dict)
-            and measured.keys().isdisjoint(excluded) and measured.keys() | excluded.keys() == records.keys(),
+    require(isinstance(measured, dict) and isinstance(excluded, dict) and measured.keys().isdisjoint(excluded),
+            "Check CLI measurement and exclusion tables")
+    complete = measured.keys() | excluded.keys() == records.keys()
+    if output and (not complete or any(
+            not matches_inputs(records[name][0], item, measured.get(name)) if item["path"]
+            else excluded.get(name) != item["status"] for name, item in reports.items())):
+        # A partial render is for authoring only. Never mix old observations with new inputs.
+        for item in reports.values():
+            item.update(cli="unmeasured" if item["path"] else "unavailable",
+                        target_listener="pending" if item["path"] else "unavailable",
+                        service_fixture="unmeasured", sphinx_release="unmeasured", preview="unmeasured")
+        (output / "INDEX.md").write_bytes(index(records, reports, preview=True))
+        return reports
+    require(complete,
             "Every advisory needs one CLI measurement or a standalone reason")
-    bindings = controls(CONTROLS)
     branch_version, branch = branch_results()
     checks = local_results(LOCAL_CHECKS, records, replacements=branch)
     prior = check_rows(PREVIEW_CHECKS)
@@ -569,30 +623,11 @@ def verify(records, output=None):
     require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
             "The listener run must have its original CLI results")
     require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
-    reports = {}
-    seen = set()
-    for name, (row, source) in records.items():
+    for name, report in reports.items():
+        row = records[name][0]
         slug = project_name(row)
-        require(slug not in seen, f"{name}: duplicate local project name {slug}")
-        seen.add(slug)
-        state, action = eligibility(row)
-        project = PROJECTS / slug
-        current = current_source(row, state)
-        report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
-                      project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW)
-        vectors = ""
-        if state == "local":
-            require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
-            vectors = bindings[name]["vectors_sha256"]
-            count, refused, edited = verify_project(project, row, source, bindings.pop(name), output)
-            report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused, edit_cases=edited,
-                          project_actions=["block", "sanitize"] if edited else ["block"])
-            if not edited:
-                report["next_step"] += " This module declares no edit operation."
-        else:
-            require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
-            require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
-                    f"{name}: stale SDK source {current}")
+        state = report["status"]
+        vectors = report.get("vectors_sha256", "")
         if state == "local":
             observation = measured[name]
             verify_measurement(row, report, vectors, observation)
@@ -602,7 +637,7 @@ def verify(records, output=None):
                         f"{name}: executable or decisions changed since the earlier CLI check")
             report.update(cli="passed", cli_artifact_sha256=observation["artifact_sha256"],
                           decisions_sha256=observation["decisions_sha256"], target_listener="pending",
-                          continuations_only=not refused and not edited)
+                          continuations_only=not report["refusal_cases"] and not report["edit_cases"])
         else:
             require(excluded.get(name) == state, f"{name}: incorrect CLI exclusion")
             report.update(cli="unavailable", cli_artifact_sha256=None, target_listener="unavailable",
@@ -627,11 +662,6 @@ def verify(records, output=None):
                         f"{name}: unchanged source produced a different executable")
         report["preview_artifact_sha256"] = (None if report["preview"] == "unmeasured"
                                              else observations[name]["artifact_sha256"])
-        reports[name] = report
-    require(not bindings, f"Remove stale local control bindings for {sorted(bindings)}")
-    expected = {records[n][0]["module"] for n, r in reports.items() if r["path"]} | {"sdk"}
-    actual = {p.name for p in PROJECTS.iterdir() if p.is_dir() or p.is_symlink()}
-    require(actual == expected, f"Unexpected or absent project folders {sorted(actual ^ expected)}")
     table = index(records, reports)
     if output:
         (output / "INDEX.md").write_bytes(table)

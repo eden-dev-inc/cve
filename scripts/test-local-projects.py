@@ -566,6 +566,26 @@ class LocalProjects(unittest.TestCase):
                 local.verify_project(self.project, self.row, self.source, self.control, root)
             self.assertEqual(target.read_bytes(), b"keep this change")
 
+    def test_preview_precedes_measurement_but_cannot_pass_as_a_checked_index(self):
+        editor = "CVE-2021-44228"
+        for name in (PYJWT, editor):
+            sweep = local.current_results()
+            if name == PYJWT:
+                del sweep["checks"][name]
+            else:
+                sweep["checks"][name]["vectors_sha256"] = "a" * 64
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp, patch.object(
+                    local, "current_results", return_value=sweep):
+                output = Path(tmp).resolve()
+                summary = local.verify(self.records, output)
+                project = output / self.records[name][0]["module"]
+                self.assertEqual((project / "src/lib.rs").read_bytes(), self.records[name][1])
+                self.assertEqual(summary[name]["cli"], "unmeasured")
+                self.assertEqual(summary[name]["sphinx_release"], "unmeasured")
+                self.assertIn("Unmeasured preview", (output / "INDEX.md").read_text())
+                with self.assertRaisesRegex(ValueError, "one CLI measurement|refresh the CLI observation"):
+                    local.verify(self.records)
+
 
 if __name__ == "__main__":
     unittest.main()

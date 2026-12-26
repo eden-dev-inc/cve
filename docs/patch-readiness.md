@@ -56,8 +56,10 @@ Use `sphinx_release_counts` for the installed image and
 `service_fixture_counts` for the separate Service tests. See
 [release measurements and limits](../projects/PREVIEW.md#released-sphinx-image)
 before using this table. These checks leave publication status unchanged.
-[Verify the original CLI archive](../proof/README.md#verify-the-released-cli)
-when reproducing the offline run.
+For the current run, use the [recorded CLI identity](../proof/release-target.json)
+and [branch instructions](../projects/README.md#check-the-branch).
+The [original CLI archive](../proof/README.md#verify-the-released-cli)
+is for reproducing the earlier listener comparison only.
 
 A nonzero exit reports the failing stage and next action. Restore matching
 inputs before relying on the report.
