@@ -78,7 +78,9 @@ An authorized public release needs a separate audience decision. Use
 `eden patch whoami --public`, check public visibility, omit `tenant_id`
 and include `--public` on both preview and submission. Rebuild and sign
 again after changing the declaration. Public distribution requires rights
-to both archives.
+to both archives. For a public catalogue release without Lean, confirm that
+an independent reader can collect the [version record, Runtime and pull receipt](../../docs/epatch-batch-release.md#confirm-one-version)
+before uploading.
 
 ## Check the publisher key
 

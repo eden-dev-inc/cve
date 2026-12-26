@@ -28,6 +28,9 @@ checks the received bytes, removals and both editor actions against the
 reviewed cases. For editors it checks Content-Length and X-Test values
 at the origin, including on unchanged requests. An earlier image cannot
 supply a result for the target.
+The [publication guide](../docs/epatch-batch-release.md#confirm-one-version)
+explains how an independent reader collects the Registry version record
+alongside the CLI download and receipt for a signed Runtime without Lean.
 
 ### 1.2.3
 
