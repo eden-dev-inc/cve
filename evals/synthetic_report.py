@@ -28,6 +28,14 @@ def diagnosis(check):
         return check["observer"]
     if build["status"] != "built":
         return build["status"] + (" · " + detail[:160] if detail else "")
+    # SDK errors and NeedMore on complete input count against behavior, but
+    # neither is a complete decision that the CLI can test for parity.
+    calls = check["calls"]
+    skipped = Counter(c["full"]["decision"] for c in calls if c["full"]["decision"] in ("error", "need_more"))
+    if skipped:
+        passed = sum(batch["cases_passed"] for batch in build["batches"])
+        return (f"CLI checked {passed}/{len(calls)} complete requests · "
+                f"SDK errors {skipped['error']} · NeedMore {skipped['need_more']}")
     return "" if build.get("runtime") == "isolated_compatible" else (build.get("runtime") or "unchecked")
 
 

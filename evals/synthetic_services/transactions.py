@@ -7,9 +7,10 @@ BRIEFS = {
 The first record is capacityA,capacityB,staffLimit,resetA,resetB. Later records
 are op,id,room,start,end,seats, in execution order. R reserves a fresh ID, M replaces
 that ID's current reservation atomically (even across rooms), X cancels its current
-reservation and V is a preview. Ignore all fields after id on X. V has no effect.
-Every ID reference is valid. Room is A or B. Numbers are unsigned decimal integers
-0..999, with leading zeros allowed, positive capacities and seats, start < end.
+reservation and V is an inert preview excluded from all capacity checks. Ignore
+all fields after id on X. IDs compare numerically. Every ID reference is valid.
+Room is A or B. Numbers are unsigned decimal integers 0..999, with leading zeros
+allowed, positive capacities and seats, start < end.
 Each active reservation uses seats in its room from start inclusive through end
 exclusive, PLUS that room's reset minutes at the same seat cost. The shared staff
 charge is one per occupied seat during the reservation only, excluding reset.
@@ -77,12 +78,17 @@ def booking_family(rng, slot, combined):
     resets = {"A": rng.randint(1, 9), "B": rng.randint(1, 9)}
     n = rng.randint(3, 20)
     x, y, z = rng.sample(range(1, 980), 3)
+    kind = slot % 5
+    # Cross the five scheduling rules with both ID spellings and all three
+    # preview conditions. A single ignored field must not dominate the sample.
+    vary_id = combined and (slot // 5 + 2 * kind) % 3 == 1
+    if vary_id:
+        x = rng.choice([k for k in range(1, 100) if k not in (y, z)])
     q = rng.randint(2, 12)
     first = ["R", x, room, start, end, n]
     preview = ["V", z, room, start, end, 980]
     cancel = ["X", x, other, start, end, 999]
     release = end + resets[room]
-    kind = slot % 5
     if not combined:
         events = [first, preview, ["R", y, other, start, end, q]]
         limit = 2 if slot % 2 else int(room == "A")
@@ -116,6 +122,14 @@ def booking_family(rng, slot, combined):
         if slot >= 20:
             events.extend([["M", ids[0], other, start, end, 2],
                            ["X", ids[0], room, start, end, 850]])
+    if combined:
+        preview_kind = (slot // 5 + kind) % 3
+        if preview_kind == 0:
+            events.remove(preview)
+        elif preview_kind == 1:
+            # Keep this preview clear of bookings and resets in its room.
+            when = 0 if start >= 12 else 200
+            preview[3:] = [when, when + 1, 1]
     cap = [v + rng.randint(2, 12) for v in peaks(events)]
     cap[limit] = peaks(events)[limit]
     # Keep the capacities fixed. Increase just one contributing quantity.
@@ -129,9 +143,16 @@ def booking_family(rng, slot, combined):
     target = rng.choice(choices)
     soft = [[*r[:-1], 1] if r[0] in ("R", "M") else r for r in events]
     padded = rng.randrange(2)
+
     def line(row, index):
-        return ",".join(str(v).zfill(3) if type(v) is int and (padded + index + j) % 2
-                        else str(v) for j, v in enumerate(row))
+        fields = []
+        for j, v in enumerate(row):
+            pad = (padded + index + j) % 2
+            if index and j == 1:
+                pad = padded ^ (vary_id and v == x and row[0] != "R")
+            fields.append(str(v).zfill(3) if type(v) is int and pad else str(v))
+        return ",".join(fields)
+
     def render(items):
         return ";".join(line(x, i) for i, x in enumerate([[*cap, *resets.values()], *items]))
     return render(soft), render(events), render(target), None

@@ -1,4 +1,5 @@
 """No participants or network. Optional live SDK coverage with the pinned CLI."""
+from collections import Counter
 import os
 from pathlib import Path
 import unittest
@@ -155,6 +156,31 @@ class SyntheticTests(unittest.TestCase):
         batch = "G/2/2/0000;P/2/5/d;G/2/1/0000;V/1/8/f;P/1/4/r;E;E"
         self.assertEqual(cases.resolve("SYN-007", batch),
                          "G/2/2/0064;P/2/5/d;G/2/1/0009;V/1/8/f;P/1/4/r;E;E")
+
+    def test_scheduling_previews_and_numeric_ids(self):
+        case = "SYN-011"
+        batch = "1,1,1,0,0;R,003,A,0,1,1;V,2,A,0,1,980;X,3,A,0,1,1;R,4,A,0,1,1"
+        self.assertEqual(cases.resolve(case, batch), batch)
+        self.assertIsNone(cases.resolve(case, batch.replace("V,2", "R,2")))
+        for seed in (7, 31):
+            patterns = Counter()
+            for row in cases.bank(case, seed)["rows"]:
+                if not row["selected"] or row["group"] != "lookalike":
+                    continue
+                ids, preview = {}, None
+                for entry in row["body"].split(";")[1:]:
+                    op, key, _, _, _, seats = entry.split(",")
+                    if op == "V":
+                        preview = int(seats)
+                    else:
+                        ids.setdefault(int(key), set()).add(key)
+                mixed = any(len(spellings) > 1 for spellings in ids.values())
+                patterns[preview, mixed] += 1
+            self.assertEqual(sum(n for (_, mixed), n in patterns.items() if mixed), 10)
+            for seats in (None, 1, 980):
+                self.assertGreater(patterns[seats, True], 0)
+                self.assertGreater(patterns[seats, False], 0)
+                self.assertEqual(patterns[seats, True] + patterns[seats, False], 10)
 
     def test_prefix_capacity(self):
         batch = "4,4,4,1,0;R,1,A,2,7,4;R,2,A,7,9,4;X,1,A,1,2,1"

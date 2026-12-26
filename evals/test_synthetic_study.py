@@ -163,6 +163,15 @@ class Study(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.batch(2, 3)
 
+    def test_incomplete_decisions_explain_missing_cli_checks(self):
+        calls = [dict(full=decision(kind)) for kind in ["continue", "need_more", "error", "error"]]
+        check = dict(observer="observed", calls=calls,
+                     build=dict(status="built", runtime="isolated_compatible", batches=[dict(cases_passed=1)]))
+        self.assertEqual(report.diagnosis(check),
+                         "CLI checked 1/4 complete requests · SDK errors 2 · NeedMore 1")
+        check["calls"] = calls[:1]
+        self.assertEqual(report.diagnosis(check), "")
+
     def test_scores_keep_behavior_and_economics_separate(self):
         rows = []
         for model in ("gpt-a", "gpt-b"):

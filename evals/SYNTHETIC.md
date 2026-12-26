@@ -84,6 +84,12 @@ and ten split inputs. Five splits finish valid and five require intervention.
 Family membership, request bodies and selected prefixes are disjoint across
 practice and scoring. Keep the other 412 hidden inputs out of the score.
 
+For SYN-011 the 30 complete scored families include ten without a preview,
+ten with a small preview and ten with an oversized preview. Ten families use
+different spellings of the same numeric ID. All three preview groups include
+both consistent and mixed spellings. Compare runs only on the same frozen
+bank and brief. Replay an earlier pilot with its original kit.
+
 ## Run a signed-in comparison
 
 Use a trusted Codex CLI signed in with ChatGPT. The collector uses fresh,
@@ -176,7 +182,9 @@ diagnostics and counters. `SHA256SUMS` covers all five files.
   behavior intact.
 - The SDK replays callbacks in both orders. CLI parity checks complete
   decisions and exact edit offers against SDK output. Eligibility requires
-  100 matches and an isolated-compatible build. Joint success requires both
+  100 matches and an isolated-compatible build. An SDK error or NeedMore on a
+  complete request fails the request and leaves no decision for the CLI to
+  check. The diagnostics show the missing checks. Joint success requires both
   eligibility and a perfect request pass. No installation is performed.
 - Compare matched requests for fixes and regressions. Pair model differences
   by common cases and resample cases 10,000 times. Keep tradeoffs unresolved
