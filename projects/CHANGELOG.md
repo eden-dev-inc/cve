@@ -19,8 +19,10 @@ The [download walkthrough](README.md#download-a-runtime-by-version) shows
 how to compare the exact Runtime by version UUID before a shadow install.
 The [readiness report](../docs/patch-readiness.md#read-the-result) identifies
 software declarations that need review, even when local tests passed.
-The [listener instructions](README.md#check-the-branch) cover selecting
-and checking the original Full OCI download.
+Use `scripts/check-patches.py --cli` with the installed executable path
+to compare its bytes with the CLI measured on this branch. The
+[listener instructions](README.md#check-the-branch) also cover checking
+the original Full OCI download with `--image`.
 The [listener check](../proof/README.md#target-listener-observations) now
 checks the received bytes, removals and both editor actions against the
 reviewed cases. An earlier image cannot supply a result for the target.

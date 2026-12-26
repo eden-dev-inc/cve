@@ -37,6 +37,29 @@ class ReadinessTests(unittest.TestCase):
         self.assertIn("refused 2 of 7 route samples", result.stdout)
         self.assertIn("--route-samples --advisory CVE-2020-11978", result.stdout)
 
+    def test_cli_comparison_uses_executable_bytes_without_running_the_file(self):
+        data = b"local example"
+        target = {"binary_size_bytes": len(data), "binary_sha256": sha256(data).hexdigest(),
+                  "archive_size_bytes": 1, "archive_sha256": sha256(b"x").hexdigest()}
+        with TemporaryDirectory() as work, patch.object(
+                catalogue_public.local_projects, "release_target", return_value={"cli": target}):
+            binary = Path(work) / "eden"
+            binary.write_bytes(data)
+            link = Path(work) / "installed"
+            link.symlink_to(binary.name)
+            self.assertEqual(CHECK["verify_cli"](link), target)
+            binary.write_bytes(data.upper())
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                CHECK["verify_cli"](binary)
+            binary.write_bytes(b"x")
+            with self.assertRaisesRegex(ValueError, "byte count"):
+                CHECK["verify_cli"](binary)
+            failed = report("--cli", str(binary), expected=1)
+            self.assertEqual(failed["stage"], "cli")
+            self.assertIn("proof/release-target.json", failed["next_action"])
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                CHECK["verify_cli"](binary.parent)
+
     def test_archive_comparison_only_accepts_the_exact_original_bytes(self):
         data = b"isolated example"
         target = {"size_bytes": len(data), "sha256": sha256(data).hexdigest()}
@@ -393,6 +416,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertFalse(rows["CVE-2021-44228"]["local"]["continuations_only"])
         self.assertIsNone(rows["CVE-2025-29927"]["local"]["continuations_only"])
         self.assertIsNone(result["matched_archive"])
+        self.assertIsNone(result["matched_cli"])
         target = catalogue_public.local_projects.release_target()
         observed = set()
         if "listener_sha256" in target:

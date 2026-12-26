@@ -17,7 +17,7 @@ A successful build does not establish that your application accepts a sample.
 | Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
 | Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
 | Check every project | [Measure the branch and compare the results](#check-the-branch) |
-| Check a listener result | [Identify the exact release and cases](PREVIEW.md#released-sphinx-image) |
+| Check a listener result | [Identify the exact release and cases](PREVIEW.md#current-checkout) |
 
 ## Check your tools
 
@@ -101,13 +101,16 @@ SPHINX_ARCHIVE="$HOME/sphinx-full-linux-amd64.oci.tar"
 eden image pull --sphinx --flavor sphinx-full --install-form oci --architecture linux-amd64 --output "$SPHINX_ARCHIVE"
 ```
 
-Compare the original bytes before loading the image. Stop on a mismatch.
+Compare the installed CLI and original image bytes before loading the image.
+Stop on a mismatch. If your shell uses an alias or function, pass the path
+to the actual Linux AMD64 executable.
 
 ```sh
-python3 -B scripts/check-patches.py --image "$SPHINX_ARCHIVE" --advisory CVE-2026-102265
+python3 -B scripts/check-patches.py --cli "$(command -v eden)" --image "$SPHINX_ARCHIVE" --advisory CVE-2026-102265
 ```
 
-A match verifies its length and SHA-256 only.
+The checker compares the length and SHA-256 of each file. You can
+[check the CLI alone](../proof/README.md#verify-the-released-cli) without an image.
 Follow the [listener comparison](PREVIEW.md#run-a-listener-comparison)
 to check delivery. Test Block and Sanitize separately for the editor. Check
 receiver counts and the exact forwarded bytes before claiming a correction.

@@ -1,7 +1,7 @@
 # Local CLI and Sphinx listener measurements
 
 [Project setup](README.md) · [Verify the released CLI](../proof/README.md#verify-the-released-cli) ·
-[Released Sphinx](#released-sphinx-image) · [Service fixture](#service-fixture) · [Earlier image](#private-listener-run) ·
+[Earlier Sphinx release](#released-sphinx-image) · [Service fixture](#service-fixture) · [Earlier image](#private-listener-run) ·
 [Signed PyJWT file](#test-a-signed-pyjwt-file)
 
 ## Current checkout
@@ -10,6 +10,7 @@ The [branch measurement](README.md#check-the-branch) checks local projects
 with the published CLI. See the [current results](../proof/cli-current.json)
 and [target archive](../proof/release-target.json). The target listener column
 in the [index](INDEX.md) stays pending until a matching installation is tested.
+Use the [listener comparison](#run-a-listener-comparison) on the actual image.
 The measurements below belong to earlier builds.
 
 ## Released Sphinx image
@@ -99,7 +100,7 @@ the [Service fixture](#service-fixture). The revised JSON and
 [Airflow projects](../docs/verification/request-compatibility.md#airflow-run-notes)
 have separate [branch checks](../proof/branch-checks.json). Earlier listener
 observations apply only to the versions that ran.
-[Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
+[Check the earlier release archive and compare the inputs](../proof/README.md#reproduce-the-earlier-cli-check).
 
 Eleven sources compiled separately at the time. Ten remain standalone.
 Seven HTTP/3 modules need a semantic producer and remain on hold.

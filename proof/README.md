@@ -124,7 +124,26 @@ repeat the steps, see [Run a listener comparison](../projects/PREVIEW.md#run-a-l
 
 ## Verify the released CLI
 
-The [offline check](../projects/PREVIEW.md#local-cli-check) used the
+Start with the [signed CLI installation](https://eden.dev/docs/cli) for
+Linux AMD64. From a trusted checkout, compare your installed executable
+with the [CLI measured on this branch](release-target.json).
+
+```sh
+python3 -B scripts/check-patches.py --cli "$(command -v eden)"
+```
+
+This compares the file length and SHA-256 without executing the CLI.
+Pass the binary path directly if you use an alias or wrapper. The check
+works offline. It cannot determine whether a newer release is available.
+If the files differ, check `type -a eden` in Bash and the
+[release notes](https://eden.dev/changelog/cli). If you already have a
+newer signed release, [repeat the branch measurement](../projects/README.md#check-the-branch)
+and keep the results separate. To check the original image too, add
+`--image "$SPHINX_ARCHIVE"`.
+
+## Reproduce the earlier CLI check
+
+The [earlier offline check](../projects/PREVIEW.md#local-cli-check) used the
 [original Linux AMD64 archive](https://eden.dev/eden/releases/2.41.1/linux-amd64/eden-cli.tar.gz)
 and [catalogue revision `9ac0577f`](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
 For normal use, follow the [CLI installation guide](https://eden.dev/docs/cli).

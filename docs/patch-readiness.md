@@ -10,18 +10,22 @@ python3 -B scripts/check-patches.py --json
 The checker validates the whole catalogue before showing a single advisory.
 Use `--base origin/main` for pull requests. A shallow checkout needs the
 [comparison and ledger commits](../CONTRIBUTING.md#run-the-public-check).
-There is no network fetch, Rust build, listener connection or signature
-verification during these checks.
+These checks run offline without building Rust code, connecting to a
+listener or verifying a signature.
 
 You can also [run the installed CLI on clean copies](../projects/README.md#check-the-branch).
-To compare the bytes of an existing Linux AMD64 Full OCI archive with the
-[target](../proof/release-target.json), add `--image "$SPHINX_ARCHIVE"` to
-the offline check. A match leaves the listener status unchanged.
+To compare files with this checkout's [release target](../proof/release-target.json),
+add `--cli "$(command -v eden)"` for the installed Linux AMD64 binary,
+`--image "$SPHINX_ARCHIVE"` for the original Full OCI archive, or both.
+The checker reads the files without running them. A match leaves the
+listener status unchanged.
 
 ## Read the result
 
 The JSON schema `eden.catalogue.readiness.v2` reports the SDK archive and
 manifest digests, project kit version, intake counts and local observations.
+The top-level `matched_cli` and `matched_archive` fields contain release
+metadata for each matching file. An omitted option gives a null result.
 Under `advisories` each key identifies one CVE or GHSA.
 
 | Field | Meaning |
@@ -75,7 +79,7 @@ Use `sphinx_release_counts` for the installed image and
 before using this table. These checks leave publication status unchanged.
 For the current run, use the [recorded CLI identity](../proof/release-target.json)
 and [branch instructions](../projects/README.md#check-the-branch).
-The [original CLI archive](../proof/README.md#verify-the-released-cli)
+The [original CLI archive](../proof/README.md#reproduce-the-earlier-cli-check)
 is for reproducing the earlier listener comparison only.
 
 A nonzero exit reports the failing stage and next action. Restore matching

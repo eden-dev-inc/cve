@@ -155,20 +155,36 @@ def describe(row, previous, added):
     }
 
 
+def compare_file(path, label, size, sha256):
+    """Compare a regular file with the reviewed release without running or extracting it."""
+    if not path.is_file():
+        raise ValueError(f"Expected a regular file for {label}")
+    with path.open("rb") as stream:
+        if os.fstat(stream.fileno()).st_size != size:
+            raise ValueError(f"{label} byte count differs from the release target")
+        if hashlib.file_digest(stream, "sha256").hexdigest() != sha256:
+            raise ValueError(f"{label} SHA-256 differs from the release target")
+
+
+def verify_cli(path):
+    """Match the executable itself, independent of the compressed installer."""
+    expected = local_projects.release_target()["cli"]
+    compare_file(path, "Eden CLI executable", expected["binary_size_bytes"], expected["binary_sha256"])
+    return expected
+
+
 def verify_archive(path):
     """Compare the original downloaded bytes without loading the image."""
     expected = local_projects.release_target()["sphinx"]
-    if not path.is_file() or path.stat().st_size != expected["size_bytes"]:
-        raise ValueError("Expected the original Full OCI archive with the recorded byte count")
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
-            raise ValueError("Sphinx archive SHA-256 differs from the release target")
+    compare_file(path, "Sphinx archive", expected["size_bytes"], expected["sha256"])
     return expected
 
 
 def check(args):
-    stage = "image"
+    stage = "cli"
     try:
+        executable = verify_cli(args.cli) if args.cli else None
+        stage = "image"
         archive = verify_archive(args.image) if args.image else None
         stage = "sdk"
         records = SDK["catalogue"]()
@@ -217,6 +233,7 @@ def check(args):
             "sdk_manifest_sha256": SDK["SDK_MANIFEST"],
             "local_version": project_version,
             "measured_versions": measured,
+            "matched_cli": executable,
             "matched_archive": archive,
             "local_sdk_archive_sha256": local_projects.ARCHIVE,
             "local_sdk_manifest_sha256": local_projects.MANIFEST,
@@ -239,6 +256,8 @@ def check(args):
     except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error,
             subprocess.CalledProcessError) as error:
         hints = {
+            "cli": "Check the eden path and compare the signed Linux AMD64 executable with "
+                   "proof/release-target.json. If the release changed, refresh the branch measurements.",
             "image": "Use the original download named in proof/release-target.json. Do not load a mismatch.",
             "sdk": "Review the SDK sources and regenerate the index with --emit-index.",
             "layouts": "Check the advisory summary and link, then regenerate with --write-layouts.",
@@ -257,6 +276,8 @@ def check(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--base", help="local PR base commit for new-entry evidence rules")
+    parser.add_argument("--cli", type=Path, metavar="EXECUTABLE",
+                        help="compare the local eden binary with the recorded CLI size and SHA-256")
     parser.add_argument("--image", type=Path, metavar="ARCHIVE",
                         help="compare a local OCI archive with the recorded Sphinx size and SHA-256")
     parser.add_argument("--advisory", help="show a single CVE or GHSA after validating the whole catalogue")
@@ -278,6 +299,8 @@ def main():
         sphinx = report["measured_versions"]["sphinx"]
         listener_cli = report["measured_versions"]["listener_cli"]
         print("Checked unsigned sources across the catalogue.")
+        if report["matched_cli"]:
+            print(f"Eden CLI {cli} executable matched. No CLI executed.")
         if report["matched_archive"]:
             print(f"Sphinx Full {target} archive matched. No image loaded.")
         held = sum(row["guard_hold"] is not None for row in rows.values())
