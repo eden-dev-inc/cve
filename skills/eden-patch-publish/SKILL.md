@@ -4,6 +4,7 @@ description: Choose a Registry publication path, check signed release inputs and
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+[Check the branch](../../projects/README.md#check-the-branch) for changed modules or decisions. A local pass alone cannot support a claim about deployment or publication.
 
 # Prepare a Registry release
 

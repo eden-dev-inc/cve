@@ -25,6 +25,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
+CURRENT_RECORD = ROOT / "proof/cli-current.json"
+CURRENT_SHA256 = "d32b021b137d2609952607737376754d8455f15410a8e813eff2fc27d631e95d"
+RELEASE_TARGET = ROOT / "proof/release-target.json"
+TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
+# A private listener refused an ordinary example in addition to the published
+# test cases. Keep these warnings until a separate application review clears them.
+TRAFFIC_REVIEW = {
+    "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
+    "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
+}
 BRANCH_SHA256 = "d5908ac02c5f2e041e702a687814c0fc02a8ce446a8f431098d81d4f4ca89208"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
@@ -96,7 +106,7 @@ def version():
 
 def unique_fields(items):
     result = dict(items)
-    require(len(result) == len(items), "Duplicate JSON field in vectors.json")
+    require(len(result) == len(items), "Duplicate JSON field")
     return result
 
 
@@ -290,6 +300,47 @@ def branch_results():
     return record["cli_version"], measured
 
 
+def release_target():
+    """Identity of the image under review. No installed behavior is inferred."""
+    raw = read(RELEASE_TARGET)
+    require(digest(raw) == TARGET_SHA256, "Review the published release metadata")
+    target = json.loads(raw, object_pairs_hook=unique_fields)
+    require(target["schema"] == "eden.catalogue.release-target.v1"
+            and target["sdk_manifest_sha256"] == MANIFEST, "Release target uses a different SDK")
+    return target
+
+
+def current_results():
+    """Bind the current project sweep to its measured CLI, independently of past listeners."""
+    raw = read(CURRENT_RECORD)
+    require(digest(raw) == CURRENT_SHA256, "Review the CLI measurements for this branch")
+    report = json.loads(raw, object_pairs_hook=unique_fields)
+    cli = release_target()["cli"]
+    require(report["schema"] == "eden.catalogue.cli.v1"
+            and report["cli"] == {key: cli[key] for key in ("version", "binary_sha256")}
+            and report["rustc_sha256"] == json.loads(read(PROJECTS / "sdk/release.json"))["rustc_sha256"]
+            and report["sdk_archive_sha256"] == ARCHIVE and report["sdk_manifest_sha256"] == MANIFEST,
+            "CLI or SDK identity differs from the reviewed release")
+    return report
+
+
+def verify_measurement(row, result, vectors, observation):
+    """Refuse stale cases, source, version or decision counts even for editable projects."""
+    name = row["advisory"]
+    require(observation["source_sha256"] == row["source_sha256"]
+            and observation["vectors_sha256"] == vectors
+            and observation["patch_version"] == row["candidate_version"]
+            and observation["runtime_status"] == "isolated_compatible"
+            and observation["supported_actions"] == result["project_actions"]
+            and all(type(observation[key]) is int and observation[key] == result[field]
+                    for key, field in (("cases_passed", "cases"), ("expected_refusals", "refusal_cases"),
+                                       ("expected_edits", "edit_cases")))
+            and type(observation["artifact_bytes"]) is int and observation["artifact_bytes"] > 0
+            and all(re.fullmatch("[0-9a-f]{64}", observation[key]) and observation[key] != "0" * 64
+                    for key in ("artifact_sha256", "decisions_sha256")),
+            f"{name}: refresh the CLI observation for this source, version and cases")
+
+
 def local_results(path, records, *, replacements=None):
     """Require matching inputs for every project, including any reviewed replacement."""
     results = check_rows(path)
@@ -428,23 +479,31 @@ def preview_match(row, report, vectors, observation):
 
 
 def index(records, reports):
+    target = release_target()
+    previous = json.loads(read(SPHINX_RECORD))
+    passed = [r for r in reports.values() if r["cli"] == "passed"]
+    continued = sum(not r["refusal_cases"] and not r["edit_cases"] for r in passed)
     lines = [
         f"# Local project index · {version()}",
         "",
         "Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).",
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
-        "A project with no refusals or edits checks continued traffic only. Edit counts are proposals, not delivery results.",
+        f"Of {len(passed)} CLI projects, {continued} check continued traffic only. "
+        "They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.",
         "Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).",
-        f"The [released Sphinx image](../proof/{SPHINX_RECORD.name}) ran the [recorded CLI projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
+        f"CLI check uses [measured CLI results](../proof/{CURRENT_RECORD.name}) for {target['cli']['version']}. "
+        "Run the [branch check](README.md#check-the-branch) again after changing tools or source.",
+        f"The [target image](../proof/{RELEASE_TARGET.name}) is Full {target['sphinx']['version']} for Linux AMD64. "
+        "Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.",
+        f"The [earlier image](../proof/{SPHINX_RECORD.name}) ran [these projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",
-        f"[CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
-        f"Entries marked branch passed the [offline branch checks](../proof/{BRANCH_RECORD.name}). Older listener results do not apply to those revisions.",
+        f"[Earlier CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
         "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
         "Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.",
         "",
-        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Released Sphinx | Service fixture | Sphinx preview | Ledger |",
-        "| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |",
+        f"| Advisory | Local project or reason | Cases | Refusals | CLI check | Target {target['sphinx']['version']} | Earlier {previous['sphinx']['version']} | Service fixture | Sphinx preview | Ledger |",
+        "| --- | --- | ---: | ---: | --- | --- | --- | --- | --- | --- |",
     ]
     for name, (row, _) in records.items():
         result = reports[name]
@@ -456,11 +515,12 @@ def index(records, reports):
         status = row["migration"] or "No ledger entry"
         if name in GUARD_HOLDS:
             note = "**Do not deploy.** " + note
+        if result["ordinary_refusal_warning"]:
+            note += " · [Review ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals)"
         if result["edit_cases"]:
             note += f' · Block or Sanitize · {result["edit_cases"]} edits'
-        cli = "branch" if "branch_cli" in result else result["cli"]
         lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
-                     f'{cli} | {result["sphinx_release"].replace("_", " ")} | '
+                     f'{result["cli"]} | {result["target_listener"]} | {result["sphinx_release"].replace("_", " ")} | '
                      f'{result["service_fixture"]} | {label} | {status} |')
     return ("\n".join(lines) + "\n").encode()
 
@@ -489,6 +549,12 @@ def verify_project(project, row, source, control, output=None):
 
 def verify(records, output=None):
     verify_sdk(PROJECTS / "sdk")
+    observed = current_results()
+    measured = observed["checks"]
+    excluded = observed["excluded"]
+    require(isinstance(measured, dict) and isinstance(excluded, dict)
+            and measured.keys().isdisjoint(excluded) and measured.keys() | excluded.keys() == records.keys(),
+            "Every advisory needs one CLI measurement or a standalone reason")
     bindings = controls(CONTROLS)
     branch_version, branch = branch_results()
     checks = local_results(LOCAL_CHECKS, records, replacements=branch)
@@ -513,7 +579,7 @@ def verify(records, output=None):
         project = PROJECTS / slug
         current = current_source(row, state)
         report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
-                      project_actions=[], source=str(current))
+                      project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW)
         vectors = ""
         if state == "local":
             require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
@@ -527,9 +593,20 @@ def verify(records, output=None):
             require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
             require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
                     f"{name}: stale SDK source {current}")
-        report["cli"] = "unavailable" if state != "local" else (
-            "passed" if name in checks and name not in branch else "unmeasured")
-        report["cli_artifact_sha256"] = checks[name]["artifact_sha256"] if report["cli"] == "passed" else None
+        if state == "local":
+            observation = measured[name]
+            verify_measurement(row, report, vectors, observation)
+            if name in checks:
+                require(all(str(observation[key]) == checks[name][key]
+                            for key in ("artifact_sha256", "artifact_bytes", "decisions_sha256")),
+                        f"{name}: executable or decisions changed since the earlier CLI check")
+            report.update(cli="passed", cli_artifact_sha256=observation["artifact_sha256"],
+                          decisions_sha256=observation["decisions_sha256"], target_listener="pending",
+                          continuations_only=not refused and not edited)
+        else:
+            require(excluded.get(name) == state, f"{name}: incorrect CLI exclusion")
+            report.update(cli="unavailable", cli_artifact_sha256=None, target_listener="unavailable",
+                          continuations_only=None)
         if name in branch:
             report["branch_cli"] = dict(version=branch_version, artifact_sha256=branch[name]["artifact_sha256"])
         report["service_fixture"] = "passed" if name in fixture else "unmeasured"

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### 1.3.0 · EDEN-4942
+
+[Measure a single project or the whole branch](README.md#check-the-branch)
+with the installed Eden CLI. The check compares the starter SDK with this
+checkout and tests clean copies. The [index](INDEX.md) separates offline
+results, the target listener and earlier image observations.
+The checker also flags projects that exercise only continued traffic and
+links to [ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals).
+
 ### 1.2.3 · EDEN-4934
 
 Five Airflow modules now accept semicolons in an ordinary run note while

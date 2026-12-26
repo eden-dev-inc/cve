@@ -322,6 +322,9 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     # The release used an earlier tree. Its reviewed manifest is independent of
     # the current checkout, which includes later editors and revised guards.
     measured = verify_preview_record(root, ENCODING_MANIFEST)
+    target = local_projects.release_target()
+    measured.update(sphinx_release_cli=measured["cli"], cli=target["cli"]["version"],
+                    sphinx_target=target["sphinx"]["version"])
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")
@@ -337,7 +340,8 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,
                    RELEASE_RECORD, ORIGINAL_RELEASE, CONTROL_RELEASE, ROUTED_RELEASE,
                    local_projects.SPHINX_RECORD.name, local_projects.SPHINX_CHECKS.name,
-                   local_projects.SERVICE_CHECKS.name, local_projects.BRANCH_RECORD.name, *PROOF_CSV}
+                   local_projects.SERVICE_CHECKS.name, local_projects.BRANCH_RECORD.name,
+                   local_projects.CURRENT_RECORD.name, local_projects.RELEASE_TARGET.name, *PROOF_CSV}
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)

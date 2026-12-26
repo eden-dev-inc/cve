@@ -16,16 +16,17 @@ A successful build does not establish that your application accepts a sample.
 | Observe a project on a running listener | [Install the directory in shadow mode](#try-a-module-on-a-test-listener) |
 | Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
 | Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
-| Check the recorded results | [Compare the released CLI and Sphinx listener measurements](PREVIEW.md#released-sphinx-image) |
+| Check every project | [Measure the branch and compare the results](#check-the-branch) |
+| Check a listener result | [Identify the exact release and cases](PREVIEW.md#released-sphinx-image) |
 
 ## Check your tools
 
 Use a trusted checkout and the [signed Eden CLI](https://eden.dev/docs/cli)
 for Linux AMD64 GNU. Verify the commands you need on your machine.
 If you already built this project, [retest or rebuild](#rebuild-a-project).
-The [release check](PREVIEW.md#released-sphinx-image) covers local builds,
-tests, installation, promotion and removal. Check availability of the
-publishing commands separately.
+Use the latest signed release from your selected CLI branch. Keep the
+[earlier listener check](PREVIEW.md#released-sphinx-image) with the image
+it measured. Check availability of the publishing commands separately.
 
 ```sh
 eden --version
@@ -45,6 +46,45 @@ source checkout cannot upgrade an installed CLI or a running listener.
 | IP module | Check `eden patch init --help` for `--ip`. Use the IP starter and its own SDK. An HTTP project cannot inspect IP packets. |
 | Running listener | Check the installed Sphinx Full image, supported protocols and minimum CLI against your release metadata. See [listener setup](../docs/sphinx-remediation.md#connect-to-the-test-service). |
 | Registry | Check the [publisher requirements](../skills/eden-patch-publish/SKILL.md) before preparing a distribution. |
+
+## Check the branch
+
+For one project, start with the [CLI walkthrough](#try-the-pyjwt-example).
+To compare your tools with this checkout, use the same Linux prerequisites
+and Python 3.11 or newer. Run from a trusted repository root. The first
+`eden patch init` may download the SDK. With that SDK cached and the Rust
+toolchain installed you can repeat the measurement offline.
+
+```sh
+eden --version
+python3 -B scripts/measure-projects.py --advisory CVE-2026-102265
+results=$(mktemp)
+python3 -B scripts/measure-projects.py > "$results" && echo "$results"
+```
+
+The first measurement checks PyJWT. Omit `--advisory` to run every CLI
+project and list each standalone entry under `excluded`. The tool checks
+the starter's SDK against this checkout, then runs `eden patch build` and
+`eden patch test` on clean temporary copies. It leaves local binaries,
+publisher declarations and the publication ledger alone. A failed check
+exits nonzero. Discard the output file if the command fails.
+
+Compare the [recorded CLI and SDK](../proof/cli-current.json) with your
+results. For the same inputs compare the source, case, decision and module
+digests. If your CLI or SDK differs, keep a separate result and review any
+changes. Do not copy an earlier listener result onto a new image.
+
+Before a listener check, set `SPHINX_ARCHIVE` to the path of your original
+Linux AMD64 Full OCI archive. Compare it with the [release metadata](../proof/release-target.json).
+
+```sh
+python3 -B scripts/check-patches.py --image "$SPHINX_ARCHIVE" --advisory CVE-2026-102265
+```
+
+A match verifies its length
+and SHA-256 only. Follow the [listener comparison](PREVIEW.md#run-a-listener-comparison)
+to check delivery. Test Block and Sanitize separately for the editor. Check
+receiver counts and the exact forwarded bytes before claiming a correction.
 
 ## Try the PyJWT example
 
@@ -90,9 +130,9 @@ Use the [PyJWT walkthrough](../docs/verify-pyjwt.md) for the offline
 library check, shadow deployment and receiver counts.
 
 For another advisory, check the counts in its own README. The
-[recorded local run](PREVIEW.md#local-cli-check) includes 81 projects with
-both decisions and 220 with continuations only. That run predates the Log4j
-project. Ten standalone sources still need different checks or have a hold.
+[current CLI results](../proof/cli-current.json) include Log4j. A project
+with continuation cases alone still needs a test of the proposed protection.
+Ten standalone sources need different checks or have a hold.
 See the [individual limits](INDEX.md) before using any result.
 
 ## Choose Block or Sanitize
@@ -392,7 +432,7 @@ The following steps are for contributors. Customers can run a project as checked
 2. Author `projects/<module>/vectors.json` as a UTF-8 array of 1–64 synthetic cases within 1 MiB. Include an ordinary request and any independently established refusal. Use a complete HTTP/1.1 frame with CRLF and a correct byte length. For `continue` and `refuse` supply only `request` and `expected`. For a reviewed body editor, include an `edit` case with an `edits` array of 1–32 ordered non-overlapping spans. Use zero-based `start` and exclusive `end` byte offsets in the original frame, and UTF-8 `replacement` strings totaling at most 65,536 bytes.
 3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, canonical source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
 4. Generate a preview into a new folder. Inspect the changes before copying the project files and index into your checkout. The preview uses the checked-in SDK and preserves the relative link. Keep `projects/sdk` unchanged.
-5. Run build and test from a clean checkout of the result. Record CLI, source, SDK, vectors, decisions and executable digests. Document any limits and give separate evidence for running the patch on a listener.
+5. [Measure the branch](#check-the-branch) after reviewing the changed files. Compare the SDK, compiler, CLI, source, cases, decisions and module bytes. Keep the full measurement separate from the single-project output. A maintainer must review the complete record and its digest before replacing `proof/cli-current.json` and the corresponding digest in `scripts/local_projects.py`. Document any limits and give separate evidence for running the patch on a listener.
 
 ```sh
 sha256sum "$project/vectors.json"

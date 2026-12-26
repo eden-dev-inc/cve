@@ -13,6 +13,11 @@ Use `--base origin/main` for pull requests. A shallow checkout needs the
 There is no network fetch, Rust build, listener connection or signature
 verification during these checks.
 
+You can also [run the installed CLI on clean copies](../projects/README.md#check-the-branch).
+To compare the bytes of an existing Linux AMD64 Full OCI archive with the
+[target](../proof/release-target.json), add `--image "$SPHINX_ARCHIVE"` to
+the offline check. A match leaves the listener status unchanged.
+
 ## Read the result
 
 The JSON schema `eden.catalogue.readiness.v2` reports the SDK archive and
@@ -24,11 +29,14 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_source`, `source_sha256` | Canonical callback path and digest checked against its plan |
 | `candidate_version`, `profile`, `abi_version` | Unsigned patch version, source profile and host ABI |
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
-| `measured_versions` | `cli` and `sphinx_release` identify the released pair. `listener_cli` and `sphinx` identify the earlier preview. For a new run, [check your tools](../projects/README.md#check-your-tools). |
+| `measured_versions` | `cli` identifies the current offline run. `sphinx_target` is the intended listener. `sphinx_release_cli` and `sphinx_release` identify the earlier installed pair. `listener_cli` and `sphinx` identify the preview. |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases`, `local.edit_cases` | Total requests, explicit refusals and edit proposals. Subtract refusals and edits from the total to count ordinary requests. |
+| `local.continuations_only` | True when no case exercises a refusal or edit. Standalone entries have a null value and are excluded from `continuations_only_count`. |
 | `local.project_actions` | Actions offered by the checked project. An empty list means no local project. The running listener must support the chosen action. |
 | `local.cli`, `local.cli_artifact_sha256` | Released CLI result and executable digest, independent of listener status |
+| `local.target_listener` | `pending` for a CLI project awaiting an installed check on the target image, or `unavailable` for a standalone source |
+| `local.ordinary_refusal_warning` | A prior check found a [refused ordinary request](verification/request-compatibility.md#ordinary-refusals). A false value only means this warning was not recorded. |
 | `local.branch_cli` | When present, version and module digest from a separate [branch run](../proof/branch-checks.json) |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
 | `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |
@@ -36,7 +44,9 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [released CLI record](../proof/cli-encoding-2.41.1.json),
+Use `cli_counts` for the [current offline results](../proof/cli-current.json)
+and `target_listener_counts` for the target image. The
+[earlier CLI record](../proof/cli-encoding-2.41.1.json),
 [release listener record](../proof/sphinx-released-0.13.0.json) and
 [older preview record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
@@ -63,8 +73,8 @@ ordinary traffic. Review any proposed edits in the test file.
 `local.project_actions` lists choices in the project. Confirm the listener
 permits the action before installation. `local.edit_cases` counts requests
 with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)
-requires an edit-capable CLI. Its new cases were outside the recorded
-released CLI and image runs. Next.js remains held because the application
+requires an edit-capable CLI. Its edit proposals passed offline. The earlier
+listener run predates that project. Next.js remains held because the application
 header it needs to change is outside the allowed fields.
 The seven HTTP/3 modules require their own semantic producer and
 have deployment holds. The Marimo guard has an authentication hold.

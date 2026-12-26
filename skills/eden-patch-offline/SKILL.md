@@ -4,6 +4,7 @@ description: Prepare and compile local catalogue inputs or verify an existing si
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+[Compare the branch SDK and CLI](../../projects/README.md#check-the-branch) before an offline run. Cache the signed tools, SDK and compiler while connected.
 
 # Work with a pinned SDK offline
 

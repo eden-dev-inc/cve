@@ -14,6 +14,7 @@ from unittest.mock import patch
 import local_projects as local
 
 SDK = runpy.run_path(str(Path(__file__).with_name("prepare-sdk-catalogue.py")))
+MEASURE = runpy.run_path(str(Path(__file__).with_name("measure-projects.py")))
 PYJWT = "CVE-2026-102265"
 
 
@@ -24,6 +25,48 @@ class LocalProjects(unittest.TestCase):
         cls.row, cls.source = cls.records[PYJWT]
         cls.project = local.PROJECTS / cls.row["module"]
         cls.control = local.controls(local.CONTROLS)[PYJWT]
+
+    def test_cli_observations_are_specific_to_the_measured_inputs(self):
+        sweep = local.current_results()
+        measured = sweep["checks"][PYJWT]
+        result = dict(cases=20, refusal_cases=5, edit_cases=0, project_actions=["block"])
+        vectors = self.control["vectors_sha256"]
+        local.verify_measurement(self.row, result, vectors, measured)
+        for field, value in (("source_sha256", "a" * 64), ("vectors_sha256", "b" * 64),
+                             ("patch_version", "0.0.0"), ("cases_passed", 19),
+                             ("expected_refusals", 4), ("expected_edits", False),
+                             ("runtime_status", "unknown"), ("supported_actions", ["block", "sanitize"]),
+                             ("artifact_bytes", True), ("artifact_sha256", "0" * 64),
+                             ("decisions_sha256", "")):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
+                local.verify_measurement(self.row, result, vectors, {**measured, field: value})
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 964)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 172)
+        self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
+
+    def test_measurement_stops_on_an_incompatible_starter(self):
+        response = json.dumps({"sdk_manifest_sha256": "0" * 64})
+        with patch.dict(MEASURE["identify"].__globals__,
+                        invoke=lambda exe, root, *args: "eden 9.9.9" if args == ("--version",) else response):
+            with self.assertRaisesRegex(ValueError, "Starter and branch SDK differ"):
+                MEASURE["identify"](Path("eden"), local.ROOT)
+
+    def test_measurement_explains_standalone_projects_without_launching_the_cli(self):
+        with patch.object(shutil, "which", return_value=None) as lookup:
+            with self.assertRaisesRegex(ValueError, "application header"):
+                MEASURE["run"]("CVE-2025-29927")
+            with self.assertRaisesRegex(ValueError, "Unknown advisory"):
+                MEASURE["run"]("CVE-1900-0000")
+            lookup.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "Install the signed Eden CLI"):
+                MEASURE["run"](PYJWT)
+
+    def test_cli_observations_cannot_move_to_a_different_executable(self):
+        target = local.release_target()
+        target["cli"]["binary_sha256"] = "0" * 64
+        with patch.object(local, "release_target", return_value=target):
+            with self.assertRaisesRegex(ValueError, "identity differs"):
+                local.current_results()
 
     def test_projects_are_independent_of_release_status(self):
         reports = local.verify(self.records)
@@ -42,23 +85,35 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(len(changed), 42)
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         version, branch = local.branch_results()
+        sweep = local.current_results()
+        self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"})
+        self.assertEqual(len(sweep["excluded"]), 10)
+        warnings = {n for n, report in reports.items() if report["ordinary_refusal_warning"]}
+        self.assertEqual(len(warnings), 9)
+        self.assertIn("CVE-2026-128126", warnings)
+        self.assertNotIn(PYJWT, warnings)
+        review = local.read(local.ROOT / "docs/verification/request-compatibility.md").decode()
+        for name in warnings:
+            self.assertIn(name, review)
+            self.assertEqual(reports[name]["cli"], "passed")
         self.assertEqual(set(branch), {
             "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
             "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
         })
         for name, item in reports.items():
+            self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
+            self.assertEqual(item["target_listener"], "pending" if item["path"] else "unavailable")
+            self.assertEqual(item["cli_artifact_sha256"], sweep["checks"].get(name, {}).get("artifact_sha256"))
             if name in branch:
                 self.assertEqual(item["branch_cli"], {"version": version,
                                                      "artifact_sha256": branch[name]["artifact_sha256"]})
                 self.assertTrue(all(item[key] == "unmeasured"
-                                    for key in ("cli", "service_fixture", "sphinx_release", "preview")))
-                self.assertIsNone(item["cli_artifact_sha256"])
+                                    for key in ("service_fixture", "sphinx_release", "preview")))
                 self.assertIsNone(item["preview_artifact_sha256"])
                 continue
             self.assertNotIn("branch_cli", item)
-            self.assertEqual(item["cli"], "unmeasured" if item["edit_cases"] else
-                             "passed" if item["path"] else "unavailable")
-            self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
+            if name in checks:
+                self.assertEqual(item["cli_artifact_sha256"], checks[name]["artifact_sha256"])
             if name in changed:
                 self.assertEqual(item["preview"], "unmeasured")
                 self.assertIsNone(item["preview_artifact_sha256"])

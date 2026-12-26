@@ -4,6 +4,7 @@ description: Build and check one defensive HTTP/1 callback with the Eden CLI and
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+For a catalogue project, [check the branch](../../projects/README.md#check-the-branch) to compare your CLI starter with the checkout SDK.
 
 # Run a local HTTP/1 project
 

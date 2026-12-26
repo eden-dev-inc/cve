@@ -17,6 +17,9 @@ Use a clean checkout of the branch you intend to test on Linux AMD64.
 Install Python 3.11 or newer and check the [build prerequisites](../projects/README.md#try-the-pyjwt-example)
 for Rust, the linker, SDK symlinks, Bubblewrap and user namespaces.
 Use its latest verified Eden CLI and the [SDK supplied in the checkout](../projects/README.md#which-sdk-do-these-modules-use).
+To compare with the [current CLI run](../proof/cli-current.json), follow
+the [branch check](../projects/README.md#check-the-branch). Confirm the archive
+and repeat the listener steps before attributing results to a newer image.
 In a release job, put the verified executable selected for that branch
 first on `PATH`. A developer using the public channel can [check for updates](../projects/README.md#check-your-tools).
 Record the actual commit and tool versions for each run. No sign-in,
