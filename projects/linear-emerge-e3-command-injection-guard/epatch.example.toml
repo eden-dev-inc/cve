@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "linear-emerge-e3-command-injection-guard"
 version = "0.1.0"
 title = "Linear eMerge E3 Command Injection Guard"
-summary = "Only pass-through cases supplied. Protection remains unverified. Linear eMerge E3 access controllers can accept operating system commands without authentication. The local controls cannot establish coverage on the affected product."
+summary = "Only pass-through cases supplied. Protection remains unverified. Blocked a route sample. Linear eMerge E3 access controllers can accept operating system commands without authentication. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2019-7256"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Blocked a route sample. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

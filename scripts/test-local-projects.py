@@ -44,6 +44,27 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 172)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
+    def test_route_comparisons_are_bound_to_the_module_and_decisions(self):
+        measured = local.current_results()["checks"]
+        data = local.read(local.ROUTE_SAMPLES)
+        self.assertEqual(len(local.route_samples()), 31)
+        for field in ("artifact_sha256", "vectors_sha256", "decisions_sha256"):
+            with self.subTest(field=field):
+                record = json.loads(data)
+                record["checks"]["CVE-2020-11978"][field] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "review the route samples"):
+                    local.verify_route_samples(record, measured)
+        record = json.loads(data)
+        record["cli_record_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "current CLI sweep"):
+            local.verify_route_samples(record, measured)
+
+    def test_route_sample_selection_never_falls_back_to_project_cases(self):
+        with patch.object(shutil, "which") as lookup:
+            with self.assertRaisesRegex(ValueError, "no route samples"):
+                MEASURE["run"](PYJWT, route_samples=True)
+            lookup.assert_not_called()
+
     def test_measurement_stops_on_an_incompatible_starter(self):
         response = json.dumps({"sdk_manifest_sha256": "0" * 64})
         with patch.dict(MEASURE["identify"].__globals__,
@@ -243,12 +264,15 @@ class LocalProjects(unittest.TestCase):
                 self.assertLessEqual(len(manifest["summary"]), 320)
                 held = self.records[name][0]["migration"] == "blocked"
                 ordinary = report["ordinary_refusal_warning"]
+                route = report["route_samples"] is not None
                 for field in ("summary", "limitations"):
                     text = manifest[field]
                     self.assertEqual(text.startswith("Release held."), held)
                     self.assertEqual("Protection remains unverified." in text, report["continuations_only"])
                     self.assertEqual("blocked an ordinary request" in text, ordinary)
+                    self.assertEqual("Blocked a route sample." in text, route)
                 self.assertEqual("Check ordinary traffic." in (directory / "README.md").read_text(), ordinary)
+                self.assertEqual("Check the route." in (directory / "README.md").read_text(), route)
 
     def test_airflow_note_scope(self):
         for name in ("CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252"):

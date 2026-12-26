@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "wgdashboard-os-command-injection-guard"
 version = "0.1.0"
 title = "WGDashboard OS Command Injection Guard"
-summary = "Only pass-through cases supplied. Protection remains unverified. An authenticated WGDashboard user can run commands as root, compromising the host and its WireGuard configuration. Confirm the affected release with the maintainer because the version references conflict."
+summary = "Only pass-through cases supplied. Protection remains unverified. Blocked a route sample. An authenticated WGDashboard user can run commands as root, compromising the host and its WireGuard configuration. Confirm the affected release with the maintainer because the version references conflict."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-15733"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Blocked a route sample. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

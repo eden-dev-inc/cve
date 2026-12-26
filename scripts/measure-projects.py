@@ -44,7 +44,7 @@ def identify(executable, root):
     return {"version": version, "binary_sha256": local.digest(local.read(executable))}
 
 
-def measure(executable, version, root, row, source, binding, compiler):
+def measure(executable, version, root, row, source, binding, compiler, sample=None):
     name = row["advisory"]
     project = local.PROJECTS / project_name(row)
     count, refused, edited = local.verify_project(project, row, source, binding)
@@ -57,8 +57,16 @@ def measure(executable, version, root, row, source, binding, compiler):
             target.parent.mkdir(exist_ok=True)
             target.write_bytes(local.read(project / filename))
         (folder / "sdk").symlink_to("../sdk", target_is_directory=True)
+        if sample is not None:
+            raw = local.sample_bytes(sample)
+            count, refused, edited = local.cases(raw, name)
+            (folder / "vectors.json").write_bytes(raw)
         build = patch(executable, folder, "build")
         result = patch(executable, folder, "test")
+        if sample is not None:
+            local.require(result["artifact_sha256"] == sample["artifact_sha256"]
+                          and result["decisions_sha256"] == sample["decisions_sha256"],
+                          "Module or decisions differ from the reviewed route samples")
         artifact = local.read(folder / "patches/patch.bin")
         runtime = result["runtime"]
         actions = ["block", "sanitize"] if edited else ["block"]
@@ -73,7 +81,7 @@ def measure(executable, version, root, row, source, binding, compiler):
                       and result["cli_version"] == version
                       and result["tier"] is None and result["cases_passed"] == count
                       and result["source_sha256"] == local.digest(source)
-                      and result["vectors_sha256"] == binding["vectors_sha256"],
+                      and result["vectors_sha256"] == (sample if sample is not None else binding)["vectors_sha256"],
                       "Build and test outputs do not match the project")
         return dict(patch_version=row["candidate_version"], artifact_bytes=len(artifact),
                     runtime_status=runtime["status"], supported_actions=runtime["supported_actions"],
@@ -82,7 +90,7 @@ def measure(executable, version, root, row, source, binding, compiler):
                                                     "decisions_sha256", "artifact_sha256")})
 
 
-def run(advisory):
+def run(advisory, *, route_samples=False):
     sdk = runpy.run_path(str(local.ROOT / "scripts/prepare-sdk-catalogue.py"))
     records = sdk["catalogue"]()
     sdk["verify_index"](records)
@@ -92,6 +100,9 @@ def run(advisory):
     if advisory:
         status, reason = eligibility(records[advisory][0])
         local.require(status == "local", f"{advisory}: {reason}")
+    samples = local.route_samples() if route_samples else {}
+    if advisory and route_samples:
+        local.require(advisory in samples, f"{advisory}: no route samples. Omit --route-samples for project cases.")
     tool = shutil.which("eden")
     local.require(tool, "Install the signed Eden CLI and check your PATH.")
     executable = Path(tool).resolve(strict=True)
@@ -106,26 +117,36 @@ def run(advisory):
         for name, (row, source) in records.items():
             if advisory and advisory != name:
                 continue
+            if route_samples and name not in samples:
+                continue
             status, _ = eligibility(row)
             if status != "local":
                 excluded[name] = status
                 continue
             try:
-                checks[name] = measure(executable, cli["version"], root, row, source, bindings[name], compiler)
+                checks[name] = measure(executable, cli["version"], root, row, source, bindings[name], compiler,
+                                       sample=samples.get(name))
             except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
                 raise ValueError(f"{name}: {error}") from error
             if len(checks) % 25 == 0:
                 print(f"Checked {len(checks)} projects", file=sys.stderr)
         local.require(local.digest(local.read(executable)) == cli["binary_sha256"],
                       "CLI changed during measurement. Rerun with a stable installation.")
-    return dict(schema="eden.catalogue.cli.v1", cli=cli, sdk_archive_sha256=local.ARCHIVE,
+    if route_samples:
+        local.require(checks.keys() == ({advisory} if advisory else samples.keys()) and not excluded,
+                      "Incomplete route sample run")
+    schema = "eden.catalogue.route-measurement.v1" if route_samples else "eden.catalogue.cli.v1"
+    return dict(schema=schema, cli=cli, sdk_archive_sha256=local.ARCHIVE,
                 sdk_manifest_sha256=local.MANIFEST, rustc_sha256=compiler, checks=checks, excluded=excluded)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--advisory", help="measure one CLI project by advisory ID")
+    parser.add_argument("--route-samples", action="store_true",
+                        help="replay synthetic route samples separately from the project cases")
     try:
-        print(json.dumps(run(parser.parse_args().advisory), sort_keys=True, indent=2))
+        args = parser.parse_args()
+        print(json.dumps(run(args.advisory, route_samples=args.route_samples), sort_keys=True, indent=2))
     except (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError) as error:
         sys.exit(f"CLI measurement stopped. {error}")

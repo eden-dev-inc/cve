@@ -6,6 +6,7 @@ The default check never compiles Rust. No mode loads a compiled patch.
 
 import argparse
 import csv
+from functools import cache
 from hashlib import sha256
 import io
 import json
@@ -27,6 +28,8 @@ CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
 CURRENT_SHA256 = "d32b021b137d2609952607737376754d8455f15410a8e813eff2fc27d631e95d"
+ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
+ROUTE_SHA256 = "4cabe1a53c56a4b62bff5b4b44da6a1008d204e771d1e345ede029df1ff0a64e"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
 TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
@@ -196,6 +199,38 @@ def controls(path):
     return rows
 
 
+def sample_bytes(sample):
+    """Reproduce the exact vectors consumed by the CLI."""
+    return json.dumps(sample["vectors"], separators=(",", ":")).encode()
+
+
+def verify_route_samples(record, measured):
+    """Keep synthetic compatibility observations separate from protection cases."""
+    require(record["schema"] == "eden.catalogue.route-samples.v1"
+            and record["cli_record_sha256"] == CURRENT_SHA256,
+            "Recheck route samples against the current CLI sweep")
+    samples = record["checks"]
+    require(isinstance(samples, dict) and samples and samples.keys() <= measured.keys(),
+            "Route samples must identify measured projects")
+    for name, sample in samples.items():
+        raw = sample_bytes(sample)
+        _, refusals, _ = cases(raw, name)
+        decisions = bytes(v["expected"] == "refuse" for v in sample["vectors"])
+        require(refusals and measured[name]["supported_actions"] == ["block"]
+                and sample["artifact_sha256"] == measured[name]["artifact_sha256"]
+                and sample["vectors_sha256"] == digest(raw)
+                and sample["decisions_sha256"] == digest(decisions),
+                f"{name}: review the route samples, module and decisions")
+    return samples
+
+
+@cache
+def route_samples():
+    raw = read(ROUTE_SAMPLES)
+    require(digest(raw) == ROUTE_SHA256, "Review changed route samples")
+    return verify_route_samples(json.loads(raw, object_pairs_hook=unique_fields), current_results()["checks"])
+
+
 def release_warnings(row, refused, edited):
     """Keep the release decision and observed limits visible outside the index."""
     warnings = []
@@ -205,6 +240,8 @@ def release_warnings(row, refused, edited):
         warnings.append("Only pass-through cases supplied. Protection remains unverified.")
     if row["advisory"] in TRAFFIC_REVIEW:
         warnings.append("A prior test blocked an ordinary request. Try shadow mode first.")
+    if row["advisory"] in route_samples():
+        warnings.append("Blocked a route sample.")
     return warnings
 
 
@@ -254,6 +291,10 @@ def project_files(row, source, control, count, refused, edited):
         hold += ("\n**Check ordinary traffic.** A prior test refused an ordinary request. "
                  "[Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) "
                  "and check your application in shadow mode first.\n")
+    if name in route_samples():
+        hold += ("\n**Check the route.** An earlier emulator run refused a synthetic request. "
+                 "[Replay the samples](../../docs/verification/request-compatibility.md#route-samples) "
+                 "and check what your application accepts before enforcement.\n")
     coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
     if not refused:
         coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."
@@ -639,6 +680,8 @@ def index(records, reports, *, preview=False):
             note = "**Do not deploy.** " + note
         if result["ordinary_refusal_warning"]:
             note += " · [Review ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals)"
+        if result["route_samples"]:
+            note += " · [Review route samples](../docs/verification/request-compatibility.md#route-samples)"
         if result["edit_cases"]:
             note += f' · Block or Sanitize · {result["edit_cases"]} edits'
         lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
@@ -682,7 +725,12 @@ def prepare_projects(records, output):
         project = PROJECTS / slug
         current = current_source(row, state)
         report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
-                      project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW)
+                      project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW,
+                      route_samples=None)
+        if name in route_samples():
+            vectors = route_samples()[name]["vectors"]
+            report["route_samples"] = dict(cases=len(vectors),
+                                           refused=sum(v["expected"] == "refuse" for v in vectors))
         if state == "local":
             require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
             report["vectors_sha256"] = bindings[name]["vectors_sha256"]
@@ -724,7 +772,7 @@ def verify(records, output=None):
             else excluded.get(name) != item["status"] for name, item in reports.items())):
         # A partial render is for authoring only. Never mix old observations with new inputs.
         for item in reports.values():
-            item.update(cli="unmeasured" if item["path"] else "unavailable",
+            item.update(route_samples=None, cli="unmeasured" if item["path"] else "unavailable",
                         target_listener="pending" if item["path"] else "unavailable",
                         service_fixture="unmeasured", sphinx_release="unmeasured", preview="unmeasured")
         (output / "INDEX.md").write_bytes(index(records, reports, preview=True))

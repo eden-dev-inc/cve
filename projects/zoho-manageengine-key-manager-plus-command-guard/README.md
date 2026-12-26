@@ -2,6 +2,8 @@
 
 A ManageEngine Key Manager Plus user with certificate deployment privileges can cause unintended commands to run through deployment settings.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-77690/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

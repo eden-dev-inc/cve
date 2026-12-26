@@ -305,9 +305,13 @@ def main():
                       f'{local["refusal_cases"]} expected refusals · {local["edit_cases"]} expected edits')
                 print("Project actions · " + ", ".join(local["project_actions"]))
                 if local["continuations_only"]:
-                    print("Only continued traffic was tested. Add a reviewed protection case before claiming coverage.")
+                    print("The project cases only exercise continued traffic. Add a reviewed protection case.")
                 if local["ordinary_refusal_warning"]:
                     print("An ordinary request was refused in prior tests. Review legitimate traffic in shadow mode.")
+                if samples := local["route_samples"]:
+                    print(f'The emulator refused {samples["refused"]} of {samples["cases"]} route samples. '
+                          'Check what your application accepts before enforcement.')
+                    print(f"python3 -B scripts/measure-projects.py --route-samples --advisory {args.advisory}")
                 print(local["next_step"])
                 print(f'eden patch build {local["path"]}')
                 print(f'eden patch test {local["path"]}')
@@ -332,7 +336,7 @@ def main():
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
             print(f"Recorded CLI {cli} offline · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
-            print(f'Only continued traffic was tested for {report["continuations_only_count"]} projects.')
+            print(f'The supplied cases only exercise continued traffic in {report["continuations_only_count"]} projects.')
             reviews = report["software_review_counts"]
             if reviews:
                 print(f'Review software targets for {sum(reviews.values())} entries before publication. '
@@ -340,6 +344,10 @@ def main():
             warnings = sum(row["local"]["ordinary_refusal_warning"] for row in rows.values())
             if warnings:
                 print(f"Review ordinary refusals in {warnings} projects. See docs/verification/request-compatibility.md.")
+            samples = [r["local"]["route_samples"] for r in rows.values() if r["local"]["route_samples"]]
+            if samples:
+                print(f'Separate route samples · {sum(r["refused"] for r in samples)} of '
+                      f'{sum(r["cases"] for r in samples)} refused across {len(samples)} projects.')
             print(f"Sphinx Full {target} listener · " + "  ".join(
                 f"{count} {state}" for state, count in sorted(report["target_listener_counts"].items())))
             print(f"Earlier Sphinx {released} with CLI {historical_cli} · " + "  ".join(

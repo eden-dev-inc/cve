@@ -12,6 +12,9 @@ The checker also flags projects that exercise only continued traffic and
 links to [ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals).
 Private release examples carry these warnings and any release hold in
 both the summary and the limitations. The full summary fits the Registry preview.
+For 31 projects the index and release examples also flag refused
+[route samples](../docs/verification/request-compatibility.md#route-samples).
+Replay them separately with `scripts/measure-projects.py --route-samples`.
 The [download walkthrough](README.md#download-a-runtime-by-version) shows
 how to compare the exact Runtime by version UUID before a shadow install.
 The [readiness report](../docs/patch-readiness.md#read-the-result) identifies

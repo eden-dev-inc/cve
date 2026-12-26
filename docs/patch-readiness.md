@@ -38,6 +38,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.cli`, `local.cli_artifact_sha256` | Released CLI result and executable digest, independent of listener status |
 | `local.target_listener` | `pending` while awaiting a reviewed target run, `unavailable` for a standalone source, or the [observed decisions](../proof/README.md#target-listener-observations) for that exact image |
 | `local.ordinary_refusal_warning` | A prior check found a [refused ordinary request](verification/request-compatibility.md#ordinary-refusals). A false value only means this warning was not recorded. |
+| `local.route_samples` | The number of [route samples](verification/request-compatibility.md#route-samples) tested separately and how many the emulator refused. A null value means there is no separate comparison for that project. |
 | `local.branch_cli` | When present, version and module digest from a separate [branch run](../proof/branch-checks.json) |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
 | `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |

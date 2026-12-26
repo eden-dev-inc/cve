@@ -31,6 +31,12 @@ def report(*args, expected=0):
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_route_sample_guidance_distinguishes_separate_checks(self):
+        result = subprocess.run([sys.executable, "-B", COMMAND, "--advisory", "CVE-2020-11978"],
+                                cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertIn("refused 2 of 7 route samples", result.stdout)
+        self.assertIn("--route-samples --advisory CVE-2020-11978", result.stdout)
+
     def test_archive_comparison_only_accepts_the_exact_original_bytes(self):
         data = b"isolated example"
         target = {"size_bytes": len(data), "sha256": sha256(data).hexdigest()}
@@ -377,6 +383,13 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows["CVE-2026-88772"]["software_review"]["code"], "protocol_mismatch")
         self.assertIsNone(rows["CVE-2026-102265"]["software_review"])
         self.assertEqual(result["continuations_only_count"], 212)
+        samples = [r["local"]["route_samples"] for r in rows.values() if r["local"]["route_samples"]]
+        self.assertEqual(len(samples), 31)
+        self.assertEqual(sum(x["cases"] for x in samples), 208)
+        self.assertEqual(sum(x["refused"] for x in samples), 71)
+        self.assertIsNone(rows["CVE-2026-102265"]["local"]["route_samples"])
+        self.assertEqual(rows["CVE-2026-95645"]["local"]["route_samples"], {"cases": 19, "refused": 15})
+        self.assertTrue(rows["CVE-2026-95645"]["local"]["continuations_only"])
         self.assertFalse(rows["CVE-2021-44228"]["local"]["continuations_only"])
         self.assertIsNone(rows["CVE-2025-29927"]["local"]["continuations_only"])
         self.assertIsNone(result["matched_archive"])

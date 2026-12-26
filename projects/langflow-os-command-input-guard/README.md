@@ -2,6 +2,8 @@
 
 A remote unauthenticated attacker can exploit improper handling of shell characters in affected Langflow OSS releases to execute arbitrary code. Code running as the service can access data and credentials available to that process.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-93674/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

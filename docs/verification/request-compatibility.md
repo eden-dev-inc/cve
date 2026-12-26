@@ -6,6 +6,35 @@ rule, check which requests the application accepts on that route. Keep the
 two previously held advisories [CVE-2025-28137](../../cve/CVE-2025-28137/README.md)
 and [CVE-2026-106931](../../cve/CVE-2026-106931/README.md) out of deployment.
 
+## Route samples
+
+Before enforcing a patch, check whether it would interrupt normal work.
+The emulator refused **71 of 208 synthetic requests** across the 31
+projects flagged in the first review. The run repeats 25 of the projects'
+own pass-through controls and adds 183 cases. The samples include a text file,
+different HTTP methods and ordinary punctuation. Some combinations may be
+invalid for your application. A refusal here tells you what to review.
+It does not establish a false positive or prove protection.
+
+From the checkout root, run one project or all 31 with the installed CLI.
+
+```sh
+python3 -B scripts/measure-projects.py --route-samples --advisory CVE-2020-11978
+python3 -B scripts/measure-projects.py --route-samples
+```
+
+The command builds a temporary copy and runs `eden patch test` with the
+[route samples](../../proof/route-samples.json). The expected decisions
+describe observed behavior. For example, a successful comparison with
+`expected_refusals` of 2 means two requests were refused as recorded.
+It does not mean those refusals suit your application. Keep this result
+separate from the project's own cases and from listener evidence.
+
+Check one representative request against an isolated copy of your
+application without a patch. If the application accepts it, replay it in
+shadow and confirm that the receiver gets it exactly once. Review any
+proposed refusal with the application owner before enabling enforcement.
+
 ## Ordinary refusals
 
 These nine projects passed their supplied emulator cases. A separate

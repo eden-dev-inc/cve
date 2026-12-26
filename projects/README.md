@@ -72,6 +72,10 @@ the starter's SDK against this checkout, then runs `eden patch build` and
 publisher declarations and the publication ledger alone. A failed check
 exits nonzero. Discard the output file if the command fails.
 
+If the index flags a route sample, [replay the route checks](../docs/verification/request-compatibility.md#route-samples)
+and check whether your application accepts them. These samples run separately
+from the project's own cases.
+
 Compare the [recorded CLI and SDK](../proof/cli-current.json) with your
 results. For the same inputs compare the source, case, decision and module
 digests. If your CLI or SDK differs, keep a separate result and review any
@@ -503,7 +507,9 @@ The following steps are for contributors. Customers can run a project as checked
 2. Author `projects/<module>/vectors.json` as a UTF-8 array of 1–64 synthetic cases within 1 MiB. Include an ordinary request and any independently established refusal. Use a complete HTTP/1.1 frame with CRLF and a correct byte length. For `continue` and `refuse` supply only `request` and `expected`. For a reviewed body editor, include an `edit` case with an `edits` array of 1–32 ordered non-overlapping spans. Use zero-based `start` and exclusive `end` byte offsets in the original frame, and UTF-8 `replacement` strings totaling at most 65,536 bytes.
 3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, canonical source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
 4. Generate a preview into a new folder. Inspect the changes before copying the project files into your checkout. Keep `projects/sdk` unchanged. If a measurement is missing or stale, the preview marks all CLI projects unmeasured. Leave that preview index outside your checkout.
-5. [Measure the branch](#check-the-branch) after reviewing the changed files. Compare the SDK, compiler, CLI, source, cases, decisions and module bytes. Keep the full measurement separate from the single-project output. A maintainer must review the complete record and its digest before replacing `proof/cli-current.json` and the corresponding digest in `scripts/local_projects.py`. Document any limits and give separate evidence for running the patch on a listener.
+5. [Measure the branch](#check-the-branch) after reviewing the changed files. Compare the SDK, compiler, CLI, source, cases, decisions and module bytes. Keep the full measurement separate from the single-project output.
+6. [Replay the route samples](../docs/verification/request-compatibility.md#route-samples) before replacing the reviewed records. If the module or decisions changed, examine the differences on a clean copy using `eden patch test`. Never infer an updated result from the previous run.
+7. Have a maintainer review both records. Update `proof/cli-current.json` and its SHA-256 in both `CURRENT_SHA256` and the `cli_record_sha256` field of `proof/route-samples.json`. Keep the reviewed vectors with their measured module, vector and decision digests. Update `ROUTE_SHA256` with the resulting route file digest. Both constants live in `scripts/local_projects.py`. Document limits and give separate evidence for running the patch on a listener.
 
 ```sh
 sha256sum "$project/vectors.json"

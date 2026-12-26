@@ -1,0 +1,1055 @@
+{
+  "schema": "eden.catalogue.route-samples.v1",
+  "cli_record_sha256": "d32b021b137d2609952607737376754d8455f15410a8e813eff2fc27d631e95d",
+  "checks": {
+    "CVE-2014-8361": {
+      "artifact_sha256": "c4284bc115d68b10ad15240362c41ec1d212945aac5d439e2f46902aaf261963",
+      "vectors_sha256": "dacba8c4b322ce387ed148e21533bf42ee4012ffa5b8245db8183c802b5a49d0",
+      "decisions_sha256": "cf7605ed1bc735f6c825554154627467e1cac9df54cee8699218ed434603c568",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /upnp/control/WANIPConnection HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /upnp/control/WANIPConnection HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        }
+      ]
+    },
+    "CVE-2019-7256": {
+      "artifact_sha256": "087ac97c1c32d7bb4d4fc29d34f0661486cc81e1d20e74ef6711c7f223eea53b",
+      "vectors_sha256": "627affa1288071d6f827455019d832ef2062611c1617d80e5f6c5e56c640111a",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /login HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /login HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /login HTTP/1.1\r\nHost: cve-2019-7256.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /login HTTP/1.1\r\nHost: cve-2019-7256.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /login HTTP/1.1\r\nHost: cve-2019-7256.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /login HTTP/1.1\r\nHost: cve-2019-7256.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2020-11978": {
+      "artifact_sha256": "df692fe2574f9c1ee9759d27b63cc41bda1bef7de50dfaadd174c233d27af7e8",
+      "vectors_sha256": "1b2bac07cf10784dc7337fbedfc178cc1e739165fbfe5b8bbaa73a326adc6b78",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2020-11978.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2020-11978.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2020-11978.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2020-11978.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2022-24288": {
+      "artifact_sha256": "df692fe2574f9c1ee9759d27b63cc41bda1bef7de50dfaadd174c233d27af7e8",
+      "vectors_sha256": "a0082f0747dbea6fb04a5afdb5f0fe72946f699d2fb751b0cae2440453bce2ca",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-24288.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-24288.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-24288.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-24288.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2022-40127": {
+      "artifact_sha256": "df692fe2574f9c1ee9759d27b63cc41bda1bef7de50dfaadd174c233d27af7e8",
+      "vectors_sha256": "aeecc41d393a4afad89674991af1cfded865a9dd56bf6bfb46f91420a92d5afc",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-40127.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-40127.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-40127.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2022-40127.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2023-22884": {
+      "artifact_sha256": "df692fe2574f9c1ee9759d27b63cc41bda1bef7de50dfaadd174c233d27af7e8",
+      "vectors_sha256": "6890169cf0752f47399e2d1313326d7062851c76fb6829fce03ee14ffb218b6d",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2023-22884.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2023-22884.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2023-22884.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2023-22884.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2023-39780": {
+      "artifact_sha256": "a86617afbbb23cd3d52ff26e2401eac4fdd6020928657420fa74f724a098e632",
+      "vectors_sha256": "307785a1d3886c96edee73957141df4643b54a24ed1fe4c1bc289a4dfb20c2cd",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /start_apply.htm HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /start_apply.htm HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /start_apply.htm HTTP/1.1\r\nHost: cve-2023-39780.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /start_apply.htm HTTP/1.1\r\nHost: cve-2023-39780.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /start_apply.htm HTTP/1.1\r\nHost: cve-2023-39780.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /start_apply.htm HTTP/1.1\r\nHost: cve-2023-39780.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2025-43874": {
+      "artifact_sha256": "75509dddf469083fb9b2286a3271b88cc13ef920f68e0ba9bb850e9adc6ef715",
+      "vectors_sha256": "be4f044be7e484af58259da54f2f770e38fe997265570767abdc1ddd26423804",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /istar/door/123 HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /istar/door/123 HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /istar/door/123 HTTP/1.1\r\nHost: cve-2025-43874.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /istar/door/123 HTTP/1.1\r\nHost: cve-2025-43874.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /istar/door/123 HTTP/1.1\r\nHost: cve-2025-43874.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /istar/door/123 HTTP/1.1\r\nHost: cve-2025-43874.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-0322": {
+      "artifact_sha256": "73277a8537efe115ec917ce945f613e84d7a54ae6a610f4ccd238940652514fe",
+      "vectors_sha256": "4530e143b0832446e055343c2f6025a3815e698e7fd38db9f0d0ada58f157dc5",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v9.1/config HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v9.1/config HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v9.1/config HTTP/1.1\r\nHost: cve-2026-0322.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v9.1/config HTTP/1.1\r\nHost: cve-2026-0322.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v9.1/config HTTP/1.1\r\nHost: cve-2026-0322.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v9.1/config HTTP/1.1\r\nHost: cve-2026-0322.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-105134": {
+      "artifact_sha256": "45467f009666c37ee6a903810aaa7ff4c1280c1a695fd33dc791eed930be978b",
+      "vectors_sha256": "42bab35c1bd2be7ab2f26107e88c7223c3409cebfd5bbb4605ca4dc8817c21e6",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /UpdateReceivers.do HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /UpdateReceivers.do HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /UpdateReceivers.do HTTP/1.1\r\nHost: cve-2026-105134.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /UpdateReceivers.do HTTP/1.1\r\nHost: cve-2026-105134.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /UpdateReceivers.do HTTP/1.1\r\nHost: cve-2026-105134.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /UpdateReceivers.do HTTP/1.1\r\nHost: cve-2026-105134.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-15733": {
+      "artifact_sha256": "a72ba152427179e5861d4fa78bc3a36ad7a949672cb6146aebaf3e8b6083a12b",
+      "vectors_sha256": "1970147a9ba13abd44cd039f8cc715d788eff37e5f70eca5cb1afacaf954e679",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /backend/signin HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /backend/signin HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /backend/signin HTTP/1.1\r\nHost: cve-2026-15733.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /backend/signin HTTP/1.1\r\nHost: cve-2026-15733.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /backend/signin HTTP/1.1\r\nHost: cve-2026-15733.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /backend/signin HTTP/1.1\r\nHost: cve-2026-15733.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-27175": {
+      "artifact_sha256": "c8b8d2b9d73d935fcd1381290cb4bfab4c070a40b0e8a08d2eccd6e7b53115f1",
+      "vectors_sha256": "123cfa0c3035ac6d46928e3937f21bbe9ce2132c34a2f8fd5555bbe1759df5c0",
+      "decisions_sha256": "cf7605ed1bc735f6c825554154627467e1cac9df54cee8699218ed434603c568",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /rc/index.php HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /rc/index.php HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        }
+      ]
+    },
+    "CVE-2026-34909": {
+      "artifact_sha256": "3c7f0124d2e43dac53e871ecde52fcd9fbf52466dca933ba95c86a951fd0992e",
+      "vectors_sha256": "4d7a1f63bf792700e1884150f50fc451385eb9e88cd0719d5d4a0c2ba4e87779",
+      "decisions_sha256": "5099677130d3cefd25bc05908e4c34a2f1571f90c4cbdfafc1e91422d53cd133",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"title\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 18\r\n\r\ntitle=Daily+report",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "PUT /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: text/plain\r\nContent-Length: 12\r\n\r\nDaily report",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /proxy/network/api/s/default/file HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /proxy/network/api/s/default/file HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"title\":\"Daily report\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /proxy/network/api/s/default/file HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 18\r\n\r\ntitle=Daily+report",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /proxy/network/api/s/default/file HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "PUT /proxy/network/api/s/default/file HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: text/plain\r\nContent-Length: 12\r\n\r\nDaily report",
+          "expected": "refuse"
+        }
+      ]
+    },
+    "CVE-2026-36356": {
+      "artifact_sha256": "98eacd69e280cc95653b9774afce459a8c7d46796fec26f27819069113997398",
+      "vectors_sha256": "0a59fa25bc39f987462a373f4ea0d628a17da36aa1abd4adee4976669fa07758",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /action/SetRemoteAccess HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /action/SetRemoteAccess HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /action/SetRemoteAccess HTTP/1.1\r\nHost: cve-2026-36356.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /action/SetRemoteAccess HTTP/1.1\r\nHost: cve-2026-36356.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /action/SetRemoteAccess HTTP/1.1\r\nHost: cve-2026-36356.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /action/SetRemoteAccess HTTP/1.1\r\nHost: cve-2026-36356.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-42252": {
+      "artifact_sha256": "df692fe2574f9c1ee9759d27b63cc41bda1bef7de50dfaadd174c233d27af7e8",
+      "vectors_sha256": "90e70e77a00c8804b9c5a046359f86e8bdd3dff21d4dc611d38f04f25a6c7957",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2026-42252.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2026-42252.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2026-42252.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: cve-2026-42252.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-42271": {
+      "artifact_sha256": "f31982115fe2fee7e03bdde5e756bac7645c7bcdde9160a20f8c114da3bea8b0",
+      "vectors_sha256": "2cf31d7e1c82e1d0aaf00dbca425e7556b63d715875ecb025718de3091a69947",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /v1/mcp/tools HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /v1/mcp/tools HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /v1/mcp/tools HTTP/1.1\r\nHost: cve-2026-42271.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /v1/mcp/tools HTTP/1.1\r\nHost: cve-2026-42271.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /v1/mcp/tools HTTP/1.1\r\nHost: cve-2026-42271.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /v1/mcp/tools HTTP/1.1\r\nHost: cve-2026-42271.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-6483": {
+      "artifact_sha256": "1a98010ed20cc22b91006cc0b338c7db9aa119532a3fc8679967b08d829f82d4",
+      "vectors_sha256": "51a3b184280dbe8c95c32c54f94fe61b48ff4f79fabfefb83bc5b1813024036a",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/internet.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/internet.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/internet.cgi HTTP/1.1\r\nHost: cve-2026-6483.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/internet.cgi HTTP/1.1\r\nHost: cve-2026-6483.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/internet.cgi HTTP/1.1\r\nHost: cve-2026-6483.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/internet.cgi HTTP/1.1\r\nHost: cve-2026-6483.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-6973": {
+      "artifact_sha256": "92685b8c4eaacd8b6d21897aeaaeff7354fa1f70cba3bfecec62ac3a9af0338c",
+      "vectors_sha256": "de69e04ea8cea900d324669edbacd47481e03cf047789d740b6339f7a6561a72",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /admin/api/devices HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /admin/api/devices HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /admin/api/devices HTTP/1.1\r\nHost: cve-2026-6973.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /admin/api/devices HTTP/1.1\r\nHost: cve-2026-6973.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /admin/api/devices HTTP/1.1\r\nHost: cve-2026-6973.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /admin/api/devices HTTP/1.1\r\nHost: cve-2026-6973.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-77690": {
+      "artifact_sha256": "9d556f5565896c193b5ec31ce7a166d4d9c87b1c8cd7c5b97b425e3de6234a86",
+      "vectors_sha256": "294b5292535c3c3d5d385e131cef366e9b52f2d48c7c8afa627981dabfe1ce39",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/certificates/deploy HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/certificates/deploy HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/certificates/deploy HTTP/1.1\r\nHost: cve-2026-77690.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/certificates/deploy HTTP/1.1\r\nHost: cve-2026-77690.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/certificates/deploy HTTP/1.1\r\nHost: cve-2026-77690.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/certificates/deploy HTTP/1.1\r\nHost: cve-2026-77690.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-8037": {
+      "artifact_sha256": "1e8b98f21eccddeb7b70450d658f5ff69d029df31794a6a42cf313fcdd5b0e93",
+      "vectors_sha256": "140564cbfb7e8b4211b563b228702046dd535d7df1a5e0c6fb8cb4fa0342f352",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/ssl/cert HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/ssl/cert HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/ssl/cert HTTP/1.1\r\nHost: cve-2026-8037.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/ssl/cert HTTP/1.1\r\nHost: cve-2026-8037.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/ssl/cert HTTP/1.1\r\nHost: cve-2026-8037.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/ssl/cert HTTP/1.1\r\nHost: cve-2026-8037.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-93674": {
+      "artifact_sha256": "e042aa79422ecf8b9bc9b2494775e387e163e050dd3e059a3ec8ff8e5d52bbb4",
+      "vectors_sha256": "8e7fac7e1c2c629a3276c8f1cf9c2ef643d9b54d0c599f162776311295a64fba",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /api/v1/flows HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/flows HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/flows HTTP/1.1\r\nHost: cve-2026-93674.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/flows HTTP/1.1\r\nHost: cve-2026-93674.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /api/v1/flows HTTP/1.1\r\nHost: cve-2026-93674.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /api/v1/flows HTTP/1.1\r\nHost: cve-2026-93674.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-9440": {
+      "artifact_sha256": "a0d70a174fc8e771867b5da4e0671eb95d64ae85c196b0d6f4af941a90488d4d",
+      "vectors_sha256": "68e2df34431eee0d5b1aa8b01927d23278cb6850a71607e51a9b3bf6783e145f",
+      "decisions_sha256": "cf7605ed1bc735f6c825554154627467e1cac9df54cee8699218ed434603c568",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /goform/formAccept HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /goform/formAccept HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        }
+      ]
+    },
+    "CVE-2026-9441": {
+      "artifact_sha256": "a0d70a174fc8e771867b5da4e0671eb95d64ae85c196b0d6f4af941a90488d4d",
+      "vectors_sha256": "c0e6c519aa52557caa6d378d8e31692c95bbba91492fe3bd6f4c7d9cae62c302",
+      "decisions_sha256": "cf7605ed1bc735f6c825554154627467e1cac9df54cee8699218ed434603c568",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /goform/formiNICbasic HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /goform/formiNICbasic HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        }
+      ]
+    },
+    "CVE-2026-9514": {
+      "artifact_sha256": "cb9f90d4f3a3afe57404f838c61bba23c9160ee116b853d60a7bb4a9edcd3f96",
+      "vectors_sha256": "4afaebe6416e1d61b004ee8425e90809b679427e9df2d97b0e067308b5ea8116",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9514.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9514.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9514.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9514.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-9515": {
+      "artifact_sha256": "cb9f90d4f3a3afe57404f838c61bba23c9160ee116b853d60a7bb4a9edcd3f96",
+      "vectors_sha256": "adaac0deebce0100279c2382e5681b98e2d8c75ec8b4630165f5d3962115e649",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9515.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9515.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9515.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9515.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-9531": {
+      "artifact_sha256": "cb9f90d4f3a3afe57404f838c61bba23c9160ee116b853d60a7bb4a9edcd3f96",
+      "vectors_sha256": "1c342ba1fab9a32485199d986bba2e9fe21c12e96b11e7a5ea954d30ed28d25a",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9531.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9531.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9531.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9531.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-9532": {
+      "artifact_sha256": "cb9f90d4f3a3afe57404f838c61bba23c9160ee116b853d60a7bb4a9edcd3f96",
+      "vectors_sha256": "6671be5a635a52865574b04f234e25c148f7d468bc2d8e65bcbdea23597a1a85",
+      "decisions_sha256": "cf7605ed1bc735f6c825554154627467e1cac9df54cee8699218ed434603c568",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        }
+      ]
+    },
+    "CVE-2026-9533": {
+      "artifact_sha256": "cb9f90d4f3a3afe57404f838c61bba23c9160ee116b853d60a7bb4a9edcd3f96",
+      "vectors_sha256": "e69123d604c82c13d8be35368a2d7fa79576cad631e26565a4aa9aba9b88b063",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9533.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9533.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9533.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9533.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-9534": {
+      "artifact_sha256": "cb9f90d4f3a3afe57404f838c61bba23c9160ee116b853d60a7bb4a9edcd3f96",
+      "vectors_sha256": "3c08b40ba0c6ef2e9db607ff08da95f157d8c4dae6ef0176aef334cab1456175",
+      "decisions_sha256": "b816e0509adcfc2920285aa8cc753582508d156d9531703f3df025afe0048dcf",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=EdenOrdinaryControl\r\nContent-Length: 158\r\n\r\n--EdenOrdinaryControl\r\nContent-Disposition: form-data; name=\"file\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\nDaily report\r\n--EdenOrdinaryControl--\r\n",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9534.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9534.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9534.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: cve-2026-9534.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-95643": {
+      "artifact_sha256": "900162d6e6ac5d58e31aff401ef5fb620e115f1b738b61709809dcf383e84982",
+      "vectors_sha256": "07ebd83c9ec61443f6ce64b97ad0847f8d768caf14e0784b5ea0753d66295cdc",
+      "decisions_sha256": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93",
+      "vectors": [
+        {
+          "request": "POST /ipam/telnet/ HTTP/1.1\r\nHost: cve-2026-95643.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /ipam/telnet/ HTTP/1.1\r\nHost: cve-2026-95643.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /ipam/telnet/ HTTP/1.1\r\nHost: cve-2026-95643.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Mae O'Connor\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /ipam/telnet/ HTTP/1.1\r\nHost: cve-2026-95643.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Mae O-Connor\"}",
+          "expected": "continue"
+        }
+      ]
+    },
+    "CVE-2026-95645": {
+      "artifact_sha256": "701d7faec2201aeed236262d972b53b03b426394bdbb83b90897bb69e7361615",
+      "vectors_sha256": "d7255c3b9c70f102bec53b00d32666ee4e775f6a802441af21d9a3aa86faf2d3",
+      "decisions_sha256": "e2c4dda8116ed688580c93f48ffb72e0102891594108265f894603b53fd8433b",
+      "vectors": [
+        {
+          "request": "POST /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"title\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "PATCH /fixture/ordinary/reference.txt HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"title\":\"Daily report\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "GET /agent/policy HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\n\r\n",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"title\":\"Daily report\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "PATCH /agent/policy HTTP/1.1\r\nHost: test.example.invalid\r\nAccept: */*\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"title\":\"Daily report\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+          "expected": "continue"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Daily report\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Mae O'Connor\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Mae O-Connor\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 28\r\n\r\n{\"example\":\"Johnson & Sons\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report; final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"example\":\"Quarterly report, final edition\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 35\r\n\r\n{\"example\":\"Office hours (Monday)\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Hello, team!\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 31\r\n\r\n{\"example\":\"Sales | Marketing\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 25\r\n\r\n{\"example\":\"Q1 -- Draft\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 28\r\n\r\n{\"example\":\"Caf\u00e9 de Paris\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 26\r\n\r\n{\"example\":\"Total $19.99\"}",
+          "expected": "refuse"
+        },
+        {
+          "request": "POST /agent/policy HTTP/1.1\r\nHost: cve-2026-95645.invalid\r\nContent-Type: application/json\r\nContent-Length: 30\r\n\r\n{\"example\":\"Thursday 9:00 AM\"}",
+          "expected": "refuse"
+        }
+      ]
+    }
+  }
+}

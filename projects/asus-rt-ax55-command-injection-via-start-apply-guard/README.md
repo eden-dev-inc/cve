@@ -2,6 +2,8 @@
 
 Authenticated users can run operating system commands through the ASUS RT-AX55 router's settings interface. The local controls cannot establish coverage on the affected product.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2023-39780/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
