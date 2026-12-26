@@ -254,6 +254,59 @@ def traced_case(entry, seed, length):
     return case
 
 
+def json_controls(data):
+    """Frame independently labelled JSON objects twice without consulting the module."""
+    def number_value(token):
+        number = float(token) if "." in token or "e" in token.lower() else int(token)
+        local.require(repr(number) == token, "Use --controls for exact numeric spellings")
+        return number
+
+    local.require(0 < len(data) <= 1024 * 1024, "Use at most 1 MiB for JSON families")
+    try:
+        groups = json.loads(data.decode(), object_pairs_hook=local.unique_fields,
+                            parse_int=number_value, parse_float=number_value)
+    except RecursionError as error:
+        raise ValueError("Use simpler JSON objects") from error
+    labels = ("ordinary", "lookalike", "refuse")
+    local.require(isinstance(groups, dict) and groups.keys() == {"path", *labels},
+                  "JSON families require path, ordinary, lookalike and refuse")
+    path = groups["path"]
+    local.require(isinstance(path, str) and len(path) <= 2048
+                  and re.fullmatch(r"/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]*", path),
+                  "Use a local path such as /orders. Use --controls for other request targets.")
+    local.require(all(isinstance(groups[k], list) and groups[k] for k in labels),
+                  "Include at least one object in each JSON family")
+    counts = {k: len(groups[k]) for k in labels}
+    local.require(sum(counts.values()) <= 32, "Use at most 32 objects for two layouts per example")
+    seen = set()
+    cases = []
+    for label in labels:
+        for obj in groups[label]:
+            local.require(isinstance(obj, dict) and obj, f"{label}: use nonempty JSON objects")
+            key = json.dumps(obj, sort_keys=True, allow_nan=False)
+            local.require(key not in seen, "Repeated JSON object across examples")
+            seen.add(key)
+            for separators in ((",", ":"), (", ", ": ")):
+                body = json.dumps(obj, ensure_ascii=False, separators=separators, allow_nan=False)
+                frame = (f"POST {path} HTTP/1.1\r\nHost: example.invalid\r\n"
+                         f"Content-Type: application/json\r\nContent-Length: {len(body.encode())}\r\n\r\n{body}")
+                cases.append(dict(request=frame, expected="refuse" if label == "refuse" else "continue"))
+    return json.dumps(cases, ensure_ascii=False, separators=(",", ":")).encode(), counts
+
+
+def family_hint(counts, diagnostic):
+    """Locate a one-based CLI case number without including any request bytes."""
+    match = re.search(r"\bcase ([1-9][0-9]?) expected\b", diagnostic)
+    if match:
+        index, layout = divmod(int(match[1]) - 1, 2)
+        for name, size in counts.items():
+            if index < size:
+                form = "spaced" if layout else "compact"
+                return f"Check {name} example {index + 1} ({form} JSON). "
+            index -= size
+    return ""
+
+
 def traffic_batches(raw, seed, extra=None):
     """Freeze all expectations before building or invoking the module."""
     local.require(0 <= seed < 2**64, "Use an unsigned 64-bit seed")
@@ -285,11 +338,21 @@ def traffic_batches(raw, seed, extra=None):
     return batches
 
 
-def check_traffic(project, seed, controls=None):
+def check_traffic(project, seed, controls=None, json_families=None):
     """Exercise a single trusted project offline without modifying the author's files."""
     project = project.resolve(strict=True)
-    batches = traffic_batches(local.read(project / "vectors.json"), seed,
-                              local.read(controls.resolve(strict=True)) if controls else None)
+    local.require(not (controls and json_families), "Choose --controls or --json-families")
+    extra = local.read(controls.resolve(strict=True)) if controls else None
+    family_info = {}
+    if json_families:
+        path = json_families.resolve(strict=True)
+        local.require(path.is_file() and path.stat().st_size <= 1024 * 1024,
+                      "Use a regular JSON families file of at most 1 MiB")
+        data = local.read(path)
+        extra, counts = json_controls(data)
+        family_info["json_families"] = dict(input_sha256=local.digest(data), examples=counts,
+                                            layouts=["compact", "spaced"])
+    batches = traffic_batches(local.read(project / "vectors.json"), seed, extra)
     source = local.read(project / "src/lib.rs")
     tool = shutil.which("eden")
     local.require(tool, "Install the signed Eden CLI and check your PATH.")
@@ -319,8 +382,11 @@ def check_traffic(project, seed, controls=None):
                 verify_test(folder, build, result, version, source, local.digest(data), sum(counts.values()),
                             editor, compiler)
             except (ValueError, KeyError, subprocess.SubprocessError) as error:
+                hint = ""
+                if json_families and label.startswith("controls"):
+                    hint = family_hint(family_info["json_families"]["examples"], str(error))
                 raise ValueError(f"Traffic check stopped in {label} with seed {seed}. "
-                                 f"Review the case expectations and trace field. {error}") from error
+                                 f"{hint}Review the case expectations and trace field. {error}") from error
             results[label] = dict(matched=counts, vectors_sha256=result["vectors_sha256"],
                                   decisions_sha256=result["decisions_sha256"])
         local.require(binary == local.digest(local.read(executable)), "CLI changed during the traffic check")
@@ -328,7 +394,7 @@ def check_traffic(project, seed, controls=None):
     return dict(schema="eden.catalogue.traffic.v1", seed=seed, cli_version=version, cli_sha256=binary,
                 sdk_sha256=local.ARCHIVE, rustc_sha256=compiler, source_sha256=local.digest(source),
                 artifact_sha256=build["artifact_sha256"], batches=results, listener_tested=False, tier=None,
-                coverage="preservation_and_intervention" if covered else "preservation_only")
+                coverage="preservation_and_intervention" if covered else "preservation_only", **family_info)
 
 
 if __name__ == "__main__":
@@ -341,16 +407,19 @@ if __name__ == "__main__":
                       help="check public releases and project results, including standalone builds for a full run")
     mode.add_argument("--traffic", type=Path, metavar="PROJECT", help="test synthetic HTTP/1 traffic on a local project")
     parser.add_argument("--seed", type=int, help="reproduce traffic variations (default 0)")
-    parser.add_argument("--controls", type=Path, help="additional independent synthetic vectors for --traffic")
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument("--controls", type=Path, help="additional independent synthetic vectors for --traffic")
+    controls.add_argument("--json-families", type=Path, metavar="FILE",
+                          help="frame ordinary, lookalike and refused JSON examples for --traffic")
     try:
         args = parser.parse_args()
         if args.traffic:
             if args.advisory:
                 parser.error("--traffic takes the project path directly. Omit --advisory.")
-            report = check_traffic(args.traffic, args.seed or 0, args.controls)
+            report = check_traffic(args.traffic, args.seed or 0, args.controls, args.json_families)
         else:
-            if args.seed is not None or args.controls:
-                parser.error("--seed and --controls require --traffic PROJECT")
+            if args.seed is not None or args.controls or args.json_families:
+                parser.error("--seed, --controls and --json-families require --traffic PROJECT")
             report = run(args.advisory, route_samples=args.route_samples, verify_public=args.check_public)
         print(json.dumps(report, sort_keys=True, indent=2))
         if report.get("coverage") == "preservation_only":
@@ -358,6 +427,6 @@ if __name__ == "__main__":
                   "For Sanitize, put the first exact edit in the project's vectors.json.",
                   file=sys.stderr)
             sys.exit(2)
-    except (OSError, KeyError, ValueError, TypeError, csv.Error, subprocess.SubprocessError,
+    except (OSError, KeyError, ValueError, TypeError, RecursionError, csv.Error, subprocess.SubprocessError,
             http.client.HTTPException) as error:
         sys.exit(f"CLI measurement stopped. {error}")

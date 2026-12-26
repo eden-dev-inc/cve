@@ -1,6 +1,6 @@
 ---
 name: eden-patch-traffic
-description: Generate reproducible synthetic traffic for offline HTTP/1 patch checks before packaging or publication. Compare valid requests, valid lookalikes, expected refusals and exact body edits with the Eden CLI.
+description: Generate and replay synthetic HTTP/1 traffic for offline Eden patch tests and pre-publication fuzz checks. Check ordinary requests, valid lookalikes, expected refusals and exact body edits in the CLI emulator.
 ---
 
 # Test a patch with synthetic traffic
@@ -55,8 +55,27 @@ runs unchanged, then with short and long synthetic trace values. Method,
 target, existing fields and body stay fixed. Expected edit positions move by
 the inserted byte count. A variation tests the same expectation again.
 
+## Generate a JSON review set
+
+For a JSON POST policy, write a private file with a local path and three
+lists of nonempty objects. Pick `ordinary` examples the service accepts.
+Use `lookalike` for valid records that resemble restricted inputs.
+Both must continue. Choose `refuse` examples the written policy rejects.
+Vary one relevant property at a time. Include values on either side of a
+documented boundary where it applies. Keep a separate set for final review.
+
+Follow [the worked example](../../projects/README.md#generate-json-examples).
+Pass `--json-families "$file"` instead of `--controls`. Use this only when
+the test host and JSON whitespace have no effect on the application.
+For other methods, path formats, specific number spellings or edits, use
+the exact frames in `--controls`. Never turn an edit expectation into a
+refusal just to use the generator.
+
 ## Decide what to report
 
+- For JSON, use `json_families.examples` for counts by group and keep
+  `input_sha256` with your frozen file. Each object produces six checks.
+  Count it once. The generator varies layout and the two trace values.
 - Count original and supplementary examples once. Report generated repeats
   separately. Keep the JSON with the source revision and the reason for each
   expectation. Do not copy request bodies or private logs into the review.

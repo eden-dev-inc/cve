@@ -6,6 +6,7 @@
 
 <!-- Link each local project or state the unsupported profile and next step. -->
 <!-- Record the output of eden --version, the SDK archive and manifest digests, source and artifact digests, total cases, expected refusals and runtime.status. -->
+<!-- For offline HTTP/1 checks, record the seed, independent case counts, generated repeats, mismatches and missing coverage. Keep private examples out of the PR. -->
 <!-- Compare the ordered decision digest and continuation/refusal counts with the recorded cases. -->
 <!-- For catalogue updates, link the branch measurement, identify exclusions and note any refusals of ordinary requests. -->
 <!-- Explain any missing refusal, partial-frame, edit or listener checks. Keep holds visible. -->

@@ -859,6 +859,60 @@ class Traffic(unittest.TestCase):
     # All expectations come from an independent, fictional application contract.
     normal = {"request": "GET /titles HTTP/1.1\r\nHost: example.invalid\r\n\r\n", "expected": "continue"}
 
+    def test_json_families_keep_counts_and_utf8_values_in_both_layouts(self):
+        sample = dict(path="/orders", ordinary=[dict(count=10)],
+                      lookalike=[dict(label="café: 2.5", count=2)], refuse=[dict(count=2.5)])
+        raw = json.dumps(sample).encode()
+        controls, counts = MEASURE["json_controls"](raw)
+        self.assertEqual(counts, {"ordinary": 1, "lookalike": 1, "refuse": 1})
+        self.assertEqual(controls, MEASURE["json_controls"](raw)[0])
+        batches = MEASURE["traffic_batches"](json.dumps([self.normal]).encode(), 13, controls)
+        objects = sample["ordinary"] + sample["lookalike"] + sample["refuse"]
+        self.assertEqual(len(batches), 6)
+        for name in ("controls", "controls_short", "controls_long"):
+            data, matched = batches[name]
+            self.assertEqual(matched, {"continue": 4, "refuse": 2, "edit": 0})
+            bodies = []
+            for i, case in enumerate(json.loads(data)):
+                head, body = case["request"].split("\r\n\r\n")
+                self.assertTrue(head.startswith("POST /orders HTTP/1.1\r\nHost: example.invalid\r\n"))
+                self.assertIn(f"Content-Length: {len(body.encode())}", head.split("\r\n"))
+                self.assertEqual(case["expected"], "continue" if i < 4 else "refuse")
+                self.assertEqual(json.loads(body), objects[i // 2])
+                bodies.append(body)
+            self.assertEqual(len(set(bodies)), 6)
+            self.assertIn('{"label":"café: 2.5","count":2}', bodies)
+
+    def test_json_families_reject_ambiguous_or_incomplete_examples(self):
+        make = MEASURE["json_controls"]
+        base = dict(path="/orders", ordinary=[dict(count=1)], lookalike=[dict(count=2)],
+                    refuse=[dict(count=2.5)])
+        for change in (dict(path="https://example.invalid"), dict(path="//example"),
+                       dict(path="/orders\r\n"), dict(headers={}), dict(lookalike=[]),
+                       dict(ordinary=[{}]), dict(refuse=[dict(count=1)]),
+                       dict(refuse=[dict(count=i) for i in range(31)])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                make(json.dumps(base | change).encode())
+        raw = json.dumps(base).encode()
+        for value in (b"-0", b"2.50", b"NaN", b'2, "count": 3'):
+            with self.assertRaises(ValueError):
+                make(raw.replace(b"2.5", value))
+
+    def test_json_families_do_not_repeat_project_examples(self):
+        raw = dict(path="/orders", ordinary=[dict(count=1)], lookalike=[dict(count=2)],
+                   refuse=[dict(count=2.5)])
+        controls, _ = MEASURE["json_controls"](json.dumps(raw).encode())
+        with self.assertRaisesRegex(ValueError, "repeated request"):
+            MEASURE["traffic_batches"](json.dumps(json.loads(controls)[:1]).encode(), 1, controls)
+
+    def test_json_family_hints_use_the_generated_case_order(self):
+        hint = MEASURE["family_hint"]
+        sizes = dict(ordinary=2, lookalike=1, refuse=2)
+        self.assertIn("lookalike example 1 (spaced JSON)", hint(sizes, "case 6 expected Continue"))
+        self.assertIn("refuse example 2 (compact JSON)", hint(sizes, "case 9 expected Refuse"))
+        for error in ("other error", "case 0 expected Continue", "case 11 expected Refuse"):
+            self.assertEqual(hint(sizes, error), "")
+
     def test_traffic_is_repeatable_and_keeps_the_expected_effect(self):
         similar = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/current "))
         refuse = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/retired "),

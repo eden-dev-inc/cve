@@ -9,7 +9,10 @@
 [Test synthetic HTTP traffic](../skills/eden-patch-traffic/SKILL.md) with
 a repeatable seed. The CLI checks the original decisions and exact body
 edits again with added trace fields. A pass-through-only run identifies
-the missing intervention case before packaging.
+the missing intervention case before packaging. For JSON POST policies,
+[generate requests](README.md#generate-json-examples) from ordinary examples,
+valid lookalikes and expected refusals with `--json-families`. The report
+counts examples separately from repeated layouts and trace fields.
 
 The [readiness report](../docs/patch-readiness.md) flags unresolved
 supplemental checks even when the original project cases pass. Check

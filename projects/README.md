@@ -250,6 +250,48 @@ project’s `vectors.json` before adding extra cases. An editor missing that
 case can fail earlier. A successful result covers only these complete
 requests on the emulator. Check the listener separately.
 
+### Generate JSON examples
+
+Consider a cart that accepts integer counts and refuses fractional quantities.
+A product name or label can contain the word “quantity” without changing
+that rule. [Review the example's limits](../docs/case-studies/CVE_2026_119171.md)
+first. This is a local practice set. Use fresh inputs for independent review.
+
+From the repository root, save the following as `cart.json` outside the
+checkout. Point `file` to its location.
+
+```json
+{
+  "path": "/wc-ajax/add_to_cart",
+  "ordinary": [{"quantity": 6}, {"quantity": 18}],
+  "lookalike": [{"label": "quantity", "quantity": 12}, {"name": "café", "quantity": 48}],
+  "refuse": [{"quantity": 3.5}, {"quantity": 7.25}]
+}
+```
+
+```sh
+project=projects/woocommerce-paid-option-surcharge-bypass-guard
+python3 -B scripts/measure-projects.py --traffic "$project" --json-families "$file" --seed 42
+```
+
+The generator builds complete HTTP/1.1 POST requests for `example.invalid`
+in memory. Each object gets compact and spaced JSON, each with the original
+headers and two trace variants. These six objects give **36 additional
+checks**. Expect eight continuations and four refusals in each of `controls`,
+`controls_short` and `controls_long`. The project batches remain separate.
+
+For another policy, supply 3–32 distinct, nonempty JSON objects in total,
+with at least one per group. Use a simple absolute path with letters,
+digits, underscores, hyphens and single slashes. Leave space for framing
+within the 1 MiB batch limit. Keep the input file and seed. The report
+includes the file digest and group sizes. Objects run in ordinary, lookalike,
+refuse order, compact first within each pair. A mismatch stops the check.
+Review the expectation and route before making a change.
+
+Use `--controls` for exact byte representations, including JSON where
+number or string formatting matters. Use one option at a time. No command
+here opens a listener or tests application billing.
+
 ## Choose Block or Sanitize
 
 The [Log4j project](log4j-jndi-lookup-guard/README.md) proposes replacements

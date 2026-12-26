@@ -27,7 +27,8 @@ cat "$work/one/build-results.csv"
 
 Review the profile, source SHA-256 and unsigned ELF digest. Use
 [the local CLI](../eden-patch-quickstart/SKILL.md) for supported HTTP/1
-controls. Use the [SDK controls](../../docs/sdk-catalogue.md#exercise-the-sdk-controls)
+controls. Run the [synthetic traffic check](../eden-patch-traffic/SKILL.md)
+before packaging. Use the [SDK controls](../../docs/sdk-catalogue.md#exercise-the-sdk-controls)
 only for their named modules. A standalone compilation grants no installed
 evidence. Respect guard and release holds.
 
