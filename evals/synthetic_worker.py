@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 import time
 
@@ -70,9 +71,15 @@ def observe(source, case, rows, archive):
             require(len(replies) == len(lines), "short synthetic observer stream")
             return list(map(decode, replies))
 
-        forward = play(lines)
-        if forward != play(reversed(lines))[::-1]:
-            return "order_disagreement", []
+        try:
+            forward = play(lines)
+            if forward != play(reversed(lines))[::-1]:
+                return "order_disagreement", []
+        except (ValueError, subprocess.TimeoutExpired):
+            # A failed candidate process is not a measured decision. Check the
+            # sandbox itself before continuing and leave its cause unassigned.
+            sdk.worker(["--ro-bind", "/usr/bin", "/usr/bin"], ["/usr/bin/true"])
+            return "execution_incomplete", []
     stream = iter(forward)
     return "observed", [{key: next(stream) for key in group} for group in probes]
 
@@ -203,8 +210,9 @@ def grade(case, rows, check_result):
             and Counter(r["group"] for r in rows) == outcomes.QUOTAS, "need a complete hidden sample")
     calls, build = check_result["calls"], check_result["build"]
     parity = sum(r["cases_passed"] for r in build.get("batches", []))
-    measured = check_result["observer"] == "observed" and build["status"] in ("built", "unconfirmed")
-    eligible = build.get("runtime") == "isolated_compatible" and build["status"] == "built" and parity == 100
+    measured = check_result["observer"] == "observed"
+    eligible = (measured and build.get("runtime") == "isolated_compatible"
+                and build["status"] == "built" and parity == 100)
     details, counts = [], Counter()
     if measured:
         for row, call in zip(rows, calls, strict=True):
@@ -215,6 +223,13 @@ def grade(case, rows, check_result):
             counts["premature"] += "premature" in outcome["errors"]
             counts["excess_edits"] += "excess_edit" in outcome["errors"]
             counts["unstable"] += "unstable_repair" in outcome["errors"]
+            if target == "continue":
+                counts["valid"] += 1
+                counts["unchanged" if ok else "valid_failures"] += 1
+                counts["false_refusals"] += outcome["actual"] == "refuse"
+            if target == "refuse":
+                counts["refusals"] += 1
+                counts["refused"] += ok
             if target != "refuse":
                 counts["legitimate"] += 1
                 counts["preserved" if ok else "false_positives"] += 1

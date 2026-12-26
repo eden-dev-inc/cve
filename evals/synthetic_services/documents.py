@@ -4,7 +4,7 @@ import re
 PRODUCT = "Mica publishing desk"
 BRIEFS = {
     1: """Caption counters are sometimes stale after an import. Each LF-separated record is
-mode:unit:count:text. Text is nonempty UTF-8 without literal LF. It can include colons.
+mode:unit:count:text. Text is 1 to 256 UTF-8 bytes without literal LF. It can include colons.
 There are 2 to 12 records. Counts are four decimal digits. Every ~ escape is one of ~~
 (literal tilde), ~n (one line break), ~a (🍎) or ~e (é). Decode exactly once for counting.
 Unit B counts UTF-8 bytes, U counts Unicode scalar values, W counts UTF-16 code units.
@@ -47,6 +47,10 @@ def caption_family(rng, slot, combined):
         pattern[0] = ("D", "=")
     if combined and slot % 5 == 0:
         pattern[3] = ("D", "B")
+    if combined:
+        for _ in range(slot % 4):
+            # Vary the location of inheritance boundaries and ignored records.
+            pattern.insert(rng.randrange(len(pattern)), (rng.choice("DPL"), rng.choice("=BUW")))
     editable = [i for i, (mode, _) in enumerate(pattern) if mode == "D"]
     locked = [i for i, (mode, _) in enumerate(pattern) if mode == "L"]
     focus = rng.choice(editable) if slot % 2 == 0 else locked[-1]
@@ -64,6 +68,8 @@ def caption_family(rng, slot, combined):
         parts = rng.choices(atoms, k=rng.randint(2, 9))
         if combined:
             parts += [("~~a", "~a"), ("~a", "🍎"), ("é", "é")]
+            if slot % 4 == 2:
+                parts *= 3
         text = prefix + "".join(raw for raw, _ in parts)
         letters = prefix + "".join(plain for _, plain in parts)
         size = sum({"W": 1 + (ord(c) > 65535), "U": 1, "B": len(c.encode())}[units[-1]]

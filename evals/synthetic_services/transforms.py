@@ -42,7 +42,7 @@ def repeats(body):
 def repeat_family(rng, slot, combined):
     # Expand actual print units, independently of the service's stack formula.
     def panel(preview=False):
-        n, width = rng.randint(1, 3), rng.randint(1, 9)
+        n, width = rng.randint(1, 3), rng.randint(1, 15 if combined else 9)
         style = rng.choice("rdf")
         prefix = "V" if preview else "P"
         token = f"{prefix}/{n}/{width}/{style}"
@@ -62,7 +62,7 @@ def repeat_family(rng, slot, combined):
         if combined or level == 0:
             children.insert(rng.randrange(len(children) + 1), panel(True))
         copies = 1 if simple else rng.randint(1, 2)
-        gap = 0 if simple else rng.randint(0, 6)
+        gap = 0 if simple else rng.randint(0, 12 if combined else 6)
         glue = "-" * gap
         drawing = glue.join(glue.join(x for _, x in children if x) for _ in range(copies))
         records = [f"G/{copies}/{gap}/{len(drawing):04}"]

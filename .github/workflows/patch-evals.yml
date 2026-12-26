@@ -58,6 +58,7 @@ jobs:
           python3 -IB test_service_outcomes.py
           python3 -IB test_calibrate.py
           python3 -IB test_synthetic.py
+          python3 -IB test_synthetic_study.py
           python3 -IB test_evaluate.py
           python3 -IB test_sphinx.py
       - name: Rehearse Sphinx 0.13 and restore one submitted trial without executing its source

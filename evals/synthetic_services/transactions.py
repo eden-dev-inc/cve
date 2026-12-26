@@ -47,7 +47,7 @@ def bookings(body):
 
 
 def booking_family(rng, slot, combined):
-    # Direct occupancy at each minute and prefix, independent of the event sweep.
+    # Occupancy can only rise on a start. Inspect each such minute directly.
     def peaks(history):
         live, peak = {}, [0, 0, 0]
         for op, key, area, start, end, qty in history:
@@ -59,7 +59,7 @@ def booking_family(rng, slot, combined):
                 live[key] = (area, start, end, qty)
             if not live:
                 continue
-            for t in range(min(x[1] for x in live.values()), max(x[2] + resets[x[0]] for x in live.values())):
+            for t in {x[1] for x in live.values()}:
                 at = [0, 0, 0]
                 for zone, left, right, units in live.values():
                     if left <= t < right + resets[zone]:
@@ -87,7 +87,7 @@ def booking_family(rng, slot, combined):
         events = [first, preview, ["R", y, other, start, end, q]]
         limit = 2 if slot % 2 else int(room == "A")
     elif kind == 0:
-        # Two releases tie precisely with a new allocation in the original room.
+        # A reset ends precisely at the next allocation in this room.
         events = [first, preview, ["R", y, room, release, release + 3, n + q], cancel]
         limit = int(room == "B")
     elif kind == 1:
@@ -106,6 +106,16 @@ def booking_family(rng, slot, combined):
         events = [first, cancel, preview, ["R", y, room, start, end, n + q],
                   ["R", z, other, end, end + 5, q]]
         limit = 2
+    if combined and slot >= 5:
+        ids = rng.sample([k for k in range(1, 999) if k not in (x, y, z)], 3)
+        if kind in (1, 3, 4) and slot >= 15:
+            resets[other] = rng.randint(900, 999)
+        prefix = [["R", ids[i], rng.choice("AB"), start-i, end+i, rng.randint(1, 8)]
+                  for i in range(1 + slot % 3)]
+        events = prefix + events
+        if slot >= 20:
+            events.extend([["M", ids[0], other, start, end, 2],
+                           ["X", ids[0], room, start, end, 850]])
     cap = [v + rng.randint(2, 12) for v in peaks(events)]
     cap[limit] = peaks(events)[limit]
     # Keep the capacities fixed. Increase just one contributing quantity.
