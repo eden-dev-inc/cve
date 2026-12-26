@@ -161,7 +161,7 @@ separately. Its five new cases add no earlier CLI or listener passes.
 The comparison covers regular files under
 each project directory and the shared SDK. Compare both manifests from
 the repository root in a full checkout that includes the [encoding revision](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
-The earlier run predates the editor and the three revised JSON projects. Each manifest excludes files directly in
+The earlier run predates the editor and the revised JSON and Airflow projects. Each manifest excludes files directly in
 `projects/` and local build outputs. Each project SDK link must point to
 `../sdk` and is counted separately.
 

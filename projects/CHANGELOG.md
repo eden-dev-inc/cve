@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 1.2.3 · EDEN-4934
+
+Five Airflow modules now accept semicolons in an ordinary run note while
+retaining the checks on run IDs and configuration. The [route review](../docs/verification/request-compatibility.md)
+lists the field and deployment checks still needed for the other projects.
+
 ### 1.2.2 · EDEN-4933
 
 Three HTTP/1 projects now check the declared JSON policy at its boundary.

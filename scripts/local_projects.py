@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
-BRANCH_SHA256 = "aecdcbf94903f6957975612840db4acdcede777c56180730cab22c1ad9fa55cb"
+BRANCH_SHA256 = "d5908ac02c5f2e041e702a687814c0fc02a8ce446a8f431098d81d4f4ca89208"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"

@@ -1,4 +1,4 @@
-# Local project index · 1.2.2
+# Local project index · 1.2.3
 
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
@@ -20,7 +20,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2017-5689](../cve/CVE-2017-5689/README.md) | [intel-amt-digest-authentication-guard](intel-amt-digest-authentication-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2017-7921](../cve/CVE-2017-7921/README.md) | [hikvision-securityserver-access-guard](hikvision-securityserver-access-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2019-7256](../cve/CVE-2019-7256/README.md) | [linear-emerge-e3-command-injection-guard](linear-emerge-e3-command-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2020-11978](../cve/CVE-2020-11978/README.md) | [airflow-example-dag-trigger-guard](airflow-example-dag-trigger-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
+| [CVE-2020-11978](../cve/CVE-2020-11978/README.md) | [airflow-example-dag-trigger-guard](airflow-example-dag-trigger-guard/) | 16 | 10 | branch | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2020-11981](../cve/CVE-2020-11981/README.md) | [airflow-celery-queue-guard](airflow-celery-queue-guard/) | 3 | 1 | passed | both decisions | passed | listener | blocked |
 | [CVE-2020-13927](../cve/CVE-2020-13927/README.md) | [airflow-experimental-api-guard](airflow-experimental-api-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2020-36847](../cve/CVE-2020-36847/README.md) | [simple-file-list-executable-rename-guard](simple-file-list-executable-rename-guard/) | 4 | 1 | passed | both decisions | passed | unmeasured | pending |
@@ -28,10 +28,10 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2021-38540](../cve/CVE-2021-38540/README.md) | [airflow-variable-import-guard](airflow-variable-import-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2021-43798](../cve/CVE-2021-43798/README.md) | [grafana-plugin-path-traversal-file-read-guard](grafana-plugin-path-traversal-file-read-guard/) | 4 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2021-44228](../cve/CVE-2021-44228/README.md) | [log4j-jndi-lookup-guard](log4j-jndi-lookup-guard/) · Block or Sanitize · 3 edits | 5 | 0 | unmeasured | unmeasured | unmeasured | compile only | pending |
-| [CVE-2022-24288](../cve/CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](airflow-example-dag-param-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
+| [CVE-2022-24288](../cve/CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](airflow-example-dag-param-guard/) | 16 | 10 | branch | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2022-25486](../cve/CVE-2022-25486/README.md) | [cuppacms-url-parameter-guard](cuppacms-url-parameter-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2022-40127](../cve/CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](airflow-run-id-trigger-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2023-22884](../cve/CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](airflow-mysql-provider-trigger-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
+| [CVE-2022-40127](../cve/CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](airflow-run-id-trigger-guard/) | 16 | 10 | branch | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2023-22884](../cve/CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](airflow-mysql-provider-trigger-guard/) | 16 | 10 | branch | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-22894](../cve/CVE-2023-22894/README.md) | [strapi-admin-query-filter-guard](strapi-admin-query-filter-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2023-27524](../cve/CVE-2023-27524/README.md) | [superset-session-forgery-guard](superset-session-forgery-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2023-34468](../cve/CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](apache-nifi-h2-connection-url-code-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
@@ -227,7 +227,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-41940](../cve/CVE-2026-41940/README.md) | [cpanel-and-whm-login-flow-authentication-bypass-guard](cpanel-and-whm-login-flow-authentication-bypass-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-42016](../cve/CVE-2026-42016/README.md) | [jfrog-artifactory-token-scope-confusion-guard](jfrog-artifactory-token-scope-confusion-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-42208](../cve/CVE-2026-42208/README.md) | [litellm-proxy-api-key-sql-guard](litellm-proxy-api-key-sql-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-42252](../cve/CVE-2026-42252/README.md) | [airflow-dagrun-conf-template-guard](airflow-dagrun-conf-template-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
+| [CVE-2026-42252](../cve/CVE-2026-42252/README.md) | [airflow-dagrun-conf-template-guard](airflow-dagrun-conf-template-guard/) | 16 | 10 | branch | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-42271](../cve/CVE-2026-42271/README.md) | [litellm-mcp-stdio-test-request-guard](litellm-mcp-stdio-test-request-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-44578](../cve/CVE-2026-44578/README.md) | [next-js-websocket-url-guard](next-js-websocket-url-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-44929](../cve/CVE-2026-44929/README.md) | [ssrf-in-apache-batik-guard](ssrf-in-apache-batik-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |

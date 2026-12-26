@@ -7,6 +7,9 @@ an account, Sphinx license, running Service or publisher key. Each uses the same
 [pinned SDK](#which-sdk-do-these-modules-use). For the Log4j project,
 [check for edit support](#choose-block-or-sanitize) first.
 
+Before deployment, [check which requests the module restricts](../docs/verification/request-compatibility.md).
+A successful build does not establish that your application accepts a sample.
+
 | Goal | Start here |
 | --- | --- |
 | Check decisions offline | [Build and test a project](#try-the-pyjwt-example) |

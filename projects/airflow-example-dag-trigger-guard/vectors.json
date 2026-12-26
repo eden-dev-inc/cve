@@ -6,5 +6,61 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2020-11978.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"conf\":{},\"note\":\"Weekly summary; approved\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns?view=summary HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 41\r\n\r\n{\"note\":\"Café \\\"A\\\"; Tuesday\",\"conf\":{}}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 64\r\n\r\n{\"note\":\"Review; sync\",\"conf\":{\"items\":[{\"title\":\"Quarter 1\"}]}}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 44\r\n\r\n{\"conf\":{\"note\":\"Weekly summary; approved\"}}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 56\r\n\r\n{\"conf\":{\"items\":[{\"note\":\"Weekly summary; approved\"}]}}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 79\r\n\r\n{\"note\":\"Weekly summary; approved\",\"conf\":{\"title\":\"Weekly summary; approved\"}}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 60\r\n\r\n{\"dag_run_id\":\"Weekly summary; approved\",\"note\":\"Completed\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 40\r\n\r\n{\"note\":\"First\",\"note\":\"Weekly; second\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: text/plain\r\nContent-Length: 45\r\n\r\n{\"conf\":{},\"note\":\"Weekly summary; approved\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns/other HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"conf\":{},\"note\":\"Weekly summary; approved\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 59\r\n\r\n{\"conf\":{\"title\":\"Review\"},\"note\":\"New schedule; {Monday}\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"note\":\"Review; late\"",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 75\r\n\r\n{\"conf\":{\"title\":\"Draft \\\"A\\\" ; review\"},\"note\":\"Weekly summary; approved\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/dags/example_dag/dagRuns HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Type: application/json\r\nContent-Length: 28\r\n\r\n{\"note\":\"Release `summary`\"}",
+    "expected": "refuse"
   }
 ]

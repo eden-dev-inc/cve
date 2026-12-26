@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "airflow-example-dag-param-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Airflow Example DAG Param Guard"
 summary = "Unchecked parameters from the Apache Airflow web interface can cause example workflows to execute unintended operating system commands."
 visibility = "tenant_private"

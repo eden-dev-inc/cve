@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "airflow-mysql-provider-trigger-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Airflow MySQL Provider Trigger Guard"
 summary = "The example workflow in Apache Airflow's MySQL provider can pass unsafe connection settings to the operating system, allowing command execution."
 visibility = "tenant_private"

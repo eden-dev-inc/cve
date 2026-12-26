@@ -1,0 +1,90 @@
+# Check ordinary requests before deploying a module
+
+The first review flagged 31 pending projects because they refused a text file,
+a write to a read example or a change to a sample string. Before changing a
+rule, check which requests the application accepts on that route. Keep the
+two previously held advisories [CVE-2025-28137](../../cve/CVE-2025-28137/README.md)
+and [CVE-2026-106931](../../cve/CVE-2026-106931/README.md) out of deployment.
+
+## Airflow run notes
+
+Airflow's [DAG run schema](https://github.com/apache/airflow/blob/2.10.5/airflow/api_connexion/schemas/dag_run_schema.py#L66-L71)
+accepts a note. Its [run handler](https://github.com/apache/airflow/blob/2.10.5/airflow/api_connexion/endpoints/dag_run_endpoint.py#L323-L338)
+stores the note separately from the workflow configuration. For a DAG using
+that contract, compare these two requests to
+`POST /api/v1/dags/example_dag/dagRuns` with `Content-Type: application/json`.
+
+| JSON body | Expected module decision |
+| --- | --- |
+| `{"conf":{},"note":"Weekly summary; approved"}` | Continue with the original bytes |
+| `{"conf":{"note":"Weekly summary; approved"}}` | Refuse because the value is inside the workflow configuration |
+
+The five projects below share this narrow rule. Only one literal, top-level
+`note` receives the punctuation exception. Other restricted markers still
+apply throughout the body. Repeated notes, escaped outer keys and other
+media types retain the stricter behavior. The modules inspect complete
+HTTP/1 requests. Airflow validates JSON syntax and DAG inputs. Check your
+actual trigger endpoint, DAG ID and version before relying on the rule.
+These examples do not establish protection for all workflows or triggers.
+
+[Check your tools](../../projects/README.md#check-your-tools), then start
+in a fresh checkout of the branch you want to test. Use its shared SDK
+and the latest verified CLI from your selected CLI release branch.
+
+```sh
+cd projects/airflow-example-dag-trigger-guard
+eden --version
+eden patch build .
+eden patch test .
+```
+
+Repeat in the other four project directories. Each has 16 expected decisions,
+including 10 refusals. Keep the CLI version, SDK identity, module digest and
+case results together. A passing emulator run checks the module decisions.
+For delivery, start with an isolated receiver, confirm a single delivery in
+shadow, then enforce and confirm each refusal has no receiver hit. Remove
+the patch and confirm ordinary delivery returns. Compare method, target
+and body on every accepted request. A receiver cannot confirm vendor behavior.
+
+- [CVE-2020-11978](../case-studies/CVE_2020_11978.md) · [airflow-example-dag-trigger-guard](../../projects/airflow-example-dag-trigger-guard/README.md)
+- [CVE-2022-24288](../case-studies/CVE_2022_24288.md) · [airflow-example-dag-param-guard](../../projects/airflow-example-dag-param-guard/README.md)
+- [CVE-2022-40127](../case-studies/CVE_2022_40127.md) · [airflow-run-id-trigger-guard](../../projects/airflow-run-id-trigger-guard/README.md)
+- [CVE-2023-22884](../case-studies/CVE_2023_22884.md) · [airflow-mysql-provider-trigger-guard](../../projects/airflow-mysql-provider-trigger-guard/README.md)
+- [CVE-2026-42252](../case-studies/CVE_2026_42252.md) · [airflow-dagrun-conf-template-guard](../../projects/airflow-dagrun-conf-template-guard/README.md)
+
+## Requests still needing an application check
+
+These 26 projects retain their restrictions. Treat each as pending.
+For each route, verify a valid request without the module on a disposable
+application fixture before using it as an ordinary control. Record the
+application version, method, path, media type and relevant field. Never
+use live accounts, production writes or a real device upgrade as test data.
+
+| Advisory and project | What remains to confirm |
+| --- | --- |
+| [CVE-2014-8361](../case-studies/CVE_2014_8361.md) · [realtek-miniigd-newinternalclient-guard](../../projects/realtek-miniigd-newinternalclient-guard/README.md) | The sample is XML. Check a supported SOAP operation and action header before drawing a conclusion from an uploaded text file. |
+| [CVE-2019-7256](../case-studies/CVE_2019_7256.md) · [linear-emerge-e3-command-injection-guard](../../projects/linear-emerge-e3-command-injection-guard/README.md) | Confirm the login operation and its field names. A report title in an example field does not establish a valid login. |
+| [CVE-2023-39780](../case-studies/CVE_2023_39780.md) · [asus-rt-ax55-command-injection-via-start-apply-guard](../../projects/asus-rt-ax55-command-injection-via-start-apply-guard/README.md) | Obtain the router form fields and encoding for the selected configuration change. |
+| [CVE-2025-43874](../case-studies/CVE_2025_43874.md) · [johnson-controls-istar-command-input-guard](../../projects/johnson-controls-istar-command-input-guard/README.md) | Confirm the supported door update method and label field for the controller firmware. |
+| [CVE-2026-0322](../case-studies/CVE_2026_0322.md) · [pan-os-management-interface-root-code-execution-guard](../../projects/pan-os-management-interface-root-code-execution-guard/README.md) | Check the actual management API version and configuration format. The sample version in the path is illustrative. |
+| [CVE-2026-105134](../case-studies/CVE_2026_105134.md) · [ahsaycbs-replication-receiver-command-guard](../../projects/ahsaycbs-replication-receiver-command-guard/README.md) | Check the receiver update form and the allowed names of replication targets. |
+| [CVE-2026-15733](../case-studies/CVE_2026_15733.md) · [wgdashboard-os-command-injection-guard](../../projects/wgdashboard-os-command-injection-guard/README.md) | Confirm the deployed sign-in route and required fields with a disposable account fixture. |
+| [CVE-2026-27175](../case-studies/CVE_2026_27175.md) · [majordomo-rc-endpoint-command-guard](../../projects/majordomo-rc-endpoint-command-guard/README.md) | The example reads a resource. Confirm that this endpoint even accepts a file upload. |
+| [CVE-2026-34909](../case-studies/CVE_2026_34909.md) · [unifi-os-file-path-guard](../../projects/unifi-os-file-path-guard/README.md) | The sample is a read. Confirm which writes the site file API supports before relaxing the restriction on POST or PUT. |
+| [CVE-2026-36356](../case-studies/CVE_2026_36356.md) · [meig-forge-slt711-remote-access-command-guard](../../projects/meig-forge-slt711-remote-access-command-guard/README.md) | Check the device-specific remote access form and permitted setting values. |
+| [CVE-2026-42271](../case-studies/CVE_2026_42271.md) · [litellm-mcp-stdio-test-request-guard](../../projects/litellm-mcp-stdio-test-request-guard/README.md) | Establish the actual tool-test operation and its structured request fields. The generic tools path is insufficient. |
+| [CVE-2026-6483](../case-studies/CVE_2026_6483.md) · [wavlink-wl-wn530h4-internet-cgi-command-guard](../../projects/wavlink-wl-wn530h4-internet-cgi-command-guard/README.md) | Confirm the Internet configuration form, encoding and permitted names on the target firmware. |
+| [CVE-2026-6973](../case-studies/CVE_2026_6973.md) · [ivanti-epmm-administrative-input-guard](../../projects/ivanti-epmm-administrative-input-guard/README.md) | Match the administrative method and device schema before assuming a title is a valid device field. |
+| [CVE-2026-77690](../case-studies/CVE_2026_77690.md) · [zoho-manageengine-key-manager-plus-command-guard](../../projects/zoho-manageengine-key-manager-plus-command-guard/README.md) | Check the certificate deployment target schema. A free-text description is different from a host identifier. |
+| [CVE-2026-8037](../case-studies/CVE_2026_8037.md) · [progress-loadmaster-api-command-guard](../../projects/progress-loadmaster-api-command-guard/README.md) | Verify the certificate operation, upload framing and label rules for the API in use. |
+| [CVE-2026-93674](../case-studies/CVE_2026_93674.md) · [langflow-os-command-input-guard](../../projects/langflow-os-command-input-guard/README.md) | Match the flow creation schema and the exact field carrying the display name. |
+| [CVE-2026-9440](../case-studies/CVE_2026_9440.md) · [edimax-br-6478ac-formaccept-command-guard](../../projects/edimax-br-6478ac-formaccept-command-guard/README.md) | The example is form encoded. Check the acceptance form with the correct operation and field names. |
+| [CVE-2026-9441](../case-studies/CVE_2026_9441.md) · [edimax-br-6478ac-forminicbasic-command-guard](../../projects/edimax-br-6478ac-forminicbasic-command-guard/README.md) | Check the radio settings form and supported value characters on the target firmware. |
+| [CVE-2026-9514](../case-studies/CVE_2026_9514.md) · [totolink-ca750-poe-network-diagnostics-guard](../../projects/totolink-ca750-poe-network-diagnostics-guard/README.md) | Confirm the diagnostics action and accepted destination field on the shared CGI endpoint. |
+| [CVE-2026-9515](../case-studies/CVE_2026_9515.md) · [totolink-ca750-poe-user-data-reset-guard](../../projects/totolink-ca750-poe-user-data-reset-guard/README.md) | Confirm the reset action and its request schema. A generic text file is not a reset request. |
+| [CVE-2026-9531](../case-studies/CVE_2026_9531.md) · [totolink-ca750-poe-bootloader-upgrade-guard](../../projects/totolink-ca750-poe-bootloader-upgrade-guard/README.md) | Verify the upgrade action and file framing against the bootloader contract. |
+| [CVE-2026-9532](../case-studies/CVE_2026_9532.md) · [totolink-ca750-poe-user-data-upload-guard](../../projects/totolink-ca750-poe-user-data-upload-guard/README.md) | Check the user-data upload format and permitted contents. Plain text may be part of the file. |
+| [CVE-2026-9533](../case-studies/CVE_2026_9533.md) · [totolink-ca750-poe-firmware-receive-guard](../../projects/totolink-ca750-poe-firmware-receive-guard/README.md) | Check the firmware transfer framing and binary format separately from the upgrade operation. |
+| [CVE-2026-9534](../case-studies/CVE_2026_9534.md) · [totolink-ca750-poe-wps-configuration-guard](../../projects/totolink-ca750-poe-wps-configuration-guard/README.md) | Check the WPS action and permitted configuration values on the shared endpoint. |
+| [CVE-2026-95643](../case-studies/CVE_2026_95643.md) · [ddi-central-telnet-ipv6-scope-injection-guard](../../projects/ddi-central-telnet-ipv6-scope-injection-guard/README.md) | The [vendor](https://www.manageengine.com/dns-dhcp-ipam/security-updates/cve-2026-95643.html) describes an IPv6 address. A personal name is not an address. The rule also restricts other parameters, so confirm the complete form. |
+| [CVE-2026-95645](../case-studies/CVE_2026_95645.md) · [ddi-agent-blocked-domain-command-injection-guard](../../projects/ddi-agent-blocked-domain-command-injection-guard/README.md) | The [vendor](https://www.manageengine.com/dns-dhcp-ipam/security-updates/cve-2026-95645.html) describes domain entries in JSON. The example policy restricts string values to domain-like characters. Check whether other strings carry unrelated metadata. |
