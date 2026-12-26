@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-110279.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /fixture/page HTTP/1.1\r\nHost: example.invalid\r\nX-Fixture-Case: base\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fixture/page HTTP/1.1\r\nHost: example.invalid\r\nX-Fixture-Case: custom\r\nX-Fixture-Hint: example-only\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fixture/page HTTP/1.1\r\nHost: example.invalid\r\nX-Fixture-Case: present\r\nX-Upstream-Authorization: example-only\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fixture/page HTTP/1.1\r\nHost: example.invalid\r\nX-Fixture-Case: lower\r\nx-upstream-authorization: example-only\r\n\r\n",
+    "expected": "refuse"
   }
 ]

@@ -3,7 +3,7 @@
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
-Of 302 CLI projects, 212 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
+Of 302 CLI projects, 211 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
 Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
 CLI check uses [measured CLI results](../proof/cli-current.json) for 2.42.3. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
 The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
@@ -92,7 +92,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-110178](../cve/CVE-2026-110178/README.md) | [contextforge-public-tool-ownership-guard](contextforge-public-tool-ownership-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-110194](../cve/CVE-2026-110194/README.md) | [contextforge-tool-url-guard](contextforge-tool-url-guard/) | 4 | 1 | passed | pending | both decisions | passed | unmeasured | pending |
 | [CVE-2026-110264](../cve/CVE-2026-110264/README.md) | [gitlab-regex-compiler-input-guard](gitlab-regex-compiler-input-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
-| [CVE-2026-110279](../cve/CVE-2026-110279/README.md) | [contextforge-upstream-authorization-header-guard](contextforge-upstream-authorization-header-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
+| [CVE-2026-110279](../cve/CVE-2026-110279/README.md) | [contextforge-upstream-authorization-header-guard](contextforge-upstream-authorization-header-guard/) | 6 | 2 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-110447](../cve/CVE-2026-110447/README.md) | [collabora-code-proxy-command-guard](collabora-code-proxy-command-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-111214](../cve/CVE-2026-111214/README.md) | [pfsense-qinq-interface-name-guard](pfsense-qinq-interface-name-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-111334](../cve/CVE-2026-111334/README.md) | [netscaler-endpoint-analysis-request-guard](netscaler-endpoint-analysis-request-guard/) | 7 | 2 | passed | pending | both decisions | passed | unmeasured | pending |

@@ -27,9 +27,9 @@ PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
-CURRENT_SHA256 = "d32b021b137d2609952607737376754d8455f15410a8e813eff2fc27d631e95d"
+CURRENT_SHA256 = "6dbfdfbc6bbe2d613e6087ce89b41e4e39341da3884b04217bc806bb418a50d0"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "4cabe1a53c56a4b62bff5b4b44da6a1008d204e771d1e345ede029df1ff0a64e"
+ROUTE_SHA256 = "10270bb5245d9da4574bdee0e672e56a85137773f2df2e88279ecf565ddd2854"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
 TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
@@ -404,7 +404,24 @@ def verify_measurement(row, result, vectors, observation):
             f"{name}: refresh the CLI observation for this source, version and cases")
 
 
-def local_results(path, records, *, replacements=None):
+def extended_cases(name, vectors, check, measured):
+    """Keep the earlier input and decision hashes verifiable when appending cases."""
+    entries = json.loads(vectors)
+    prior_count = int(check["cases_passed"])
+    prefix = entries[:prior_count]
+    require(0 < prior_count < len(entries)
+            and check["vectors_sha256"] == digest((json.dumps(prefix, indent=2) + "\n").encode())
+            and check["expected_refusals"] == str(sum(v["expected"] == "refuse" for v in prefix))
+            and check["decisions_sha256"] == digest(bytes(v["expected"] == "refuse" for v in prefix)),
+            f"{name}: preserve the earlier cases and decisions before appending new cases")
+    require(measured is not None and all(str(measured[k]) == check[k] for k in
+            ("source_sha256", "patch_version", "artifact_sha256", "artifact_bytes")),
+            f"{name}: additional cases must use the same measured module")
+    fields = ("vectors_sha256", "cases_passed", "expected_refusals", "decisions_sha256")
+    return check | {k: str(measured[k]) for k in fields}
+
+
+def local_results(path, records, *, replacements=None, measurements=None):
     """Require matching inputs for every project, including any reviewed replacement."""
     results = check_rows(path)
     for name, row in (replacements or {}).items():
@@ -424,6 +441,9 @@ def local_results(path, records, *, replacements=None):
                 f"{name}: invalid CLI result, source, version or SDK")
         vectors = read(PROJECTS / project_name(row) / "vectors.json")
         count, refused, _ = cases(vectors, name)
+        if measurements is not None and check["vectors_sha256"] != digest(vectors):
+            check = extended_cases(name, vectors, check, measurements.get(name))
+            results[name] = check
         decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
         require(check["vectors_sha256"] == digest(vectors) and check["cases_passed"] == str(count)
                 and check["expected_refusals"] == str(refused)
@@ -803,14 +823,15 @@ def verify(records, output=None):
     require(complete,
             "Every advisory needs one CLI measurement or a standalone reason")
     branch_version, branch = branch_results()
-    checks = local_results(LOCAL_CHECKS, records, replacements=branch)
+    checks = local_results(LOCAL_CHECKS, records, replacements=branch, measurements=measured)
     prior = check_rows(PREVIEW_CHECKS)
     # Validate both complete historical runs before selecting still-applicable rows.
     original = check_rows(LOCAL_CHECKS)
-    fixture = service_results(SERVICE_CHECKS, records, original) - branch.keys()
+    changed = {name for name in checks if checks[name] != original[name]}
+    fixture = service_results(SERVICE_CHECKS, records, original) - changed
     released = released_results(records, original)
     installed = target_results(records, measured)
-    for name in branch:
+    for name in changed:
         released.pop(name)
     observations = preview_results(PREVIEW, prior)
     require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},

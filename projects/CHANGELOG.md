@@ -9,6 +9,10 @@ a repeatable seed. The CLI checks the original decisions and exact body
 edits again with added trace fields. A pass-through-only run identifies
 the missing intervention case before packaging.
 
+[ContextForge](contextforge-upstream-authorization-header-guard/) now checks
+two spellings of a restricted header and ordinary requests with and without
+an unrelated header. Earlier listener results cover only the original cases.
+
 [Measure a single project or the whole branch](README.md#check-the-branch)
 with the installed Eden CLI. The check compares the starter SDK with this
 checkout and tests clean copies. Add `--check-public` to detect a changed

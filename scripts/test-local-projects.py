@@ -41,9 +41,32 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 964)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 172)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 968)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 174)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
+
+    def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
+        name = "CVE-2026-110279"
+        row = self.records[name][0]
+        original = local.check_rows(local.LOCAL_CHECKS)[name]
+        current = local.current_results()["checks"][name]
+        vectors = local.read(local.PROJECTS / row["module"] / "vectors.json")
+        self.assertEqual([case["expected"] for case in json.loads(vectors)],
+                         ["continue"] * 4 + ["refuse"] * 2)
+        revised = local.extended_cases(name, vectors, original, current)
+        self.assertEqual(revised["vectors_sha256"], local.digest(vectors))
+        self.assertEqual((original["cases_passed"], revised["cases_passed"]), ("2", "6"))
+        for entries in (json.loads(vectors)[:2], json.loads(vectors)[::-1]):
+            with self.assertRaisesRegex(ValueError, "earlier cases"):
+                local.extended_cases(name, json.dumps(entries).encode(), original, current)
+        for field in ("source_sha256", "patch_version", "artifact_sha256", "artifact_bytes"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "same measured module"):
+                local.extended_cases(name, vectors, original, current | {field: "changed"})
+        _, branch = local.branch_results()
+        for field in ("vectors_sha256", "cases_passed", "expected_refusals", "decisions_sha256"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "decision digest"):
+                local.local_results(local.LOCAL_CHECKS, self.records, replacements=branch,
+                                    measurements={name: current | {field: original[field]}})
 
     def test_route_comparisons_are_bound_to_the_module_and_decisions(self):
         measured = local.current_results()["checks"]
@@ -330,7 +353,7 @@ class LocalProjects(unittest.TestCase):
             self.assertNotIn("branch_cli", item)
             if name in checks:
                 self.assertEqual(item["cli_artifact_sha256"], checks[name]["artifact_sha256"])
-            if name in changed:
+            if name in changed or (name in checks and item["vectors_sha256"] != checks[name]["vectors_sha256"]):
                 self.assertEqual(item["preview"], "unmeasured")
                 self.assertIsNone(item["preview_artifact_sha256"])
                 self.assertEqual(prior[name]["expected_refusals"], "0")

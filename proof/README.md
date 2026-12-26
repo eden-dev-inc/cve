@@ -7,9 +7,9 @@ outputs. The [release target](release-target.json) records the Linux AMD64
 CLI and Sphinx archive identities. A matching archive alone cannot establish
 that a listener installed a module or forwarded the expected bytes.
 
-The current offline run includes 964 cases. Of the 302 projects, 89
-exercise refusals, one proposes edits and 212 only check that traffic
-continues. The CLI reported 789 continuations, 172 refusals and three
+The current offline run includes 968 cases. Of the 302 projects, 90
+exercise refusals, one proposes edits and 211 only check that traffic
+continues. The CLI reported 791 continuations, 174 refusals and three
 proposed edits. No evidence tier is awarded by this check.
 
 The [route samples](route-samples.json) are a separate offline comparison.
@@ -18,7 +18,7 @@ across 31 projects. Of these, 25 repeat a project control that continued.
 [Repeat the comparison](../docs/verification/request-compatibility.md#route-samples)
 before deciding which normal requests need an application check. Compare
 the returned module, vector and decision digests with the recorded checks.
-These samples do not count toward the 964 project cases or a listener result.
+These samples do not count toward the 968 project cases or a listener result.
 
 [Branch checks](branch-checks.json) record the verified branch CLI used
 for revised modules. For a fresh run, use the latest verified executable
