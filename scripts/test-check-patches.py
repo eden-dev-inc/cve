@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regressions for the public catalogue check. No SDK, compiler or service required."""
 
+from collections import Counter
 import csv
 import json
 from pathlib import Path
@@ -378,12 +379,29 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["continuations_only_count"], 212)
         self.assertFalse(rows["CVE-2021-44228"]["local"]["continuations_only"])
         self.assertIsNone(rows["CVE-2025-29927"]["local"]["continuations_only"])
-        self.assertEqual(result["target_listener_counts"], {"pending": 302, "unavailable": 10})
         self.assertIsNone(result["matched_archive"])
         target = catalogue_public.local_projects.release_target()
+        observed = set()
+        if "listener_sha256" in target:
+            raw = catalogue_public.local_projects.TARGET_LISTENER.read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), target["listener_sha256"])
+            observed = set(json.loads(raw)["advisories"])
+        expected = Counter()
+        for name, row in rows.items():
+            project = row["local"]
+            if name in observed:
+                self.assertTrue(project["path"])
+                status = ("block_and_sanitize" if project["edit_cases"] else
+                          "both_decisions" if project["refusal_cases"] else "continuations_only")
+            else:
+                status = "pending" if project["path"] else "unavailable"
+            self.assertEqual(project["target_listener"], status, name)
+            expected[status] += 1
+        self.assertEqual(expected["unavailable"], 10)
+        self.assertEqual(expected["pending"], 302 - len(observed))
+        self.assertEqual(result["target_listener_counts"], dict(expected))
         self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
         self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
-        self.assertEqual(rows["CVE-2026-102265"]["local"]["target_listener"], "pending")
         self.assertEqual(result["service_fixture_counts"], {"passed": 293, "unmeasured": 19})
         self.assertEqual(result["sphinx_release_counts"],
                          {"both_decisions": 81, "continuations_only": 212, "unmeasured": 19})
@@ -407,7 +425,6 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(editor["project_actions"], ["block", "sanitize"])
         self.assertEqual(editor["sphinx_release"], "unmeasured")
         self.assertEqual(editor["cli"], "passed")
-        self.assertEqual(editor["target_listener"], "pending")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
         self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
         self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])

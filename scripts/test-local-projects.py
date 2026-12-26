@@ -184,7 +184,7 @@ class LocalProjects(unittest.TestCase):
         })
         for name, item in reports.items():
             self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
-            self.assertEqual(item["target_listener"], "pending" if item["path"] else "unavailable")
+            self.assertEqual(item["target_listener"] == "unavailable", item["path"] is None)
             self.assertEqual(item["cli_artifact_sha256"], sweep["checks"].get(name, {}).get("artifact_sha256"))
             if name in branch:
                 self.assertEqual(item["branch_cli"], {"version": version,
