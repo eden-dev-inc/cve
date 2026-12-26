@@ -4,6 +4,11 @@
 
 ### 1.3.0
 
+[Test synthetic HTTP traffic](../skills/eden-patch-traffic/SKILL.md) with
+a repeatable seed. The CLI checks the original decisions and exact body
+edits again with added trace fields. A pass-through-only run identifies
+the missing intervention case before packaging.
+
 [Measure a single project or the whole branch](README.md#check-the-branch)
 with the installed Eden CLI. The check compares the starter SDK with this
 checkout and tests clean copies. Add `--check-public` to detect a changed

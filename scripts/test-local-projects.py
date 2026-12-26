@@ -826,5 +826,73 @@ class LocalProjects(unittest.TestCase):
                     local.verify(self.records)
 
 
+class Traffic(unittest.TestCase):
+    # All expectations come from an independent, fictional application contract.
+    normal = {"request": "GET /titles HTTP/1.1\r\nHost: example.invalid\r\n\r\n", "expected": "continue"}
+
+    def test_traffic_is_repeatable_and_keeps_the_expected_effect(self):
+        similar = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/current "))
+        refuse = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/retired "),
+                      expected="refuse")
+        raw = json.dumps([self.normal, similar, refuse]).encode()
+        batches = MEASURE["traffic_batches"](raw, 42)
+        self.assertEqual(batches, MEASURE["traffic_batches"](raw, 42))
+        self.assertNotEqual(batches["project_long"], MEASURE["traffic_batches"](raw, 43)["project_long"])
+        self.assertEqual(batches["project"][0], raw)
+        self.assertEqual(len(batches), 3)
+        requests = set()
+        for data, counts in batches.values():
+            self.assertEqual(counts, {"continue": 2, "refuse": 1, "edit": 0})
+            for case, original in zip(json.loads(data), json.loads(raw), strict=True):
+                requests.add(case["request"])
+                self.assertEqual(case["expected"], original["expected"])
+                self.assertEqual(local.expected_delivery(case, False), local.expected_delivery(original, False))
+        self.assertEqual(len(requests), 9)
+
+    def test_traffic_preserves_byte_offsets_and_multiple_replacements(self):
+        body = "café abc def"
+        header = ("POST /titles HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: text/plain\r\n"
+                  f"Content-Length: {len(body.encode())}\r\n\r\n")
+        frame = header + body
+        start = len((header + "café ").encode())
+        edits = [dict(start=start, end=start + 3, replacement="a"),
+                 dict(start=start + 4, end=start + 7, replacement="four")]
+        raw = json.dumps([self.normal, dict(request=frame, expected="edit", edits=edits)]).encode()
+        extra = json.dumps([dict(self.normal, request=self.normal["request"].replace("/titles", "/other"))]).encode()
+        with self.assertRaisesRegex(ValueError, "reviewed edit"):
+            MEASURE["traffic_batches"](extra, 42, raw)
+        batches = MEASURE["traffic_batches"](raw, 42, extra)
+        self.assertEqual(len(batches), 6)
+        for name, (data, counts) in batches.items():
+            if name.startswith("controls"):
+                self.assertEqual(counts["edit"], 0)
+                continue
+            case = json.loads(data)[1]
+            wire = case["request"].encode()
+            self.assertEqual([wire[e["start"]:e["end"]] for e in case["edits"]], [b"abc", b"def"])
+            desired = "café a four".encode()
+            self.assertEqual(local.expected_delivery(case, True),
+                             (local.digest(b"POST /titles\0" + desired), len(desired)))
+
+    def test_traffic_rejects_repeated_inputs_and_conflicting_trace_headers(self):
+        generate = MEASURE["traffic_batches"]
+        raw = json.dumps([self.normal]).encode()
+        with self.assertRaisesRegex(ValueError, "repeated request"):
+            generate(raw, 0, raw)
+        with self.assertRaisesRegex(ValueError, "already present"):
+            generate(raw.replace(b"Host:", b"x-EXAMPLE-trace:"), 0)
+        for invalid in (-1, 2**64):
+            with self.assertRaisesRegex(ValueError, "seed"):
+                generate(raw, invalid)
+        with self.assertRaisesRegex(ValueError, "1 to 64"):
+            generate(json.dumps([self.normal] * 65).encode(), 1)
+
+    def test_traffic_does_not_create_an_intervention_from_normal_traffic(self):
+        original = json.dumps([self.normal]).encode()
+        for data, counts in MEASURE["traffic_batches"](original, 3).values():
+            self.assertEqual(counts, {"continue": 1, "refuse": 0, "edit": 0})
+            self.assertEqual(json.loads(data)[0]["expected"], "continue")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,6 +13,7 @@ A successful build does not establish that your application accepts a sample.
 | Goal | Start here |
 | --- | --- |
 | Check decisions offline | [Build and test a project](#try-the-pyjwt-example) |
+| Test synthetic traffic | [Generate repeatable cases before packaging](#test-synthetic-traffic) |
 | Observe a project on a running listener | [Install the directory in shadow mode](#try-a-module-on-a-test-listener) |
 | Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
 | Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
@@ -222,6 +223,32 @@ For another advisory, check the counts in its own README. The
 with continuation cases alone still needs a test of the proposed protection.
 Ten standalone sources need different checks or have a hold.
 See the [individual limits](INDEX.md) before using any result.
+
+## Test synthetic traffic
+
+Use the [traffic skill](../skills/eden-patch-traffic/SKILL.md) to check
+realistic examples before packaging a local HTTP/1 project. Confirm the
+optional `X-Example-Trace` field has no application meaning. From the
+repository root, with the toolchain installed, run
+
+```sh
+project=projects/pyjwt-deeply-nested-token-header-guard
+python3 -B scripts/measure-projects.py --traffic "$project" --seed 42
+```
+
+The command builds a temporary copy and runs the original cases plus two
+trace variations through the CLI. Add `--controls "$file"` for independent
+[synthetic cases](#maintain-the-catalogue). Leave space for the added header
+within each batch's limits. The seed defaults to zero. Keep the same seed,
+inputs and tools to reproduce a run. Read each batch's `matched` counts in
+the JSON. Repeats do not increase the number of distinct application rules.
+
+If all checks match and only continued requests were tested, the command
+reports `preservation_only` and exits 2. Add a reviewed refusal to the
+project or the extra file. For Sanitize, put the first exact edit in the
+project’s `vectors.json` before adding extra cases. An editor missing that
+case can fail earlier. A successful result covers only these complete
+requests on the emulator. Check the listener separately.
 
 ## Choose Block or Sanitize
 

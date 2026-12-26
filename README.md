@@ -121,6 +121,8 @@ source and Runtime requirements.
   HTTP/1 starter and unsigned build.
 - [Eden patch offline](skills/eden-patch-offline/SKILL.md) — author,
   compile and verify using the pinned producer and CLI.
+- [Synthetic patch traffic](skills/eden-patch-traffic/SKILL.md) — compare
+  valid traffic and expected interventions offline before packaging.
 - [Eden patch publish](skills/eden-patch-publish/SKILL.md) — choose a release path
   and check receipts.
 - [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) — the

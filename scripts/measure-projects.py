@@ -47,6 +47,29 @@ def identify(executable, root):
     return {"version": version, "binary_sha256": local.digest(local.read(executable))}
 
 
+def verify_test(folder, build, result, version, source, vectors_sha256, count, edited, compiler):
+    """Bind each CLI test to the measured build, exact fixtures and local SDK."""
+    artifact = local.read(folder / "patches/patch.bin")
+    runtime = result["runtime"]
+    if not edited and "sanitize" in runtime["supported_actions"]:
+        raise ValueError("This module supports Sanitize. Include an exact edit in the project's vectors.json.")
+    actions = ["block", "sanitize"] if edited else ["block"]
+    local.require(runtime["status"] == "isolated_compatible" and runtime["profile"] == "http1-sdk-isolated-v1"
+                  and runtime["supported_actions"] == actions and result["scope"] == "local_author"
+                  and result["target"] == "linux-amd64" and result["rustc_sha256"] == compiler,
+                  "Check the runtime profile, supported actions, target and SDK compiler")
+    local.require(build["artifact_sha256"] == result["artifact_sha256"] == local.digest(artifact)
+                  and all(item["sdk_sha256"] == local.ARCHIVE and item["sdk_version"] == sdk_version()
+                          and item["sdk_manifest_sha256"] == local.MANIFEST
+                          and item["qualification"] == "unsigned" for item in (build, result))
+                  and result["cli_version"] == version
+                  and result["tier"] is None and result["cases_passed"] == count
+                  and result["source_sha256"] == local.digest(source)
+                  and result["vectors_sha256"] == vectors_sha256,
+                  "Build and test outputs do not match the project")
+    return len(artifact)
+
+
 def measure(executable, version, root, row, source, binding, compiler, sample=None):
     name = row["advisory"]
     project = local.PROJECTS / project_name(row)
@@ -70,23 +93,10 @@ def measure(executable, version, root, row, source, binding, compiler, sample=No
             local.require(result["artifact_sha256"] == sample["artifact_sha256"]
                           and result["decisions_sha256"] == sample["decisions_sha256"],
                           "Module or decisions differ from the reviewed route samples")
-        artifact = local.read(folder / "patches/patch.bin")
+        vectors_sha256 = (sample if sample is not None else binding)["vectors_sha256"]
+        size = verify_test(folder, build, result, version, source, vectors_sha256, count, edited, compiler)
         runtime = result["runtime"]
-        actions = ["block", "sanitize"] if edited else ["block"]
-        local.require(runtime["status"] == "isolated_compatible" and runtime["profile"] == "http1-sdk-isolated-v1"
-                      and runtime["supported_actions"] == actions and result["scope"] == "local_author"
-                      and result["target"] == "linux-amd64" and result["rustc_sha256"] == compiler,
-                      "Check the runtime profile, supported actions, target and SDK compiler")
-        local.require(build["artifact_sha256"] == result["artifact_sha256"] == local.digest(artifact)
-                      and all(item["sdk_sha256"] == local.ARCHIVE and item["sdk_version"] == sdk_version()
-                              and item["sdk_manifest_sha256"] == local.MANIFEST
-                              and item["qualification"] == "unsigned" for item in (build, result))
-                      and result["cli_version"] == version
-                      and result["tier"] is None and result["cases_passed"] == count
-                      and result["source_sha256"] == local.digest(source)
-                      and result["vectors_sha256"] == (sample if sample is not None else binding)["vectors_sha256"],
-                      "Build and test outputs do not match the project")
-        return dict(patch_version=row["candidate_version"], artifact_bytes=len(artifact),
+        return dict(patch_version=row["candidate_version"], artifact_bytes=size,
                     runtime_status=runtime["status"], supported_actions=runtime["supported_actions"],
                     cases_passed=count, expected_refusals=refused, expected_edits=edited,
                     **{key: result[key] for key in ("source_sha256", "vectors_sha256",
@@ -226,6 +236,101 @@ def run(advisory, *, route_samples=False, verify_public=False):
     return report
 
 
+def traced_case(entry, seed, length):
+    """Keep the reviewed application inputs and vary one neutral trace field."""
+    frame = entry["request"]
+    head, body = frame.split("\r\n\r\n", 1)
+    local.require(not re.search(r"(?im)^x-example-trace[ \t]*:", head),
+                  "X-Example-Trace already present. Check the original cases separately.")
+    token = local.digest(f"{seed}:{length}:{frame}".encode())[:length]
+    line = "\r\nX-Example-Trace: " + token
+    case = dict(entry, request=head + line + "\r\n\r\n" + body)
+    if entry["expected"] == "edit":
+        delta = len(line.encode())
+        case["edits"] = [dict(e, start=e["start"] + delta, end=e["end"] + delta)
+                         for e in entry["edits"]]
+        local.require(local.expected_delivery(case, True) == local.expected_delivery(entry, True),
+                      "The expected edited body changed")
+    return case
+
+
+def traffic_batches(raw, seed, extra=None):
+    """Freeze all expectations before building or invoking the module."""
+    local.require(0 <= seed < 2**64, "Use an unsigned 64-bit seed")
+    seen = set()
+    batches = {}
+
+    def add(label, data):
+        local.require(0 < len(data) <= 1024 * 1024, f"{label}: use at most 1 MiB")
+        entries = json.loads(data.decode(), object_pairs_hook=local.unique_fields)
+        editor = isinstance(entries, list) and any(isinstance(x, dict) and x.get("expected") == "edit"
+                                                   for x in entries)
+        local.cases(data, label, editable=editor)
+        for entry in entries:
+            local.require(entry["request"] not in seen, f"{label}: repeated request across batches")
+            seen.add(entry["request"])
+        counts = {d: sum(x["expected"] == d for x in entries) for d in ("continue", "refuse", "edit")}
+        batches[label] = (data, counts)
+        return entries
+
+    for label, data in (("project", raw), ("controls", extra)):
+        if data is None:
+            continue
+        entries = add(label, data)
+        for variant, length in (("short", 12), ("long", 64)):
+            cases = [traced_case(entry, seed, length) for entry in entries]
+            add(f"{label}_{variant}", json.dumps(cases, ensure_ascii=False, separators=(",", ":")).encode())
+    if extra is not None and batches["controls"][1]["edit"]:
+        local.require(batches["project"][1]["edit"], "Include a reviewed edit in the project cases first")
+    return batches
+
+
+def check_traffic(project, seed, controls=None):
+    """Exercise a single trusted project offline without modifying the author's files."""
+    project = project.resolve(strict=True)
+    batches = traffic_batches(local.read(project / "vectors.json"), seed,
+                              local.read(controls.resolve(strict=True)) if controls else None)
+    source = local.read(project / "src/lib.rs")
+    tool = shutil.which("eden")
+    local.require(tool, "Install the signed Eden CLI and check your PATH.")
+    executable = Path(tool).resolve(strict=True)
+    binary = local.digest(local.read(executable))
+    results = {}
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch).resolve()
+        folder = root / "module"
+        (folder / "src").mkdir(parents=True)
+        (folder / "src/lib.rs").write_bytes(source)
+        for name in ("patch.toml", "rust-toolchain.toml", "Cargo.toml"):
+            (folder / name).write_bytes(local.read(project / name))
+        sdk = (project / "sdk").resolve(strict=True)
+        local.verify_sdk(sdk)
+        shutil.copytree(sdk, folder / "sdk", symlinks=True)
+        local.verify_sdk(folder / "sdk")
+        compiler = json.loads(local.read(folder / "sdk/release.json"))["rustc_sha256"]
+        version = invoke(executable, root, "--version").removeprefix("eden ")
+        (folder / "vectors.json").write_bytes(batches["project"][0])
+        build = patch(executable, folder, "build")
+        editor = batches["project"][1]["edit"]
+        for label, (data, counts) in batches.items():
+            (folder / "vectors.json").write_bytes(data)
+            try:
+                result = patch(executable, folder, "test")
+                verify_test(folder, build, result, version, source, local.digest(data), sum(counts.values()),
+                            editor, compiler)
+            except (ValueError, KeyError, subprocess.SubprocessError) as error:
+                raise ValueError(f"Traffic check stopped in {label} with seed {seed}. "
+                                 f"Review the case expectations and trace field. {error}") from error
+            results[label] = dict(matched=counts, vectors_sha256=result["vectors_sha256"],
+                                  decisions_sha256=result["decisions_sha256"])
+        local.require(binary == local.digest(local.read(executable)), "CLI changed during the traffic check")
+    covered = any(r["matched"]["refuse"] or r["matched"]["edit"] for r in results.values())
+    return dict(schema="eden.catalogue.traffic.v1", seed=seed, cli_version=version, cli_sha256=binary,
+                sdk_sha256=local.ARCHIVE, rustc_sha256=compiler, source_sha256=local.digest(source),
+                artifact_sha256=build["artifact_sha256"], batches=results, listener_tested=False, tier=None,
+                coverage="preservation_and_intervention" if covered else "preservation_only")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--advisory", help="measure one CLI project by advisory ID")
@@ -234,10 +339,25 @@ if __name__ == "__main__":
                       help="replay synthetic route samples separately from the project cases")
     mode.add_argument("--check-public", action="store_true",
                       help="check public releases and project results, including standalone builds for a full run")
+    mode.add_argument("--traffic", type=Path, metavar="PROJECT", help="test synthetic HTTP/1 traffic on a local project")
+    parser.add_argument("--seed", type=int, help="reproduce traffic variations (default 0)")
+    parser.add_argument("--controls", type=Path, help="additional independent synthetic vectors for --traffic")
     try:
         args = parser.parse_args()
-        print(json.dumps(run(args.advisory, route_samples=args.route_samples, verify_public=args.check_public),
-                         sort_keys=True, indent=2))
+        if args.traffic:
+            if args.advisory:
+                parser.error("--traffic takes the project path directly. Omit --advisory.")
+            report = check_traffic(args.traffic, args.seed or 0, args.controls)
+        else:
+            if args.seed is not None or args.controls:
+                parser.error("--seed and --controls require --traffic PROJECT")
+            report = run(args.advisory, route_samples=args.route_samples, verify_public=args.check_public)
+        print(json.dumps(report, sort_keys=True, indent=2))
+        if report.get("coverage") == "preservation_only":
+            print("Only continued requests were tested. Add a reviewed refusal to vectors.json or --controls. "
+                  "For Sanitize, put the first exact edit in the project's vectors.json.",
+                  file=sys.stderr)
+            sys.exit(2)
     except (OSError, KeyError, ValueError, TypeError, csv.Error, subprocess.SubprocessError,
             http.client.HTTPException) as error:
         sys.exit(f"CLI measurement stopped. {error}")

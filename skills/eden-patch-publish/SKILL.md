@@ -14,6 +14,10 @@ module, unresolved hold or unverified publisher. Review the exact source,
 license, notices, application scope and [release intake](../../docs/patch-readiness.md).
 Check name and version availability and obtain authorization before uploading.
 
+For an HTTP/1 author project, run the [synthetic traffic check](../eden-patch-traffic/SKILL.md)
+before signing. Investigate mismatches and document missing controls. Keep
+the offline report separate from installed evidence and Registry receipts.
+
 Compare the proposed `summary` and `limitations` with the project's
 `epatch.example.toml`. Preserve unresolved warnings in both fields.
 Check the first 320 characters of the summary in the preview. A pass-through
