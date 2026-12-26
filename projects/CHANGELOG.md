@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 1.2.1 · EDEN-4752 · [#21](https://github.com/eden-dev-inc/cve/pull/21)
+
+The [PyJWT walkthrough](../docs/verify-pyjwt.md) checks the module with
+the CLI on your path and the SDK from your branch. An optional offline
+test checks valid tokens in five request locations with PyJWT 2.15.1.
+The guide separates local checks, isolated listener results and the
+evidence still required for a Tier 3 release.
+
 ### 1.2.0 · EDEN-4901 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
 
 The [planner](../docs/epatch-batch-release.md#check-coverage-first) accepts

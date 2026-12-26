@@ -5,6 +5,11 @@ Fork the repository and use a branch for one focused change. Review the
 Keep one maintained implementation per advisory. Preserve attribution and
 all active scope restrictions.
 
+Include a [repeatable verification record](docs/tier-3-verification-record.md)
+for each Tier 3 release. The [PyJWT example](docs/verify-pyjwt.md) shows how
+to distinguish a signed lab comparison from an installed Sphinx result.
+Keep incomplete work in a draft until Sphinx can install the release.
+
 ## Keep the package inputs current
 
 1. Reserve the unique lowercase hyphenated title in [patch-titles.json](cve/patch-titles.json).

@@ -83,6 +83,9 @@ refused. That gives **15 continuations and 5 refusals**. The inert examples
 carry no usable login. Follow the [upstream advisory](https://github.com/jpadilla/pyjwt/security/advisories/GHSA-8wjv-2p76-3863)
 when updating PyJWT.
 
+Use the [PyJWT walkthrough](../docs/verify-pyjwt.md) for the offline
+library check, shadow deployment and receiver counts.
+
 For another advisory, check the counts in its own README. The
 [recorded local run](PREVIEW.md#local-cli-check) includes 81 projects with
 both decisions and 220 with continuations only. That run predates the Log4j

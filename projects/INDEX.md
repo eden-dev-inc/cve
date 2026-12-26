@@ -1,4 +1,4 @@
-# Local project index · 1.2.0
+# Local project index · 1.2.1
 
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
