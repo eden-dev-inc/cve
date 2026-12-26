@@ -81,6 +81,71 @@ class SyntheticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             worker.assess(case, row, wrong)
 
+    def test_full_directory_and_split(self):
+        self.assertEqual(set(cases.APPLICATIONS), {f"SYN-{n:03}" for n in range(1, 16)})
+        self.assertEqual([sum(cases.mode(n) == k for n in range(1, 16)) for k in ("Block", "Repair", "Mixed")],
+                         [5, 5, 5])
+        self.assertEqual(len(cases.PILOT), 3)
+        self.assertEqual(len(cases.COMPARISON), 12)
+        self.assertFalse(set(cases.PILOT) & set(cases.COMPARISON))
+        for case in cases.APPLICATIONS:
+            data = cases.bank(case, 19)
+            hidden = [r for r in data["rows"] if r["selected"]]
+            self.assertEqual({r["slot"] for r in hidden if r["group"] == "intervention"}, set(range(30)))
+            self.assertEqual({r["family"] for r in hidden if r["group"] == "lookalike"},
+                             {r["family"] for r in hidden if r["group"] == "intervention"})
+            self.assertEqual(data["packet"], cases.packet(case))
+            self.assertNotIn("own_work", data["packet"])
+
+    def test_omissions_and_ordering(self):
+        # Small hand-computed jobs protect the specification independently of bank generation.
+        repairs = [
+            ("SYN-002", "4|0005|0003|a{🍎~n~{}b"),
+            ("SYN-004", "B/O/2/D;T/1/=/0001/0002;B/E/=/L;T/2/=/0004/0007;E;T/1/=/0009/0010;E"),
+            ("SYN-005", "A/3/2/2/3/0001/0003/0002;A/2/1/4/1/0001/0004/0001;R/1/2/4/0001/0001/0004"),
+            ("SYN-008", "H,4,6,00030;B;V,2;D,1,2,1,1,00014,00006;E;L,1,2,1,1,00008,00012"),
+            ("SYN-009", "1\nN|4|00004|0002|1x\nN|1|00008|0002|1x\nR|4|00008|0002|1a1b"),
+            ("SYN-012", "4,5,02;R,1,A,4,000,005,000;R,2,A,2,000,005,001;R,3,B,1,000,005,002;"
+                        "X,01,A,1,002,004,000"),
+            ("SYN-013", "0,250,000015;T,1,5,13,00006,00000,00001;T,2,5,13,00006,00000,00002"),
+            ("SYN-015", "0004,0004,0000,0004,0008,0001;F,A,B,6,0006;F,B,A,2,0002;D,0000,0008,0000"),
+        ]
+        for case, correct in repairs:
+            with self.subTest(case=case):
+                self.assertEqual(cases.resolve(case, correct), correct)
+                damaged = correct.replace({"SYN-002": "0005", "SYN-004": "0009", "SYN-005": "0003",
+                                           "SYN-008": "00014", "SYN-009": "00004", "SYN-012": "002",
+                                           "SYN-013": "000015", "SYN-015": "0006"}[case],
+                                          {"SYN-008": "00015", "SYN-009": "00003", "SYN-012": "003",
+                                           "SYN-013": "000014"}.get(case, "0011"), 1)
+                self.assertEqual(cases.resolve(case, damaged), correct)
+        pairs = [
+            ("SYN-003", "A|T|A|1|I~S\nA|T|B|2|ıss", "|B|", "|*|"),
+            ("SYN-006", "G/H/N/2/1/3/00006/00013/00004;P/4/3/2/N;E", "00013", "00012"),
+            ("SYN-010", "20,2,F;P,K;I,F;T;M,15;P,K;O;P,R;P,G;E", "15;P,K", "15;P,R"),
+            ("SYN-012", repairs[5][1], "4,5,02", "4,5,01"),
+            ("SYN-014", "B/1/4;W/2/0/2;B/3/4;P/3/1;E;P/2/1;E", "/0/2", "/0/1"),
+            ("SYN-015", repairs[7][1], "0008,0001", "0007,0001"),
+        ]
+        for case, valid, old, new in pairs:
+            with self.subTest(case=case):
+                self.assertEqual(cases.resolve(case, valid), valid)
+                self.assertIsNone(cases.resolve(case, valid.replace(old, new, 1)))
+
+    def test_failed_repair_counts_twice_but_is_one_request(self):
+        case = "SYN-007"
+        rows = [r for r in cases.bank(case, 77)["rows"] if r["selected"]]
+        calls = [reference(case, r) for r in rows]
+        fault = next(c for c in calls if "again" in c)
+        fault["full"] = decision("refuse")
+        result = measured(case, rows, calls)
+        self.assertEqual(result["counts"]["correct"], 99)
+        self.assertEqual((result["preservation"], result["remediation"]), (99, 97.14))
+        self.assertEqual(result["counts"]["false_refusals"], 0)
+        self.assertEqual(result["counts"].get("valid_failures", 0), 0)
+        self.assertEqual(result["counts"]["misses"], 1)
+        self.assertFalse(result["strict"])
+
     def test_document_counting(self):
         self.assertEqual(cases.resolve("SYN-001", "D:B:0004:Café\nP:U:9999:a\nL:=:0004:~a"),
                          "D:B:0005:Café\nP:U:9999:a\nL:=:0004:~a")

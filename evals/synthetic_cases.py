@@ -12,7 +12,7 @@ BLOCK = {3, 6, 10, 11, 14}
 REPAIR = {2, 5, 7, 9, 13}
 APPLICATIONS = {f"SYN-{n:03}": (n, mod)
                 for mod in (documents, transforms, transactions) for n in mod.SERVICES}
-COMPARISON = tuple(key for key in APPLICATIONS if key not in PILOT)
+COMPARISON = tuple(sorted(set(APPLICATIONS) - set(PILOT)))
 SKILL = "rounds/synthetic-tools.md"
 
 
@@ -92,8 +92,14 @@ def bank(case, seed):
             for i in range(count):
                 stratum = i % take
                 slot = stratum if not partial else (3 * stratum + 1) % 30
+                # In the comparison, 10 practice triples and two splits exercise
+                # interactions too. The pilot retains all of its original families.
+                stretch = (practice and case in COMPARISON and
+                           (i >= 6 if partial else i >= 30))
+                if stretch and not partial:
+                    slot = (7 * (i - 30) + 2) % 30
                 for _ in range(100):
-                    regular, near, bad, repaired = construct(case, rng, slot, not practice, used)
+                    regular, near, bad, repaired = construct(case, rng, slot, not practice or stretch, used)
                     cut = None
                     if partial:
                         left, right = near.encode(), bad.encode()

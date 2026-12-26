@@ -282,7 +282,12 @@ def main():
     collect.add_argument("--confirm-sessions", type=int, required=True)
     collect.add_argument("--through", type=int)
     actions.add_parser("list")
+    brief = actions.add_parser("brief", help="return only the permitted fresh-start packet")
+    brief.add_argument("case", choices=sorted(cases.APPLICATIONS))
     args = parser.parse_args()
+    if args.action == "brief":
+        sys.stdout.buffer.write(b.encode(cases.packet(args.case)))
+        return 0
     if args.action == "list":
         for case, (n, module) in sorted(cases.APPLICATIONS.items()):
             print(case, cases.mode(n), module.PRODUCT, module.BRIEFS[n].split(".")[0])

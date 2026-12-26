@@ -138,10 +138,15 @@ def in_scope(body, expected, spans):
                for begin, end, value in spans)
 
 
-def service(case, data):
+def service(case, data, *, recognized=True):
     """Atomic in-memory journal. A bad delivery has already committed even on a late error."""
     if data is None:
         return dict(status=403, deliveries=0, state=None, response=None, effects=[])
+    if not recognized:
+        # The application grammar covers the generated shape only. An out-of-contract
+        # write still counts as a delivery. Do not interpret arbitrary replacement text.
+        return dict(status=422, deliveries=1, state=pin([case, data.hex()]), response=b.digest(data),
+                    effects=["out-of-contract-write"])
     try:
         text = data.decode()
         valid = cases.resolve(case, text) == text
@@ -166,10 +171,13 @@ def assess(case, row, call):
         data, spans = apply(case, body, full)
     else:
         data = body.encode() if actual == "continue" else None
-    observed = service(case, data) if actual in ("continue", "edit", "refuse") else None
-    wanted = service(case, expected.encode() if expected is not None else None)
     changes = bool(spans) and (target != "edit" or not in_scope(body, expected, spans))
-    unstable = target == "edit" and call["again"]["decision"] != "continue"
+    recognized = not changes and all(value.isdigit() for _, _, value in spans)
+    observed = (service(case, data, recognized=recognized)
+                if actual in ("continue", "edit", "refuse") else None)
+    wanted = service(case, expected.encode() if expected is not None else None)
+    unstable = (target == "edit" and actual == "edit" and data == expected.encode()
+                and call["again"]["decision"] != "continue")
     errors = []
     if early:
         errors.append("premature")
@@ -207,10 +215,12 @@ def feedback(case, rows, answer, check_result):
 
 def grade(case, rows, check_result):
     require(len(rows) == 100 and all(r["selected"] and not r["practice"] for r in rows)
+            and len({row["body"] for row in rows}) == 100
             and Counter(r["group"] for r in rows) == outcomes.QUOTAS, "need a complete hidden sample")
     calls, build = check_result["calls"], check_result["build"]
     parity = sum(r["cases_passed"] for r in build.get("batches", []))
     measured = check_result["observer"] == "observed"
+    require(len(calls) == (100 if measured else 0), "inconsistent observation coverage")
     eligible = (measured and build.get("runtime") == "isolated_compatible"
                 and build["status"] == "built" and parity == 100)
     details, counts = [], Counter()
