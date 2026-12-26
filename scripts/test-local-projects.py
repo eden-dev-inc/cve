@@ -41,8 +41,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 968)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 174)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 976)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 178)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -66,7 +66,8 @@ class LocalProjects(unittest.TestCase):
         for field in ("vectors_sha256", "cases_passed", "expected_refusals", "decisions_sha256"):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "decision digest"):
                 local.local_results(local.LOCAL_CHECKS, self.records, replacements=branch,
-                                    measurements={name: current | {field: original[field]}})
+                                    measurements=local.current_results()["checks"]
+                                    | {name: current | {field: original[field]}})
 
     def test_route_comparisons_are_bound_to_the_module_and_decisions(self):
         measured = local.current_results()["checks"]

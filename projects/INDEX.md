@@ -3,7 +3,7 @@
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
-Of 302 CLI projects, 211 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
+Of 302 CLI projects, 209 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
 Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
 CLI check uses [measured CLI results](../proof/cli-current.json) for 2.42.3. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
 The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
@@ -241,7 +241,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-48907](../cve/CVE-2026-48907/README.md) | [jce-executable-upload-guard](jce-executable-upload-guard/) | 4 | 1 | passed | pending | both decisions | passed | unmeasured | pending |
 | [CVE-2026-48908](../cve/CVE-2026-48908/README.md) | [sp-page-builder-rce-guard](sp-page-builder-rce-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-48939](../cve/CVE-2026-48939/README.md) | [icagenda-php-upload-guard](icagenda-php-upload-guard/) | 4 | 1 | passed | pending | both decisions | passed | unmeasured | pending |
-| [CVE-2026-49236](../cve/CVE-2026-49236/README.md) | [apache-batik-xml-base-origin-guard](apache-batik-xml-base-origin-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
+| [CVE-2026-49236](../cve/CVE-2026-49236/README.md) | [apache-batik-xml-base-origin-guard](apache-batik-xml-base-origin-guard/) | 6 | 2 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-53539](../cve/CVE-2026-53539/README.md) | [python-multipart-semicolon-querystring-guard](python-multipart-semicolon-querystring-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-5430](../cve/CVE-2026-5430/README.md) | [wso2-jwt-algorithm-guard](wso2-jwt-algorithm-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-56290](../cve/CVE-2026-56290/README.md) | [page-builder-ck-executable-upload-guard](page-builder-ck-executable-upload-guard/) | 4 | 1 | passed | pending | both decisions | passed | unmeasured | pending |
@@ -280,7 +280,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-8037](../cve/CVE-2026-8037/README.md) | [progress-loadmaster-api-command-guard](progress-loadmaster-api-command-guard/) · [Review route samples](../docs/verification/request-compatibility.md#route-samples) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-8181](../cve/CVE-2026-8181/README.md) | [burst-statistics-privileged-request-guard](burst-statistics-privileged-request-guard/) | 4 | 2 | passed | pending | both decisions | passed | listener | pending |
 | [CVE-2026-82078](../cve/CVE-2026-82078/README.md) | [papercut-database-driver-guard](papercut-database-driver-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
-| [CVE-2026-82102](../cve/CVE-2026-82102/README.md) | [datastage-connector-url-guard](datastage-connector-url-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |
+| [CVE-2026-82102](../cve/CVE-2026-82102/README.md) | [datastage-connector-url-guard](datastage-connector-url-guard/) | 6 | 2 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-82329](../cve/CVE-2026-82329/README.md) | [artifactory-administrative-access-guard](artifactory-administrative-access-guard/) | 3 | 1 | passed | pending | both decisions | passed | listener | pending |
 | [CVE-2026-82504](../cve/CVE-2026-82504/README.md) | [vitec-ez-tv-aspx-upload-guard](vitec-ez-tv-aspx-upload-guard/) | 4 | 1 | passed | pending | both decisions | passed | unmeasured | pending |
 | [CVE-2026-85632](../cve/CVE-2026-85632/README.md) | [sipay-woocommerce-payment-status-guard](sipay-woocommerce-payment-status-guard/) | 2 | 0 | passed | pending | continuations only | passed | listener | pending |

@@ -53,7 +53,7 @@ ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
 ENCODING_MANIFEST = {"manifest_sha256": ENCODING_PROJECTS, "regular_files": 2434, "sdk_links": 301}
-CURRENT_PROJECTS = "c741a34e7d756e0d558a397cfec8599c689be686dd93369ca04ff257238964ad"
+CURRENT_PROJECTS = "3800d88855efc675b21d75fd0cc0f47c903069c9f3514fe80011f8634637dcc6"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -77,7 +77,7 @@ ENCODING_INDEXES = {
 }
 CURRENT_INDEXES = {
     "sdk-catalogue.csv": "acf10f7636ce727529d3bc619f575f86728c3fadb7bbc69aa9ab3ba072cd8567",
-    "local-controls.csv": "c05e0548ad8de865c935d3a2f5bf87e669d6a118dbcd987f57f793846b58ed00",
+    "local-controls.csv": "91216f4d526d727defe99c516a869d0636fe4b077a593fd6db348804682e9ce1",
 }
 
 
@@ -186,7 +186,7 @@ def control_results(records, root=ROOT, *, projects=None):
     return results
 
 
-def check_article(path, text, row):
+def check_article(path, text, row, project=None):
     """Allow advisory facts and current source links, never a copied implementation or receipt."""
     if (RETIRED.search(text) or SIGNATURE.search(text) or re.search(r"\b[0-9a-fA-F]{64}\b|```(?:rust|json)", text)):
         raise ValueError(f"{path}: stale claim, implementation reference, digest or signature")
@@ -195,6 +195,9 @@ def check_article(path, text, row):
             raise ValueError(f"{path}: report-only advisory must not claim a project")
         return
     name = row["advisory"]
+    if (project and (project["refusal_cases"] or project["edit_cases"])
+            and "Only continuation is covered." in text):
+        raise ValueError(f"{path}: update the case study to match the project's controls")
     if (f"](../../{row['source']})" not in text or f"](../../cve/{name}/README.md)" not in text
             or (row["notice"] and row["notice"] not in text)
             or (row["migration"] == "blocked" and "**Blocked.**" not in text)
@@ -333,8 +336,9 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
             continue
         if not ARTICLE.fullmatch(path.name) or f"]({path.name})" not in article_index:
             raise ValueError(f"unexpected or unindexed article file {path}")
-        entry = records.get(path.stem.replace("_", "-"))
-        check_article(path, read(path), entry[0] if entry else None)
+        name = path.stem.replace("_", "-")
+        entry = records.get(name)
+        check_article(path, read(path), entry[0] if entry else None, projects.get(name))
     for name, (row, _) in records.items():
         verify_adapter(root / "cve" / name, row, evidence_files)
     proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,

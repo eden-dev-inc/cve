@@ -4,10 +4,18 @@
 
 ### 1.3.0
 
+[Review the project kit changes in PR #52](https://github.com/eden-dev-inc/cve/pull/52).
+
 [Test synthetic HTTP traffic](../skills/eden-patch-traffic/SKILL.md) with
 a repeatable seed. The CLI checks the original decisions and exact body
 edits again with added trace fields. A pass-through-only run identifies
 the missing intervention case before packaging.
+
+[Batik](apache-batik-xml-base-origin-guard/) and
+[DataStage](datastage-connector-url-guard/) now compare relative references
+with absolute URLs in the emulator. Each project keeps its two original
+cases and adds four new ones. Earlier listener checks cover only the
+original cases.
 
 [ContextForge](contextforge-upstream-authorization-header-guard/) now checks
 two spellings of a restricted header and ordinary requests with and without

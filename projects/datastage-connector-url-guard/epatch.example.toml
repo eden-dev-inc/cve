@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "datastage-connector-url-guard"
 version = "0.1.0"
 title = "DataStage Connector URL Guard"
-summary = "Only pass-through cases supplied. Protection remains unverified. An authenticated attacker can induce affected IBM DataStage installations to make server-side requests. Successful exploitation can disclose sensitive information accessible from the DataStage service."
+summary = "An authenticated attacker can induce affected IBM DataStage installations to make server-side requests. Successful exploitation can disclose sensitive information accessible from the DataStage service."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-82102"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

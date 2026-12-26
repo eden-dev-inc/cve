@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-49236.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /batik/render HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/xml\r\nContent-Length: 51\r\n\r\n<svg xml:base=\"assets/\"><title>Swatch</title></svg>",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /batik/render HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/xml\r\nContent-Length: 57\r\n\r\n<svg xml:base=\"assets/swatch\"><title>Swatch</title></svg>",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /batik/render HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/xml\r\nContent-Length: 74\r\n\r\n<svg xml:base=\"https://colour.invalid/assets/\"><title>Swatch</title></svg>",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /batik/render HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/xml\r\nContent-Length: 79\r\n\r\n<svg xml:base=\"http://colour.invalid/assets/swatch\"><title>Swatch</title></svg>",
+    "expected": "refuse"
   }
 ]
