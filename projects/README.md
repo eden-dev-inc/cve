@@ -38,9 +38,28 @@ eden patch test --help
 If a command is missing, check the [CLI release notes](https://eden.dev/changelog/cli).
 If you have several installations, check that your shell is running the
 one you updated. On Linux, `type -a eden` in Bash lists the choices.
-Run `eden update` on a connected machine and check `eden --version` again.
-Stop at the last supported step if a command remains unavailable. A new
-source checkout cannot upgrade an installed CLI or a running listener.
+On a connected machine, run `eden update` and check `eden --version` again.
+
+An older standalone CLI can report `could not download from the Eden CLI release channel`
+because it requests a retired signature file. If you can reach the
+[latest manifest](https://eden.dev/eden/releases/latest/manifest.json)
+and the update still fails, follow the [official install steps](https://eden.dev/docs/cli#install)
+to replace the standalone CLI. The installer verifies the signed manifest,
+archive and executable. Stop if verification fails.
+
+In Bash, refresh the command lookup and check that your executable matches
+this checkout. Run from the repository root with Python 3.11 or newer.
+
+```sh
+hash -r
+command -v eden
+eden --version
+python3 -B scripts/check-patches.py --cli "$(command -v eden)"
+```
+
+If the comparison fails, check your installation path and the
+[branch measurements](#check-the-branch). A new checkout cannot upgrade
+an installed CLI or a running listener.
 
 | What you need | Where to check |
 | --- | --- |
