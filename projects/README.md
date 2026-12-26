@@ -141,6 +141,15 @@ Image access is separate from `eden patch login`.
 eden image list --sphinx --flavor sphinx-full --install-form oci --architecture linux-amd64
 ```
 
+If the command succeeds with an empty `releases` list, run
+`eden image list --sphinx --architecture linux-amd64`. Check the
+`build_variant`, `install_form` and `artifact_version` on rows marked
+`is_latest`. The public catalogue shows published images. Your terminal
+sees the catalogue for the license selected during sign-in. A latest
+`sphinx-http` row cannot stand in for `sphinx-full`. If Full is missing,
+confirm the license with its owner. You can still build, test and
+[sign a local test file](#sign-a-local-test-file) offline.
+
 `eden image pull` selects the latest entitled release. Only use it here
 when that release matches the target. Choose a new output path outside
 the checkout. If the release has moved on, obtain the original archive
@@ -408,6 +417,12 @@ using `native-http-proof-v1`. Both share the same HTTP/1 callback and
 protocol SDK. [Choose the workflow](../docs/sdk-catalogue.md#choose-the-workflow)
 before preparing a release.
 
+For an offline rehearsal in a disposable checkout, keep `tenant_private`
+visibility. Use one test UUID throughout the file for `ORGANIZATION_UUID`
+and a different test UUID for `RESEARCHER_UUID`. Keep these test
+identities and packages local. Skip the account lookup in the organization
+instructions below. All scope, hold and content checks still apply.
+
 For a private organization release, work in a separate trusted checkout.
 Follow the [publisher checklist](../skills/eden-patch-publish/SKILL.md#identify-the-publisher-and-software)
 to obtain the actual organization, submitting researcher and software IDs.
@@ -429,7 +444,7 @@ If a prior test [blocked an ordinary request](../docs/verification/request-compa
 check representative traffic in shadow mode before enforcement. Keep unresolved
 warnings in both fields so readers can see them in the Registry preview.
 
-- Set `namespace`, `visibility`, `publisher.kind` and `publisher.id` from
+- For an organization release, set `namespace`, `visibility`, `publisher.kind` and `publisher.id` from
   `eden patch whoami`. Replace every `ORGANIZATION_UUID`, including
   `tenant_id`, and use `researcher_id` for `RESEARCHER_UUID`.
 - Replace `REVIEW_COMPONENT` and `REVIEW_VERSIONS` with reviewed coverage.
@@ -460,11 +475,34 @@ the source `LICENSE` matches `PATCH-LICENSE` and the Runtime `LICENSE` contains
 only `MIT` and a newline. Any change to these inputs requires new archive
 digests and a fresh review.
 
-For an approved local signer, use the [enrolled key and independently checked pin](../skills/eden-patch-publish/SKILL.md#check-the-publisher-key).
+### Sign a local test file
+
+For a private test, create a temporary key outside the checkout. From
+the repository root, in the same shell as the build, run the following
+commands. Stop if any command fails.
+
+```sh
+test_dir=$(mktemp -d "$HOME/eden-patch-test.XXXXXXXX")
+KEY_FILE="$test_dir/test.der"
+STATEMENT="$test_dir/statement.json"
+COMMIT_URL="https://github.com/eden-dev-inc/cve/commit/$(git rev-parse HEAD)"
+eden patch key local --key "$KEY_FILE"
+```
+
+Check that `enrolled` is `false`. Set `KEY_ID` and `PUBLISHER_PIN` to the
+`key_id` and `publisher_pin` from that output. Keep the key file private.
+Use the example commit URL only for unchanged source from this repository.
+A test key cannot publish to the hosted Registry.
+
+### Sign and package
+
+For an organization release, use the [enrolled key and independently checked pin](../skills/eden-patch-publish/SKILL.md#check-the-publisher-key).
 Set `COMMIT_URL` to the full GitHub or GitLab.com URL for the exact reviewed
 source commit and `STATEMENT` to a new private output path outside the
-project. The authorized signer runs the first command. The packager
-receives the detached statement and checks the pair against the trusted pin.
+project. For the local test, use the values from the previous step.
+
+The signer runs the first command. The packager receives the detached
+statement and checks the pair against the trusted pin.
 
 ```sh
 eden patch sign "$project/dist/runtime.tar" --source "$project/dist/source.tar" \
@@ -476,6 +514,11 @@ eden patch package "$project" --publisher-statement "$STATEMENT" \
 
 Expect `dist/release.epatch` with `signed: true` and `published: false`.
 The file hash covers a different container from the Runtime TAR.
+
+For the offline rehearsal, remove the disposable test key after signing.
+Keep the public pin for [installation on your isolated listener](PREVIEW.md#repeat-the-signed-file-check).
+Do not distribute the test package or use its statement for publication.
+
 The [signed PyJWT example](PREVIEW.md#test-a-signed-pyjwt-file) used a
 temporary test publisher and established no Registry identity.
 
