@@ -389,7 +389,7 @@ class ReadinessTests(unittest.TestCase):
                 else:
                     self.assertIsNone(row["guard_hold"])
                 self.assertEqual(row["guard_source"], sdk[name]["source"])
-                self.assertEqual(row["candidate_version"], "0.1.0")
+                self.assertEqual(row["candidate_version"], sdk[name]["candidate_version"])
                 self.assertFalse(row["evidence"]["lean_source_binding"])
                 self.assertFalse(row["evidence"]["reproduction_record_present"])
                 if name not in history:
