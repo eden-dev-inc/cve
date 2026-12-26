@@ -72,6 +72,13 @@ module. The [branch checks](../proof/branch-checks.json) include the
 For current counts, run the checker on your branch. Count projects with
 `local.refusal_cases` above zero separately from projects that check only
 ordinary traffic. Review any proposed edits in the test file.
+
+The [private release examples](../projects/README.md#optional-private-packaging)
+put holds, pass-through-only coverage and known ordinary refusals first in
+both `summary` and `limitations`. Check both when adapting a manifest.
+The preview shows up to 320 characters of the summary. A missing warning
+does not establish release eligibility.
+
 `local.project_actions` lists choices in the project. Confirm the listener
 permits the action before installation. `local.edit_cases` counts requests
 with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)
@@ -103,6 +110,12 @@ project tree when present, and SDK against the reviewed Git revision.
 The CLI project lives outside the advisory folder. A change to its code,
 release inputs or test cases needs review before reuse. Keep the original
 migration snapshot and its release journals intact.
+
+Four supplemental projects carry a pass-through warning added after intake.
+Their original ledger pins remain intact. The [inventory checker](../scripts/check-epatch-inventory.py)
+compares each complete project with its reviewed tree in `DECLARATION_TREES`.
+Only `epatch.example.toml` may differ from intake, and its exact bytes are
+pinned. Both the checkout and any release commit must contain that revision.
 
 Review the [release requirements](epatch-standard.md), including exact
 source, Runtime, artifact, applicable proof and publisher identities.

@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "ddi-central-telnet-ipv6-scope-injection-guard"
 version = "0.1.0"
 title = "DDI Central Telnet IPv6 Scope Injection Guard"
-summary = "Affected ManageEngine DDI Central installations can run unintended commands on managed Windows systems when authenticated users submit network connectivity settings. The filter checks Telnet connection fields."
+summary = "Only pass-through cases supplied. Protection remains unverified. Affected ManageEngine DDI Central installations can run unintended commands on managed Windows systems when authenticated users submit network connectivity settings. The filter checks Telnet connection fields."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-95643"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "apache-nifi-h2-connection-url-code-injection-guard"
 version = "0.1.0"
 title = "Apache NiFi H2 Connection URL Code Injection Guard"
-summary = "An authorized NiFi user who can configure an H2 database URL in an affected connection-pool service can cause the NiFi process to execute code."
+summary = "Only pass-through cases supplied. Protection remains unverified. An authorized NiFi user who can configure an H2 database URL in an affected connection-pool service can cause the NiFi process to execute code."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2023-34468"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

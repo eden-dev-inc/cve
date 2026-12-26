@@ -195,6 +195,18 @@ def controls(path):
     return rows
 
 
+def release_warnings(row, refused, edited):
+    """Keep the release decision and observed limits visible outside the index."""
+    warnings = []
+    if row["migration"] == "blocked":
+        warnings.append("Release held.")
+    if not refused and not edited:
+        warnings.append("Only pass-through cases supplied. Protection remains unverified.")
+    if row["advisory"] in TRAFFIC_REVIEW:
+        warnings.append("A prior test blocked an ordinary request. Try shadow mode first.")
+    return warnings
+
+
 def project_files(row, source, control, count, refused, edited):
     """Derive source and metadata only. Expected decisions are independently authored."""
     name = row["advisory"]
@@ -216,8 +228,13 @@ def project_files(row, source, control, count, refused, edited):
                   "are covered. Other request lines pass unchanged. Upgrade the application.")
     example = read(PROJECTS / "epatch.example.toml.in").decode()
     fields = {k: meta[k] for k in ("name", "version", "title", "summary", "advisory", "license")}
+    warnings = release_warnings(row, refused, edited)
+    fields["summary"] = " ".join([*warnings, meta["summary"]])
+    # The Registry preview returns the first 320 characters, without limitations.
+    require(len(fields["summary"]) <= 320,
+            f"{name}: shorten the advisory summary to keep the release warnings visible")
     fields.update(affected_component="REVIEW_COMPONENT",
-                  affected_versions="REVIEW_VERSIONS", limitations=limits,
+                  affected_versions="REVIEW_VERSIONS", limitations=" ".join([*warnings, limits]),
                   capabilities=row["required_capabilities"])
     for key, value in fields.items():
         pattern = rf'^{key} = ".*"$' if isinstance(value, str) else rf"^{key} = [0-9]+$"
@@ -232,6 +249,10 @@ def project_files(row, source, control, count, refused, edited):
             manifest["compatibility"]["capabilities"] == row["required_capabilities"],
             f"{name}: check the local release example")
     hold = "\n**Release held.** Resolve the advisory hold before release.\n" if row["migration"] == "blocked" else ""
+    if name in TRAFFIC_REVIEW:
+        hold += ("\n**Check ordinary traffic.** A prior test refused an ordinary request. "
+                 "[Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) "
+                 "and check your application in shadow mode first.\n")
     coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
     if not refused:
         coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."

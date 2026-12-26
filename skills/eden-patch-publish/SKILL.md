@@ -14,6 +14,12 @@ module, unresolved hold or unverified publisher. Review the exact source,
 license, notices, application scope and [release intake](../../docs/patch-readiness.md).
 Check name and version availability and obtain authorization before uploading.
 
+Compare the proposed `summary` and `limitations` with the project's
+`epatch.example.toml`. Preserve unresolved warnings in both fields.
+Check the first 320 characters of the summary in the preview. A pass-through
+case alone cannot establish protection. Investigate any ordinary refusal
+before recommending enforcement.
+
 For a [reviewed editor](../../projects/README.md#choose-block-or-sanitize),
 preserve the exact capability mask through the test, release, publisher
 archive and Registry download. Verify both actions against the same module.

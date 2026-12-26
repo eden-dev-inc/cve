@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "flowise-node-custom-function-request-guard"
 version = "0.1.0"
 title = "Flowise Node Custom Function Request Guard"
-summary = "An authenticated Flowise user or API key holder can submit code to the custom function endpoint. When the deployment uses the local NodeVM sandbox, an escape can allow commands to run on the host."
+summary = "Only pass-through cases supplied. Protection remains unverified. An authenticated Flowise user or API key holder can submit code to the custom function endpoint. When the deployment uses the local NodeVM sandbox, an escape can allow commands to run on the host."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-46442"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

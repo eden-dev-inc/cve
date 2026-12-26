@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 1.3.0 · EDEN-4942
+### 1.3.0 · EDEN-4942 · [#51](https://github.com/eden-dev-inc/cve/pull/51)
 
 [Measure a single project or the whole branch](README.md#check-the-branch)
 with the installed Eden CLI. The check compares the starter SDK with this
@@ -10,6 +10,8 @@ checkout and tests clean copies. The [index](INDEX.md) separates offline
 results, the target listener and earlier image observations.
 The checker also flags projects that exercise only continued traffic and
 links to [ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals).
+Private release examples carry these warnings and any release hold in
+both the summary and the limitations. The full summary fits the Registry preview.
 
 ### 1.2.3 · EDEN-4934
 

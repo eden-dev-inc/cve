@@ -148,6 +148,26 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
 
+    def test_release_examples_keep_limits_when_copied_out_of_the_catalogue(self):
+        for name, report in local.verify(self.records).items():
+            if not report["path"]:
+                continue
+            with self.subTest(advisory=name):
+                directory = local.ROOT / report["path"]
+                manifest = tomllib.loads((directory / "epatch.example.toml").read_text())
+                self.assertEqual(manifest["visibility"], "tenant_private")
+                self.assertEqual(manifest["affected_component"], "REVIEW_COMPONENT")
+                self.assertEqual(manifest["affected_versions"], "REVIEW_VERSIONS")
+                self.assertLessEqual(len(manifest["summary"]), 320)
+                held = self.records[name][0]["migration"] == "blocked"
+                ordinary = report["ordinary_refusal_warning"]
+                for field in ("summary", "limitations"):
+                    text = manifest[field]
+                    self.assertEqual(text.startswith("Release held."), held)
+                    self.assertEqual("Protection remains unverified." in text, report["continuations_only"])
+                    self.assertEqual("blocked an ordinary request" in text, ordinary)
+                self.assertEqual("Check ordinary traffic." in (directory / "README.md").read_text(), ordinary)
+
     def test_airflow_note_scope(self):
         for name in ("CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252"):
             with self.subTest(advisory=name):

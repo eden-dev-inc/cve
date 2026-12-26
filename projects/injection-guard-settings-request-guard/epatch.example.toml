@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "injection-guard-settings-request-guard"
 version = "0.1.0"
 title = "Injection Guard Settings Request Guard"
-summary = "A cross-site request can trigger an Injection Guard export that exposes WooCommerce customer email addresses and password hashes. Confirm that the affected route is covered before relying on the filter."
+summary = "Only pass-through cases supplied. Protection remains unverified. A cross-site request can trigger an Injection Guard export that exposes WooCommerce customer email addresses and password hashes. Confirm that the affected route is covered before relying on the filter."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-127216"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

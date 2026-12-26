@@ -343,6 +343,13 @@ Copy the example once, then edit the new file.
 cp -n "$project/epatch.example.toml" "$project/epatch.toml"
 ```
 
+Check the start of `summary` and `limitations` before replacing the review
+fields. Stop if a release hold is present. Pass-through cases alone show
+that the supplied requests continued. They cannot establish protection.
+If a prior test [blocked an ordinary request](../docs/verification/request-compatibility.md#ordinary-refusals),
+check representative traffic in shadow mode before enforcement. Keep unresolved
+warnings in both fields so readers can see them in the Registry preview.
+
 - Set `namespace`, `visibility`, `publisher.kind` and `publisher.id` from
   `eden patch whoami`. Replace every `ORGANIZATION_UUID`, including
   `tenant_id`, and use `researcher_id` for `RESEARCHER_UUID`.

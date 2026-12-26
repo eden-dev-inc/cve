@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "reachy-mini-unauth-app-install-rce-guard"
 version = "0.1.0"
 title = "Reachy Mini Unauth App-install RCE Guard"
-summary = "A remote caller can install an application through the affected Reachy Mini daemon without authentication and execute code on the robot."
+summary = "Only pass-through cases supplied. Protection remains unverified. A remote caller can install an application through the affected Reachy Mini daemon without authentication and execute code on the robot."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-96455"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]
