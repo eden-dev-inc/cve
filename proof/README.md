@@ -150,7 +150,7 @@ before signing. The follow-up runs changed twelve sources and added cases
 to 42 projects. The previous [CLI receipt](cli-routed-2.41.1.json),
 [local checks](local-routed-2.41.1.csv) and [Service observations](service-checks-2.41.1.csv)
 preserve the results before the four content coding changes. The [project index](../projects/INDEX.md) identifies the
-256 local projects that still match the historical listener measurements.
+local projects that still match the historical listener measurements.
 
 The [Log4j editor](../projects/README.md#choose-block-or-sanitize) moved
 unchanged into the project kit after those runs. Its earlier compile-only
