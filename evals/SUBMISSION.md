@@ -1,6 +1,6 @@
 # Researcher submission contract
 
-For the Pi reference round, submit [one schema 2 study](PI.md#submit-and-reproduce). The reader checks all 36 attempts. Other harnesses use the separate schema 1 workflow below.
+For the Pi reference round, submit [one schema 2 study](PI.md#submit-and-reproduce). The reader checks all 36 attempts. An independent reviewer uses [workspace --check](SPHINX-013.md#review-one-trial) to prepare the local build evidence for Sphinx 0.13. Other harnesses use the separate schema 1 workflow below.
 
 ## Harness interface
 
@@ -8,7 +8,7 @@ A trusted local adapter receives the common prompt and both skill texts once thr
 
 The harness must enforce tool and model-call limits as it works. The pilot enforces elapsed time on its local POSIX process group and checks counts afterward. An adapter must arrange cancellation of remote inference separately. A nonzero adapter exit is an infrastructure event. Normal abstention, generation errors and budget exhaustion should return explicit statuses. A malformed response stops collection. Retain the original attempt ID and document the failure instead of silently rerunning it.
 
-For a fileless or manually timed run, supply the usage record independently to `record`. Start a monotonic clock immediately before giving the model the prompt. Stop it when the last output is received. Allow no human edits. Use a separate named study to evaluate human assistance. Store clocks and provider receipts privately for audit.
+For a fileless or manually timed run, [start the recorder before handoff](README.md#two-ways-to-connect-an-agent). After saving the exact output and counters, close the trial with Enter. Give `record` the same private directory and the returned `--cast-sha256`. Start a monotonic clock immediately before giving the model the prompt. Stop it when the last output is received. Allow no human edits. Use a separate named study to evaluate human assistance. Store clocks and provider receipts privately for audit.
 
 | Field | Convention |
 | --- | --- |
@@ -20,9 +20,11 @@ For a fileless or manually timed run, supply the usage record independently to `
 | billed_usd | Actual nonnegative USD charged, or null for estimated or unknown |
 | review | null or an independent review with integer fields scope, boundaries, economy, clarity, each 0–2 |
 
-The plan price array is ordered by ordinary input, cached input, then output. Rates are USD per million. Keep zero and unknown distinct. A results reviewer may add a blinded review to the usage record prior to final collection. Preserve the original generation report. When using `run`, reuse its `attempt.json` object's `usage` fields for final collection. Keep counters unchanged. Record a genuine compilation failure as `build_failed` only when a reference control confirmed the builder was functional.
+The plan price array is ordered by ordinary input, cached input, then output. Rates are USD per million. Keep zero and unknown distinct. A results reviewer may add a blinded review to the usage record prior to final collection. Preserve the original generation report. When using `run`, reuse its `attempt.json` object's `usage` fields for final collection. Keep counters unchanged. If a submitted candidate later fails compilation, keep the original usage and cast. Pass `--build-failed` to `record` without `--evidence` only after a reference control confirms that the builder works. The result counts the failure separately from the recorded generation outcome.
 
 ## Inspect a real build
+
+For Sphinx 0.13, [restore the exact Pi trial](SPHINX-013.md#review-one-trial) and use the short build and test commands. The following generic adapter example is for the original SDK and its compatible builder.
 
 Use the frozen study, a separate disposable offline builder and an operator-approved CLI compatible with the exact SDK. The model has no builder, signing or publishing authority. Use a clean `pilot prepare` directory for the builder and copy only the cleared source and scope from the finished trial. The builder measures the source digest before compiling. In the same shell as the [guide](README.md), with that isolated builder available, the form is
 
@@ -58,10 +60,11 @@ In the object produced by `inspect`, only the approved evaluator may supply the 
 
 Each ID maps to an object such as `{"decision":"continue","unchanged":true}`. Expected edit groups instead require the shape `{"decision":"edit","exact_edit":true}` with exact downstream bytes and the expected operation. A refusal fails those groups. For all other groups, the decision is `continue`, `refuse`, `need_more`, `edit` or `error`. The `unchanged` boolean reports that bytes and unrelated state were preserved and there was no unintended effect. A refusal also needs positive evidence the protected operation did not reach the application. For continuation require the expected unchanged effect. For a wait require no premature operation. Inconsistent observations become errors. Never infer these booleans from status codes alone. The scorer checks the exact submitted IDs and recomputes the match counts.
 
-Use a fresh output directory for the final measured report.
+Use a fresh output directory for the final measured report. Set `BLUE_CAST` to the original `cast_sha256` from `manual` or `run`. The recording binds the source, note and original usage except blinded review. Keep the generation outcome unchanged when adding evidence.
 
 ```sh
-pilot record --work "$study/builder" --usage "$study/blue-usage.json" \
+pilot record --recordings "$study/private.casts" --cast-sha256 "$BLUE_CAST" \
+  --work "$study/builder" --usage "$study/blue-usage.json" \
   --system blue --trial 1 --evidence "$study/evidence.json" --out "$study/blue-measured"
 ```
 

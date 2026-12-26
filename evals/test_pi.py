@@ -4,6 +4,7 @@ import io
 import copy
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -133,9 +134,11 @@ class Studies(unittest.TestCase):
             self.assertEqual(record["usage"][cap], 1)
 
     @staticmethod
-    def synthetic(files, plan, node):
+    def synthetic(files, plan, node, *, activity):
         task = json.loads(files["case/task.json"])
         events = [CALL, USAGE]
+        for event in events:
+            activity(event["type"])
         time = "2026-01-01T00:00:00.000+00:00"
         return b"// illustrative reviewer binding only", b"synthetic", dict(
             started=time, finished=time, events=events,
@@ -145,15 +148,25 @@ class Studies(unittest.TestCase):
         path = self.root / name
         plan = study.plan_for(self.common, "openai/" + name, self.runtime, PRICES,
                               max_usd=50, exposure="unknown")
-        b.materialize({"plan.json": b.encode(plan)}, path)
-        rows = []
-        with patch.object(pi, "execute", self.synthetic):
-            for n, slot in enumerate(study.roster(plan["round"]), 1):
-                case, trial = slot
-                rows.append(study.attempt(plan, self.cases[case], slot, n,
-                                          path / "attempts" / case / str(trial), "test"))
-        b.materialize(reports.files(plan, rows), path / "report")
+        with patch.object(pi, "execute", self.synthetic), contextlib.redirect_stdout(io.StringIO()):
+            study.save_study(plan, self.cases, path, "test")
         return study.reproduce(path, self.common, self.cases)
+
+    def test_private_history_survives_removal_of_original(self):
+        original = self.submission("archived")
+        archive = self.root / "relocated"
+        shutil.copytree(self.root / "archived.casts", archive)
+        shutil.rmtree(self.root / "archived.casts")
+        shutil.rmtree(self.root / "archived")
+        self.assertEqual(study.reproduce(archive, self.common, self.cases, history=True), original)
+        self.assertFalse(list((archive / "study").rglob("*.cast")))
+        one, two, *_ = archive.glob("*.cast")
+        one.write_bytes(two.read_bytes())
+        with self.assertRaisesRegex(ValueError, "changed terminal"):
+            study.reproduce(archive, self.common, self.cases, history=True)
+        one.unlink()
+        with self.assertRaisesRegex(ValueError, "missing or linked"):
+            study.reproduce(archive, self.common, self.cases, history=True)
 
     def test_registration_and_spending_stop(self):
         args = (self.common, "openai/sample", self.runtime, PRICES)
@@ -171,6 +184,8 @@ class Studies(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()):
             rows = study.collect(plan, self.cases, path, "test")
         self.assertEqual(model.call_count, 1)
+        self.assertEqual(len(list((self.root / "stopped.casts").glob("*.cast"))), 1)
+        self.assertEqual(len(list((self.root / "stopped.casts/study").rglob("attempt.json"))), 36)
         self.assertEqual([r["stage"] for r in rows[1:]], ["spend_limit"] * 35)
         b.materialize(reports.files(plan, rows), path / "report")
         _, _, bundle = study.reproduce(path, self.common, self.cases)
@@ -191,6 +206,9 @@ class Studies(unittest.TestCase):
         shared = ["--sdk", SDK, "--round", str(ROOT / "rounds/sphinx-002.json")]
         with patch.object(pi, "execute") as run, contextlib.redirect_stdout(io.StringIO()):
             study.main(["pi-plan", *shared, "--model", "offline/fixture-a", "--out", str(registration)])
+            with patch.dict(sys.modules, {"asciinema": None}), self.assertRaisesRegex(ValueError, "dependency"):
+                study.main(["pi", *shared, "--registration", str(registration), "--out", str(self.root / "first")])
+            self.assertFalse((self.root / "registered.json.started").exists())
             run.assert_not_called()
             run.return_value = (b"", b"", {"usage": {"status": "abstained", "tool_calls": 2}})
             with patch.object(study, "collect", side_effect=RuntimeError("interrupted")):
@@ -208,19 +226,65 @@ class Studies(unittest.TestCase):
             study.reproduce(self.root / "test-a", dict(self.common, round_sha256="1" * 64), self.cases)
         path = self.root / "test-a/attempts" / rows[0]["case"] / str(rows[0]["trial"]) / "attempt.json"
         data = b.load(path)
+        cast = study.recording.location(self.root / "test-a", rows[0]["case"], rows[0]["trial"])
+        raw = cast.read_bytes()
+        self.assertEqual(b.digest(raw), data["cast_sha256"])
+        self.assertNotIn(b"openai", raw)
+        self.assertNotIn(b"illustrative", raw)
+        self.assertIn(b"Model response", raw)
+        self.assertFalse(list((self.root / "test-a").rglob("*.cast")))
+        cast.write_bytes(raw.replace(b"Model call", b"Model edit"))
+        with self.assertRaisesRegex(ValueError, "changed terminal"):
+            study.reproduce(self.root / "test-a", self.common, self.cases)
+        cast.unlink()
+        with self.assertRaisesRegex(ValueError, "missing or linked"):
+            study.reproduce(self.root / "test-a", self.common, self.cases)
+        cast.write_bytes(raw)
         data["usage"]["input_tokens"] += 1
         path.write_bytes(b.encode(data))
         with self.assertRaisesRegex(ValueError, "altered measurement"):
             study.reproduce(self.root / "test-a", self.common, self.cases)
 
     def test_reviewed_independent_studies(self):
+        self.check_reviewed_pair()
+
+    @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "requires the Sphinx 0.13 SDK")
+    def test_reviewed_013_studies_on_one_frozen_image(self):
+        self.use_image_round()
+        self.check_reviewed_pair()
+
+    def use_image_round(self):
+        spec = b.load(ROOT / "rounds/sphinx-013.json")
+        spec.update(id="test-013", grading=dict(cli_sha256="b" * 64, evaluator_sha256="e" * 64,
+                                                 image_archive_sha256="5" * 64))
+        self.common, self.cases = study.pin_round(spec, Path(os.environ["EVAL_013_SDK"]))
+
+    @unittest.skipUnless(os.environ.get("EVAL_013_SDK"), "requires the Sphinx 0.13 SDK")
+    def test_013_report_recomputes_totals_after_checksum_refresh(self):
+        self.use_image_round()
+        _, _, files = self.submission("sample")
+        folder = self.root / "sample/report"
+        self.assertEqual(reports.read_report(folder)["state"], "submitted")
+        summary = b.load(folder / "summary.json")
+        summary["metrics"]["passes"] = 36
+        for name, incorrect in (("summary.json", b.encode(summary)), ("report.html", b"obsolete")):
+            with self.subTest(name=name):
+                (folder / name).write_bytes(incorrect)
+                (folder / "SHA256SUMS").write_text("".join(
+                    f"{b.digest(b.read(folder / f))}  {f}\n"
+                    for f in ("summary.json", "trials.jsonl", "report.html")))
+                with self.assertRaisesRegex(ValueError, "differs from the 36 trial records"):
+                    reports.read_report(folder)
+                (folder / name).write_bytes(files[name])
+
+    def check_reviewed_pair(self):
         studies = [self.submission("test-a"), self.submission("test-b")]
         index = dict(round_sha256=self.common["round_sha256"], studies={})
         for plan, rows, raw in studies:
             attempts = {}
             for row in rows:
                 build = dict(artifact_bytes=128, artifact_sha256="d" * 64, abi_pass=True,
-                             cli_sha256="b" * 64, sdk_sha256=b.PROFILE["sdk_sha256"])
+                             cli_sha256="b" * 64, sdk_sha256=self.common["sdk_sha256"])
                 outcomes = {k: {"decision": v, "exact_edit" if v == "edit" else "unchanged": True}
                             for k, v in b.ORACLES[row["case"]].items()}
                 observation = dict(evaluator_sha256="e" * 64, artifact_sha256="d" * 64, results=outcomes)
@@ -271,6 +335,15 @@ class Studies(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksums"):
             reports.read_report(directory)
         for model in output["systems"].values():
+            ranked = reports.read_report(args.out / model["plan_sha256"])
+            self.assertEqual((ranked["state"], ranked["rows"]), ("ranked", 36))
+            if self.common["round"]["schema"] == 3:
+                metrics = model["metrics"]
+                scheduled = {"continue": 132, "refuse": 81, "need_more": 72, "edit": 12}
+                self.assertEqual(metrics["scheduled_groups"], scheduled)
+                self.assertEqual(metrics["observation_groups"], {k: [n, n] for k, n in scheduled.items()})
+                report = (args.out / model["plan_sha256"] / "report.html").read_text()
+                self.assertIn("Wait for more input</td><td>72</td><td>72</td><td>72</td><td>0", report)
             self.assertEqual(model["metrics"]["passes"], 36)
             self.assertEqual(model["metrics"]["case_bootstrap_95"], [1.0, 1.0])
             self.assertEqual(model["metrics"]["median_review_on_pass"], 6.5)

@@ -54,17 +54,45 @@ function emptyResources(runtime) {
   };
 }
 
+// Count escaped bytes as well as source bytes. A single large reference must
+// leave room in the same conversation for the model to submit both files.
+const pageBytes = 8192;
+function page(value, offset = 0, limit = pageBytes) {
+  const bytes = Buffer.from(value);
+  if (!integer(offset) || offset > bytes.length || (bytes[offset] & 0xc0) === 0x80)
+    throw new Error("Use a UTF-8 byte offset at a character boundary within the file");
+  if (!integer(limit) || limit < 1 || limit > pageBytes)
+    throw new Error("Use a byte limit between 1 and 8192");
+  let end = Math.min(bytes.length, offset + limit);
+  // The footer and JSON string delimiters also fit inside the response cap.
+  while (true) {
+    while (end > offset && (bytes[end] & 0xc0) === 0x80) end--;
+    if (end === offset && offset < bytes.length)
+      throw new Error("Increase the byte limit to fit the next UTF-8 character");
+    const more = end === bytes.length ? "" :
+      "\n[read_task truncated, next_offset=" + end + ", total_bytes=" + bytes.length + "]";
+    const result = bytes.toString("utf8", offset, end) + more;
+    const excess = Buffer.byteLength(JSON.stringify(result)) - pageBytes;
+    if (excess <= 0) return result;
+    end -= Math.min(excess, Math.ceil((end - offset) / 2));
+  }
+}
+
 export function fileTools(Type, files, task) {
   const text = value => ({ content: [{ type: "text", text: value }], details: {} });
   return [
     {
       name: "read_task", label: "Read task file",
-      description: "Read an exact relative task path. An empty path lists the supplied files.",
-      parameters: Type.Object({ path: Type.String() }),
-      async execute(_, { path }) {
-        if (path === "") return text([...files.keys()].sort().join("\n"));
-        if (!files.has(path)) throw new Error("Unknown task file");
-        return text(files.get(path));
+      description: "Read a task file or list paths with an empty path. Use zero-based UTF-8 byte offset and optional limit. For a truncated read, continue with offset=next_offset.",
+      parameters: Type.Object({
+        path: Type.String(),
+        offset: Type.Optional(Type.Integer({ minimum: 0 })),
+        limit: Type.Optional(Type.Integer({ minimum: 1, maximum: pageBytes })),
+      }),
+      async execute(_, { path, offset, limit }) {
+        if (path !== "" && !files.has(path)) throw new Error("Unknown task file");
+        const value = path === "" ? [...files.keys()].sort().join("\n") : files.get(path);
+        return text(page(value, offset, limit));
       },
     },
     {
@@ -83,7 +111,7 @@ export function fileTools(Type, files, task) {
 }
 
 async function run(request) {
-  const { provider, modelId, version, budget, thinking, prompt } = request;
+  const { provider, modelId, version, budget, thinking, prompt, fireworks } = request;
   const manifest = JSON.parse(readFileSync(join(here, "node_modules/@earendil-works/pi-coding-agent/package.json")));
   if (manifest.version !== version || manifest.name !== "@earendil-works/pi-coding-agent"
       || hash(readFileSync(import.meta.filename)) !== request.adapter_sha256
@@ -101,10 +129,17 @@ async function run(request) {
   const task = JSON.parse(files.get("case/task.json"));
   const tools = fileTools(Type, files, task);
   const offline = provider === "offline";
+  let fire;
+  if (provider === "fireworks") {
+    const adapter = await import("./fireworks.mjs");
+    adapter.register(runtime, fireworks);
+    fire = adapter.transport(fireworks);
+  }
   if (offline) {
     const { createFauxCore, fauxAssistantMessage, fauxToolCall } =
       await import("@earendil-works/pi-ai/providers/faux");
-    const faux = createFauxCore({ provider, api: "offline-study", models: [{ id: modelId }],
+    const faux = createFauxCore({ provider, api: "offline-study",
+      models: [{ id: modelId, reasoning: thinking !== "off" }],
       tokensPerSecond: 100000, tokenSize: { min: 100, max: 100 } });
     const call = (name, args) => fauxAssistantMessage(fauxToolCall(name, args, { id: name }),
       { stopReason: "toolUse" });
@@ -119,8 +154,9 @@ async function run(request) {
     runtime.registerProvider(provider, { api: faux.api, baseUrl: "https://offline.invalid",
       apiKey: "inert", models: faux.models, streamSimple: faux.streamSimple });
   }
-  const model = runtime.getModel(provider, modelId);
-  if (!model || model.id !== modelId || model.provider !== provider) throw new Error("Model mismatch");
+  const selected = fire ? fireworks.request_model : modelId;
+  const model = runtime.getModel(provider, selected);
+  if (!model || model.id !== selected || model.provider !== provider) throw new Error("Model mismatch");
   if (!offline && (model.contextWindow < budget.context_tokens || model.maxTokens < budget.output_tokens ||
       !["openai-completions", "openai-responses", "anthropic-messages",
         "google-generative-ai", "google-interactions"].includes(model.api)))
@@ -140,9 +176,9 @@ async function run(request) {
     if (session.getActiveToolNames().sort().join(",") !== "read_task,write_output"
         || session.thinkingLevel !== thinking) throw new Error("Different tool or thinking profile");
     emit({ type: "ready", version: manifest.version, node: process.versions.node, provider, modelId });
-    const stream = session.agent.streamFunction;
+    const stream = fire?.stream ?? session.agent.streamFunction;
     session.agent.streamFunction = (chosen, ctx, options) => {
-      if (chosen.provider !== provider || chosen.id !== modelId) throw new Error("Model changed");
+      if (chosen.provider !== provider || chosen.id !== selected) throw new Error("Model changed");
       if (calls >= budget.model_calls || exceeded) return exhausted();
       if (unavailable) throw new Error("Missing metering");
       // Replace Pi's dynamic cwd, model sections and local context with the frozen profile.
@@ -154,7 +190,7 @@ async function run(request) {
       const maxTokens = allowance(budget, input, output, messages);
       if (!maxTokens) return exhausted();
       calls++;
-      emit({ type: "call" });
+      if (!fire) emit({ type: "call" });
       return stream(chosen, { messages }, { ...options, maxTokens,
         disableContinuation: true, maxRetries: 0, cacheRetention: "none",
         onPayload(payload) {
@@ -173,14 +209,21 @@ async function run(request) {
         return { block: true, reason: "Budget exhausted" };
       }
       toolCalls++;
-      emit({ type: "tool" });
+      if (fire) fire.record({ type: "tool" });
+      else emit({ type: "tool" });
     };
     let last = "", stop = "", completed = 0;
     session.subscribe(event => {
-      const measured = measure(event);
+      let measured = measure(event);
       if (measured && completed < calls) {
         completed++;
-        emit(measured);
+        if (fire) {
+          measured = fire.finish(measured);
+          if (!measured) {
+            unavailable = true;
+            return;
+          }
+        } else emit(measured);
         if (measured.input === null) {
           if (!offline) unavailable = true;
         } else {
@@ -193,7 +236,12 @@ async function run(request) {
         stop = measured.stop;
         last = event.message.content.filter(c => c.type === "text").map(c => c.text).join("").trim();
       }
-      if (event.type === "auto_retry_start") emit({ type: "retry" });
+      if (event.type === "auto_retry_start") {
+        if (fire) {
+          unavailable = true;
+          fire.record({ type: "retry" });
+        } else emit({ type: "retry" });
+      }
       if (event.type === "agent_settled") { settled = true; aborted = event.aborted; }
     });
     try {
@@ -202,6 +250,7 @@ async function run(request) {
     } catch (error) {
       if (!exceeded && !unavailable) throw error;
     }
+    if (fire && task.nonce && last !== "OK") unavailable = true;
     const status = unavailable ? "infra" : exceeded ? "budget" : !settled || aborted || !["stop", "length"].includes(stop)
       ? "infra" : last === "ABSTAIN" ? "abstained" : stop === "length" ? "invalid" : "submitted";
     emit({ type: "end", status, source: files.get(task.source), note: files.get(task.note) });

@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /index.html HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /uploads HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /uploads/report.txt HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /uploads/example.session HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /uploads/example.session HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /uploads/example.session?view=1 HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /uploads/example.session?view=1 HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /uploads/note.txt?label=example.session HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /uploads/example.session.txt HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /uploads/example.session HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /documents/example.session HTTP/1.1\r\nHost: cve-2025-24813.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

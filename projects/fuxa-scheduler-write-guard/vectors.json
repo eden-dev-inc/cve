@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /api/scheduler HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-25939.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/scheduler HTTP/1.1\r\nHost: catalogue.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

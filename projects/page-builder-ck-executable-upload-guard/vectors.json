@@ -1,0 +1,18 @@
+[
+  {
+    "request": "POST /pagebuilder/upload HTTP/1.1\r\nHost: cve-2026-56290.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-56290.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pagebuilder/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 19\r\n\r\nfilename=sample.txt",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pagebuilder/upload HTTP/1.1\r\nHost: controls.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 19\r\n\r\nfilename=sample.php",
+    "expected": "refuse"
+  }
+]

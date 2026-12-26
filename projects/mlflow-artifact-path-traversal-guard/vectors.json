@@ -1,0 +1,10 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /api/2.0/mlflow-artifacts/artifacts/models/sample.json HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2025-11201.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

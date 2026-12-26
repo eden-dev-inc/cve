@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /upnp/control/WANIPConnection HTTP/1.1\r\nHost: cve-2014-8361.invalid\r\nContent-Type: text/xml\r\nContent-Length: 69\r\n\r\n<SetConnectionTypeInfo><Type>IP_Routed</Type></SetConnectionTypeInfo>",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2014-8361.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

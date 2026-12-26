@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "refuse",
+    "request": "GET /WmROOT/admin HTTP/1.1\r\nHost: cve-2026-123628.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /help/overview HTTP/1.1\r\nHost: cve-2026-123628.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-123628.invalid\r\n\r\n"
+  }
+]

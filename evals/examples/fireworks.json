@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "alias": "study-one",
+      "request_model": "accounts/example/routers/one",
+      "response_model": null,
+      "revision_sha256": null,
+      "valid_until": null,
+      "context_tokens": null,
+      "output_tokens": null,
+      "pricing": {
+        "source": "example-only",
+        "effective_date": "2026-01-01",
+        "rates": [1, 0.1, 1, 1, 2]
+      },
+      "max_usd": null,
+      "exposure": "unknown"
+    },
+    {
+      "alias": "study-two",
+      "request_model": "accounts/example/models/two",
+      "response_model": null,
+      "revision_sha256": null,
+      "valid_until": null,
+      "context_tokens": null,
+      "output_tokens": null,
+      "pricing": {
+        "source": "example-only",
+        "effective_date": "2026-01-01",
+        "rates": [1, 0.1, 1, 1, 2]
+      },
+      "max_usd": null,
+      "exposure": "unknown"
+    },
+    {
+      "alias": "study-three",
+      "request_model": "accounts/example/models/three",
+      "response_model": null,
+      "revision_sha256": null,
+      "valid_until": null,
+      "context_tokens": null,
+      "output_tokens": null,
+      "pricing": {
+        "source": "example-only",
+        "effective_date": "2026-01-01",
+        "rates": [1, 0.1, 1, 1, 2]
+      },
+      "max_usd": null,
+      "exposure": "unknown"
+    }
+  ]
+}

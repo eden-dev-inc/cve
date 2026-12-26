@@ -14,7 +14,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from catalogue_evidence import _evaluation
+from catalogue_public import check_links
+
 
 SCRIPT = Path(__file__).with_name("prepare-sdk-catalogue.py")
 PREPARE = runpy.run_path(str(SCRIPT))
@@ -27,6 +28,7 @@ class CatalogueTests(unittest.TestCase):
         cls.records = PREPARE["catalogue"]()
 
     def test_all_layouts_match_their_source_and_profile(self):
+        anchors = {}
         self.assertEqual(PREPARE["layouts"](ROOT, self.records, PREPARE["candidate_bytes"],
                                             PREPARE["HTTP3"]), 0)
         for name, (row, source) in self.records.items():
@@ -34,6 +36,10 @@ class CatalogueTests(unittest.TestCase):
                 adapter = ROOT / "cve" / name / "http-request-filter"
                 plan = json.loads((adapter / "epatch/candidate.json").read_bytes())
                 self.assertIs(plan["signed"], False)
+                self.assertEqual(plan["source"], row["source"])
+                self.assertEqual((ROOT / row["source"]).read_bytes(), source)
+                self.assertEqual(plan["candidate_version"], "0.1.0")
+                self.assertNotIn("original_sha256", plan)
                 self.assertEqual(plan["sdk_archive_sha256"], PREPARE["SDK_ARCHIVE"])
                 self.assertEqual(plan["sdk_manifest_sha256"], PREPARE["SDK_MANIFEST"])
                 fields = (adapter / "epatch/epatch.toml.in").read_text()
@@ -46,6 +52,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertFalse(set(manifest) & {"artifact_bytes", "artifact_sha256", "readme_sha256",
                                                 "publisher", "namespace", "researchers", "evidence_tier"})
                 self.assertEqual(manifest["signatures"], [])
+                self.assertEqual(manifest["license"], "MIT")
                 self.assertIn(manifest["summary"], (adapter.parent / "README.md").read_text())
                 remediation = manifest["remediation"]
                 self.assertEqual(remediation["profile"], row["profile"])
@@ -67,9 +74,20 @@ class CatalogueTests(unittest.TestCase):
                 section = (adapter / "README.md").read_text().split("<!-- sdk-catalogue -->")[1]
                 for base, text in [(adapter, section.split("<!-- /sdk-catalogue -->")[0]),
                                    (package.parent, package.read_text())]:
+                    self.assertIn(row["profile"], text)
+                    if plan["eligibility"] == "local":
+                        self.assertIn(f"projects/{row['module']}/README.md", text)
+                        self.assertIn("proof bundle", text)
+                        self.assertLess(text.index("CLI project"), text.index("http1-sdk-isolated-v1"))
+                        self.assertLess(text.index("http1-sdk-isolated-v1"), text.index(row["profile"]))
+                    else:
+                        self.assertNotIn("http1-sdk-isolated-v1", text)
+                        self.assertNotIn("CLI project", text)
+                    check_links(base / "README.md", text, ROOT, anchors)
                     for link in re.findall(r"\]\(([^)]+)\)", text):
                         if not link.startswith("https://"):
-                            self.assertTrue((base / link).is_file(), link)
+                            filename = link.partition("#")[0] or "README.md"
+                            self.assertTrue((base / filename).is_file(), link)
                 # Dotted authoring keys allow appended release inputs without overriding pins.
                 tomllib.loads(fields + 'namespace = "researcher/example"\nremediation.policy.sha256 = "example"\n')
                 with self.assertRaises(tomllib.TOMLDecodeError):
@@ -77,7 +95,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_materialization_matches_the_checked_in_plan(self):
         files = {"examples/authored-http1/Cargo.toml": b'[package]\nname = "eden-authored-http1-example"\n',
-                 "rust-toolchain.toml": b'[toolchain]\n'}
+                 "rust-toolchain.toml": b'[toolchain]\n', "LICENSE": b"SDK notice\n", "NOTICE": b"Vendor notice\n"}
         with tempfile.TemporaryDirectory() as temp:
             for name in ("CVE-2026-102265", "CVE-2026-0342", "CVE-2025-29927", "CVE-2026-137827"):
                 row, source = self.records[name]
@@ -88,6 +106,11 @@ class CatalogueTests(unittest.TestCase):
                 self.assertFalse((project / "epatch.toml").exists())
                 self.assertEqual((project / "src/lib.rs").read_bytes(), source)
                 self.assertIn(name, (project / "README.md").read_text())
+                notice = (ROOT / "PATCH-LICENSE").read_bytes()
+                self.assertEqual((project / "LICENSE").read_bytes(), notice)
+                self.assertEqual((project / "README.md").read_bytes().count(notice), 1)
+                for filename in ("LICENSE", "NOTICE"):
+                    self.assertEqual((project / "sdk" / filename).read_bytes(), files[filename])
                 self.assertEqual("Do not deploy" in (project / "README.md").read_text(),
                                  name in PREPARE["GUARD_HOLDS"])
                 if (package / "guard.md").exists():
@@ -138,45 +161,28 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
                     self.assertEqual(sdk["manifest_path"], str(project / "sdk/Cargo.toml"))
                     self.assertEqual((project / "sdk/Cargo.toml").read_bytes(), files["Cargo.toml"])
 
-    def test_revised_guard_bytes_and_rights_are_pinned(self):
-        revisions = json.loads((ROOT / "proof/sdk-revisions.json").read_text())
-        pins = json.loads((ROOT / "proof/abi-candidates.json").read_text())
-        for name, revision in revisions.items():
-            with self.subTest(name=name):
-                path = ROOT / "cve" / name / "http-request-filter"
-                row, source = self.records[name]
-                self.assertEqual(source, (path / "epatch/guard.rs").read_bytes())
-                self.assertNotEqual(row["source_sha256"], revision["supersedes_sha256"])
-                self.assertEqual(row["candidate_version"], revision["version"])
-                self.assertEqual(row["required_capabilities"], revision["required_capabilities"])
-                self.assertEqual(row["required_capabilities"], 15 if pins.get(name, {}).get("edit") else 11)
-                for override in ({"supersedes_sha256": "0" * 64}, {"version": "1.0.1"},
-                                 {"path": "../lib.rs"}, {"required_capabilities": True},
-                                 {"required_capabilities": 11 if row["required_capabilities"] == 15 else 15}):
-                    with self.assertRaises(ValueError):
-                        PREPARE["candidate"](path, pins.get(name), row["migration"], revision | override)
-                with self.assertRaisesRegex(ValueError, "unregistered SDK guard"):
-                    PREPARE["candidate"](path, pins.get(name), row["migration"])
+    def test_one_canonical_callback_per_module(self):
+        indexed = {row["source"] for row, _ in self.records.values()}
+        projects = {p.relative_to(ROOT).as_posix() for p in (ROOT / "projects").glob("*/src/lib.rs")}
+        standalone = {p.relative_to(ROOT).as_posix() for p in (ROOT / "cve").rglob("*.rs")}
+        self.assertEqual((len(indexed), len(projects), len(standalone)), (312, 302, 10))
+        self.assertEqual(projects | standalone, indexed)
 
-    def test_missing_or_aliased_guard_cannot_replace_reviewed_code(self):
+    def test_missing_or_aliased_callback_is_not_a_source(self):
+        name = "CVE-2025-29927"
+        row, _ = self.records[name]
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp).resolve()
-            (path / "epatch").mkdir()
-            guard = path / "epatch/guard.rs"
-            old = b"old"
-            update = dict(supersedes_sha256=PREPARE["digest"](old), version="1.0.2",
-                          required_capabilities=11)
-            args = path, old, 11, "1.0.1", PREPARE["PROOF"], update
+            root = Path(temp).resolve()
+            adapter = root / "cve" / name / "http-request-filter"
+            adapter.mkdir(parents=True)
+            shutil.copy(ROOT / adapter.relative_to(root) / "module.toml", adapter)
+            source = root / row["source"]
+            source.parent.mkdir()
             with self.assertRaisesRegex(ValueError, "regular file"):
-                PREPARE["revised_guard"](*args)
-            (path / "other").write_bytes(b"new")
-            guard.symlink_to(path / "other")
+                PREPARE["candidate"](adapter, row["migration"], root)
+            source.symlink_to(ROOT / row["source"])
             with self.assertRaisesRegex(ValueError, "regular file"):
-                PREPARE["revised_guard"](*args)
-            guard.unlink()
-            guard.write_bytes(old)
-            with self.assertRaisesRegex(ValueError, "unchanged"):
-                PREPARE["revised_guard"](*args)
+                PREPARE["candidate"](adapter, row["migration"], root)
 
     def test_materialization_rejects_unbound_source(self):
         row, source = self.records["CVE-2025-29927"]
@@ -194,18 +200,20 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
             real = ROOT / "cve" / name / "http-request-filter"
             for dest, src in [(adapter.parent, real.parent), (adapter, real)]:
                 (dest / "README.md").write_bytes((src / "README.md").read_bytes())
-            (adapter / "patch.toml").write_bytes((real / "patch.toml").read_bytes())
+            shutil.copy(real / "module.toml", adapter)
+            current = self.records[name][0]["source"]
+            (root / current).parent.mkdir(parents=True)
+            shutil.copy(ROOT / current, root / current)
             page = adapter / "README.md"
             page.write_text("# Title\n\nRetain this note.\n")
             args = root, {name: self.records[name]}, PREPARE["candidate_bytes"], PREPARE["HTTP3"]
             sync = PREPARE["layouts"]
             with self.assertRaisesRegex(ValueError, name):
                 sync(*args)
-            self.assertEqual(sync(*args, write=True), 4)
+            self.assertEqual(sync(*args, write=True), 5)
             self.assertIn("Retain this note.", page.read_text())
             self.assertIn("**Blocked.**", page.read_text())
-            self.assertIn("no local Lean", page.read_text())
-            self.assertIn("No usable", page.read_text())
+            self.assertIn(current, page.read_text())
             self.assertEqual(sync(*args, write=True), 0)
             template = adapter / "epatch/epatch.toml.in"
             template.write_text(template.read_text().replace("capabilities = 11", "capabilities = 15"))
@@ -217,44 +225,67 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
                 sync(*args, write=True)
             self.assertIn("Retain this note.", page.read_text())
 
-    def test_historical_timings_stay_with_the_correct_evidence(self):
-        for name, text in [("CVE-2025-24813", "gateway telemetry"),
-                           ("CVE-2026-102265", "module evaluations")]:
-            page = ROOT / "cve" / name / "http-request-filter/README.md"
-            self.assertIn(text, page.read_text())
-        sample = {"schema": "eden.t3.module-decision-receipt.v1", "advisory": "example",
-                  "module": "m", "records": [{"evaluate_us": 23}]}
-        row = {"advisory": "example", "module": "m"}
-        self.assertTrue(_evaluation(json.dumps(sample), row))
-        self.assertEqual(_evaluation(json.dumps(sample), dict(row, module="other")), [])
-        sample["records"][0]["evaluate_us"] = True
-        self.assertEqual(_evaluation(json.dumps(sample), row), [])
+    def test_no_implicit_capability_or_protocol_changes(self):
+        for name in ("CVE-2025-29927", "CVE-2026-137827"):
+            row, source = self.records[name]
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp).resolve()
+                adapter = root / "cve" / name / "http-request-filter"
+                adapter.mkdir(parents=True)
+                real = ROOT / adapter.relative_to(root) / "module.toml"
+                metadata = adapter / "module.toml"
+                path = root / row["source"]
+                path.parent.mkdir()
+                path.write_bytes(source)
+                for edited in [
+                    real.read_text().replace(f'required_capabilities = {row["required_capabilities"]}',
+                                             'required_capabilities = 3'),
+                    real.read_text().replace('version = "0.1.0"', 'version = "0.1"'),
+                    real.read_text().replace('profile = "', 'profile = "unknown-'),
+                    real.read_text().replace(name, "CVE-0000-0000"),
+                ]:
+                    metadata.write_text(edited)
+                    with self.assertRaises(ValueError):
+                        PREPARE["candidate"](adapter, row["migration"], root)
 
     def test_reviewed_and_later_entries_are_distinct(self):
         PREPARE["verify_index"](self.records)
         with (ROOT / "docs/epatch-migration.csv").open() as stream:
             statuses = {r["advisory"]: r["qualification_status"] for r in csv.DictReader(stream)}
+        with (ROOT / "docs/epatch-supplement.csv").open() as stream:
+            for row in csv.DictReader(stream):
+                self.assertNotIn(row["advisory"], statuses)
+                statuses[row["advisory"]] = row["qualification_status"]
         paths = {p.parent.name for p in (ROOT / "cve").glob("*/http-request-filter")}
         self.assertEqual(set(self.records), paths)
         self.assertTrue(any(code.startswith("GHSA-") for code in paths))
         for code, (row, source) in self.records.items():
             with self.subTest(advisory=code):
-                self.assertEqual(row["migration"], statuses.get(code, "unlisted"))
+                self.assertEqual(row["migration"], statuses.get(code))
                 self.assertEqual(row["source_sha256"], PREPARE["digest"](source))
                 self.assertEqual(row["schema_version"], 1)
+                self.assertNotIn(b"eden_gateway_remediation::native_http", source)
                 if row["profile"] == PREPARE["HTTP3"]:
+                    self.assertIn(b"eden_gateway_remediation::http3::", source)
                     self.assertIn(b'fn eden_http3_remediation_v1(', source)
                     self.assertNotIn(b"eden_http_proof_remediation_v1", source)
                 else:
+                    self.assertIn(b"eden_gateway_remediation::http1::Request", source)
                     self.assertIn(b"pub fn evaluate(", source)
                     self.assertNotIn(b"#[panic_handler]", source)
                     self.assertNotIn(b"unsafe {", source)
                     self.assertNotIn(b"no_mangle", source)
 
     def test_edit_permission_is_retained_only_for_reviewed_edits(self):
-        pins = json.loads((ROOT / "proof/abi-candidates.json").read_text())
-        for code, pin in pins.items():
-            self.assertEqual(bool(self.records[code][0]["required_capabilities"] & 4), pin["edit"])
+        edits = {code for code, (row, _) in self.records.items() if row["required_capabilities"] & 4}
+        self.assertEqual(edits, {"CVE-2021-44228", "CVE-2025-29927"})
+        row = self.records["CVE-2021-44228"][0]
+        self.assertEqual(PREPARE["eligibility"](row)[0], "local")
+        self.assertEqual(PREPARE["eligibility"](self.records["CVE-2025-29927"][0])[0], "edits")
+        for change in ({"module": "different"}, {"source_sha256": "0" * 64},
+                       {"abi_version": True}, {"entrypoint": ""}, {"required_capabilities": 11}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "review the updated edit"):
+                PREPARE["eligibility"](row | change)
 
     def test_stale_input_reports_advisory(self):
         records = self.records.copy()
@@ -264,21 +295,28 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
         with self.assertRaisesRegex(ValueError, code):
             PREPARE["verify_index"](records)
 
-    def test_wrong_source_and_changed_host_are_rejected(self):
-        pins = json.loads((ROOT / "proof/abi-candidates.json").read_text())
-        code = next(iter(pins))
-        adapter = ROOT / "cve" / code / "http-request-filter"
-        with self.assertRaisesRegex(ValueError, "differs from reviewed input"):
-            PREPARE["candidate"](adapter, dict(pins[code], source_sha256="0" * 64), "pending")
-        port = next((adapter / "epatch/proof").glob("*_guard_v1.rs")).read_bytes()
-        with self.assertRaisesRegex(ValueError, "state_bytes"):
-            PREPARE["authored"](port.replace(b"state_bytes: 0,", b"state_bytes: 1,"), pins[code]["edit"])
+    def test_wrong_protocol_and_changed_state_are_rejected(self):
+        name = "CVE-2025-29927"
+        row, source = self.records[name]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            adapter = root / "cve" / name / "http-request-filter"
+            adapter.mkdir(parents=True)
+            shutil.copy(ROOT / adapter.relative_to(root) / "module.toml", adapter)
+            current = root / row["source"]
+            current.parent.mkdir()
+            for altered in (source.replace(b"::http1::", b"::native_http_v3::"),
+                            source.replace(b"STATE_BYTES: u32 = 0", b"STATE_BYTES: u32 = 1"),
+                            source.replace(b"::http1::", b"::http3::")):
+                current.write_bytes(altered)
+                with self.assertRaises(ValueError):
+                    PREPARE["candidate"](adapter, row["migration"], root)
 
     def test_wrong_sdk_produces_no_output(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
             bogus = path / "other.tar.gz"
-            bogus.write_bytes(bytes(40087))
+            bogus.write_bytes(bytes(PREPARE["SDK_ARCHIVE_BYTES"]))
             result = subprocess.run([sys.executable, "-B", SCRIPT, "--sdk", bogus,
                                      "--output", path / "builds"], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)

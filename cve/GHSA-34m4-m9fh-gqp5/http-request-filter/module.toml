@@ -1,0 +1,6 @@
+advisory = "GHSA-34m4-m9fh-gqp5"
+title = "Ruby2Shell Case Conversion Overflow Guard"
+module = "ruby2shell-case-conversion-overflow-guard"
+version = "0.1.0"
+profile = "native-http-proof-v1"
+required_capabilities = 11

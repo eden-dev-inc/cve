@@ -61,8 +61,32 @@ def study(summary, rows):
              ("Median time (ms)", metrics["median_wall_ms"]), ("Total USD", money(metrics["total_usd"]))]
     body = f"""<p>{cell(plan["round"]["cohort"].title())} cohort · Pi {cell(summary['harness_version'])} · Node {cell(plan['runtime']['node'])} ·
 Prior exposure {cell(plan['exposure'])} · Study <code>{cell(plan['study_id'])}</code></p>"""
+    if "fireworks" in plan["round"]:
+        body += "<p>Internal study · Keep this report private pending review. USD values are estimates.</p>"
+        quality = metrics["quality"]
+        body += (f'<p>Blinded engineering reviews cover {cell(quality["rated"])} of '
+                 f'{cell(quality["submitted"])} submitted sources. Ratings do not affect pass counts.</p>')
+    if "target" in plan["round"]:
+        target = plan["round"]["target"]
+        archive = plan["round"]["grading"]["image_archive_sha256"]
+        body += (f'<p>Sphinx {cell(target["version"])} · {cell(target["edition"])} · '
+                 f'{cell(target["platform"])} · {cell(target["workspace"])}<br>'
+                 f'Image archive <code>{cell(archive or "unassigned")}</code><br>'
+                 f'SDK <code>{cell(plan["sdk_sha256"])}</code></p>')
     if not ranked:
         body += "<p>Unranked. Generation outcomes alone cannot establish protection.</p>"
+    if "scheduled_groups" in metrics:
+        labels = {"continue": "Allow ordinary traffic", "refuse": "Refuse a scoped operation",
+                  "need_more": "Wait for more input", "edit": "Apply the exact edit"}
+        coverage = []
+        for action, label in labels.items():
+            correct, count = metrics["observation_groups"][action]
+            coverage.append((label, metrics["scheduled_groups"].get(action, 0), count,
+                             correct if count else None, count - correct if count else None))
+        note = ("A confirmed installation failure can settle an attempt before every group is measured."
+                if "install_failed" in metrics["outcomes"] else "Unmeasured groups remain pending.")
+        body += f"<h2>Behavioral coverage</h2><p>Counts include all three repetitions. {note}</p>"
+        body += table(["Expected behavior", "Scheduled", "Measured", "Matched", "Mismatched"], coverage)
     body += "<h2>Measurements</h2>" + table(["Metric", "Measured", "p10", "Median", "p90"],
         ((name.replace("_", " "), d["n"], d["p10"], d["median"], d["p90"])
          for name, d in sorted(metrics["distribution"].items())))
@@ -82,6 +106,8 @@ def comparison(data):
     facts = [("Models", len(order)), (data["cohort"].title() + " CVEs", 12), ("Attempts per model", 36),
              ("Required evidence", "Tier 2")]
     body = "<h2>Reviewed results</h2><p>Equal pass counts share a rank. Prior exposure is self-reported.</p>"
+    if data.get("visibility") == "internal":
+        body += "<p>Internal comparison · Keep these results private pending review. USD values are estimates.</p>"
     scores = [systems[k]["metrics"]["passes"] for k in order]
     results = []
     for name in order:
@@ -91,6 +117,12 @@ def comparison(data):
                         m["median_review_on_pass"], systems[name]["exposure"]))
     body += table(["Model", "Rank", "Passes", "Rate", "95% interval", "Median ms", "USD/pass",
                    "Quality / 8", "Exposure"], results)
+    if data.get("visibility") == "internal":
+        body += "<h2>Blinded engineering reviews</h2><p>Median ratings use a scale of 0 to 8.</p>"
+        body += table(["Model", "Submitted", "Rated", "All sources", "Passing sources"],
+                      ((name, m["quality"]["submitted"], m["quality"]["rated"],
+                        m["distribution"]["engineering_on_submissions"]["median"], m["median_review_on_pass"])
+                       for name in order for m in [systems[name]["metrics"]]))
     body += """<h2>Head to head</h2><p>Each CVE awards one win to the model with more passes across
 three attempts. Differences use the left model minus the right. The 95% intervals resample whole
 CVEs together, keeping all repetitions. Results apply to this public round.</p>"""

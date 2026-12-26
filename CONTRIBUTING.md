@@ -1,33 +1,9 @@
 # Contribute to Eden Sphinx CVE patches
 
-Fork [eden-dev-inc/cve](https://github.com/eden-dev-inc/cve), then clone your
-fork and branch from its current `main`.
-
-```sh
-git clone https://github.com/YOUR-HANDLE/cve.git
-cd cve
-git switch -c improve-log4j-jndi-lookup-guard
-```
-
-Start at the [bundle index](cve/README.md) or search for the CVE ID. A bundle's
-README links its code, deployment example, API and case study. For a new adapter, put the source
-in `cve/<CVE-ID>/<adapter>/src/lib.rs`. For an existing guard,
-follow the [revision guide](docs/sdk-catalogue.md#repair-a-guard) and keep
-historical sources tied to their original commits and digests.
-
-For a new CVE, use the [case study and bundle template](docs/case-studies/TEMPLATE.md).
-Add the bundle, both catalogue links and a reservation in
-[`cve/patch-titles.json`](cve/patch-titles.json) in the same PR. Publish the
-T3 reproduction results under `cve/<CVE>/<adapter>/evidence/`: the canonical
-signed `reproduction-pack.json` and pack signature, exact affected artifact pin,
-boundary corpus and decision vectors, pre/post captures, admission and decision
-receipts, run observations, bindings, and a README summarizing the exact-artifact
-telemetry. Include source-bound Lean proofs under `cve/<CVE>/<adapter>/proof/`
-(`RequestReadiness.lean` plus a decision proof); follow
-[the catalogue Lean proofs](proof/README.md). Follow [docs/epatch-standard.md](docs/epatch-standard.md#published-reproduction-results). Use the advisory ID
-for the folder and a unique descriptive patch title for the package. Keep the
-title free of project branding and release numbers. Carry the release separately
-in the registry's SemVer field and the bundle metadata.
+Fork the repository and use a branch for one focused change. Review the
+[advisory index](cve/README.md) and open pull requests before starting.
+Keep one maintained implementation per advisory. Preserve attribution and
+all active scope restrictions.
 
 Include a [repeatable verification record](docs/tier-3-verification-record.md)
 for each Tier 3 release. The [PyJWT example](docs/verify-pyjwt.md) shows how
@@ -36,19 +12,29 @@ Keep incomplete work in a draft until Sphinx can install the release.
 
 ## Keep the package inputs current
 
-Start the advisory README with its title, a concise plain-text summary and
-the patch link shown in the [layout guide](docs/sdk-catalogue.md#refresh-the-public-layouts).
-Review changes to the SDK index, then run
-`python3 -B scripts/prepare-sdk-catalogue.py --write-layouts`. Commit the generated
-pages, `epatch/candidate.json` and `epatch/epatch.toml.in` with their sources.
-Keep release-only metadata, compiled artifacts and signing material out of Git.
-The [bundle standard](docs/epatch-standard.md) explains the later handoff.
-
-When repairing an existing guard, preserve the sources used by older proofs.
-Follow the [SDK revision guide](docs/sdk-catalogue.md#repair-a-guard).
-Include an ordinary request that must pass, a scoped policy boundary and an
-incomplete input. For edits, check the exact resulting bytes and the rejected
-edit path. Record unsupported cases explicitly before requesting publication.
+1. Reserve the unique lowercase hyphenated title in [patch-titles.json](cve/patch-titles.json).
+   Keep the CVE or GHSA in the advisory field. Use the starter’s patch version.
+   Confirm version availability and release authorization separately.
+2. Use the [advisory template](docs/case-studies/TEMPLATE.md). Place the source
+   metadata in `cve/<ID>/http-request-filter/module.toml`. Keep a clear
+   one-paragraph summary in the advisory README.
+3. For an eligible HTTP/1 module use `projects/<module>/src/lib.rs` and the
+   [current local project layout](projects/README.md#maintain-the-catalogue).
+   For a standalone module use `cve/<ID>/http-request-filter/src/lib.rs`.
+   Use `http1::Request` or the matching `http3` request types. Keep profile
+   declarations and capabilities aligned with the actual callback.
+4. Follow the [offline producer guide](docs/sdk-catalogue.md#update-a-module)
+   to review the index and update generated plans and Runtime inputs.
+   Link the source and its limits in the [advisory articles](docs/case-studies/README.md).
+   Include any unresolved guard or release restriction.
+5. Review case expectations independently. Record only matching observations
+   and remove stale records whenever an input changes. Avoid duplicating
+   source, signatures or raw captures in articles.
+6. New entries require [reviewed Lean inputs](proof/README.md) and the
+   [reproduction evidence set](docs/epatch-standard.md#reproduction-requirements-for-new-contributions).
+   Bind the evidence to the exact plan and reviewed source. An unlisted entry
+   requires [separate release intake](docs/patch-readiness.md#release-intake).
+   Preserve both reviewed inventories and all existing holds.
 
 ## Check the license boundary
 
@@ -60,12 +46,23 @@ dependencies, examples and third-party material. Flag any uncertainty in your
 pull request before packaging.
 
 Follow the [packaging checklist](docs/epatch-standard.md#packaging-notices)
-for new releases. Leave historical release bytes and their terms intact.
+for new releases. Keep immutable published bytes and their distributed terms intact.
 
 ## Run the public check
 
 From a full checkout, use Python 3.11+ and Git. Choose your PR target
-in place of `origin/main` when stacking a change.
+in place of `origin/main` when stacking a change. The ledger validator
+reads two immutable Git trees. In a shallow clone fetch both snapshots
+before running the offline checks. Include the comparison base and any
+`release_source_commit` listed for a qualified or published supplemental
+entry. CI uses a full checkout so earlier release commits stay available.
+
+```sh
+for pin in --source-commit --supplemental-commit; do
+  commit=$(python3 -B scripts/check-epatch-inventory.py "$pin") || exit 1
+  git fetch --no-tags --depth=1 origin "$commit" || exit 1
+done
+```
 
 ```sh
 base=$(git merge-base HEAD origin/main) &&
@@ -79,11 +76,10 @@ against the base. The same command runs in CI. A passing source check
 does not authorize publication. Lean replay is a separate operation.
 
 ```sh
-python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin
+python3 -B scripts/check-lean-proofs.py
 ```
 
-For changes to patch behavior, include repeatable benign and advisory-shaped
-probes and their expected application effects. Use the
+For changes to patch behavior, document the approved synthetic controls and their expected effects. Use the
 [Sphinx walkthrough](docs/sphinx-remediation.md) for the native build and staging
 check. Include the exact SDK/host version and observed results when available.
 A fresh checkout can run the public check without an Eden account. If you lack
@@ -96,7 +92,7 @@ Push your branch to your fork and open a pull request against `eden-dev-inc/cve:
 Include the CVE ID, what the change prevents, which legitimate traffic should
 still work, test commands and results, and any remaining coverage limits.
 Use sanitized fixtures and logs. For a code change, keep the deployment example
-and report aligned with the proposed behavior while preserving historical evidence.
+and report aligned with the proposed behavior and current SDK.
 
 ## Maintainer handoff
 
@@ -123,5 +119,5 @@ package bytes. After publication, verify the source diff and the registry's
 source commit, version and archive digest.
 Follow the [signed .epatch release workflow](docs/sphinx-epatch.md) for proof
 and source verification, and record the immutable Registry result in the
-[migration inventory](docs/epatch-migration.csv). Check the inventory against the
-pinned Git tree with `python3 scripts/check-epatch-inventory.py`.
+[matching inventory](docs/patch-readiness.md#release-intake). Validate the source
+pins and cross-check both inventories with `python3 -B scripts/check-epatch-inventory.py`.

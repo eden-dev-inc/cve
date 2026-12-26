@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /wp-admin/admin-post.php?action=elitepress_options HTTP/1.1\r\nHost: cve-2026-125839.invalid\r\nOrigin: https://cve-2026-125839.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 12\r\n\r\nview=example"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wp-admin/admin-post.php?action=elitepress_options HTTP/1.1\r\nHost: cve-2026-125839.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 12\r\n\r\nview=example"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-125839.invalid\r\n\r\n"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "refuse",
+    "request": "POST /api/v1/preview HTTP/1.1\r\nHost: cve-2026-126251.invalid\r\nContent-Type: application/json\r\nContent-Length: 18\r\n\r\n{\"view\":\"preview\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /help/preview HTTP/1.1\r\nHost: cve-2026-126251.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126251.invalid\r\n\r\n"
+  }
+]

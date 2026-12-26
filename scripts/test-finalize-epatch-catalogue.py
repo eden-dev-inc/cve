@@ -3,12 +3,14 @@
 
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
-from csv import DictWriter
+from csv import DictReader, DictWriter
 from hashlib import sha256
 import importlib.util
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tarfile
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -29,11 +31,168 @@ def load_script(name):
 FINALIZER = load_script("finalize-epatch-catalogue")
 PACKER = load_script("pack-epatch-catalogue")
 
+
+class SupplementalIntakeTests(unittest.TestCase):
+    PYJWT = "CVE-2026-102265"
+    HELD = "CVE-2026-0342"
+
+    def test_project_and_sdk_reject_extra_inputs_but_allow_build_outputs(self):
+        inventory = load_script("check-epatch-inventory")
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = root / "projects/example"
+            sdk = root / "projects/sdk"
+            project.mkdir(parents=True)
+            sdk.mkdir()
+            (project / "Cargo.toml").write_text("[package]\n")
+            (sdk / "lib.rs").write_text("")
+            ignores = Path(inventory.ROOT, "projects/.gitignore").read_bytes()
+            (root / "projects/.gitignore").write_bytes(ignores)
+            paths = ["projects/example", "projects/sdk", "projects/.gitignore"]
+            with patch.object(inventory, "ROOT", root):
+                inventory.git("init", "-q")
+                inventory.git("add", "projects")
+                tree = inventory.git("write-tree").strip()
+                with patch.object(inventory, "SUPPLEMENT_COMMIT", tree):
+                    (project / "dist").mkdir()
+                    (project / "dist/runtime.tar").write_bytes(b"test")
+                    self.assertTrue(inventory.reviewed_inputs_match(paths))
+                    for extra in (project / "build.rs", sdk / "extra.rs"):
+                        with self.subTest(extra=extra.name):
+                            extra.write_text("")
+                            self.assertFalse(inventory.reviewed_inputs_match(paths))
+                            extra.unlink()
+                    (sdk / "lib.rs").write_text("// changed\n")
+                    self.assertFalse(inventory.reviewed_inputs_match(paths))
+
+    def command(self, *args, tool=FINALIZER.__file__, status=0):
+        result = subprocess.run([sys.executable, "-B", tool, *args], capture_output=True, text=True)
+        self.assertEqual(result.returncode, status, result.stderr)
+        return result.stderr if status else json.loads(result.stdout)
+
+    def test_original_batch_and_explicit_planning(self):
+        batch = self.command("--all", "--plan")
+        with FINALIZER.INVENTORY.open() as handle:
+            expected = {r["advisory"]: inventory_row_sha256(r) for r in DictReader(handle)}
+        self.assertEqual(len(expected), 300)
+        self.assertEqual({k: v["inventory_row_sha256"] for k, v in batch["advisories"].items()}, expected)
+        self.assertEqual(set(PACKER.catalogue_ids()), expected.keys())
+        plan = self.command("--plan", "--advisory", self.PYJWT, "--advisory", self.HELD)
+        self.assertEqual(plan["counts"], {"awaiting_qualification": 1, "held": 1})
+        self.assertEqual(plan["groups"], [])
+        self.assertEqual(plan["advisories"][self.PYJWT]["inventory"], "supplemental")
+        self.assertEqual(plan["advisories"][self.PYJWT]["missing_inputs"],
+                         ["release.epatch", "source.tar", "targets.json"])
+        self.assertEqual(plan["advisories"][self.HELD]["missing_inputs"], [])
+        for name in (self.PYJWT, "CVE-2099-9999"):
+            error = self.command("--plan", "--advisory", self.PYJWT, "--advisory", name, status=2)
+            self.assertIn("distinct entries", error)
+
+    def test_receipt_requires_qualification_before_reading_private_inputs(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in (self.PYJWT, self.HELD, "CVE-2099-9999"):
+                message = self.command("--advisory", name, "--reconcile-runtime", VERSION,
+                                       "--signed-inputs", root, "--receipt-trust", root / "absent.json",
+                                       "--registry-metadata-dir", root, "--report", root / "report.json", status=1)
+                reason = "separate intake" if name == "CVE-2099-9999" else "qualified without_lean"
+                self.assertIn(reason, message)
+                self.assertEqual(list(root.iterdir()), [])
+
+    def test_supplemental_pins_and_holds(self):
+        with FINALIZER.SUPPLEMENT.open() as handle:
+            rows = list(DictReader(handle))
+        self.assertEqual(len(rows), 12)
+        with TemporaryDirectory() as temporary:
+            test_file = Path(temporary) / "supplement.csv"
+            for name, change, reason in (
+                (self.PYJWT, {"pinned_project_tree_sha": "1" * 40}, "pin mismatch"),
+                (self.PYJWT, {"pinned_module_sha256": "1" * 64}, "pin mismatch"),
+                (self.PYJWT, {"pinned_sdk_sha256": "1" * 64}, "pin mismatch"),
+                (self.PYJWT, {"pinned_source_tree_sha": "1" * 40}, "identity mismatch"),
+                (self.PYJWT, {"advisory": "CVE-2014-8361"}, "not in the pinned Git tree"),
+                (self.PYJWT, {"advisory": self.HELD}, "duplicate advisory"),
+                (self.PYJWT, {"qualification_status": "qualified"}, "missing"),
+                (self.HELD, {"qualification_status": "pending"}, "deployment hold"),
+            ):
+                with self.subTest(name=name, field=change):
+                    with test_file.open("w", newline="") as handle:
+                        writer = DictWriter(handle, fieldnames=list(rows[0]))
+                        writer.writeheader()
+                        writer.writerows(r | change if r["advisory"] == name else r for r in rows)
+                    error = self.command("--supplemental-inventory", test_file,
+                                         tool=FINALIZER.INVENTORY_CHECK, status=1)
+                    self.assertIn(reason, error)
+
+
 ADVISORY = "CVE-2099-1000"
 OTHER = "CVE-2099-1001"
 VERSION = "2035400f-c70f-4756-b36f-dffc8bbb46d3"
 ARCHIVE = b"inert defensive catalogue package stand-in\n"
 ORGANIZATION = "11111111-1111-4111-8111-111111111111"
+
+
+class SdkProducerTest(unittest.TestCase):
+    def setUp(self):
+        self.row = {"artifact_sha256": ""}
+        self.ledger = SimpleNamespace(by_advisory={ADVISORY: self.row})
+        self.args = SimpleNamespace(sdk_archive=Path("protocol-sdk.tar.gz"))
+
+    def run_artifact(self):
+        return FINALIZER.stage_artifact(ADVISORY, self.ledger, self.args)
+
+    def test_rebuild_cannot_skip_archive_producer_or_artifact(self):
+        with patch.object(FINALIZER, "run") as run:
+            self.args.sdk_archive = None
+            result = self.run_artifact()
+            self.assertTrue(result["blocked"])
+            self.assertIn("--sdk-archive", result["missing"][0])
+            run.assert_not_called()
+            self.args.sdk_archive = Path("unexpected-sdk.tar.gz")
+            run.return_value = (1, "invalid archive")
+            self.assertIn("SDK producer refused", self.run_artifact()["error"])
+            run.return_value = (0, "no output")
+            self.assertIn("no checked SDK artifact", self.run_artifact()["error"])
+
+    def test_rebuild_checks_the_qualified_digest_and_removes_disposable_output(self):
+        paths = []
+
+        def produce(command):
+            self.assertEqual(command[2:7], [FINALIZER.PRODUCER, "--advisory", ADVISORY,
+                                            "--sdk", self.args.sdk_archive])
+            self.assertIn("--compile", command)
+            output = command[command.index("--output") + 1] / ADVISORY / "patches/patch.bin"
+            self.assertFalse(output.exists())
+            output.parent.mkdir(parents=True)
+            output.write_bytes(ARCHIVE)
+            paths.append(output)
+            return 0, ""
+
+        with patch.object(FINALIZER, "run", side_effect=produce):
+            self.row["artifact_sha256"] = "4" * 64
+            self.assertIn("differs from the qualified row", self.run_artifact()["error"])
+            self.row["artifact_sha256"] = sha256(ARCHIVE).hexdigest()
+            self.assertEqual(self.run_artifact(), {"status": "ok", "fields": self.row})
+        self.assertEqual(len(set(paths)), 2)
+        self.assertFalse(any(path.exists() for path in paths))
+
+    def test_source_refuses_a_guard_hold_or_withdrawn_project(self):
+        self.row.update(source_path=f"cve/{ADVISORY}", qualification_status="pending",
+                        pinned_source_tree_sha="a" * 40, package_name="", package_version="")
+        entry = dict(advisory=ADVISORY, source_tree=self.row["pinned_source_tree_sha"],
+                     qualification_status="pending",
+                     pinned_source_inputs=[{"path": f"cve/{ADVISORY}/http-request-filter/{name}"}
+                                           for name in ("Cargo.toml", "patch.toml", "src/lib.rs")])
+        manifest = json.dumps({"advisories": [entry]})
+        with TemporaryDirectory() as scratch, patch.object(FINALIZER, "ROOT", Path(scratch)):
+            candidate = FINALIZER.ROOT / self.row["source_path"] / "http-request-filter/epatch/candidate.json"
+            candidate.parent.mkdir(parents=True)
+            for state, guard in (("guard_hold", True), ("withdrawn", False)):
+                candidate.write_text(json.dumps(dict(advisory=ADVISORY, migration="pending",
+                                                     eligibility=state, guard_hold=guard)))
+                with patch.object(FINALIZER, "run", side_effect=[(0, manifest), (0, "")]):
+                    result = FINALIZER.stage_source(ADVISORY, self.ledger, self.args)
+                    self.assertIn("deployment hold", result["error"])
 
 
 class CataloguePublicationTest(unittest.TestCase):
@@ -68,12 +227,12 @@ class CataloguePublicationTest(unittest.TestCase):
 
         self.identity = {
             "release_source_commit": "1" * 40, "patch_contract_sha256": "2" * 64,
-            "patch_api_version": "1.0.0", "sphinx_version": "0.11.0",
+            "patch_api_version": "1.0.0", "sphinx_version": "0.13.0",
             "sphinx_image_digest": "sha256:" + "3" * 64, "transport": "http1",
         }
         self.row = {
             "advisory": ADVISORY, "qualification_status": "qualified", "qualification_note": "",
-            "package_name": "fixture", "package_version": "1.0.0", "publisher_namespace": "fixture",
+            "package_name": "fixture", "package_version": "0.1.0", "publisher_namespace": "fixture",
             "epatch_sha256": self.archive_digest, "artifact_sha256": "4" * 64,
             "runtime_archive_sha256": "5" * 64, "proof_sha256": "6" * 64,
             "build_inputs_sha256": "7" * 64, "abi_sdk_sha256": "8" * 64,
@@ -218,7 +377,7 @@ class CataloguePublicationTest(unittest.TestCase):
         args = ["finalize-epatch-catalogue.py", "--all", "--signed-inputs", "unused",
                 "--output", "unused", "--proof-public-key", "unused",
                 "--contract-sha256", "a" * 64,
-                "--sphinx-image-digest", "sha256:" + "b" * 64, "--publish", "--dry-run"]
+                "--sphinx-version", "0.13.0", "--sphinx-image-digest", "sha256:" + "b" * 64, "--publish", "--dry-run"]
         diagnostic = StringIO()
         with patch("sys.argv", args), redirect_stderr(diagnostic):
             with patch.object(FINALIZER, "advisory_identifiers") as inventory:
@@ -305,7 +464,7 @@ class CataloguePublicationTest(unittest.TestCase):
 class RuntimeMetadataTest(unittest.TestCase):
     def test_distinguishes_raw_runtime_and_packaged_runtime(self):
         """The signed publisher input is a raw manifest-first Runtime TAR."""
-        manifest = {"namespace": "fixture", "name": "defensive-fixture", "version": "1.0.0"}
+        manifest = {"namespace": "fixture", "name": "defensive-fixture", "version": "0.1.0"}
         contents = json.dumps(manifest).encode()
         with TemporaryDirectory() as scratch:
             runtime_path = Path(scratch) / "runtime.tar"
@@ -398,7 +557,7 @@ class InventorySnapshotTest(unittest.TestCase):
         args = ["finalize-epatch-catalogue.py", "--advisory", ADVISORY,
                 "--signed-inputs", str(self.directory), "--output", str(self.directory),
                 "--proof-public-key", str(self.proof), "--contract-sha256", "a" * 64,
-                "--sphinx-image-digest", "sha256:" + "b" * 64]
+                "--sphinx-version", "0.13.0", "--sphinx-image-digest", "sha256:" + "b" * 64]
         with (patch("sys.argv", args), redirect_stdout(StringIO()),
               patch.object(FINALIZER, "INVENTORY", self.inventory),
               patch.object(FINALIZER, "advisory_identifiers", return_value=[ADVISORY]),

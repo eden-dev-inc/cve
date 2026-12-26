@@ -1,0 +1,600 @@
+"""Check CLI projects and optionally compile entries without a local project.
+
+The CLI consumes the checked-in projects directly. This module is for maintainers.
+The default check never compiles Rust. No mode loads a compiled patch.
+"""
+
+import argparse
+import csv
+from hashlib import sha256
+import io
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import shutil
+import sys
+import tempfile
+import tomllib
+
+from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name, reviewed_editor, runtime_readme
+from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_version
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECTS = ROOT / "projects"
+CONTROLS = ROOT / "proof/local-controls.csv"
+# Keep each listener tied to the cases and executable used when it ran.
+PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
+CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
+ORIGINAL_RELEASE = ROOT / "proof/cli-2.41.1.json"
+RELEASE_RECORD = ROOT / "proof/cli-encoding-2.41.1.json"
+PREVIEW = ROOT / "proof/sphinx-preview-2.38.2.csv"
+PREVIEW_CHECKS = ROOT / "proof/local-checks-2.38.2.csv"
+LOCAL_CHECKS = ROOT / "proof/local-encoding-2.41.1.csv"
+SERVICE_CHECKS = ROOT / "proof/service-encoding-2.41.1.csv"
+SERVICE_SHA256 = "dbd9897e9e586037b14a22e535ee53a9e5cb367c52680206c50f79c7431b2ec1"
+SPHINX_RECORD = ROOT / "proof/sphinx-released-0.13.0.json"
+SPHINX_CHECKS = SPHINX_RECORD.with_suffix(".csv")
+SPHINX_SHA256 = "2566fc8a1beee3ab7ea95db657348142ece25aa12fb70b6c9a4cc13b503cb0be"
+
+PIN_FIELDS = ["sdk_archive_sha256", "sdk_manifest_sha256", "patch_version"]
+CHECK_FIELDS = [
+    "advisory", "source_sha256", "vectors_sha256", "cases_passed", "expected_refusals",
+    "decisions_sha256", "artifact_sha256", "artifact_bytes", *PIN_FIELDS,
+]
+PREVIEW_FIELDS = [
+    "advisory", "module", "source_profile", "source_sha256", "vectors_sha256",
+    "artifact_sha256", "observation", "baseline_forwarded", "shadow_forwarded",
+    "shadow_would_refuse", "enforced_forwarded", "enforced_refused",
+    "refused_origin_hits", "worker_errors", *PIN_FIELDS,
+]
+PROFILE = f'schema = 1\nprofile = "local-http1-author"\nsdk_sha256 = "{ARCHIVE}"\n'.encode()
+HEADERS = ["advisory", "source_sha256", "vectors_sha256", "reference", "purpose"]
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def read(path):
+    require(not path.is_symlink() and path.resolve() == path and path.is_file(),
+            f"Expected a regular file at {path}")
+    return path.read_bytes()
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def verify_sdk(root):
+    """The pinned manifest names every other SDK member and its length."""
+    raw = read(root / "release.json")
+    require(digest(raw) == MANIFEST, "Restore the shared SDK release.json that matches the project pin")
+    members = json.loads(raw)["files"]
+    found = set()
+    for path in root.rglob("*"):
+        require(not path.is_symlink(), f"Unexpected SDK link {path}")
+        if not path.is_dir():
+            found.add(path.relative_to(root).as_posix())
+    require(found == set(members) | {"release.json"}, "Restore the exact contents of projects/sdk")
+    for name, info in members.items():
+        data = read(root / name)
+        require(len(data) == info["size_bytes"] and digest(data) == info["sha256"],
+                f"Restore the pinned SDK member {name}")
+
+
+def version():
+    value = read(PROJECTS / "VERSION").decode().strip()
+    require(re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", value),
+            "Expected a semantic version in projects/VERSION")
+    return value
+
+
+def unique_fields(items):
+    result = dict(items)
+    require(len(result) == len(items), "Duplicate JSON field in vectors.json")
+    return result
+
+
+def body_edits(edits, frame, body, label):
+    """Check a plain-text editor's expectations in the original request byte space."""
+    require(isinstance(edits, list) and 1 <= len(edits) <= 32, f"{label}: supply 1 to 32 edits")
+    previous = len(frame) - len(body)
+    total = 0
+    for edit in edits:
+        require(isinstance(edit, dict) and edit.keys() == {"start", "end", "replacement"}
+                and type(edit["start"]) is int and type(edit["end"]) is int
+                and isinstance(edit["replacement"], str), f"{label}: invalid edit fields")
+        start, end = edit["start"], edit["end"]
+        require(previous <= start < end <= len(frame), f"{label}: use ordered, disjoint body byte ranges")
+        try:
+            frame[start:end].decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{label}: edit splits a UTF-8 character") from error
+        replacement = edit["replacement"].encode()
+        require(frame[start:end] != replacement, f"{label}: edit must change the selected bytes")
+        total += len(replacement)
+        previous = end
+    require(total <= 65536, f"{label}: limit total replacement bytes to 65536")
+
+
+def cases(data, name, *, editable=False):
+    """Reject placeholder cases and broken lengths. Eden validates full HTTP framing."""
+    require(0 < len(data) <= 1024 * 1024, f"{name}: use at most 1 MiB for vectors.json")
+    entries = json.loads(data.decode(), object_pairs_hook=unique_fields)
+    require(isinstance(entries, list) and 1 <= len(entries) <= 64,
+            f"{name}: supply 1 to 64 local cases")
+    seen = set()
+    edited = 0
+    for n, entry in enumerate(entries, 1):
+        label = f"{name} case {n}"
+        require(isinstance(entry, dict), f"{label}: expected a request case")
+        edit = editable and entry.get("expected") == "edit"
+        fields = {"request", "expected", "edits"} if edit else {"request", "expected"}
+        require(entry.keys() == fields and isinstance(entry["request"], str)
+                and (edit or entry["expected"] in ("continue", "refuse")),
+                f"{label}: check the expected decision and edit fields for this module")
+        request = entry["request"]
+        require(request not in seen, f"{label}: duplicate request")
+        seen.add(request)
+        frame = request.encode()
+        head, separator, body = frame.partition(b"\r\n\r\n")
+        lines = head.split(b"\r\n")
+        require(separator and re.fullmatch(rb"\S+ \S+ HTTP/1\.1", lines[0])
+                and all(b"\n" not in line and b"\r" not in line and b":" in line for line in lines[1:]),
+                f"{label}: supply one complete HTTP/1.1 request with CRLF")
+        lengths = [v.strip() for k, _, v in (h.partition(b":") for h in lines[1:])
+                   if k.lower() == b"content-length"]
+        require(lengths == [str(len(body)).encode()] or (not lengths and not body),
+                f"{label}: check the Content-Length in bytes")
+        if edit:
+            types = [v.strip().lower() for k, _, v in (h.partition(b":") for h in lines[1:])
+                     if k.lower() == b"content-type"]
+            require(types == [b"text/plain"], f"{label}: use plain text for body edits")
+            body_edits(entry["edits"], frame, body, label)
+            edited += 1
+        require(not (lines[0] == b"POST /route HTTP/1.1" and b"x-test:" in head.lower()
+                     and body == b"body"), f"{label}: replace the SDK starter with module controls")
+    require(any(v["expected"] == "continue" for v in entries),
+            f"{name}: include an ordinary request that must continue")
+    require(not editable or edited, f"{name}: include at least one expected edit")
+    return len(entries), sum(v["expected"] == "refuse" for v in entries), edited
+
+
+def controls(path):
+    table = csv.DictReader(io.StringIO(read(path).decode()))
+    require(table.fieldnames == HEADERS, "Check proof/local-controls.csv columns")
+    rows = {}
+    for entry in table:
+        name = entry["advisory"]
+        require(None not in entry and all(entry.values()) and name not in rows,
+                f"{name}: expected one complete local control record")
+        ref = Path(entry["reference"])
+        require(not ref.is_absolute() and ".." not in ref.parts and
+                (ref.parts[:2] == ("cve", name) or ref == Path("proof/sdk-controls.rs")
+                 or ref == Path("docs/case-studies", name.replace("-", "_") + ".md")),
+                f"{name}: use a control reference for this advisory")
+        require(read(ROOT / ref), f"{name}: missing control reference")
+        require(entry["purpose"].isprintable() and len(entry["purpose"]) <= 300,
+                f"{name}: explain the controls in a single sentence")
+        rows[name] = entry
+    return rows
+
+
+def project_files(row, source, control, count, refused, edited):
+    """Derive source and metadata only. Expected decisions are independently authored."""
+    name = row["advisory"]
+    slug = project_name(row)
+    require(eligibility(row)[0] == "local", f"{name}: requires a separate profile")
+    require(digest(source) == row["source_sha256"] == control["source_sha256"],
+            f"{name}: review the cases for the changed SDK source and update {CONTROLS.name}")
+    adapter = ROOT / "cve" / name / "http-request-filter"
+    meta = tomllib.loads(read(adapter / "epatch/epatch.toml.in").decode())
+    cargo = read(PROJECTS / "sdk/examples/authored-http1/Cargo.toml").decode()
+    cargo = (cargo.replace('"eden-authored-http1-example"', json.dumps(slug))
+             .replace('[workspace]\n', '[workspace]\nexclude = ["sdk"]\n')
+             .replace('"0.1.0"', json.dumps(row["candidate_version"]))
+             .replace('license = "Apache-2.0"', 'license = "MIT"')
+             .replace('path = "../.."', 'path = "sdk"'))
+    limits = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+    if edited:
+        limits = ("Only exact marker matches in eligible unsigned plain text on POST /api/log HTTP/1.1 "
+                  "are covered. Other request lines pass unchanged. Upgrade the application.")
+    example = read(PROJECTS / "epatch.example.toml.in").decode()
+    fields = {k: meta[k] for k in ("name", "version", "title", "summary", "advisory", "license")}
+    fields.update(affected_component="REVIEW_COMPONENT",
+                  affected_versions="REVIEW_VERSIONS", limitations=limits,
+                  capabilities=row["required_capabilities"])
+    for key, value in fields.items():
+        pattern = rf'^{key} = ".*"$' if isinstance(value, str) else rf"^{key} = [0-9]+$"
+        result = f"{key} = {json.dumps(value, ensure_ascii=False)}"
+        example, replacements = re.subn(pattern, lambda _: result, example, flags=re.MULTILINE)
+        require(replacements == 1, f"Check the example field {key}")
+    manifest = tomllib.loads(example)
+    require(manifest["visibility"] == "tenant_private" and
+            manifest["remediation"]["profile"] == "http1-sdk-isolated-v1" and
+            manifest["remediation"]["policy"]["sdk_sha256"] == ARCHIVE and
+            manifest["compatibility"]["sdk_requirement"] == sdk_version() and
+            manifest["compatibility"]["capabilities"] == row["required_capabilities"],
+            f"{name}: check the local release example")
+    hold = "\n**Release held.** Resolve the advisory hold before release.\n" if row["migration"] == "blocked" else ""
+    coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
+    if not refused:
+        coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."
+    if edited:
+        coverage = (f"{edited} expect exact edits, {refused} expect refusal and {count - edited - refused} "
+                    "expect unchanged delivery. Local tests check proposals only.\n\n"
+                    "[Choose Block or Sanitize](../README.md#choose-block-or-sanitize) on a test listener. "
+                    "Block is the default. Sanitize requires support from the CLI and the running listener. "
+                    "Verify the corrected bytes, byte length and delivery count at your application.")
+    notice = read(ROOT / "PATCH-LICENSE")
+    about = f"""# {meta['title']}
+
+{meta['summary']}
+{hold}
+[Current source](src/lib.rs) · [Advisory and limits](../../cve/{name}/README.md) · [Release status](../INDEX.md)
+
+Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
+The SDK archive digest in `patch.toml` must match the shared SDK and release example.
+
+## Check this module
+
+[Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
+To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
+The [test file](vectors.json) contains {count} {"case" if count == 1 else "cases"}. {coverage}
+{control['purpose']}
+
+{limits} A local pass grants no verification tier or Lean evidence.
+The private release example is inactive. Review all publisher and coverage fields before sharing.
+"""
+    return {
+        "src/lib.rs": source,
+        "patch.toml": PROFILE,
+        "Cargo.toml": cargo.encode(),
+        "rust-toolchain.toml": read(PROJECTS / "sdk/rust-toolchain.toml"),
+        "README.md": runtime_readme(about, notice),
+        "LICENSE": notice,
+        "epatch.example.toml": example.encode(),
+    }
+
+
+def check_rows(path):
+    """Read a single measured run without replacing any advisory's results."""
+    reader = csv.DictReader(io.StringIO(read(path).decode()))
+    require(reader.fieldnames == CHECK_FIELDS, f"Check the columns in {path.name}")
+    results = {}
+    for check in reader:
+        name = check["advisory"]
+        require(name and name not in results, f"Check advisory IDs in {path.name}")
+        require(None not in check and all(check.values()), f"{name}: incomplete CLI result")
+        results[name] = check
+    return results
+
+
+def local_results(path, records):
+    """Bind each current CLI result to its source, SDK and ordered cases."""
+    results = check_rows(path)
+    for name, check in results.items():
+        require(name in records, f"Check advisory IDs in {path.name}")
+        row, source = records[name]
+        require(eligibility(row)[0] == "local"
+                and check["sdk_archive_sha256"] == ARCHIVE and check["sdk_manifest_sha256"] == MANIFEST
+                and check["patch_version"] == row["candidate_version"]
+                and check["source_sha256"] == row["source_sha256"] == digest(source)
+                and re.fullmatch("[0-9a-f]{64}", check["artifact_sha256"]) and check["artifact_sha256"] != "0" * 64
+                and re.fullmatch("[1-9][0-9]*", check["artifact_bytes"]),
+                f"{name}: invalid CLI result, source, version or SDK")
+        vectors = read(PROJECTS / project_name(row) / "vectors.json")
+        count, refused, _ = cases(vectors, name)
+        decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
+        require(check["vectors_sha256"] == digest(vectors) and check["cases_passed"] == str(count)
+                and check["expected_refusals"] == str(refused)
+                and check["decisions_sha256"] == digest(decisions),
+                f"{name}: CLI cases or decision digest differ from expected cases")
+    return results
+
+
+def service_results(path, records, checks):
+    """Keep the isolated Service fixture distinct from installed releases."""
+    raw = read(path)
+    require(digest(raw) == SERVICE_SHA256, f"Restore the measured Service fixture results in {path.name}")
+    return listener_results(raw, records, checks)
+
+
+def listener_results(raw, records, checks, revision=None):
+    """Bind all six stages to each tested project and the recorded source."""
+    seen = set()
+    for item in csv.DictReader(io.StringIO(raw.decode())):
+        name = item["advisory"]
+        require(name in checks and name not in seen, f"{name}: unexpected listener result")
+        seen.add(name)
+        check = checks[name]
+        require(item["module"] == records[name][0]["module"]
+                and re.fullmatch("[0-9a-f]{40}", item["recorded_revision"])
+                and (revision is None or item["recorded_revision"] == revision)
+                and all(item[k] == check[k] for k in ("source_sha256", "vectors_sha256", "artifact_sha256"))
+                and re.fullmatch("[0-9a-f]{64}", item["observations_sha256"]),
+                f"{name}: listener inputs differ from the measured CLI project")
+        count, refused = check["cases_passed"], check["expected_refusals"]
+        forwarded = str(int(count) - int(refused))
+        require(all(item[k] == count for k in ("cases", "baseline_forwarded", "shadow_forwarded",
+                                               "removed_forwarded", "cleared_forwarded"))
+                and item["shadow_would_refuse"] == item["promoted_http_403"] == item["direct_http_403"] == refused
+                and item["promoted_http_200"] == item["direct_http_200"] == forwarded
+                and item["refused_origin_hits"] == item["worker_errors"] == "0",
+                f"{name}: listener decisions differ from the CLI cases")
+    require(seen == checks.keys(), "Missing listener results for the tested CLI projects")
+    return seen
+
+
+def released_results(records, checks):
+    """Select measured outcomes without turning a continuation into a refusal test."""
+    raw = read(SPHINX_RECORD)
+    require(digest(raw) == SPHINX_SHA256, "Restore the reviewed Sphinx release record")
+    receipt = json.loads(raw)
+    table = read(SPHINX_CHECKS)
+    inputs = {SPHINX_CHECKS.name: digest(table), LOCAL_CHECKS.name: digest(read(LOCAL_CHECKS))}
+    require(receipt["proof_files_sha256"] == inputs, "Sphinx observations differ from the recorded inputs")
+    seen = listener_results(table, records, checks, receipt["catalogue_revision"])
+    outcomes = {}
+    for name in seen:
+        cases = int(checks[name]["cases_passed"])
+        refused = int(checks[name]["expected_refusals"])
+        outcomes[name] = ("continuations_only" if refused == 0 else
+                          "refusals_only" if refused == cases else "both_decisions")
+    return outcomes
+
+
+def preview_results(path, checks):
+    """Listeners require a matching CLI result. A local test may precede listener verification."""
+    reader = csv.DictReader(io.StringIO(read(path).decode()))
+    require(reader.fieldnames == PREVIEW_FIELDS, f"Check the columns in {path.name}")
+    results = {}
+    for item in reader:
+        name = item["advisory"]
+        require(name and name not in results and None not in item and None not in item.values()
+                and item["module"] and item["source_profile"],
+                f"{name}: expected one complete preview record")
+        for field in ("source_sha256", "artifact_sha256"):
+            require(re.fullmatch("[0-9a-f]{64}", item[field]), f"{name}: invalid preview {field}")
+        require(item["sdk_archive_sha256"] == ARCHIVE and item["sdk_manifest_sha256"] == MANIFEST
+                and item["patch_version"], f"{name}: wrong preview SDK or missing patch version")
+        counters = [item[key] for key in PREVIEW_FIELDS[7:14]]
+        if item["observation"] == "compile_only":
+            require(not any(counters) and not item["vectors_sha256"],
+                    f"{name}: compile-only records cannot claim listener observations")
+        else:
+            require(item["observation"] == "listener" and item["source_profile"] == "native-http-proof-v1"
+                    and re.fullmatch("[0-9a-f]{64}", item["vectors_sha256"])
+                    and all(re.fullmatch("0|[1-9][0-9]?", count) for count in counters),
+                    f"{name}: invalid listener result")
+            total, shadow, observed, allowed, refused, hits, errors = map(int, counters)
+            require(0 < total <= 64 and allowed > 0 and total == shadow == allowed + refused
+                    and observed == refused and hits == errors == 0,
+                    f"{name}: inconsistent preview counts")
+            prior = checks.get(name)
+            require(prior and all(item[key] == prior[key] for key in
+                                  ("source_sha256", "vectors_sha256", "artifact_sha256", *PIN_FIELDS))
+                    and item["baseline_forwarded"] == prior["cases_passed"]
+                    and item["enforced_refused"] == prior["expected_refusals"],
+                    f"{name}: listener inputs or decisions lack a matching CLI result")
+        results[name] = item
+    return results
+
+
+def preview_match(row, report, vectors, observation):
+    """Only report a result for the measured release, source, profile and cases."""
+    if observation and observation["observation"] == "compile_only":
+        # The original compilation had no cases, even if a project was added later.
+        vectors = ""
+    if not observation or (
+        row["module"], row["profile"], row["source_sha256"], vectors, ARCHIVE, MANIFEST, row["candidate_version"]
+    ) != (
+        observation["module"], observation["source_profile"], observation["source_sha256"],
+        observation["vectors_sha256"], *(observation[k] for k in PIN_FIELDS)
+    ):
+        return "unmeasured"
+    if report["path"] is None or observation["observation"] == "compile_only":
+        return "compile_only" if observation["observation"] == "compile_only" else "unmeasured"
+    require(observation["observation"] == "listener"
+            and int(observation["baseline_forwarded"]) == report["cases"]
+            and int(observation["enforced_refused"]) == report["refusal_cases"],
+            f'{row["advisory"]}: preview counts differ from the recorded cases')
+    return "listener"
+
+
+def index(records, reports):
+    lines = [
+        f"# Local project index · {version()}",
+        "",
+        "Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).",
+        "Each advisory has one current source. The SDK archive and manifest digests must both match.",
+        "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
+        "A project with no refusals or edits checks continued traffic only. Edit counts are proposals, not delivery results.",
+        "Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).",
+        f"The [released Sphinx image](../proof/{SPHINX_RECORD.name}) ran the [recorded CLI projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
+        f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",
+        f"[CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
+        "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
+        "Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.",
+        "",
+        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Released Sphinx | Service fixture | Sphinx preview | Ledger |",
+        "| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |",
+    ]
+    for name, (row, _) in records.items():
+        result = reports[name]
+        slug = row["module"]
+        note = (f'[Source](../{result["source"]}) · {result["next_step"]}' if result["path"] is None
+                else f"[{slug}]({slug}/)")
+        advisory = f"[{name}](../cve/{name}/README.md)"
+        label = result["preview"].replace("_", " ")
+        status = row["migration"] or "No ledger entry"
+        if name in GUARD_HOLDS:
+            note = "**Do not deploy.** " + note
+        if result["edit_cases"]:
+            note += f' · Block or Sanitize · {result["edit_cases"]} edits'
+        lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
+                     f'{result["cli"]} | {result["sphinx_release"].replace("_", " ")} | '
+                     f'{result["service_fixture"]} | {label} | {status} |')
+    return ("\n".join(lines) + "\n").encode()
+
+
+def verify_project(project, row, source, control, output=None):
+    name = row["advisory"]
+    raw = read(project / "vectors.json")
+    count, refused, edited = cases(raw, name, editable=reviewed_editor(row))
+    require(digest(raw) == control["vectors_sha256"],
+            f"{name}: review the expected decisions and update vectors_sha256 in {CONTROLS.name}")
+    files = project_files(row, source, control, count, refused, edited)
+    if output:
+        target = output / project.name
+        (target / "src").mkdir(parents=True)
+        for filename, data in files.items():
+            (target / filename).write_bytes(data)
+        (target / "sdk").symlink_to("../sdk", target_is_directory=True)
+        (target / "vectors.json").write_bytes(raw)
+    else:
+        for filename, data in files.items():
+            require(read(project / filename) == data, f"{name}: stale {project.name}/{filename}")
+        link = project / "sdk"
+        require(link.is_symlink() and os.readlink(link) == "../sdk", f"{name}: restore sdk -> ../sdk")
+    return count, refused, edited
+
+
+def verify(records, output=None):
+    verify_sdk(PROJECTS / "sdk")
+    bindings = controls(CONTROLS)
+    checks = local_results(LOCAL_CHECKS, records)
+    prior = check_rows(PREVIEW_CHECKS)
+    fixture = service_results(SERVICE_CHECKS, records, checks)
+    released = released_results(records, checks)
+    observations = preview_results(PREVIEW, prior)
+    require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
+            "The listener run must have its original CLI results")
+    require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
+    reports = {}
+    seen = set()
+    for name, (row, source) in records.items():
+        slug = project_name(row)
+        require(slug not in seen, f"{name}: duplicate local project name {slug}")
+        seen.add(slug)
+        state, action = eligibility(row)
+        project = PROJECTS / slug
+        current = current_source(row, state)
+        report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
+                      project_actions=[], source=str(current))
+        vectors = ""
+        if state == "local":
+            require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
+            vectors = bindings[name]["vectors_sha256"]
+            count, refused, edited = verify_project(project, row, source, bindings.pop(name), output)
+            report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused, edit_cases=edited,
+                          project_actions=["block", "sanitize"] if edited else ["block"])
+            if not edited:
+                report["next_step"] += " This module declares no edit operation."
+        else:
+            require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
+            require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
+                    f"{name}: stale SDK source {current}")
+        report["cli"] = "unavailable" if state != "local" else ("passed" if name in checks else "unmeasured")
+        report["cli_artifact_sha256"] = checks.get(name, {}).get("artifact_sha256")
+        report["service_fixture"] = "passed" if name in fixture else "unmeasured"
+        report["sphinx_release"] = released.get(name, "unmeasured")
+        report["preview"] = preview_match(row, report, vectors, observations.get(name))
+        if name in observations and report["preview"] == "unmeasured":
+            # Only a newly tested source or case change can supersede a listener run.
+            require(name in checks and name in prior
+                    and observations[name]["module"] == slug
+                    and observations[name]["source_profile"] == row["profile"]
+                    and all(checks[name][key] == prior[name][key] for key in PIN_FIELDS)
+                    and any(checks[name][key] != prior[name][key] for key in ("source_sha256", "vectors_sha256")),
+                    f"{name}: unexpected change to the measured profile or inputs")
+        if name in prior:
+            require(name in checks, f"{name}: missing current CLI result")
+            if checks[name]["source_sha256"] == prior[name]["source_sha256"]:
+                require(all(checks[name][k] == prior[name][k] for k in ("artifact_sha256", "artifact_bytes")),
+                        f"{name}: unchanged source produced a different executable")
+        report["preview_artifact_sha256"] = (None if report["preview"] == "unmeasured"
+                                             else observations[name]["artifact_sha256"])
+        reports[name] = report
+    require(not bindings, f"Remove stale local control bindings for {sorted(bindings)}")
+    expected = {records[n][0]["module"] for n, r in reports.items() if r["path"]} | {"sdk"}
+    actual = {p.name for p in PROJECTS.iterdir() if p.is_dir() or p.is_symlink()}
+    require(actual == expected, f"Unexpected or absent project folders {sorted(actual ^ expected)}")
+    table = index(records, reports)
+    if output:
+        (output / "INDEX.md").write_bytes(table)
+    else:
+        require(read(PROJECTS / "INDEX.md") == table, "Refresh projects/INDEX.md")
+    return reports
+
+
+def compile_unlinked(sdk, records, reports):
+    """Inspect unsigned ELFs in scratch. Preserve all holds."""
+    selected = {name: entry for name, entry in records.items() if reports[name]["path"] is None}
+    if not selected:
+        return
+    with tempfile.TemporaryDirectory(prefix="eden-compat-") as scratch:
+        root = Path(scratch).resolve()
+        shared = root / "sdk"
+        shutil.copytree(PROJECTS / "sdk", shared, symlinks=True)
+        verify_sdk(shared)
+        release = json.loads(read(shared / "release.json"))
+        for name, (row, source) in selected.items():
+            require(sdk["ADVISORY"].fullmatch(name) and name == row["advisory"],
+                    "Unexpected advisory in SDK compatibility work")
+            require(digest(source) == row["source_sha256"], f"{name}: stale SDK source")
+            project = root / name
+            (project / "src").mkdir(parents=True)
+            (project / "patches").mkdir()
+            (project / "src/lib.rs").write_bytes(source)
+            (project / "sdk").symlink_to("../sdk", target_is_directory=True)
+        sdk["compile_all"](root, selected, release)
+        with (root / "build-results.csv").open(newline="", encoding="utf-8") as stream:
+            checked = list(csv.DictReader(stream))
+        require([item["advisory"] for item in checked] == list(selected),
+                "Incomplete compatibility results")
+        for item in checked:
+            name = item["advisory"]
+            row = selected[name][0]
+            elf = read(root / name / "patches/patch.bin")
+            require(item["result"] == "unsigned" and item["profile"] == row["profile"]
+                    and item["source_sha256"] == row["source_sha256"]
+                    and item["unsigned_elf_sha256"] == digest(elf),
+                    f"{name}: compatibility result does not match the build")
+            require(reports[name]["preview_artifact_sha256"] in (None, digest(elf)),
+                    f"{name}: compiled bytes differ from the preview. Check the compiler and linker.")
+            print(name, reports[name]["status"], digest(elf), "compile only")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--render", type=Path, metavar="NEW_DIRECTORY",
+                        help="write a fresh preview of derived project files for review")
+    action.add_argument("--compile-unlinked", action="store_true",
+                        help="in a trusted checkout, compile and inspect the remaining sources without installing them")
+    args = parser.parse_args()
+    try:
+        sdk = runpy.run_path(str(ROOT / "scripts/prepare-sdk-catalogue.py"))
+        records = sdk["catalogue"]()
+        sdk["verify_index"](records)
+        sdk["layouts"](ROOT, records, sdk["candidate_bytes"], sdk["HTTP3"])
+        if args.render:
+            if args.render.resolve().is_relative_to(ROOT):
+                raise ValueError("choose a new output outside the checkout")
+            args.render.mkdir(mode=0o700)
+        results = verify(records, args.render)
+        print(f'{sum(r["path"] is not None for r in results.values())} projects, '
+              f'{sum(r["cases"] for r in results.values())} local cases')
+        if args.compile_unlinked:
+            os.environ.update(CARGO_NET_OFFLINE="true", RUSTUP_AUTO_INSTALL="0")
+            compile_unlinked(sdk, records, results)
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
+        sys.exit(str(error))
+
+
+if __name__ == "__main__":
+    main()

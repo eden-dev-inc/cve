@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /admin/api/devices HTTP/1.1\r\nHost: cve-2026-18556.invalid\r\nX-NC-Session: offline-placeholder\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /admin/api/devices HTTP/1.1\r\nHost: cve-2026-18556.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-18556.invalid\r\n\r\n"
+  }
+]

@@ -137,7 +137,8 @@ def prepare(case, pin, row, files):
             "image_id": identity, "status": "prepared"}
 
 
-def verify(raw, expected, pin, cases):
+def verify_receipt(raw, expected, pin, cases):
+    """Validate the frozen preparation record without consulting a Docker daemon."""
     require(sha(raw) == expected, "different receipt from the approved study")
     row = json.loads(raw, object_pairs_hook=unique)
     case = row["case"]
@@ -150,7 +151,12 @@ def verify(raw, expected, pin, cases):
     if "image" in spec:
         require(identity in {spec["config"], spec["image"].split("@")[1]},
                 "different upstream image")
-    inspect_image(identity, {identity})
+    return row
+
+
+def verify(raw, expected, pin, cases):
+    row = verify_receipt(raw, expected, pin, cases)
+    inspect_image(row["image_id"], {row["image_id"]})
     return row
 
 

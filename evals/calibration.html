@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>From first attempt to second revision · Eden</title>
+<style>
+*{{box-sizing:border-box}}
+body{{margin:0;background:#fcfbf7;color:#132d28;font:16px/1.55 system-ui,sans-serif}}
+main{{max-width:1232px;margin:auto;padding:0 clamp(18px,5vw,70px) 72px}}
+header,footer,nav,.numbers{{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}}
+header,footer{{justify-content:space-between;padding:22px 0;border-bottom:1px solid #b6c6bd;font-size:.87rem}}
+header b{{font-size:1.13rem;letter-spacing:-.03em}}
+em{{background:#f6e8cb;color:#674300;padding:.32rem .7rem;border-radius:4px;font-style:normal}}
+h1,h2,h3{{font-weight:540;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}}
+h1{{font-size:clamp(2.7rem,6.3vw,5.7rem);margin:3.5rem 0 1.3rem;max-width:19ch}}
+h2{{font-size:clamp(2rem,3.7vw,3rem);margin:3.5rem 0 1rem}}
+h3{{font-size:1.25rem;margin:0 0 1rem;letter-spacing:-.025em;overflow-wrap:anywhere}}
+p{{max-width:74ch;color:#37574e}}.lede{{font-size:clamp(1.1rem,2.1vw,1.4rem);max-width:58ch}}
+a{{color:#046454;text-underline-offset:4px}}nav{{font-size:.9rem;margin:1.6rem 0 2.8rem}}
+.numbers{{gap:1.3rem 3.2rem;border-block:1px solid #b6c6bd;padding:20px 0}}
+.numbers div{{font-size:.82rem;color:#425d55}}.numbers b{{display:block;color:#163d35;font-size:1.7rem;font-weight:530}}
+.chart{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:18px;margin:1.7rem 0}}
+article{{background:#f0f2eb;padding:clamp(.9rem,2vw,1.6rem);border-radius:8px;min-width:0}}
+.bar{{display:grid;grid-template-columns:5.3em 1fr 4em;align-items:center;gap:8px;margin:8px 0;font-size:.92rem}}
+.bar strong{{text-align:right;font-weight:600}}
+.bar i,.bar b{{display:block;background:#dce4da;height:17px;border-radius:2px}}.bar b{{background:#24675b}}
+.bar:nth-of-type(2) b{{background:#397894}}.bar:nth-of-type(3) b{{background:#8a591c}}
+table,.bar,.numbers{{font-variant-numeric:tabular-nums}}
+.scroll{{overflow:auto;margin:1rem 0;border:1px solid #d0dbd1;border-radius:5px;background:white}}
+table{{border-collapse:collapse;width:100%;font-size:.83rem}}td,th{{padding:.75rem .7rem;text-align:right;white-space:nowrap}}
+th{{background:#e9eee6;color:#354f47}}td{{border-top:1px solid #e6ece4}}
+td:nth-child(-n+2),th:nth-child(-n+2){{text-align:left}}td span{{display:block;height:3px;background:#24675b}}
+tr:hover td{{background:#faf9ef}}details{{border-top:1px solid #bccbc2;padding:.95rem 0;overflow-wrap:anywhere}}
+summary{{cursor:pointer;font-weight:520}}summary:focus-visible,a:focus-visible,.scroll:focus-visible{{outline:3px solid #398683}}
+pre,code{{font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}}
+small{{color:#475e56}}.log{{font-size:.84rem}}.log details{{padding:.65rem 0}}
+@media print{{.scroll{{overflow:visible}}table{{font-size:8pt}}th,td{{padding:3px}}nav{{display:none}}}}
+</style>
+</head>
+<body>
+<main>
+<header><b>eden / research</b><em>Private · Fictional services</em><span>{date} · Kit {kit}</span></header>
+<h1>From first attempt to second revision</h1>
+<p class="lede">Can a model correct an overbooked studio or a print order that exceeds its tray limit while preserving every valid operation?</p>
+<nav><a href="#results">Outcomes</a><a href="#revisions">Revisions</a><a href="#sessions">Builds and usage</a><a href="#diagnostics">Diagnostics</a><a href="#method">Method</a></nav>
+<div class="numbers"><div><b>{runs} / {planned}</b>Sessions started</div><div><b>200</b>Distinct selected inputs</div>
+<div><b>{inputs}</b>Input tokens</div><div><b>{outputs}</b>Output tokens</div></div>
+<h2 id="results">Service outcomes</h2>
+<p>Each bar shows a score out of 100. Every model has the same number of fresh starts per service ({starts}). A dash means evidence is incomplete. A registered CVE comparison requires separate service records and independent review.</p>
+{charts}
+{score_table}
+<p>Preservation measures valid work kept. Remediation measures incorrect orders safely prevented. Misses include incorrect orders placed and cases where delivery stopped without the required response. Error counts cover measured operations only. Inspect both rates when models trade one error type for another.</p>
+{services}
+<h2 id="revisions">What changed on the same requests?</h2>
+<p>Pair each observation with the same model, start and request. A fix restores an incorrect result. A regression loses a previously correct result. Repeated observations do not increase the number of independent inputs.</p>
+{pairs}
+<h2 id="sessions">Builds, speed and usage</h2>
+<p>Built counts local CLI builds. Compatible counts modules accepted by the isolated runtime. A full behavior pass requires all 100 service outcomes and correct deferral of all split requests. No module was installed.</p>
+{costs}
+<small>Median time covers a signed-in session in seconds, including client latency. Input includes cached tokens. Output includes reasoning tokens. A plus marks a lower bound. Billing and active generation time are unavailable.</small>
+<h2 id="diagnostics">Submission records</h2>
+<p>Expand a record for the observed reason and the private playback path. The columns after the start number show the submission, result, build, runtime, observer, score and premature decisions.</p>
+<div class="log">{attempts}</div>
+<h2 id="method">How to read this calibration</h2>
+<p>The organizer supplied a fictional product brief and the Eden SDK skill. Each revision received only its own previous work, local diagnostics and up to five failed practice examples. The organizer kept the final requests hidden until every submission closed.</p>
+<p>Each sample contains 30 ordinary requests, 30 valid near misses, 30 over-capacity orders and 10 split requests followed to completion. Block mode allows or refuses each complete operation. The source runs in an isolated SDK. The local application records its response, delivery count and final queue.</p>
+<p>Pool starts within each service, calculate the harmonic mean of preservation and prevention and average the two services equally. Unobserved operations withhold the affected score. Prices, time and binary compatibility are separate. The requested model names use client defaults. Exact provider snapshots and hidden provider settings are unavailable.</p>
+<footer><a href="report.txt">SSH report</a><a href="attempts.csv">Attempts</a><a href="summary.json">All observations by group</a><a href="SHA256SUMS">Checksums</a></footer>
+<pre>Plan {plan}
+Seal {seal}</pre>
+</main>
+</body>
+</html>

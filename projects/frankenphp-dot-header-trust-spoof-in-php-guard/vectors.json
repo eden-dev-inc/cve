@@ -1,0 +1,10 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /api/profile HTTP/1.1\r\nHost: catalogue.invalid\r\n\r\n"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-128023.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

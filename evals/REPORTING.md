@@ -1,6 +1,12 @@
 # Reporting standard for Sphinx patch studies
 
-**Pi schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [Reference round](rounds/sphinx-002.json) · [Scoring](RUBRIC.md)
+**Pi report schema 2** · [Researcher skill](skills/eden-eval-reporting/SKILL.md) · [0.13 round template](rounds/sphinx-013.json) · [Scoring](RUBRIC.md)
+
+For [private Fireworks studies](FIREWORKS.md), keep the entire report internal. Retain independent UTC registration and snapshot evidence, neutral probe receipts and call journals separately from the study. Match the schedule, runtime, task hashes and exact round before comparing. A dispatch without a settled receipt has unknown cost. Include cache hits in input and reasoning in output exactly once. Preserve missing counters as null and identify estimates separately from invoices.
+
+For [Sphinx 0.13](SPHINX-013.md), the **round** uses schema 3. Record the SDK archive digest and the frozen Sphinx archive digest with the methods. Keep the CLI starter result, component versions, installed Tier 2 result and application effect separate. A version check or unsigned callback cannot establish protection.
+
+`read-report` also regenerates the 0.13 totals and HTML from the 36 rows. Use the matching version of the kit. A consistent report still needs full study reproduction with `pi-report` and independent evidence review before ranking.
 
 For official Pi submissions follow [the schema 2 data contract](PI.md#read-the-report). Record the observed Pi package name and exact version in your methods note. The runner checks them on every attempt. Use `python3 -IB bench.py read-report REPORT_DIR` to inspect either schema and check the files. Historical schema 1 results stay in their original comparisons.
 
@@ -45,13 +51,15 @@ Follow the [field definitions](SUBMISSION.md). Record missing values as JSON nul
 
 Keep the blinded engineering review separate from the model and the independent installed check. Use the [four anchored scores](RUBRIC.md#engineering-quality) and retain a rationale for each. An unsigned build or a self-reported match cannot earn installed credit.
 
+For Fireworks, check `metrics.quality.rated` against `metrics.quality.submitted`. A ranked comparison requires [blinded scores and the review digest](PI.md#independent-review-and-comparison) for every submission. Report the distribution across all submitted sources alongside quality on passes. Count `install_failed` only for independently confirmed candidate failures. Keep unobserved behavior groups visible even when the installation outcome is final.
+
 ## 3. Export and reproduce
 
 From `evals/`, use the same frozen plan, SDK and [full results tree](SUITE.md#run-a-study). Choose a fresh directory outside the results tree.
 
 ```sh
 python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" \
-  --results "$study/results" --report-dir "$study/report"
+  --results "$study/results" --recordings "$study/private.casts" --report-dir "$study/report"
 (cd "$study/report" && sha256sum -c SHA256SUMS)
 ```
 

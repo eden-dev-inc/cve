@@ -1,6 +1,7 @@
 # Tier 3 verification record for a Sphinx patch
 
-See the [PyJWT example](verify-pyjwt.md) for a partial record with installation still pending.
+The [PyJWT example](verify-pyjwt.md) has isolated listener results. Its
+signed Tier 3 qualification and public Registry readback remain pending.
 
 Attach one completed copy to each immutable package version. A reviewer should be able to start in a fresh environment, repeat the documented steps and compare their results with the release. Keep the original evidence immutable. Link each item to a public, redacted receipt or a documented independent verification route. Mark missing items pending and state what is missing. Do not publish raw traffic or sensitive operator inputs.
 
@@ -11,8 +12,8 @@ Attach one completed copy to each immutable package version. A reviewer should b
 | Advisory and protection boundary | Advisory ID, affected product and versions actually exercised, channel and protocol, limitations, normal behavior that must continue |
 | Package | Publisher name and namespace, exact package name and version, immutable Registry version UUID, Registry evidence tier |
 | Source | Permanent repository link, full Git commit, path, source and SDK archive digests |
-| Tools | OS and architecture, CLI release and binary digest, compiler and target, Lean and leanchecker versions, trusted toolchain receipt |
-| Artifacts | SHA-256 and length for ELF, source, Runtime, manifest, proof, build inputs and final downloadable bundle. Include the ABI and native manifest version separately. |
+| Tools | OS, architecture, branch, exact CLI build and binary digest, compiler, target and trusted toolchain receipt. Include Lean and leanchecker versions if used. |
+| Artifacts | SHA-256 and length for ELF, source, Runtime, manifest, build inputs, optional proof and final downloadable bundle. Include the ABI and native manifest version separately. |
 | Authority | Patch Contract digest, signer fingerprints and independent public trust source for each verification step |
 | Environment | Approved Sphinx release and installation form, actual archive digest and installed image identity, fixture and software versions, baseline and patched setup, resource limits |
 | Run history | Time in UTC, unique run count, distinct runner count and independent reviewer result. Mark whether the observations were freshly measured or replayed. |
@@ -21,7 +22,7 @@ Attach one completed copy to each immutable package version. A reviewer should b
 
 1. Link the exact checkout and verified dependencies. State the minimal prerequisites, expected runtime, offline steps and which checks need an isolated operator or authenticated reader.
 2. Include the commands exactly as run from a clean directory, with the working directory, required files and the origin of each trust pin. Replace only private values with named inputs and describe how authorized reviewers obtain them. Provide a public verification route for the remaining steps.
-3. Record the artifact digest from a clean rebuild and whether it matched. List the model claims that Lean checked, the assumptions and the parts of the compiled behavior outside those claims.
+3. Record the artifact digest from a clean rebuild and whether it matched. If using Lean, list the model claims, their assumptions and the parts of the compiled behavior outside those claims. Otherwise record that no Lean evidence was supplied.
 4. Run the frozen emulator fixtures. Record expected and observed decisions, coverage, counts and digest. Keep test inputs in their approved environment. Explain how to verify the evidence without sending traffic.
 5. Record how the operator checked the signed installed activation on the matching image and process. Verify the wrong ABI, altered package, unauthorized package and resource bound controls. Record installed and emulator decision counts and digests, including any divergence.
 6. Document the approved isolated before and after comparison. Include the configuration, exact fixture version, expected observable change, unchanged ordinary traffic, the signed evidence links and a reset procedure. Separate the customer software version from the Sphinx image version. Repeating the emulator alone does not establish Tier 3.

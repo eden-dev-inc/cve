@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /api/v1/node-custom-function/f1 HTTP/1.1\r\nHost: cve-2026-46442.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-46442.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

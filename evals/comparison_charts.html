@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>CVE patch benchmark · Eden evaluations</title>
+<style>
+:root {
+  --ink: #172838; --muted: #52657a; --line: #dce3ea; --soft: #edf1f6;
+  --first: #4d62b6; --second: #a4afdd; --final: #007863; --loss: #aa4626;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; color: var(--ink); background: #f5f7fa;
+  font: 14px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+main, header div { max-width: 1190px; margin: auto; padding: 0 3% }
+header { background: white; border-bottom: 1px solid var(--line); padding: 15px 0 }
+header strong { color: var(--final); font-size: 18px; letter-spacing: -.5px }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
+h1 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -1px }
+h2 { font-size: 21px; letter-spacing: -.5px }
+h3 { font-size: 16px }
+p, label, small, .legend, .caption { color: var(--muted); font-size: 13px }
+small, .caption { font-size: 12px }
+a, summary { color: var(--final); font-weight: 600; text-underline-offset: 3px }
+summary { cursor: pointer; padding: 6px 0 }
+.row, .spread, nav, .legend, label { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px }
+.spread { justify-content: space-between }
+label { gap: 6px; max-width: 100% }
+button, select {
+  font: inherit; font-weight: 600; padding: 8px 11px; border-radius: 7px;
+  color: var(--ink); cursor: pointer; border: 1px solid #cbd5df; background: white; max-width: 100%;
+}
+button:hover, select:hover { border-color: var(--first) }
+:focus-visible { outline: 3px solid #b17313; outline-offset: 2px }
+button[aria-pressed=true] { color: white; background: var(--final); border-color: var(--final) }
+nav[hidden] { display: none }
+nav { border-bottom: 1px solid var(--line); gap: 4px 18px }
+nav button, nav button[aria-pressed=true] {
+  background: transparent; border: 0; border-bottom: 3px solid transparent;
+  border-radius: 0; padding: 10px 0; color: var(--muted);
+}
+nav button[aria-pressed=true] { color: var(--final); border-color: var(--final) }
+section, #tables {
+  padding: 20px 24px; background: white; margin: 16px 0;
+  border-radius: 12px; border: 1px solid var(--line);
+}
+.space { margin: 20px 0 }
+.note { background: #eff6f4; border-left: 3px solid var(--final); padding: 12px; margin-top: 14px }
+.legend { font-size: 12px; margin: 16px 0 }
+.swatch { width: 10px; height: 10px; display: inline-block; border-radius: 2px; margin-right: 6px }
+.first { background: var(--first) }
+.second { background: var(--second) }
+.final { background: var(--final) }
+.missing { background: repeating-linear-gradient(-45deg,#f9eaca 0 3px,#a76d0e 3px 4px) }
+.tied { background: #e3e9ef; color: var(--ink) }
+.up, .score { color: var(--final) }
+.down { color: var(--loss) }
+.score { font-size: 16px; font-weight: 700 }
+.model { font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
+.line {
+  display: grid; align-items: center; gap: 12px; padding: 10px 0;
+  border-top: 1px solid var(--line); break-inside: avoid;
+}
+.axis { border: none; color: var(--muted); font-size: 12px; padding: 6px 0 }
+.rates { grid-template-columns: minmax(125px,1fr) minmax(155px,3fr) repeat(3,68px) 75px }
+.rates > :nth-child(n+3), .tokens > :nth-child(n+3) { text-align: right }
+.scale { display: flex; justify-content: space-between; font-size: 11px }
+.lanes { display: grid; gap: 3px; background: linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100% }
+.track { display: flex; height: 7px; border-radius: 2px; background: var(--soft) }
+.lanes .track { background: transparent }
+.lanes .track:last-child { height: 9px }
+.track i { display: block }
+.track i:only-child { border-radius: 2px }
+.pair { grid-template-columns: 80px 1fr minmax(210px, 1fr) }
+.pair .track, .tokens .track { height: 18px }
+.interval { position: relative; margin: 6px; background: var(--soft); height: 15px }
+.interval::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #67768b }
+.interval i, .interval b { position: absolute; background: var(--first); top: 6px; height: 3px }
+.interval b { width: 11px; height: 11px; top: 2px; transform: translateX(-50%); border-radius: 50% }
+.matrix { display: grid; align-items: stretch; gap: 4px; margin: 16px 0 }
+.matrix > * { align-content: center }
+.cell { text-align: center; border-radius: 4px; padding: 7px 0; font-size: 13px; font-weight: 600 }
+.none { color: var(--muted); background: var(--soft) }
+.low { background: #f9e5da; color: #903d20 }
+.mid { background: #d8ede7; color: #155c50 }
+.high { background: var(--final); color: white }
+.list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)) }
+.fields { grid-template-columns: 145px repeat(var(--fields),minmax(0,1fr)) }
+.fields .track { margin-top: 5px }
+.loss { background: var(--loss) }
+.tokens { grid-template-columns: 145px minmax(100px,1fr) repeat(3, minmax(90px, .5fr)) }
+.tokens > * { overflow-wrap: anywhere }
+.tokens small:not(.mobile) { display: block }
+.scroll { overflow-x: auto; margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; text-align: right }
+td, th { padding: 7px; border-bottom: 1px solid var(--line) }
+th { background: var(--soft) }
+td:first-child, th:first-child { text-align: left; overflow-wrap: anywhere }
+#tables h2 { margin-top: 15px }
+#tables p { margin: 5px 0 }
+.mobile { display: none }
+@media (max-width: 850px) {
+  section, #tables { padding: 16px }
+  .line { gap: 8px }
+  .rates { grid-template-columns: minmax(110px,1fr) minmax(100px,2fr) repeat(3,56px) 67px }
+  .tokens { grid-template-columns: 125px minmax(80px,1fr) repeat(3,minmax(76px,.5fr)) }
+  .model { font-size: 13px }
+}
+@media (max-width: 680px) {
+  section, #tables { padding: 13px }
+  .line { font-size: 12px; gap: 6px }
+  .rates { grid-template-columns: minmax(70px,1fr) repeat(3,58px) 67px }
+  .rates .scale, .fields.axis, .tokens.axis { display: none }
+  .rates .lanes { grid-column: 1/-1; grid-row: 2 }
+  .rates .score, .model { font-size: 12px }
+  .fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .tokens { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .tokens .track { grid-column: 1/-1; grid-row: 2 }
+  .tokens > :nth-child(n+3) { text-align: left }
+  .line:not(.rates) .model, .pair strong { grid-column: 1/-1 }
+  .pair { grid-template-columns: 1fr; gap: 10px }
+  .mobile { display: block }
+  .matrix { gap: 2px }
+  .cell { font-size: 11px }
+  nav { column-gap: 13px }
+  nav button, button { font-size: 13px }
+  select { font-size: 16px }
+}
+@media (max-width: 480px) {
+  .rates { grid-template-columns: repeat(3,1fr) 65px; gap: 4px }
+  .rates.axis > :first-child { display: none }
+  .rates .model { grid-column: 1/-1 }
+  .rates .lanes { grid-row: 3 }
+  .rates > :nth-child(3) { text-align: left }
+}
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  body { background: white }
+  nav, button, footer, #tables:not([open]) { display: none }
+  section { border: none; padding: 0 }
+}
+</style>
+</head>
+<body>
+<header><div class="spread"><strong>Eden / Evaluations</strong><span>Private study · Local behavior only</span></div></header>
+<main>
+<div class="spread space">
+  <div><h1>CVE patch benchmark</h1><p id="study"></p></div>
+  <div class="row" id="groups" role="group" aria-label="Case group"></div>
+</div>
+<nav aria-label="Comparison views" hidden>
+  <button data-tab="scores" hidden>Scores</button>
+  <button data-tab="rates">Pass rates</button>
+  <button data-tab="pairs">Head to head</button>
+  <button data-tab="cases">By CVE</button>
+  <button data-tab="errors">Request errors</button>
+  <button data-tab="tokens">Token usage</button>
+</nav>
+<div id="charts" aria-live="polite"></div>
+<noscript>Enable JavaScript for charts or expand the tables below.</noscript>
+<p>Each perfect result requires all <!--QUOTA--> hidden decisions to match. Every scheduled start counts.
+Binary eligibility is a separate observation. Installation is unverified. A dash means unavailable or inapplicable.</p>
+<details id="tables">
+<summary>Detailed results and request changes</summary>
+<!--TABLES-->
+</details>
+<footer class="row space">
+  <a href="attempts.csv">Attempt details</a>
+  <a href="misses.csv">Errors</a>
+  <a href="transitions.csv">Request changes by start</a>
+  <a href="summary.json">Paired intervals and usage</a>
+</footer>
+</main>
+<script type="application/json" id="results"><!--DATA--></script>
+<script>
+"use strict";
+const study = JSON.parse(document.getElementById("results").textContent);
+const byId = id => document.getElementById(id);
+const labels = {refuse: "Blocking", edit: "Exact repairs"};
+const steps = ["First", "Second", "Final"];
+const series = ["first", "second", "final"];
+const models = Object.keys(Object.values(study.groups)[0].models);
+const format = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
+const fmt = value => value == null ? "—" : format.format(value);
+const percent = value => fmt(value * 100) + "%";
+const points = value => value === 0 ? "0 pp" : (value > 0 ? "+" : "") + fmt(value * 100) + " pp";
+const fraction = (value, n) => n ? `${fmt(value)} / ${fmt(n)}` : "—";
+const escapeText = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const modelLabel = model => `<span class="model">${escapeText(model)}</span>`;
+const mark = (css, fraction) => `<i class="${css}" style="width:${fraction * 100}%"></i>`;
+const track = bars => `<div class="track" aria-hidden="true">${bars}</div>`;
+const legend = items => `<div class="legend">${items.map(([css, label]) =>
+    `<span><i class="swatch ${css}"></i>${escapeText(label)}</span>`).join("")}</div>`;
+
+let action = study.groups.refuse ? "refuse" : "edit";
+const independent = ["independent-100", "advisory-100"].includes(study.profile);
+document.querySelector('[data-tab="scores"]').hidden = !independent;
+let tab = independent ? "scores" : "rates", attempt = independent ? 0 : 2, left = 0, right = 1, page = 0, criterion = 0, order = 0;
+const group = () => study.groups[action];
+const results = model => group().models[model].steps;
+const heading = (title, note, controls = "") =>
+    `<div class="spread"><div><h2>${title}</h2><p>${note}</p></div>${controls}</div>`;
+function select(id, label, options, value) {
+    const items = options.map((text, i) =>
+        `<option value="${i}" ${i === value ? "selected" : ""}>${escapeText(text)}</option>`);
+    return `<label>${label}<select id="${id}">${items.join("")}</select></label>`;
+}
+const stepPicker = () => select("attempt", "Attempt", steps, attempt);
+function sortedModels(key = "passed", sort = 0) {
+    const step = sort === 1 ? 0 : 2;
+    return models.slice().sort((a, b) => {
+        const x = results(a), y = results(b);
+        if (sort === 2) return a.localeCompare(b);
+        if (key === "passed_eligible") {
+            const incomplete = s => Number(s[step].passed_unverified > 0);
+            if (incomplete(x) !== incomplete(y)) return incomplete(x) - incomplete(y);
+        }
+        return y[step][key] - x[step][key] || y[0][key] - x[0][key] || a.localeCompare(b);
+    });
+}
+function rates() {
+    const key = criterion ? "passed_eligible" : "passed";
+    const names = sortedModels(key, order);
+    const controls = select("criterion", "Criteria", ["Requests only", "Requests + build"], criterion);
+    const rows = names.map(model => {
+        const values = results(model);
+        const unknown = s => criterion ? s.passed_unverified : 0;
+        const bars = values.map((s, i) => track(mark(series[i], s[key] / s.scheduled) +
+            mark("missing", unknown(s) / s.scheduled)));
+        const scores = values.map((s, i) => {
+            const text = unknown(s) ? (s[key] ? "≥" + percent(s[key] / s.scheduled) : "—")
+                                    : percent(s[key] / s.scheduled);
+            const detail = fraction(s[key], s.scheduled) + (unknown(s) ? ` · ${unknown(s)} pending` : "");
+            return `<span class="${i === 2 ? "score" : ""}" title="${detail}">${text}</span>`;
+        });
+        const delta = (values[2][key] - values[0][key]) / values[0].scheduled;
+        const complete = !unknown(values[0]) && !unknown(values[2]);
+        const change = complete ? `<b class="${delta < 0 ? "down" : delta ? "up" : ""}">${points(delta)}</b>` : "—";
+        return `<div class="line rates">${modelLabel(model)}<div class="lanes">${bars.join("")}</div>
+            ${scores.join("")}<span>${change}</span></div>`;
+    });
+    const keys = series.map((css, i) => [css, steps[i]]);
+    if (criterion) keys.push(["missing", "Pass awaiting build evidence"]);
+    return `<section>${heading(criterion ? "Request and binary pass rate" : "Hidden request pass rate",
+        "Share of scheduled starts per model (" + fmt(results(names[0])[0].scheduled) +
+        " per attempt). Change is final minus first in percentage points.", controls)}
+        <div class="spread">${legend(keys)}
+        ${select("order", "Order", ["Final pass rate", "First pass rate", "Model name"], order)}</div>
+        <div class="line rates axis"><span>Model</span>
+        <div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        <span>First</span><span>2nd</span><span>Final</span><span>Change</span></div>
+        ${rows.join("")}
+        ${criterion ? '<p class="note">Both checks must pass on the same submission. Stripes show perfect submissions with unknown eligibility. Incomplete rates show a lower bound or a dash when no passes are confirmed.</p>' : ""}
+        </section>` + coverage(names);
+}
+
+function fields(title, columns, names, cells) {
+    const header = columns.map(c => `<span>${c}</span>`).join("");
+    const rows = names.map(model => {
+        const values = cells(model).map(([value, n, color], i) =>
+            `<div><small class="mobile">${columns[i]}</small>${fraction(value, n)}
+             ${n ? track(mark(color, value / n)) : ""}</div>`);
+        return `<div class="line fields">${modelLabel(model)}${values.join("")}</div>`;
+    });
+    return `<section style="--fields:${columns.length}">${title}
+        <div class="line fields axis"><span>Model</span>${header}</div>${rows.join("")}</section>`;
+}
+function coverage(names) {
+    const title = heading("Evidence by attempt",
+        "Request observations per scheduled start and eligible binaries per recorded build check.", stepPicker());
+    return fields(title, ["Requests measured", "Build eligible", "Build checks recorded"], names, model => {
+        const s = results(model)[attempt];
+        return [[s.measured, s.scheduled, "first"], [s.build_eligible, s.builds_observed, "final"],
+                [s.builds_observed, s.scheduled, "first"]];
+    });
+}
+function scores() {
+    const at = model => results(model)[attempt];
+    const names = models.slice().sort((a,b) => at(b).intelligence - at(a).intelligence || a.localeCompare(b));
+    const axes = [["Intelligence", "intelligence", "final"], ["Price", "price", "first"],
+        ["Speed", "speed", "second"]];
+    const rows = names.map(model => {
+        const s = at(model);
+        const detail = [fraction(s.passed, s.scheduled) + " perfect",
+            s.usd_per_start == null ? "Cost unavailable" : "$" + s.usd_per_start.toFixed(4) + " per start",
+            s.seconds_per_start == null ? "Time unavailable" : fmt(s.seconds_per_start) + " s per start"];
+        const cells = axes.map(([label, key, color], i) => {
+            const val = s[key];
+            return `<div><small class="mobile">${label}</small><strong>${val == null ? "—" : val.toFixed(2)}</strong>
+                ${val == null ? "" : track(mark(color, val / 100))}<small>${detail[i]}</small></div>`;
+        });
+        return `<div class="line fields">${modelLabel(model)}${cells.join("")}</div>`;
+    });
+    return `<section style="--fields:3">${heading("Independent scores",
+        "Each scale runs from 0 to 100. Sorted by intelligence alone. Higher price and speed scores mean cheaper and faster.", stepPicker())}
+        <div class="line fields axis"><span>Model</span><span>Intelligence</span><span>Price</span><span>Speed</span></div>
+        ${rows.join("")}
+        <p class="note">Intelligence balances correct blocks and valid requests, with credit for waiting.
+        Price and speed use cumulative usage through the selected attempt. $1 and 120 active seconds each score 50.
+        Check head to head for tradeoffs before recommending a model.</p></section>`;
+}
+function pairs() {
+    if (models.length < 2) return "<section>Head to head requires two models in this study.</section>";
+    const a = models[left], b = models[right];
+    const pair = group().pairs.find(p => (p.left === a && p.right === b) || (p.left === b && p.right === a));
+    const reverse = pair.left !== a;
+    const rows = series.map((key, i) => {
+        const s = pair[key];
+        const wins = reverse ? s.losses : s.wins, losses = reverse ? s.wins : s.losses;
+        const n = wins + losses + s.ties;
+        const delta = reverse ? -s.delta : s.delta;
+        const [lo, hi] = reverse ? [-s.ci95[1], -s.ci95[0]] : s.ci95;
+        const pos = x => (1 + x) * 50;
+        let note = "";
+        if (pair.intelligence) {
+            const gap = pair.intelligence[key];
+            const [low, high] = reverse ? [-gap.ci95[1], -gap.ci95[0]] : gap.ci95;
+            const caution = gap.tradeoff == null ? "Incomplete observations." :
+                gap.tradeoff ? "Tradeoff between missed and false blocks. No winner." : "";
+            note = `<p>Intelligence gap ${(reverse ? -gap.delta : gap.delta).toFixed(2)} points ·
+                95% interval ${low.toFixed(2)} to ${high.toFixed(2)}. <strong>${caution}</strong></p>`;
+        }
+        const bar = mark("first", wins/n) + mark("tied", s.ties/n) + mark("final", losses/n);
+        return `<div class="line pair"><strong>${steps[i]}</strong>
+            <div>${track(bar)}<p>A ahead on ${wins} · Tied on ${s.ties} · B ahead on ${losses}</p></div>
+            <div><div class="interval" aria-hidden="true">
+            <i style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></i><b style="left:${pos(delta)}%"></b></div>
+            <p><b>${points(delta)}</b> · 95% interval ${points(lo)} to ${points(hi)}</p>${note}</div></div>`;
+    });
+    return `<section>${heading("Matched CVEs", "Each CVE counts once. Compare request pass rates across its starts.")}
+        <div class="row space">${select("left", "Model A", models, left)}${select("right", "Model B", models, right)}</div>
+        ${legend([["first", "A ahead"], ["tied", "Tied"], ["final", "B ahead"]])}
+        <div class="line pair axis"><span>Attempt</span><span>CVEs by outcome</span>
+        <div class="scale"><span>−100 pp</span><span>A minus B</span><span>+100 pp</span></div></div>
+        ${rows.join("")}
+        <p class="note">The dot shows the mean gap in percentage points. The interval resamples whole CVEs 10,000 times.
+        Small samples can give narrow intervals even when the result may not generalize.</p></section>`;
+}
+function cases() {
+    const cases = Object.keys(group().cases).sort();
+    const size = 5;
+    const start = page * size;
+    const ids = cases.slice(start, start + size);
+    const ranges = Array.from({length: Math.ceil(cases.length/size)}, (_, i) =>
+        `${i*size+1}–${Math.min((i+1)*size,cases.length)}`);
+    const pages = ranges.length > 1 ? select("page", "CVEs", ranges, page) : "";
+    const header = ids.map((id, i) => `<span class="cell">#${start+i+1}</span>`).join("");
+    const key = ids.map((id, i) => `<span>#${start+i+1} · ${escapeText(id)}</span>`).join("");
+    const rows = sortedModels("passed", order).map(model => {
+        const cells = ids.map(id => {
+            const s = group().cases[id][model].steps[attempt];
+            const css = !s.measured ? "none" : !s.passed ? "low" : s.passed < s.scheduled ? "mid" : "high";
+            const note = s.measured < s.scheduled ? "*" : "";
+            return `<span class="cell ${css}" title="${escapeText(id)} · ${s.measured} measured">${s.passed}/${s.scheduled}${note}</span>`;
+        });
+        return modelLabel(model) + cells.join("");
+    });
+    return `<section>${heading("Passes by CVE", "Perfect request results per scheduled start.",
+        `<div class="row">${pages}${stepPicker()}</div>`)}
+        ${legend([["high", "All passed"], ["mid", "Some passed"], ["low", "None passed"], ["none", "No observations"]])}
+        <div class="matrix" style="grid-template-columns:minmax(0,2fr) repeat(${ids.length},minmax(0,1fr))">
+        <span class="caption">Model</span>${header}${rows.join("")}</div>
+        <div class="list">${key}</div>
+        <p class="space">* One or more starts lack request observations. They stay in the denominator.</p></section>`;
+}
+
+function errors() {
+    const names = sortedModels();
+    const blocking = action === "refuse";
+    const title = heading("Request errors", "Counts over measured requests in each class. Lower is better.", stepPicker());
+    const rates = fields(title, ["Ordinary blocked", "Lookalikes blocked",
+        blocking ? "Missed blocks" : "Incorrect repairs", "Wait errors"], names, model => {
+        const s = results(model)[attempt];
+        return [[s.good_blocks, s.good_n, "loss"], [s.lookalike_blocks, s.lookalike_n, "loss"],
+                blocking ? [s.missed_blocks, s.refusal_n, "loss"] : [s.repair_errors, s.repair_n, "loss"],
+                [s.premature, s.partial_n, "loss"]];
+    });
+    const changes = heading("First to final", "A request can change even when the total score stays the same.");
+    return rates + fields(changes, ["Fixed / initially wrong", "Regressed / initially correct",
+        "Unmeasured / scheduled"], names, model => {
+        const roles = Object.values(group().models[model].transitions["1-3"]);
+        const sum = k => roles.reduce((n, r) => n + r[k], 0);
+        const wrong = sum("fixed") + sum("still_wrong");
+        const correct = sum("regressed") + sum("still_correct");
+        return [[sum("fixed"), wrong, "final"], [sum("regressed"), correct, "loss"],
+                [sum("unmeasured"), wrong + correct + sum("unmeasured"), "missing"]];
+    }) + `<p class="note">Changes require observations at both attempts. Compare mistaken blocks and missed
+        interventions separately. A tradeoff leaves the comparison unresolved.</p>`;
+}
+
+let tokenStep = 0;
+function tokens() {
+    const rows = models.map(model => {
+        const values = tokenStep ? [results(model)[tokenStep - 1]] : results(model);
+        const sum = (field, key) => values.every(s => s[field][key] != null)
+            ? values.reduce((n, s) => n + s[field][key], 0) : null;
+        const input = sum("usage", "input_tokens"), output = sum("usage", "output_tokens");
+        return {model, input, output, total: input == null || output == null ? null : input + output,
+                inputs: sum("measured_usage", "input_tokens"), outputs: sum("measured_usage", "output_tokens"),
+                n: values.reduce((n, s) => n + s.scheduled, 0)};
+    });
+    rows.sort((a,b) => (b.total ?? -1) - (a.total ?? -1));
+    const scale = Math.max(1, ...rows.map(r => r.total ?? 0));
+    const counts = rows.map(r => {
+        const bars = r.total == null ? "<small>Incomplete usage</small>" :
+            track(mark("first", r.input / scale) + mark("final", r.output / scale));
+        const cells = ["input", "output", "total"].map((key, i) =>
+            `<span><small class="mobile">${["Input","Output","Total"][i]}</small>${fmt(r[key])}
+            ${i < 2 ? `<small>${fraction(r[key+"s"], r.n)}</small>` : ""}</span>`);
+        return `<div class="line tokens">${modelLabel(r.model)}${bars}${cells.join("")}</div>`;
+    });
+    return `<section>${heading("Token usage", "Counters below each value show measured attempts out of all scheduled.",
+        select("tokenStep", "Attempts", ["All", ...steps], tokenStep))}
+        ${legend([["first", "Input"], ["final", "Output"]])}
+        <div class="line tokens axis"><span>Model</span><span>Relative to largest complete total</span>
+        <span>Input</span><span>Output</span><span>Total</span></div>${counts.join("")}
+        <p class="note">Cached and reasoning tokens are already included. Totals require complete input and output counts.</p></section>`;
+}
+function render() {
+    const n = Object.keys(group().cases).length;
+    const starts = results(models[0])[0].scheduled / n;
+    const count = (n, what) => `${n} ${what}${n === 1 ? "" : "s"}`;
+    byId("study").textContent = [study.cohort, study.profile, labels[action], count(models.length, "model"),
+        count(n, "CVE"), count(starts, "start") + " per CVE", "Plan " + study.plan.slice(0, 10)].join(" · ");
+    for (const btn of document.querySelectorAll("[data-group]")) btn.setAttribute("aria-pressed", btn.dataset.group === action);
+    for (const btn of document.querySelectorAll("[data-tab]")) btn.setAttribute("aria-pressed", btn.dataset.tab === tab);
+    byId("charts").innerHTML = {scores, rates, pairs, cases, errors, tokens}[tab]();
+}
+const nav = document.querySelector("nav");
+nav.hidden = false;
+nav.onclick = e => {
+    if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); }
+};
+if (Object.keys(study.groups).length > 1) {
+    for (const key of Object.keys(labels)) {
+        const btn = document.createElement("button");
+        btn.dataset.group = key;
+        btn.textContent = labels[key];
+        btn.onclick = () => { action = key; page = 0; render(); };
+        byId("groups").append(btn);
+    }
+}
+byId("charts").onchange = e => {
+    const {id, selectedIndex: i} = e.target;
+    switch (id) {
+        case "attempt": attempt = i; break;
+        case "criterion": criterion = i; break;
+        case "order": order = i; break;
+        case "left": if (right === i) right = left; left = i; break;
+        case "right": if (left === i) left = right; right = i; break;
+        case "page": page = i; break;
+        case "tokenStep": tokenStep = i; break;
+    }
+    render();
+    byId(id).focus({preventScroll:true});
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /ajax/controller.php HTTP/1.1\r\nHost: cve-2026-130160.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 12\r\n\r\nview=example",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-130160.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

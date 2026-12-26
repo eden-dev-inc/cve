@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "POST /api/v1/variables/import HTTP/1.1\r\nHost: cve-2021-38540.invalid\r\nAuthorization: Bearer offline-example\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v1/variables/import HTTP/1.1\r\nHost: cve-2021-38540.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"example\":\"ordinary\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2021-38540.invalid\r\n\r\n"
+  }
+]

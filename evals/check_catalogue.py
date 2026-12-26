@@ -22,9 +22,14 @@ def main():
     args = parser.parse_args()
     suite = json.loads(Path(__file__).with_name("suite.json").read_text())
 
+    verify(args.checkout, suite, args.build_index)
+    print(len(suite["cases"]), "references. Installed qualification of generated patches is separate.")
+
+
+def verify(checkout, suite, build_index=None):
     def show(commit, path):
         require(re.fullmatch(r"[a-f0-9]{40}", commit), "expected commit")
-        return subprocess.check_output(["git", "--no-replace-objects", "-C", str(args.checkout),
+        return subprocess.check_output(["git", "--no-replace-objects", "-C", str(checkout),
                                         "show", commit + ":" + path])
 
     def index(data):
@@ -34,7 +39,7 @@ def main():
         return keyed
 
     sdk = index(show(suite["sdk_catalogue"], "proof/sdk-catalogue.csv"))
-    compiled = index(args.build_index.read_bytes()) if args.build_index else None
+    compiled = index(build_index.read_bytes()) if build_index else None
     for case, spec in suite["cases"].items():
         row = sdk[case]
         source = f"cve/{case}/http-request-filter/src/lib.rs"
@@ -57,7 +62,6 @@ def main():
                     and re.fullmatch("[a-f0-9]{64}", record["unsigned_elf_sha256"]),
                     case + " reference build mismatch")
         print(case, spec["product"], "mask", mask, "matched")
-    print(len(suite["cases"]), "references. Installed qualification of generated patches is separate.")
 
 
 if __name__ == "__main__":

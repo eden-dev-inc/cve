@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: cve-2024-5223.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2024-5223.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

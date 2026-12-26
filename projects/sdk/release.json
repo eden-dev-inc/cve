@@ -1,0 +1,137 @@
+{
+  "abi_export": "eden_http_proof_remediation_v1",
+  "abi_profile": "native-http-proof-v1",
+  "abi_version": 1,
+  "files": {
+    "CHANGELOG.md": {
+      "sha256": "51ee1d1b3ba877787f2147920c6ded900ca5023849f90015a2519842ef9d768d",
+      "size_bytes": 617
+    },
+    "Cargo.toml": {
+      "sha256": "3d076399f4f40e4fe8d76a9145ab5950decc8c602802eb0273edd49b7d7883c8",
+      "size_bytes": 344
+    },
+    "LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "README.md": {
+      "sha256": "e5e9cb818661a63ab877630a279761f363fee0c00217d5cc5459e223073769d4",
+      "size_bytes": 3278
+    },
+    "build-pinned-sdk.sh": {
+      "sha256": "1d32a5678460ad12d99dfdd8053cf300a98773d2d4c685a16a929f8d3427a0d2",
+      "size_bytes": 2467
+    },
+    "examples/authored-http1/Cargo.toml": {
+      "sha256": "42d73dfa110fb0b1e5bd8baca1554891e97a4dd150aec28a4effea80d0d2c2bd",
+      "size_bytes": 225
+    },
+    "examples/authored-http1/src/lib.rs": {
+      "sha256": "75e8a38d5729f5730346ea01666202d60c54507d9e4a1535884ee9582cf27172",
+      "size_bytes": 1698
+    },
+    "proof-toolchain.json": {
+      "sha256": "7bb16051f11c678509c60bad503e3edbb26cf7a9045f00929bcc0e7218d49f15",
+      "size_bytes": 51049
+    },
+    "rust-toolchain.toml": {
+      "sha256": "b5626c1ad903bc8067639f4e8f8c6edf1061d87a51fa476bd288676483a9d21b",
+      "size_bytes": 102
+    },
+    "sdk/Cargo.toml": {
+      "sha256": "afca63eb501497a57919f87d63d3418638bb47d15ab26c327d12b312675a7452",
+      "size_bytes": 249
+    },
+    "sdk/authoring.rs": {
+      "sha256": "57881cb673c25957be3973047b10c6c9d71d19c265a3f98379f4747413644872",
+      "size_bytes": 2450
+    },
+    "sdk/http1-authored-host.rs": {
+      "sha256": "a35c731cbe070e7747a86bbbe00c8dd0b15e51853ceae0c98f5f4fb9c8b67115",
+      "size_bytes": 2680
+    },
+    "sdk/lib.rs": {
+      "sha256": "333f30b403b0457db3ac2b48c0abc31ce686e0cb23675a3f4b7d2f7d11637423",
+      "size_bytes": 4231
+    },
+    "sdk/message.rs": {
+      "sha256": "a8ba2c08ffea4c29b3bd35dd9fc387b7b84de404392f79aca404ce615a3a7dfb",
+      "size_bytes": 12788
+    },
+    "sdk/message/validation.rs": {
+      "sha256": "4ebbfd400b151da5f05fce1e88b93f9ca290fb17d681522301e3546db688ca8f",
+      "size_bytes": 1280
+    },
+    "sdk/module.rs": {
+      "sha256": "d789357ef3bb41b059e7d822091634f703bd3fb1df0444455745f7869e7a1172",
+      "size_bytes": 7944
+    },
+    "sdk/module/validation.rs": {
+      "sha256": "9f1fcd53d4d6e19c9c44de2b9dc1188e5027ef59edbb6f78b260c1fb7569488d",
+      "size_bytes": 3825
+    },
+    "sdk/native_http.rs": {
+      "sha256": "802b461e9c78325837f609eb27472ec49cec372277ef46083485b53de386d7cb",
+      "size_bytes": 2400
+    },
+    "sdk/native_http3_v1.rs": {
+      "sha256": "471176c624f204f7732de90724fef915d4e2d228800aeb4353712653e18216f4",
+      "size_bytes": 16866
+    },
+    "sdk/native_http3_v2.rs": {
+      "sha256": "538a423040e3cb9264475c2cf289b1a46bd97c523c48b4e3e4d0a5c1f4f0d659",
+      "size_bytes": 6049
+    },
+    "sdk/native_http3_v3.rs": {
+      "sha256": "d924949af5587c6a0b63ad988c1aada15fd4146b5ea9286c9cf9fc57dc8b2356",
+      "size_bytes": 10202
+    },
+    "sdk/native_http_v2.rs": {
+      "sha256": "1fb8e59987f01d3a16c0a87efa5c62ea05f57613dd66a6de8c9362ee949406a1",
+      "size_bytes": 4412
+    },
+    "sdk/native_http_v3.rs": {
+      "sha256": "5a634e19f054a58910cb3e13678e16efb40e8d03f4b3beceb3787bcb1f27c264",
+      "size_bytes": 8438
+    },
+    "sdk/native_http_v3/validation.rs": {
+      "sha256": "95adad0bc0971b1f9fd5648a303bd45ecbf111e51855e9bdeb257a81a2ce2de0",
+      "size_bytes": 2259
+    },
+    "sdk/source-checksums.json": {
+      "sha256": "014b83011d0f7cfd41ebc2a12cb4f10634c79ca1577b450ae592e72e626d1ccf",
+      "size_bytes": 1087
+    }
+  },
+  "native_manifest_version": 3,
+  "product": "eden-epatch-sdk",
+  "request_views": {
+    "http09": {
+      "abi_export": "eden_http_proof_remediation_v1",
+      "abi_profile": "native-http-proof-v1",
+      "abi_version": 1
+    },
+    "http1": {
+      "abi_export": "eden_http_proof_remediation_v1",
+      "abi_profile": "native-http-proof-v1",
+      "abi_version": 1
+    },
+    "http2": {
+      "abi_export": "eden_http2_remediation_v1",
+      "abi_profile": "http2-native-incremental-v1",
+      "abi_version": 1
+    },
+    "http3": {
+      "abi_export": "eden_http3_remediation_v1",
+      "abi_profile": "http3-native-incremental-v1",
+      "abi_version": 1
+    }
+  },
+  "rust_version": "nightly-2026-09-17",
+  "rustc_sha256": "f6636ed825b134896bdbff0b433a0d064df766971b8b6610db5e18165d166aee",
+  "sdk_source_inventory_sha256": "014b83011d0f7cfd41ebc2a12cb4f10634c79ca1577b450ae592e72e626d1ccf",
+  "source_revision": "dc25ef2540acd9bdf7c27b9645c8ec4ffd646fa0",
+  "target": "x86_64-unknown-linux-gnu",
+  "version": "1.0.0"
+}

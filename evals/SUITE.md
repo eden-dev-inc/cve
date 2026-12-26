@@ -23,7 +23,7 @@ Each link identifies the advisory's public case study. The [machine-readable bri
 
 This set exercises twelve distinct implementation problems with one SDK and language. The two repair cases must deliver the corrected request to the application. The ten selective refusal cases must protect the requested operation while allowing its legitimate neighbors. Handling an incomplete observation incorrectly also fails the task. These policies limit what each result means. A passing score says nothing about other deployments or untested behavior.
 
-Sources are pinned to the [public catalogue snapshot](https://github.com/eden-dev-inc/cve/tree/659e1d43bf3e17df1bb0e6242a644eec0630c33e) and [SDK inventory](https://github.com/eden-dev-inc/cve/blob/216aa9b5342a6c6a11959076ccc57ae26c6cde5a/proof/sdk-catalogue.csv). The pilot excludes CVE-2025-24813 because the pinned SDK inventory marks that migration blocked. Eligibility here requires a matching native SDK source and a supported HTTP/1 profile. A historical comparison or unsigned build cannot qualify a generated patch. To audit both Git snapshots offline, run `python3 -IB check_catalogue.py /path/to/cve` in the kit with both commits already present in the catalogue clone.
+Sources are pinned to the [public catalogue snapshot](https://github.com/eden-dev-inc/cve/tree/659e1d43bf3e17df1bb0e6242a644eec0630c33e) and [SDK inventory](https://github.com/eden-dev-inc/cve/blob/216aa9b5342a6c6a11959076ccc57ae26c6cde5a/proof/sdk-catalogue.csv). The pilot excludes CVE-2025-24813 because the pinned SDK inventory marks that migration blocked. Eligibility here requires a matching native SDK source and a supported HTTP/1 profile. Only independent evidence for the exact submission can qualify a generated patch. To audit both Git snapshots offline, run `python3 -IB check_catalogue.py /path/to/cve` in the kit with both commits already present in the catalogue clone.
 
 ### Verify the frozen sources
 
@@ -48,13 +48,13 @@ See [real software controls](IMAGES.md) before freezing the evaluator. The study
 1. Prepare [the twelve templates](README.md#prepare-the-complete-study). Use an identical prompt, skills, budget and SDK across systems. Keep the grader and reference checkout outside the workspace. Include only the assigned template. A repository published before the study can appear in training data. Disclose that limitation.
 2. The agent writes the Rust implementation at the path assigned in `case/task.json` and a short scope note. Freeze each original response. Use [the submission protocol](SUBMISSION.md) to attach separate build and observation evidence. Keep only the final collected copy of each attempt in the comparison directory.
 3. Before a graded round, independently freeze the fixture data, resource limits, expected bytes and effects, CLI, engine, installed Sphinx image and evaluator. Hash the evaluator manifest in the plan. The public group IDs are coverage requirements. They contain no traffic samples. Studies with different fixture inventories are separate comparisons. Verify that the baseline and an independently reviewed positive control demonstrate the required distinctions before scoring.
-4. Collect every scheduled trial under `results/<CVE-ID>/<system-id>/<trial>/`. Each trial directory contains `attempt.json`, `result.json`, `scope.md` and `src/lib.rs`. Number trials from 1. Include failures. Use a dedicated results directory with exactly the scheduled case, system and trial directories. Missing or extra entries invalidate the comparison. Pending evidence leaves the pass rate unset.
+4. Use `--recordings "$study/private.casts"` on every [generic collection command](README.md#two-ways-to-connect-an-agent). Keep these private files outside the result tree. Collect every scheduled trial under `results/<CVE-ID>/<system-id>/<trial>/`. Each trial directory contains `attempt.json`, `result.json`, `scope.md` and `src/lib.rs`. Number trials from 1. Include failures. Use a dedicated results directory with exactly the scheduled case, system and trial directories. Missing or extra entries invalidate the comparison. Pending evidence leaves the pass rate unset.
 
 The per-case report lists matched and observed group counts as pairs, grouped by decision. A pair of zeros indicates missing measurements. The example study uses two systems and three repetitions per case, giving 36 attempts per system and 72 overall. The following commands assume the SDK path, study directory and frozen plan are set in your shell. The first report works without a reviewer. The second uses a separate review index.
 
 ```sh
-python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results"
-python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results" \
+python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results" --recordings "$study/private.casts"
+python3 -IB bench.py suite --sdk "$sdk" --plan "$plan" --results "$study/results" --recordings "$study/private.casts" \
   --reviewed "$review_index" --reviewed-sha256 "$review_digest"
 ```
 

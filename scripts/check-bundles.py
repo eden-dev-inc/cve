@@ -8,7 +8,9 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import tomllib
+import runpy
+
+from catalogue_layouts import current_source, eligibility
 
 ROOT = Path(__file__).resolve().parent.parent
 CVE = r"(?:CVE-\d{4}-\d{4,}|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4})"
@@ -19,7 +21,8 @@ SHARED_FILES = {
     "docs/case-studies/README.md",
     "scripts/check-bundles.py",
 }
-REQUIRED_FILES = ("api.md", "Cargo.toml", "patch.toml", "deployment.json", "src/lib.rs")
+REQUIRED_FILES = ("module.toml", "README.md", "epatch/candidate.json", "epatch/epatch.toml.in", "epatch/README.md")
+SDK = runpy.run_path(str(ROOT / "scripts/prepare-sdk-catalogue.py"))
 REQUIRED_EVIDENCE_FILES = (
     "README.md",
     "reproduction-pack.json",
@@ -72,55 +75,19 @@ def changed_cves(base):
     return cves, added
 
 
-def check_deployment(deployment):
-    """A native callback cannot be loaded by an HTTP structure rule."""
-    tier = deployment.get("tier1")
-    if tier is None:
-        if (deployment.get("status") != "native_inputs_only" or "tier1" in deployment
-                or "tier2" in deployment):
-            yield "missing example policy or explicit native_inputs_only status"
-        return
-    if "status" in deployment:
-        yield "a native input record cannot also specify a deployment"
-    if tier["profile"] == "http-structure-v1":
-        rules = tier["policy"]["rules"]
-        if not isinstance(rules, list) or not rules:
-            yield "expected HTTP structure rules"
-            return
-        for rule in rules:
-            if rule["require"]["kind"] not in {"deny", "header_absent", "json_members_absent", "media_type"}:
-                yield "unsupported HTTP structure requirement"
-    elif tier["profile"] != "http-header-presence-v1":
-        yield "unknown example HTTP policy"
-
-
 def check_adapter(adapter, cve, reservations):
     for name in REQUIRED_FILES:
         if not (adapter / name).is_file():
             yield f"missing {name}"
-
     try:
-        cargo = tomllib.loads((adapter / "Cargo.toml").read_text())
-        patch = tomllib.loads((adapter / "patch.toml").read_text())["patch"]
-        deployment = json.loads((adapter / "deployment.json").read_text())
-        yield from check_deployment(deployment)
-        module, title, version = patch["module"], patch["title"], patch["semver"]
-        slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-        if not slug or module != slug:
-            yield "patch.module must be the lowercase hyphenated patch.title"
-        if reservations.get(module) != cve:
-            yield f"{module!r} must be reserved for {cve} in cve/patch-titles.json"
-        if cargo["package"]["name"] != module or deployment["module"] != module:
-            yield "Cargo package and deployment module must match patch.module"
-        if cargo["lib"]["name"] != slug.replace("-", "_"):
-            yield "Rust library target must use the patch slug with underscores"
-        if cargo["package"]["version"] != version or deployment["semver"] != version:
-            yield "Cargo and deployment versions must match patch.semver"
-        if patch["advisory"] != cve or deployment["advisory"] != cve:
-            yield "patch and deployment advisory must match the CVE folder"
-    except FileNotFoundError:
-        return  # Missing files were already reported above.
-    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        raw = SDK["read_file"](adapter / "epatch/candidate.json")
+        plan = json.loads(raw)
+        row, _ = SDK["candidate"](adapter, plan["migration"], ROOT)
+        if reservations.get(row["module"]) != cve:
+            yield f"{row['module']!r} must be reserved for {cve} in cve/patch-titles.json"
+        if raw != SDK["candidate_bytes"](row):
+            yield "candidate must match the current SDK, module identity and source"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         yield f"invalid bundle metadata: {error}"
 
 
@@ -153,12 +120,13 @@ def check_proofs(adapter, cve):
         if not path.read_text(encoding="utf-8").startswith("prelude\n"):
             yield f"proof/{path.name} must use the prelude"
     if readiness.is_file():
-        source_path = adapter / "src/lib.rs"
+        plan = json.loads(SDK["read_file"](adapter / "epatch/candidate.json"))
+        source_path = ROOT / current_source(plan, eligibility(plan)[0])
         if source_path.is_file():
             digest = sha256(source_path.read_bytes()).hexdigest()
             text = readiness.read_text(encoding="utf-8")
             if f'"{digest}"' not in text:
-                yield "proof/RequestReadiness.lean must bind the src/lib.rs sha256"
+                yield "proof/RequestReadiness.lean must bind the current source sha256"
             if "theorem requestReadiness" not in text:
                 yield "proof/RequestReadiness.lean must declare requestReadiness"
 
@@ -172,6 +140,7 @@ def check_evidence(evidence, cve):
     if not observation_paths:
         yield "missing evidence/observations/*.json"
     try:
+        plan = SDK["read_file"](evidence.parent / "epatch/candidate.json")
         pack_raw = (evidence / "reproduction-pack.json").read_bytes()
         pack = json.loads(pack_raw)
         canonical = json.dumps(pack, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
@@ -204,13 +173,17 @@ def check_evidence(evidence, cve):
             yield "evidence/artifact-pin.json vulnerable artifact differs from pack affected_artifact"
 
         bindings = json.loads((evidence / "bindings.json").read_text())
+        if (bindings.get("advisory") != cve or bindings.get("module") != json.loads(plan)["module"]
+                or bindings.get("candidate_sha256") != sha256(plan).hexdigest()):
+            yield "evidence/bindings.json must identify the current advisory, module and candidate_sha256"
         files = bindings.get("files", {})
         if not isinstance(files, dict):
             yield "evidence/bindings.json files must be an object"
             files = {}
         for name, expected in files.items():
             path = evidence / name
-            if not path.is_file():
+            if (not path.resolve().is_relative_to(evidence.resolve()) or path.resolve() != path
+                    or not path.is_file()):
                 yield f"evidence/bindings.json names missing file {name}"
                 continue
             data = path.read_bytes()

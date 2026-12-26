@@ -1,285 +1,252 @@
-# Catalogue Lean proofs
+# SDK checks and release evidence
 
-Each of the 300 inventoried HTTP filters has a decision or effect proof and a
-`proof/RequestReadiness.lean` theorem for the evaluator in its pinned Rust source.
-The checker requires one primary decision or effect proof per advisory.
-Before reaching request policy,
-unavailable header counts produce a failure and pending header counts
-produce `NeedMore`. Where the evaluator waits for message completeness
-immediately after the header count, the theorem also covers that wait.
+[Source index](sdk-catalogue.csv) · [Project coverage](../projects/INDEX.md) ·
+[Build instructions](../docs/sdk-catalogue.md) · [Release requirements](../docs/epatch-standard.md)
 
-The checker compares the local Rust source to the inventoried Git blob, then
-matches the SDK entrypoint and reads its readiness prefix. It regenerates
-the expected Lean source binding in memory and compares it to the checked-in
-theorem. Lean proves the behavior of that projection for every readiness
-input. The ready branch beyond the projected prefix belongs to each guard's
-own policy.
+The source index binds each of 312 advisory IDs to its single current
+callback, SHA-256, version, profile, capabilities and release intake.
+A blank migration cell means the advisory has no ledger entry.
 
-[Tomcat's decision proof](../cve/CVE-2025-24813/http-request-filter/proof/TomcatGuard.lean)
-also covers exact refusal and continuation for the route and suffix predicates,
-waiting on incomplete messages and the absence of an edit decision. It models
-the reviewed Rust evaluator with abstract byte constants and SDK observations.
-The checker pins the exact source used for that review.
+## Released listener results
 
-The request-line scanners in [CVE-2024-5196](../cve/CVE-2024-5196/http-request-filter/proof/TargetScan.lean),
-[CVE-2024-5204](../cve/CVE-2024-5204/http-request-filter/proof/TargetScan.lean)
-and [CVE-2024-5205](../cve/CVE-2024-5205/http-request-filter/proof/TargetScan.lean)
-share the same [decision model](EdenTargetScan.lean). For a ready SDK view
-with a parsed method separator, refusal requires both the configured route
-prefix and a complete signature match within the bytes the guard scans.
-The refusal proof places that window in the original first line after its
-first method separator.
-The model also proves continuation outside that condition and the absence
-of an edit decision. Each proof is bound to its reviewed Rust source.
+The [image receipt](sphinx-released-0.13.0.json) binds the
+[six-stage observations](sphinx-released-0.13.0.csv) to the same project
+manifest, compiler inputs, SDK and CLI as the [offline run](cli-encoding-2.41.1.json).
+Use [the comparison procedure](../projects/PREVIEW.md#run-a-listener-comparison)
+to repeat the test. Check the executable, decisions, origin hits and worker
+errors against the advisory’s row. Counts apply only to the
+recorded cases.
 
+The archive SHA-256 identifies the compressed Sphinx download. Compare the
+Docker image ID separately with `docker image inspect --format '{{.Id}}' "$IMAGE"`.
+Use the exact image that started the test listener. A matching tag alone
+cannot establish that identity.
 
-The [scoped body model](EdenBodyScan.lean) covers 45 filters that select
-the request route before obtaining the original body. Each
-`proof/BodyScan.lean` binds the reviewed Rust source and its comparison mode.
-The proof covers immediate continuation outside the route, waiting on
-incomplete input, and the exact refusal and continuation conditions on an
-available body. It proves that a positive match uses a complete window
-inside the observed bytes and that the guard issues no edit decision.
-The model takes the SDK observations and the policy literals as inputs.
+For audit or recovery, the [catalogue at `756ceba9`](https://github.com/eden-dev-inc/cve/tree/756ceba9f89e60b3d053aa41a90956d6a7156f9c)
+preserves retired records. They apply only to the source and tools at
+that revision. Use the current tables below for this checkout.
 
-The [complete-body model](EdenCompleteScan.lean) covers 39 filters that
-check completeness and obtain the original body before applying scope.
-The individual `proof/CompleteScan.lean` files identify the selected
-route or auxiliary marker test. Once the body is available, refusal
-requires a scoped request and a whole signature window in the target or
-body. The model also proves continuation on a selector or signature
-miss, waiting on incomplete input, and the absence of an edit decision.
+| Input or result | What it binds |
+| --- | --- |
+| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
+| [Released CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
+| [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
+| [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
+| [Prior CLI check](cli-controls-2.41.1.json) | [Offline results](local-checks-2.41.1.csv) before revising the two Tinyproxy inputs |
+| [Sphinx preview](sphinx-preview-2.38.2.csv) | Historical listener counters or an explicit compile-only result for the [original inputs](local-checks-2.38.2.csv) |
+| [SDK control results](sdk-control-results.csv) | Nine freshly built modules and [their isolated controls](sdk-controls.rs) |
 
-The [header policy model](EdenHeaderScan.lean) covers 28 guards that use
-the same header lookup after the original-body gate. It proves that the
-lookup stays within the supplied header slice and has enough scan steps
-for the entire slice. Each `proof/HeaderScan.lean` binds the reviewed
-source to its exact rule, including scoped method and header conditions,
-signature checks, or body limits selected by a header value. The model
-takes the SDK observations and the source policy literals as inputs.
+Check [both SDK digests](../projects/README.md#which-sdk-do-these-modules-use)
+and the patch version before comparing results. A local pass verifies only
+the listed controls. A compile-only row has no listener counters. An
+observation for different inputs stays in the original record. The index
+shows the image preview and the Service fixture in separate columns.
 
-[Log4j's redaction proof](../cve/CVE-2021-44228/http-request-filter/proof/Redaction.lean)
-covers the original-body gate, the `Edit` result and the ranges and bytes
-requested at the edit sink. Every callback, including one the sink rejects,
-requires a scoped, complete body. Its range must cover a whole match inside
-the SDK's original body range, using unsigned 32-bit coordinates and the
-declared replacement. Planned edits are ordered and disjoint, and `Edit`
-requires a nonempty plan with every callback accepted. The proposed frame
-copies the original bytes between edits and preserves the prefix and suffix
-outside the qualified body. A rejected callback yields no proposed frame,
-even after an earlier callback accepted a write. Host validation still
-governs forwarding. The checker pins the Rust source reviewed against
-the model.
+## Check the Service fixture results
 
-[The Next.js header deletion proof](../cve/CVE-2025-29927/http-request-filter/proof/HeaderDeletion.lean)
-covers the Proof V1 port with an SDK-qualified original head. Each submitted
-span is one complete field line whose name matches the configured name.
-The spans are ordered and disjoint and leave the request line, final head
-terminator, and body outside every edit. Applying the accepted plan to the
-qualified original frame preserves those bytes and all nonmatching fields
-in order. A rejected callback produces no proposed rewrite. The recipe
-tests the Rust line walker with neutral names and pins both the legacy
-source and generated port.
+The [six-stage comparison](../projects/PREVIEW.md#service-fixture) used a
+Linux AMD64 HTTP/1.1 Service test build at engine revision
+`831bb182efd01da82d24b8fac1370b12f2bec7f9`. Each `recorded_revision`
+identifies the catalogue inputs for that row. Compare its three input digests
+with the [current CLI checks](local-encoding-2.41.1.csv). The observation digest
+identifies the private per-request result. It carries no publisher signature.
 
-[The Jenkins token proof](../cve/CVE-2024-23897/http-request-filter/proof/JenkinsCliGuard.lean)
-relates the scanner to a marker at a token boundary in the original body.
-It covers refusal for a complete scoped request, continuation before body
-inspection outside scope, waiting on incomplete scoped requests and the
-absence of edit decisions. When the SDK returns the qualified original body
-slice, the refusal proof identifies an original byte offset of a matching
-token within that range. A preceding separator used as a token boundary
-must also lie inside the same body.
+The measured [Service table](service-encoding-2.41.1.csv) has SHA-256
+`dbd9897e9e586037b14a22e535ee53a9e5cb367c52680206c50f79c7431b2ec1`.
+The [local checker](../scripts/local_projects.py) verifies that digest, the
+input bindings, forwarding counts and both enforcement paths. For how to
+repeat the steps, see [Run a listener comparison](../projects/PREVIEW.md#run-a-listener-comparison).
 
-[The Check Point query proof](../cve/CVE-2024-24919/http-request-filter/proof/QueryGuard.lean)
-selects the suffix after the first query delimiter in the original request
-target. On an SDK-qualified request line it proves the route, completeness
-and bounded signature conditions for refusal, early continuation outside
-scope or without a query, and the absence of edit decisions.
-A refusal also identifies a whole signature window at an offset in the
-original target after that first delimiter.
+## Verify the released CLI
 
-Each of the 112 scoped body, complete-body and header policy proofs ties its
-refusal conditions to the SDK's valid, fully arrived original body range.
-The scoped body family still checks the parsed route before reading the body.
+The [offline check](../projects/PREVIEW.md#local-cli-check) used the
+[original Linux AMD64 archive](https://eden.dev/eden/releases/2.41.1/linux-amd64/eden-cli.tar.gz)
+and [catalogue revision `9ac0577f`](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
+For normal use, follow the [CLI installation guide](https://eden.dev/docs/cli).
+To identify a saved copy of that release, set `CLI_ARCHIVE` to its path.
+From the checkout root, run this with Python 3.11 or newer. It compares
+bytes without installing or executing the archive. The digest comparison
+does not verify a publisher signature.
 
-The [original-region model](EdenRegionScan.lean) covers 140 complete-message
-rules that distinguish the target, original body and selected header value
-as separate scan regions. It proves the applicable method, route and
-auxiliary marker conditions, whole signature windows, query value and body
-length checks, continuation on a policy miss and the absence of edit
-decisions. Each `proof/RegionScan.lean` identifies the reviewed Rust
-evaluator and its rule. Each proof binds refusal to a valid, fully arrived
-body range reported by the SDK and the policy applied to those exact
-original bytes. The shared byte model covers pending reads and malformed
-ranges and proves the length and original coordinates of a ready slice.
-The region model includes cross-region identifier
-comparison and preserves the accumulator rule's complete window bounds.
-Located parameter values follow the first matching label and remain inside
-their original target or body slice.
-Decoded field policies inspect values only at recognized parameter edges.
-Header suffix policies consume only the bytes after the first complete
-label in the selected original field.
-Policy bytes are parameters of the model.
+```sh
+python3 -B - "$CLI_ARCHIVE" <<'PY'
+from hashlib import file_digest
+from pathlib import Path
+import json, sys, tarfile
 
-The [multipart model](EdenMultipart.lean) reproduces the source's boundary
-search and part-header selection for two of those guards. Its theorems
-bound each selected header slice and show that a matched boundary advances
-within the original body.
-
-The [decoded multipart model](EdenMultipartDecoded.lean) covers
-CVE-2026-129015. It requires a matching route, the first original boundary
-value, and complete decoded signatures in the headers and content of the
-same part. Its Proof V1 matcher reads one decoded byte at a time from a
-bounded original slice. The build validates the generated source digest and
-tests short and complete decoded windows with neutral data.
-
-The [ordered gate model](EdenEarlyScan.lean) covers 40 guards that select
-the original frame, first request line, target query or body. Each `proof/EarlyScan.lean`
-identifies the source and its gate order. Theorems show when a request
-outside scope bypasses inspection, which incomplete requests wait, and the
-exact refusal and continuation conditions for the selected bytes. The field
-scanner's label extent and value prefix are bounded in the original view.
-Each refusal proof identifies the selected source as the arrived frame,
-parsed target, query suffix, or SDK body range. A selected body requires a
-valid, fully arrived range and uses the corresponding slice of original bytes.
-The immediate query scan produces the same decision for either completion bit.
-The qualified frame checks wait for completeness before testing the target.
-They inspect the original arrived frame once the target is in scope.
-The [header-field model](EdenHeaderFields.lean) compares the original origin
-and host values after the request-line gate. It also bounds a separate
-header-length scan, showing that each step advances and that refusal
-requires an overlong value in a visited line.
-The [scan limits model](EdenScanLimits.lean) includes witnesses for a
-complete contiguous run and for the peak nesting depth in an original body.
-Run checks use the original byte count as their scan budget. Each byte can
-increase nesting depth by one level, so the peak cannot exceed the available
-body length when the initial depth is zero.
-
-Two ordered guards check a case-folded target prefix after completeness
-and before reading the original body. The [decoding model](EdenDecodedScan.lean)
-proves that each step consumes original bytes, that the original length
-provides enough steps, and that rejection requires a policy transition in
-one decoded view. The quoted-text guard checks only the original body
-and uses a lexical condition on complete quoted spans. Both models take
-the guard's byte predicates as parameters.
-
-The [form-field model](EdenFormScan.lean) covers the first selected fields in
-the original frame or body, the priority order for repeated body fields, and
-the original ranges supplied to the decoders. The proofs bound the retained
-operand and tie rejection to a selected value. The encoded-field guard checks
-the route before reading the body and examines each field with fresh decoder
-and recognizer state. The models take the source policy bytes and byte
-predicates as parameters.
-
-The Proof V1 port for CVE-2026-130159 borrows a selected field from the same
-original view that supplied its range. The Lean model proves the body-first
-selection and bounds the selected value in that view. The native helper tests
-cover primary selection, fallback and invalid coordinates.
-
-The bounded-window Proof V1 ports use a complete, nonempty signature width.
-The proofs cover continuation on an available empty body for CVE-2026-105134,
-CVE-2014-8361, CVE-2019-7256, CVE-2023-39780 and CVE-2025-28137, and on an empty target for
-CVE-2026-110447. The build check exercises the same Rust scanner on empty,
-short and mixed-case neutral inputs.
-
-The Proof V1 recipe for CVE-2020-36847 uses a local byte comparison for
-the route prefix. The build checks that the resulting ELF has no imports
-and tests prefix comparison against Rust's slice operation on neutral inputs.
-
-## Authored Proof V1 registrations
-
-Registered authored HTTP/1 Proof V1 bundles carry the same source-bound proof
-pair: `proof/RequestReadiness.lean` binds `src/lib.rs`, and
-`proof/<DecisionProof>.lean` models the reviewed evaluator and proves refusal,
-continuation, readiness, and no-edit decisions. The checker also pins each
-advisory source digest and audits each theorem's axiom report.
-
-| Advisory | Decision proof | Model namespace |
-| --- | --- | --- |
-| CVE-2026-102265 | `PyJwtHeaderGuard.lean` | `EdenPyJwtHeaderGuard` |
-| CVE-2026-53539 | `MultipartQueryGuard.lean` | `EdenMultipartQueryGuard` |
-| CVE-2026-114605 | `DnspythonPointerGuard.lean` | `EdenDnspythonPointerGuard` |
-| CVE-2026-48710 | `StarletteHostGuard.lean` | `EdenStarletteHostGuard` |
-
-`scripts/check-lean-proofs.py` checks these source bindings alongside the 300
-inventoried advisories and replays them with the same pinned Lean toolchain
-(`--lean-bin` for all proofs or `--advisory <CVE>` for one advisory).
-
-## Revised SDK models
-
-A versioned callback can have its own decision model in `epatch/GuardDecision.lean`.
-For [CVE-2026-142748](../cve/CVE-2026-142748/http-request-filter/epatch/GuardDecision.lean),
-the checker pins the reviewed theorem text and checks its declared source hash
-against `guard.rs` and the versioned candidate. This is separate from the 304
-original source bindings. The replay checks the ordering of classified tokens
-and the handling of fullwidth punctuation. Token observations are assumptions.
-The [SDK controls](sdk-controls.rs) exercise the compiled byte scanner separately.
-
-## Replay
-
-From the repository root, pass the directory containing `lean` and
-`leanchecker` from the [pinned Lean release](https://github.com/leanprover/lean4/releases/tag/v4.36.0-rc2)
-and ensure the Git history contains the migration inventory's source commit.
-
-```bash
-python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin
+cli = json.loads(Path("proof/cli-encoding-2.41.1.json").read_bytes())["cli"]
+path = Path(sys.argv[1])
+if path.stat().st_size != cli["archive_bytes"]:
+    raise SystemExit("CLI archive size mismatch")
+with path.open("rb") as archive:
+    if file_digest(archive, "sha256").hexdigest() != cli["archive_sha256"]:
+        raise SystemExit("CLI archive digest mismatch")
+    archive.seek(0)
+    with tarfile.open(fileobj=archive, mode="r:gz") as bundle:
+        member, = (item for item in bundle if item.name == "eden")
+        if not member.isfile() or member.size != cli["executable_bytes"]:
+            raise SystemExit("Unexpected CLI member")
+        with bundle.extractfile(member) as binary:
+            if file_digest(binary, "sha256").hexdigest() != cli["executable_sha256"]:
+                raise SystemExit("CLI executable digest mismatch")
+print("Matched CLI archive and executable", cli["version"], cli["platform"])
+PY
 ```
 
-The command checks all source bindings, audits the theorems for axiom
-dependencies and replays the compiled proofs in a fresh kernel. Run it without
-`--lean-bin` for a source binding check alone.
+To compare one project, [build and test it](../projects/README.md#try-the-pyjwt-example)
+and find its advisory in the [local results](local-encoding-2.41.1.csv).
+Compare `source_sha256`, `vectors_sha256`, `artifact_sha256`,
+`cases_passed` and `decisions_sha256` with the test report. Match
+`sdk_archive_sha256` in the row to `sdk_sha256` in the report and
+compare `sdk_manifest_sha256` in both. Each ordered decision contributes
+one byte to the decision digest, 0 for continue and 1 for refuse.
 
-To hand off the checked Lean sources for one advisory, run the replay with
-its inventory identifier and a new archive path.
+## Verify the preview inputs
 
-```bash
-python3 scripts/check-lean-proofs.py --lean-bin /path/to/lean/bin \
-  --advisory CVE-2025-24813 --proof-sources CVE-2025-24813-lean-sources.tar
+The [local CLI preview](preview-2.41.0.json) records the exact private
+executable, project files at the time of the run, SDK and date of the offline run.
+The [listener preview](preview-2.38.2.json) binds a different CLI build,
+the private Sphinx Full image and Service executable to their original
+inputs and dates. Both use the same [public SDK](../docs/sdk-catalogue.md#verify-the-sdk).
+
+Both previews and the [original release check](cli-2.41.1.json) matched the same
+[local results](local-checks-2.38.2.csv). All three records pin the source
+index, independent case references and that table. The listener record
+also pins the SDK controls and listener table.
+See [what each run measured](../projects/PREVIEW.md). Use the
+[tool checks](../projects/README.md#check-your-tools) to determine what
+your signed release supports.
+
+The separate [signed PyJWT check](../projects/PREVIEW.md#test-a-signed-pyjwt-file)
+used the same executable as its CLI result. The private signing identity
+was temporary. The preview record identifies that executable and its
+release profile. No publisher credential or signed test file is distributed.
+
+Run `python3 -B scripts/check-patches.py` from a clean checkout to compare
+the records with their reviewed digests and verify the checked-out inputs.
+The independent comparison below reads historical indexes from the
+[original release checkout](https://github.com/eden-dev-inc/cve/tree/7eb2d1411629c629884afe917329775bed6664bc)
+alongside the [prior controls](https://github.com/eden-dev-inc/cve/tree/aac480db53bad29c02487015013fa5a2392d5f94)
+and [routing checks](https://github.com/eden-dev-inc/cve/tree/6d57020e5f280b73d2f4d1d0bd3bf25994917e58).
+Use a clone with these commits available. The [listener checkout](https://github.com/eden-dev-inc/cve/tree/05c22c7867a0ec0ada757598fb3d91fab5c7f0b8)
+and [local CLI checkout](https://github.com/eden-dev-inc/cve/tree/654bffca57054eb65483fa711994a0e69c2ec8df)
+retain the inputs for their respective manifests. The checker pins each
+manifest separately from the current checkout.
+
+Between the private previews and the first released CLI run, only the 301
+project READMEs changed among the measured inputs. All 2,133 other files
+and all 301 SDK links stayed the same. The current READMEs
+include the complete [patch notice](../PATCH-LICENSE). Both source and
+Runtime archives include these bytes. Rebuild and verify both archives
+before signing. The follow-up runs changed twelve sources and added cases
+to 42 projects. The previous [CLI receipt](cli-routed-2.41.1.json),
+[local checks](local-routed-2.41.1.csv) and [Service observations](service-checks-2.41.1.csv)
+preserve the results before the four content coding changes. The [project index](../projects/INDEX.md) identifies the
+259 local projects that still match the historical listener measurements.
+
+The [Log4j editor](../projects/README.md#choose-block-or-sanitize) moved
+unchanged into the project kit after those runs. Its earlier compile-only
+record cannot establish delivery. The checker compares the 301 measured
+projects to the original manifest and verifies the 302-project checkout
+separately. Its five new cases add no earlier CLI or listener passes.
+
+The comparison covers regular files under
+each project directory and the shared SDK. Compare both manifests from
+the repository root in a full checkout that includes the [encoding revision](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
+The earlier run excludes the new editor. Each manifest excludes files directly in
+`projects/` and local build outputs. Each project SDK link must point to
+`../sdk` and is counted separately.
+
+Sort repository-relative POSIX paths by path component, preserving case.
+For each file hash the exact bytes with SHA-256. Append lowercase hexadecimal,
+two ASCII spaces, the UTF-8 path and a single LF to the manifest. Hash the
+concatenated manifest bytes with SHA-256.
+
+```sh
+python3 -B - <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import json, subprocess
+tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "projects"])
+paths = sorted(Path(name) for name in tracked.decode().split("\0") if name)
+def project_files(*, measured):
+    manifest = sha256()
+    files = links = 0
+    for path in paths:
+        if len(path.parts) < 3 or (measured and path.parts[1] == "log4j-jndi-lookup-guard"):
+            continue
+        if path.is_symlink():
+            assert path.name == "sdk" and path.readlink() == Path("../sdk")
+            links += 1
+            continue
+        digest = sha256(path.read_bytes()).hexdigest()
+        manifest.update(f"{digest}  {path.as_posix()}\n".encode())
+        files += 1
+    return dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
+
+current = project_files(measured=False)
+assert current == dict(regular_files=2442, sdk_links=302,
+                       manifest_sha256="39ffd8ebb11aec6bce921fed8a526b0422d34a3d154daec1caf346eebe08c23f")
+actual = project_files(measured=True)
+release = json.loads(Path("proof/cli-encoding-2.41.1.json").read_bytes())
+routed = json.loads(Path("proof/cli-routed-2.41.1.json").read_bytes())
+controls = json.loads(Path("proof/cli-controls-2.41.1.json").read_bytes())
+original = json.loads(Path("proof/cli-2.41.1.json").read_bytes())
+local = json.loads(Path("proof/preview-2.41.0.json").read_bytes())
+listener = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
+assert actual == release["project_files"]
+assert release["cli"] == routed["cli"] == controls["cli"] == original["cli"]
+assert routed["project_files"] == actual | {"manifest_sha256": "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"}
+assert controls["project_files"] == actual | {"manifest_sha256": "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"}
+assert original["project_files"] == actual | {"manifest_sha256": "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"}
+assert local["project_files"] == actual | {"manifest_sha256": "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"}
+assert listener["project_files"] == actual | {"manifest_sha256": "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"}
+for receipt in (release, routed, controls, original, local, listener):
+    for filename, expected in receipt["proof_files_sha256"].items():
+        path = Path("proof") / filename
+        if receipt is release and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+            data = subprocess.check_output(["git", "show", f"{release['catalogue_revision']}:{path.as_posix()}"])
+        elif receipt is routed and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+            data = subprocess.check_output(["git", "show", f"6d57020e5f280b73d2f4d1d0bd3bf25994917e58:{path.as_posix()}"])
+        elif receipt is controls and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+            data = subprocess.check_output(["git", "show", f"aac480db53bad29c02487015013fa5a2392d5f94:{path.as_posix()}"])
+        elif receipt is not release and filename in {"sdk-catalogue.csv", "local-controls.csv"}:
+            data = subprocess.check_output(["git", "show", f"7eb2d1411629c629884afe917329775bed6664bc:{path.as_posix()}"])
+        else:
+            data = path.read_bytes()
+        assert sha256(data).hexdigest() == expected
+
+print("Recorded run", actual)
+print("Current checkout", current)
+PY
 ```
 
-The archive contains the advisory's readiness and decision or effect proofs
-in `CatalogueProofs.lean`, their shared module dependencies, the pinned
-toolchain, module order, and the expected axiom reports. Replay the extracted
-sources with that toolchain by compiling the modules in `module-order.txt`
-order, setting `LEAN_PATH` to the extraction directory, and running
-`leanchecker --fresh CatalogueProofs`. The archive is a source handoff for
-review. Release qualification requires the signed proof and its corresponding
-contract-authorized solution export.
+Keep existing records immutable. After checking new measurements against
+their exact inputs, add a separate record and review its digest in
+[the public checker](../scripts/catalogue_public.py) with the record. A
+matching digest identifies the measured bytes and grants no deployment
+or publication approval.
 
-All 300 advisories have a source and ELF pin in the
-[Proof V1 candidate manifest](abi-candidates.json). The source checker
-requires the manifest to match the complete inventory and checks each
-source digest against its inventoried Rust blob.
+## Lean and release review
 
-Run the ABI check for any pinned candidate on x86-64
-Linux with Rust 1.93.1, binutils, bubblewrap and the public SDK archive.
-[Pinned public SDK archive](https://raw.githubusercontent.com/eden-dev-inc/cve/737fb1f1c9ff19e4c45293c537d33d0a1a32a45f/sdk/releases/1.0.0/eden-epatch-sdk-1.0.0.tar.gz)
+No current SDK source has a reviewed Lean binding. Unsigned source plans
+and control observations confer no tier. Check the current registrations
+without invoking Lean.
 
-```bash
-bash proof/check-abi.sh CVE-2024-23897 /path/to/eden-epatch-sdk-1.0.0.tar.gz
+```sh
+python3 -B scripts/check-lean-proofs.py
 ```
 
-The recipe changes the exported entrypoint to Proof V1 and removes the
-unused edit capability from refusal-only ports. It rebuilds the ELF twice,
-checks its digest and sole export, then loads it without network access.
-The check verifies the Proof V1 descriptor and the status, decision and
-absence of callbacks for neutral complete, pending and invalid-metadata
-inputs. The Lean theorems specify the modeled policies and allowed edits.
+A new binding requires independent review of the exact candidate digest,
+ordered source modules and theorem axiom reports. Include `RequestReadiness.lean`
+and the decision or effect proof under the adapter's `proof/` directory.
+Pin them in [the replay checker](../scripts/check-lean-proofs.py). The
+readiness theorem must name the canonical Rust source digest.
 
-To hand the same checked native inputs to a release reviewer, supply a new
-TAR path as the final argument.
-
-```bash
-bash proof/check-abi.sh CVE-2024-23897 /path/to/eden-epatch-sdk-1.0.0.tar.gz \
-  CVE-2024-23897-abi-inputs.tar
-```
-
-The recipe writes the exact compiled `patch.bin` and its generated `guard.rs`
-after the checks pass. Pair these inputs with the advisory's Lean source
-archive when requesting release qualification.
-
-These source proofs are inputs to the [signed .epatch workflow](../docs/sphinx-epatch.md).
-Release qualification also requires the contract-authorized theorem and replay
-of the exact compiled artifact. The deployed host checks ABI layout and keeps
-authority over edit acceptance and the resulting request. A source theorem
-covers the modeled decisions and effects under its stated SDK assumptions.
+For an approved binding, use the [pinned toolchain](lean-toolchain) with
+`--advisory ID --lean-bin DIRECTORY`. Replay checks the compiler version,
+treats Lean warnings as errors, audits theorem dependencies and runs
+`leanchecker --fresh`. With `--proof-sources NEW_FILE` the command also
+writes a deterministic archive after successful replay. Missing bindings
+prevent replay and block qualification. Proof authority signatures, exact
+artifact reproduction and publication review remain separate gates.

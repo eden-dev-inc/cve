@@ -1,0 +1,10 @@
+[
+  {
+    "request": "POST /wp-admin/admin-ajax.php?qib=upload HTTP/1.1\r\nHost: cve-2024-5221.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nreport",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2024-5221.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

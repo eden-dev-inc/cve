@@ -1,0 +1,14 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET /api/experimental/dags HTTP/1.1\r\nHost: cve-2020-13927.invalid\r\nAuthorization: Bearer offline-example\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/experimental/dags HTTP/1.1\r\nHost: cve-2020-13927.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /health HTTP/1.1\r\nHost: cve-2020-13927.invalid\r\n\r\n"
+  }
+]

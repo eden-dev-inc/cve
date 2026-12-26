@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and exercise revised SDK guards in private, offline Linux namespaces."""
+"""Build and exercise the SDK controls in private, offline Linux namespaces."""
 
 import argparse
 import csv
@@ -11,6 +11,8 @@ import runpy
 import subprocess
 import tempfile
 
+from catalogue_public import control_results
+
 SDK = runpy.run_path(str(Path(__file__).with_name("prepare-sdk-catalogue.py")))
 ROOT = SDK["ROOT"]
 
@@ -19,23 +21,20 @@ def exercise(archive, work):
     records = SDK["catalogue"]()
     SDK["verify_index"](records)
     SDK["layouts"](ROOT, records, SDK["candidate_bytes"], SDK["HTTP3"])
-    revisions = json.loads((ROOT / "proof/sdk-revisions.json").read_text())
-    if not revisions:
-        raise ValueError("no revised guards to exercise")
-    selected = {k: records[k] for k in sorted(revisions)}
+    driver_source = ROOT / "proof/sdk-controls.rs"
+    results_index = control_results(records)
+    selected = {k: records[k] for k in sorted(results_index)}
     files = SDK["sdk_files"](archive)
     release = json.loads(files["release.json"])
     for row, source in selected.values():
         SDK["materialize"](work, row, source, files)
     SDK["compile_all"](work, selected, release)
     compiler = SDK["sdk_compiler"](release, work)
-    library = work / "libeden_gateway_remediation.rlib"
     driver = work / "exercise"
     flags = [compiler, "--edition=2024", "--target", release["target"], "-C", "overflow-checks=yes"]
-    SDK["run"](flags + ["--crate-type=rlib", "--crate-name=eden_gateway_remediation",
-                        work / next(iter(selected)) / "sdk/sdk/lib.rs", "-o", library], work)
-    SDK["run"](flags + [ROOT / "proof/sdk-controls.rs", "--extern",
-                        f"eden_gateway_remediation={library}", "-o", driver], work)
+    sdk = work / next(iter(selected)) / "sdk/sdk"
+    authoring = SDK["compile_authoring"](flags, sdk, work, work)
+    SDK["run"](flags + [driver_source, *authoring, "-o", driver], work)
     with (work / "build-results.csv").open() as stream:
         results = list(csv.DictReader(stream))
     if [r["advisory"] for r in results] != list(selected):
@@ -65,6 +64,9 @@ def exercise(archive, work):
         receipt = re.fullmatch(re.escape(name.encode()) + rb" ([1-9][0-9]{0,5})\n", result.stdout)
         if not receipt:
             raise ValueError(f"{name} did not complete its controls")
+        expected = results_index[name]
+        if digest != expected["artifact_sha256"] or int(receipt[1]) != int(expected["controls_passed"]):
+            raise ValueError(f"{name}: SDK control count or artifact differs from the result index")
         print(f"{name}  {row['source_sha256']}  {digest}  {int(receipt[1])} offline controls passed")
 
 
