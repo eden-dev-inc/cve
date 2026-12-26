@@ -12,8 +12,7 @@ use std::{
 const _: () = {
     assert!(candidate::STATE_BYTES == 0);
     // The grader recognizes only this assertion in the pinned compiler's diagnostics.
-    let valid_decision_mask =
-        candidate::DECISIONS != 0 && candidate::DECISIONS & !http1::CAPABILITIES == 0;
+    let valid_decision_mask = candidate::DECISIONS != 0 && candidate::DECISIONS & !http1::CAPABILITIES == 0;
     assert!(valid_decision_mask);
     assert!(candidate::REQUIRED_INPUTS == 0);
 };
@@ -35,14 +34,44 @@ unsafe extern "C" fn get(ctx: *mut c_void, index: u32, out: *mut HeaderRanges) -
         None => INVALID,
     }
 }
-unsafe extern "C" fn reject_edit(ctx: *mut c_void, _: u32, _: u32, _: BorrowedBytes) -> i32 {
-    // SAFETY: run passes a live, exclusively borrowed flag for this call.
-    unsafe {
-        *ctx.cast::<bool>() = true;
-    }
-    1
+/// The ordinary observer rejects every edit. Synthetic tasks accept bounded
+/// body proposals only, in ascending order against the original wire.
+#[derive(Default)]
+struct Offers {
+    spans: Vec<(u32, u32, Vec<u8>)>,
+    next: u32,
+    extent: u32,
+    bytes: usize,
+    invalid: bool,
 }
-fn run(row: &str) -> u32 {
+
+unsafe extern "C" fn replace(ctx: *mut c_void, start: u32, end: u32, data: BorrowedBytes) -> i32 {
+    // SAFETY: run lends the sink exclusive access to its live Offers.
+    let offers = unsafe { &mut *ctx.cast::<Offers>() };
+    if !cfg!(synthetic)
+        || offers.invalid
+        || start < offers.next
+        || end <= start
+        || end > offers.extent
+        || offers.spans.len() == 32
+        || data.len > 65536 - offers.bytes
+    {
+        offers.invalid = true;
+        return 1;
+    }
+    // SAFETY: the SDK borrows a live slice for this synchronous call. Copy
+    // it here because the author's backing buffer may immediately change.
+    let bytes = unsafe { std::slice::from_raw_parts(data.data, data.len) };
+    if std::str::from_utf8(bytes).is_err() {
+        offers.invalid = true;
+        return 1;
+    }
+    offers.spans.push((start, end, bytes.to_vec()));
+    offers.bytes += data.len;
+    offers.next = end;
+    0
+}
+fn run(row: &str, offers: &mut Offers) -> u32 {
     let mut parts = row.split('|');
     let Some(cut) = parts.next().and_then(|n| n.parse::<i32>().ok()) else {
         return 99;
@@ -85,7 +114,7 @@ fn run(row: &str) -> u32 {
     let head = wire.len() as u32;
     let mut wire = wire.into_bytes();
     wire.extend_from_slice(&bytes);
-    let end = if cut < 0 { head + 4 } else { wire.len() as u32 };
+    let end = if cut < 0 { head + 4 } else { wire.len() as u32 + cut as u32 };
     let original = wire.clone();
     let mut state = [0u8; 1];
     let start = method.len() as u32 + 1;
@@ -107,23 +136,37 @@ fn run(row: &str) -> u32 {
         header_count: if cut >= 0 { headers.len() as u32 } else { 0 },
         header_at: get,
     };
-    let mut edited = false;
-    let sink = EditSink {
-        context: std::ptr::addr_of_mut!(edited).cast(),
-        replace: reject_edit,
-    };
+    offers.next = head;
+    offers.extent = original.len() as u32;
+    let sink = EditSink { context: std::ptr::from_mut(offers).cast(), replace };
     let mut response = ModuleOutput { decision: 99 };
     // SAFETY: descriptors, ranges and disjoint buffers live through this synchronous invocation.
     let code = unsafe { http1::invoke(&Check, &input, &sink, &mut response) };
-    if code != 0 || edited || wire != original || !matches!(response.decision, 0 | 1 | 3) {
+    if code != 0
+        || offers.invalid
+        || wire != original
+        || response.decision > 3
+        || (response.decision == 2) == offers.spans.is_empty()
+        || (cfg!(synthetic) && candidate::DECISIONS & (1 << response.decision) == 0)
+    {
         return 99;
     }
     response.decision
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     for row in io::stdin().lock().lines() {
-        let result = run(&row?);
-        println!("{result}");
+        let mut offers = Offers::default();
+        let result = run(&row?, &mut offers);
+        print!("{result}");
+        if result == 2 {
+            for (start, end, bytes) in offers.spans {
+                print!(" {start}:{end}:");
+                for byte in bytes {
+                    print!("{byte:02x}");
+                }
+            }
+        }
+        println!();
     }
     Ok(())
 }

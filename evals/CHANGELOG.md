@@ -1,5 +1,11 @@
 # Sphinx patch evaluations
 
+## Unreleased · 0.22.0
+
+[Compare patches on synthetic services](SYNTHETIC.md) with exact correction,
+selective refusal and mixed outcomes. Check saved sources and independent
+signed-in attempts against the same private requests. [EDEN-4936](https://linear.app/edendev/issue/EDEN-4936)
+
 ## Unreleased · 0.21.0
 
 [Freeze a private notebook simulation](EVALUATE.md#freeze-the-private-notebook) and score a saved HTTP/1 Block patch against application responses, state and recorded writes. Both CVE examples remain preservation checks. [EDEN-4913](https://linear.app/edendev/issue/EDEN-4913)
