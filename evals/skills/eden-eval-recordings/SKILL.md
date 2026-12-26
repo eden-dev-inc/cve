@@ -15,6 +15,10 @@ For the [private notebook](../../EVALUATE.md#freeze-the-private-notebook), start
 
 Use `python3 -IB evaluate.py --verify DIRECTORY --seal SHA256` before playing `DIRECTORY/consoles/evaluate/console.cast`. Verification recomputes reports without running the submission. It cannot recover a missing observation or qualify a binary for installation.
 
+## Synthetic jobs
+
+From the frozen kit, follow [the synthetic runbook](../../SYNTHETIC.md). Retain `plan.json`, `frozen.json`, private banks, batch seals, attempt folders, closure, observations, report and every console together. Retain the plan digest, checkpoints and final seal separately. Use `synthetic_grade.py verify` before playing the freeze, run, score or evaluate command under `consoles/`. Each `attempts/NNNN/terminal.cast` is a session activity recording. The command casts contain the recorded shell, and raw prompts and replies stay out of both. On exit 3 check the cause, preserve every started slot and resume only from the printed checkpoint. An unsealed start requires investigation.
+
 ## Before collection
 
 - [Activate the pinned recorder](../../README.md#record-and-replay-a-trial). Use a fresh private location per replication. Automatic trial casts show progress only. Never enable raw input logging or capture provider traffic.

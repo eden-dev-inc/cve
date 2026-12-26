@@ -188,6 +188,12 @@ def command():
     if args.case is not None:
         if not (args.patch and args.out) or args.seal is not None:
             parser.error("use --case ID --patch FILE --out NEW_DIRECTORY")
+        if args.case.startswith("SYN-"):
+            import synthetic_grade
+            require(args.case in synthetic_grade.cases.APPLICATIONS and args.cases == cases.DIRECTORY
+                    and args.review_sha256 is None, "use a built-in synthetic case without a private catalogue")
+            args.seed = None
+            return synthetic_grade.evaluate(args)
         return evaluate(args)
     if (args.patch or args.out or (args.review_sha256 is not None and not args.list)
             or (args.verify is None) != (args.seal is None)):
@@ -195,8 +201,16 @@ def command():
     if args.freeze:
         return freeze(args.cases)
     if args.list:
-        return listing(args.cases, args.review_sha256)
+        status = listing(args.cases, args.review_sha256)
+        if args.cases == cases.DIRECTORY:
+            import synthetic_cases
+            for name, (number, service) in sorted(synthetic_cases.APPLICATIONS.items()):
+                print(f"{name:<20} {synthetic_cases.mode(number):<15} {100:>6}    {service.PRODUCT} 1.0")
+        return status
     if args.verify:
+        if "checkpoint" in verified(args.verify / "seal.json", args.seal):
+            import synthetic_grade
+            return synthetic_grade.verify(args.verify, args.seal)
         return verify(args.verify, args.seal)
     return collect(args.collect)
 

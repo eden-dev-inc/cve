@@ -8,6 +8,8 @@ python3 -IB evals/evaluate.py --case CVE-2026-114136 --patch ./lib.rs --out ./tr
 
 This example measures valid traffic and exits **3** because the case has no verified intervention set. Open `trial/index.html` locally or read `trial/report.txt` over SSH. Use `trial/summary.json` in scripts. The runner preserves the exact submitted bytes and never starts a model, opens a network listener, signs or installs a patch.
 
+For [synthetic jobs](SYNTHETIC.md), use the edit-capable CLI and `synthetic.py brief` for the author packet. The same `--case` command recognizes SYN-001 through SYN-015 and writes `report/REPORT.txt` and `report/index.html` under the private output directory. Keep its printed seal. Use `--verify DIRECTORY --seal SHA256` for offline replay.
+
 ## Choose a case
 
 ```sh
