@@ -29,6 +29,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_source`, `source_sha256` | Canonical callback path and digest checked against its plan |
 | `candidate_version`, `profile`, `abi_version` | Unsigned patch version, source profile and host ABI |
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
+| `software_review` | Known problem with the software declaration. Includes a code, guidance and a link to the reviewed record. A null value means no warning is recorded. |
 | `measured_versions` | `cli` identifies the current offline run. `sphinx_target` is the intended listener. `sphinx_release_cli` and `sphinx_release` identify the earlier installed pair. `listener_cli` and `sphinx` identify the preview. |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases`, `local.edit_cases` | Total requests, explicit refusals and edit proposals. Subtract refusals and edits from the total to count ordinary requests. |
@@ -43,6 +44,21 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.preview` | A matching earlier image observation, compile-only check or no matching measurement |
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
+
+Before choosing a Registry target, check `software_review` even if the
+emulator passed. The checker reads a local snapshot of review decisions.
+Compare the linked record with the current issuer and vendor information.
+Use `software_review_counts` to group the warnings in the selected report.
+
+| Code | What to do before publication |
+| --- | --- |
+| `missing_product` | Identify the vendor, product and affected versions from a primary source. Never substitute a test ID. |
+| `scope_review` | Reconcile the project with the named component, affected releases and the operation it can actually protect. |
+| `rejected_id` | Exclude this ID. Review any replacement independently. |
+| `protocol_mismatch` | Confirm the affected protocol reaches a compatible module on the selected listener. |
+
+These warnings leave the ledger unchanged. Always verify the software ID
+and affected versions, even for entries without a warning.
 
 Use `cli_counts` for the [current offline results](../proof/cli-current.json)
 and `target_listener_counts` for the target image. The

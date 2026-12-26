@@ -26,6 +26,67 @@ LEAN = runpy.run_path(str(SCRIPTS / "check-lean-proofs.py"))
 RELEASE = runpy.run_path(str(SCRIPTS / "finalize-epatch-catalogue.py"))
 SCHEMA = "eden.catalogue.readiness.v2"
 
+# Reviewed product declarations, independent of the module and migration ledger.
+# Recheck the affected product fields and the project together before clearing a warning.
+CVE_RECORDS = "ab3194f5bff1c305517e8144605f838996d36ac1"
+MISSING_PRODUCT = (
+    "missing_product",
+    "The reviewed record lacks a named software target. Confirm the vendor, product "
+    "and affected versions from a primary source before selecting a Registry entry.",
+)
+SOFTWARE_REVIEWS = {
+    "CVE-2014-8361": MISSING_PRODUCT,
+    "CVE-2015-5468": MISSING_PRODUCT,
+    "CVE-2016-10972": MISSING_PRODUCT,
+    "CVE-2022-25486": MISSING_PRODUCT,
+    "CVE-2023-22894": MISSING_PRODUCT,
+    "CVE-2025-28137": MISSING_PRODUCT,
+    "CVE-2025-69985": MISSING_PRODUCT,
+    "CVE-2026-36356": MISSING_PRODUCT,
+    "CVE-2026-106931": (
+        "scope_review",
+        "Confirm which SiteGuard edition and operation the module can cover on the HTTP listener.",
+    ),
+    "CVE-2026-116468": (
+        "scope_review",
+        "The project names WildFly. The record lists Keycloak packages. Verify the exact "
+        "component and its behavior before claiming coverage.",
+    ),
+    "CVE-2026-121683": (
+        "scope_review",
+        "Reconcile the affected Ivanti versions with the vendor before declaring a range.",
+    ),
+    "CVE-2026-27175": (
+        "scope_review",
+        "Identify the tested MajorDoMo release and affected range. A wildcard alone is insufficient.",
+    ),
+    "CVE-2026-9852": (
+        "scope_review",
+        "The project names RTU500. The record lists MicroSCADA SYS600. Verify the exact "
+        "product and its behavior before claiming coverage.",
+    ),
+    "CVE-2026-126082": (
+        "rejected_id",
+        "The issuer rejected this identifier. Exclude it from publication and review any replacement separately.",
+    ),
+    "CVE-2026-88772": (
+        "protocol_mismatch",
+        "The affected protocol differs from the project listener. Verify a matching module and listener first.",
+    ),
+}
+
+
+def software_review(name):
+    """Return a known declaration gap. Absence conveys no evidence of eligibility."""
+    if name not in SOFTWARE_REVIEWS:
+        return None
+    code, guidance = SOFTWARE_REVIEWS[name]
+    _, year, number = name.split("-")
+    record = (f"https://github.com/CVEProject/cvelistV5/blob/{CVE_RECORDS}/"
+              f"cves/{year}/{number[:-3]}xxx/{name}.json")
+    return {"code": code, "guidance": guidance, "record": record}
+
+
 # These actions apply to the ledger entry only. A new SDK candidate never
 # inherits a previous version's qualification, receipt or proof.
 ACTIONS = {
@@ -78,6 +139,7 @@ def describe(row, previous, added):
         "guard_source": row["source"],
         "notice": row["notice"],
         "guard_hold": hold,
+        "software_review": software_review(name),
         "sdk": compatibility["sdk_requirement"],
         "target": compatibility["native_manifest"]["target"],
         "profile": row["profile"],
@@ -137,6 +199,8 @@ def check(args):
         entries = plan["advisories"]
         if entries.keys() - records.keys():
             raise ValueError("migration entry missing from SDK catalogue")
+        if SOFTWARE_REVIEWS.keys() - records.keys():
+            raise ValueError("software review refers to an unknown advisory")
         rows = {}
         for name, (row, _) in records.items():
             previous = entries.get(name)
@@ -158,6 +222,8 @@ def check(args):
             "local_sdk_manifest_sha256": local_projects.MANIFEST,
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
             "cli_counts": dict(Counter(row["local"]["cli"] for row in rows.values())),
+            "software_review_counts": dict(Counter(row["software_review"]["code"]
+                                                   for row in rows.values() if row["software_review"])),
             "continuations_only_count": sum(row["local"]["continuations_only"] is True for row in rows.values()),
             "target_listener_counts": dict(Counter(row["local"]["target_listener"] for row in rows.values())),
             "service_fixture_counts": dict(Counter(row["local"]["service_fixture"] for row in rows.values())),
@@ -181,7 +247,7 @@ def check(args):
             "bundles": "Fix the indicated bundle metadata or evidence.",
             "public": "Check article links, current controls, module files and public documentation.",
             "inventory": "Check the pinned Git history, ledger and source proof bindings.",
-            "intake": "Reconcile the SDK index and recorded migration entries.",
+            "intake": "Reconcile the SDK index, software reviews and recorded migration entries.",
         }
         message = str(error).replace(str(ROOT) + "/", "")
         return {"schema": SCHEMA, "ok": False, "stage": stage,
@@ -229,6 +295,10 @@ def main():
         if args.advisory:
             row = rows[args.advisory]
             local = row["local"]
+            review = row["software_review"]
+            if review:
+                print(f'Publication warning · {review["code"]} · {review["guidance"]}')
+                print(f'Reviewed record · {review["record"]}')
             print(f'Current source · {local["source"]}')
             if local["path"]:
                 print(f'Local HTTP/1 · {local["path"]} · {local["cases"]} cases · '
@@ -263,6 +333,10 @@ def main():
             print(f"Recorded CLI {cli} offline · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
             print(f'Only continued traffic was tested for {report["continuations_only_count"]} projects.')
+            reviews = report["software_review_counts"]
+            if reviews:
+                print(f'Review software targets for {sum(reviews.values())} entries before publication. '
+                      'See software_review in --json.')
             warnings = sum(row["local"]["ordinary_refusal_warning"] for row in rows.values())
             if warnings:
                 print(f"Review ordinary refusals in {warnings} projects. See docs/verification/request-compatibility.md.")

@@ -361,6 +361,20 @@ class ReadinessTests(unittest.TestCase):
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
         self.assertEqual(result["cli_counts"], {"passed": 302, "unavailable": 10})
+        self.assertEqual(result["software_review_counts"], {
+            "missing_product": 8, "scope_review": 5, "rejected_id": 1, "protocol_mismatch": 1,
+        })
+        reviewed = {name: row for name, row in rows.items() if row["software_review"]}
+        self.assertEqual(len(reviewed), 15)
+        for name, row in reviewed.items():
+            with self.subTest(software_review=name):
+                self.assertEqual(row["local"]["cli"], "passed")
+                self.assertTrue(row["software_review"]["guidance"])
+                self.assertTrue(row["software_review"]["record"].endswith(f"/{name}.json"))
+        self.assertEqual(rows["CVE-2026-126082"]["intake"], "held")
+        self.assertEqual(rows["CVE-2026-126082"]["software_review"]["code"], "rejected_id")
+        self.assertEqual(rows["CVE-2026-88772"]["software_review"]["code"], "protocol_mismatch")
+        self.assertIsNone(rows["CVE-2026-102265"]["software_review"])
         self.assertEqual(result["continuations_only_count"], 212)
         self.assertFalse(rows["CVE-2021-44228"]["local"]["continuations_only"])
         self.assertIsNone(rows["CVE-2025-29927"]["local"]["continuations_only"])
@@ -429,6 +443,23 @@ class ReadinessTests(unittest.TestCase):
                 elif history[name]["qualification_status"] == "pending":
                     self.assertEqual(row["intake"], "awaiting_qualification")
         self.assertEqual(ledger.read_bytes(), original)
+
+    def test_single_review_keeps_the_intake_and_points_to_the_issuer(self):
+        result = report("--advisory", "CVE-2026-9852")
+        self.assertEqual(result["software_review_counts"], {"scope_review": 1})
+        row = result["advisories"]["CVE-2026-9852"]
+        self.assertEqual(row["intake"], "awaiting_qualification")
+        self.assertIn("RTU500", row["software_review"]["guidance"])
+        self.assertIn("SYS600", row["software_review"]["guidance"])
+        self.assertRegex(row["software_review"]["record"],
+                         r"^https://github.com/CVEProject/cvelistV5/blob/[0-9a-f]{40}/cves/2026/9xxx/CVE-2026-9852\.json$")
+
+    def test_human_review_shows_guidance_before_local_commands(self):
+        result = subprocess.run([sys.executable, "-B", COMMAND, "--advisory", "CVE-2014-8361"],
+                                cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertIn("Publication warning · missing_product", result.stdout)
+        self.assertLess(result.stdout.index("Confirm the vendor"), result.stdout.index("eden patch test"))
+        self.assertIn("/cves/2014/8xxx/CVE-2014-8361.json", result.stdout)
 
     def test_current_source_versions_and_manifest_identity(self):
         name = "CVE-2026-102265"

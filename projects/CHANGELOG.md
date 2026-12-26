@@ -14,6 +14,10 @@ Private release examples carry these warnings and any release hold in
 both the summary and the limitations. The full summary fits the Registry preview.
 The [download walkthrough](README.md#download-a-runtime-by-version) shows
 how to compare the exact Runtime by version UUID before a shadow install.
+The [readiness report](../docs/patch-readiness.md#read-the-result) identifies
+software declarations that need review, even when local tests passed.
+The [listener instructions](README.md#check-the-branch) cover selecting
+and checking the original Full OCI download.
 
 ### 1.2.3
 

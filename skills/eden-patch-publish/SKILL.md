@@ -28,6 +28,13 @@ edit declaration to get an upload through. Installation chooses the action.
 
 ## Identify the publisher and software
 
+Run `python3 -B scripts/check-patches.py --advisory "$ADVISORY"` from the
+checkout with the advisory ID in `ADVISORY`. Resolve any
+[software review warning](../../docs/patch-readiness.md#read-the-result)
+before declaring a target. Compare the current issuer record, vendor
+versions and tested application. An emulator pass cannot establish the
+product identity. Keep rejected identifiers out of the release.
+
 The isolated HTTP/1 example targets a **private organization**. Use a current
 organization owner with Sphinx access, verified GitHub identity and publishing
 consent. The Registry must allow that publisher and audience to use a detached

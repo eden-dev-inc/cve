@@ -78,14 +78,33 @@ digests. If your CLI or SDK differs, keep a separate result and review any
 changes. Do not copy an earlier listener result onto a new image.
 
 Before a listener check, set `SPHINX_ARCHIVE` to the path of your original
-Linux AMD64 Full OCI archive. Compare it with the [release metadata](../proof/release-target.json).
+Linux AMD64 Full OCI archive. If you already have it, skip the download.
+Otherwise, sign in with `eden login` using an entitled account and check
+the available images against the [release metadata](../proof/release-target.json).
+Image access is separate from `eden patch login`.
+
+```sh
+eden image list --sphinx --flavor sphinx-full --install-form oci --architecture linux-amd64
+```
+
+`eden image pull` selects the latest entitled release. Only use it here
+when that release matches the target. Choose a new output path outside
+the checkout. If the release has moved on, obtain the original archive
+from the release owner.
+
+```sh
+SPHINX_ARCHIVE="$HOME/sphinx-full-linux-amd64.oci.tar"
+eden image pull --sphinx --flavor sphinx-full --install-form oci --architecture linux-amd64 --output "$SPHINX_ARCHIVE"
+```
+
+Compare the original bytes before loading the image. Stop on a mismatch.
 
 ```sh
 python3 -B scripts/check-patches.py --image "$SPHINX_ARCHIVE" --advisory CVE-2026-102265
 ```
 
-A match verifies its length
-and SHA-256 only. Follow the [listener comparison](PREVIEW.md#run-a-listener-comparison)
+A match verifies its length and SHA-256 only.
+Follow the [listener comparison](PREVIEW.md#run-a-listener-comparison)
 to check delivery. Test Block and Sanitize separately for the editor. Check
 receiver counts and the exact forwarded bytes before claiming a correction.
 
