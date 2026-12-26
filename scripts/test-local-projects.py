@@ -68,6 +68,88 @@ class LocalProjects(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity differs"):
                 local.current_results()
 
+    def test_target_receipt_needs_review_and_the_same_image_cli_and_module(self):
+        target = local.release_target()
+        request = "GET /title HTTP/1.1\r\nHost: example.invalid\r\n\r\n"
+        vectors = json.dumps([{"request": request, "expected": "continue"}]).encode()
+        artifact = local.digest(b"test module")
+        received = local.digest(b"GET /title\0")
+        checks = {"sample": {"artifact_sha256": artifact, "vectors_sha256": local.digest(vectors)}}
+        records = {"sample": ({"module": "example"}, None)}
+        events = [
+            dict(stage=stage, index=0, mode=mode, action="block" if mode else None,
+                 decision="continue", wire_sha256=local.digest(request.encode()), original_sha256=received,
+                 status=200, deliveries=1, delivered_sha256=received, edited=False,
+                 counters=[1, 0, 0] if mode else None)
+            for stage, mode in (("baseline", None), ("shadow", "shadow"), ("promoted", "enforce"),
+                                ("removed", None), ("direct", "enforce"), ("cleared", None))
+        ]
+        receipt = dict(schema="eden.catalogue.listener.v1", archive_sha256=target["sphinx"]["sha256"],
+                       archive_bytes=target["sphinx"]["size_bytes"], cli_sha256=target["cli"]["binary_sha256"],
+                       cli_record_sha256=local.CURRENT_SHA256,
+                       advisories={"sample": dict(artifact_sha256=artifact, worker_errors=0, events=events)})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "listener.json"
+            (root / "example").mkdir()
+            (root / "example/vectors.json").write_bytes(vectors)
+            with patch.object(local, "PROJECTS", root), patch.object(local, "TARGET_LISTENER", path), \
+                    patch.object(local, "release_target", return_value=target):
+                target.pop("listener_sha256", None)
+                self.assertEqual(local.target_results(records, checks), {})
+                path.write_text(json.dumps(receipt))
+                with self.assertRaisesRegex(ValueError, "Unreviewed"):
+                    local.target_results(records, checks)
+                target["listener_sha256"] = local.digest(path.read_bytes())
+                self.assertEqual(local.target_results(records, checks), {"sample": "continuations_only"})
+                path.write_bytes(path.read_bytes() + b"\n")
+                with self.assertRaisesRegex(ValueError, "Restore"):
+                    local.target_results(records, checks)
+                for obj, key, replacement in (
+                    (receipt, "archive_sha256", "f" * 64), (receipt, "archive_bytes", 1),
+                    (receipt, "cli_sha256", "a" * 64), (receipt, "cli_record_sha256", "b" * 64),
+                    (receipt, "advisories", {}), (receipt["advisories"]["sample"], "worker_errors", False),
+                    (receipt["advisories"]["sample"], "artifact_sha256", "0" * 64),
+                    (events[0], "deliveries", True), (events[1], "counters", [True, 0, 0]),
+                    (events[2], "stage", "direct"), (events[3], "delivered_sha256", None),
+                    (events[4], "mode", "shadow"), (events[5], "deliveries", 2),
+                ):
+                    with self.subTest(field=key), patch.dict(obj, {key: replacement}):
+                        path.write_text(json.dumps(receipt))
+                        target["listener_sha256"] = local.digest(path.read_bytes())
+                        with self.assertRaises(ValueError):
+                            local.target_results(records, checks)
+
+    def test_editor_checks_original_offsets_shadow_sanitize_and_default_block(self):
+        request = "POST /title HTTP/1.1\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\náx /y"
+        frame = request.encode()
+        first = frame.index(b"x", frame.index(b"\r\n\r\n"))
+        edits = [dict(start=first, end=first + 1, replacement="Title"),
+                 dict(start=len(frame) - 1, end=len(frame), replacement="é")]
+        case = dict(request=request, expected="edit", edits=edits)
+        original = local.digest("POST /title\0áx /y".encode())
+        edited = local.digest("POST /title\0áTitle /é".encode())
+
+        def event(stage, mode=None, action=None, output=original, counters=None):
+            return dict(stage=stage, index=0, mode=mode, action=action, counters=counters,
+                        decision="edit", wire_sha256=local.digest(frame), original_sha256=original,
+                        status=403 if output is None else 200, deliveries=0 if output is None else 1,
+                        delivered_sha256=output, edited=output == edited)
+
+        events = [event("baseline"), event("shadow", "shadow", "sanitize", original, [0, 0, 1]),
+                  event("promoted", "enforce", "sanitize", edited, [0, 0, 1]), event("removed"),
+                  event("direct", "enforce", "sanitize", edited, [0, 0, 1]), event("cleared"),
+                  event("default", "enforce", "block", None, [0, 1, 1]), event("restored")]
+        self.assertEqual(local.check_deliveries("sample", [case], events), "block_and_sanitize")
+        for index, changed in ((1, dict(delivered_sha256=edited)), (2, dict(delivered_sha256=original)),
+                               (4, dict(counters=[1, 0, 0])), (6, dict(deliveries=1)),
+                               (6, dict(action="sanitize")), (7, dict(status=403))):
+            with self.subTest(index=index, change=changed), patch.dict(events[index], changed):
+                with self.assertRaises(ValueError):
+                    local.check_deliveries("sample", [case], events)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            local.check_deliveries("sample", [case], events[:6])
+
     def test_projects_are_independent_of_release_status(self):
         reports = local.verify(self.records)
         self.assertEqual(self.records.keys(), reports.keys())

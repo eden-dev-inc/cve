@@ -267,6 +267,11 @@ returns HTTP 200. Keep real users and credentials out of the test.
 If policy requires evidence, add `--evidence "$RECEIPT"` to each install
 with the signed receipt for that executable.
 
+For a project that proposes edits, first check [both action lists](README.md#choose-block-or-sanitize).
+Use `--action sanitize` on **both** installs in steps 3 and 6. Keep
+the same executable for the default Block comparison after step 7.
+For every other project, use the commands as written.
+
 1. Follow [the Linux setup](README.md#try-the-pyjwt-example). For a first build, run `eden patch build "$project"` and `eden patch test "$project"`. Otherwise [retest or rebuild](README.md#rebuild-a-project). Compare the artifact digest and case count to the local results. Check the source and case files with `sha256sum "$project/src/lib.rs" "$project/vectors.json"`.
 2. Run `eden --context sphinx interlay patch-policy get web` and check that the listener is running with no patches. As a baseline, send each recorded request to this test listener and confirm a single origin hit. Use the exact UTF-8 bytes of the decoded JSON string, including CRLF and body bytes. Keep the destination fixed to the test listener.
 3. Run `eden --context sphinx patch install web "$project" --name trial --shadow`. Check that the reported digest matches the build and that the mode is `shadow`. Send each case once. After each request, read `eden --context sphinx interlay patch-policy get web` until one decision appears. Compare that decision, the HTTP status and the origin count with the table below.
@@ -279,8 +284,23 @@ with the signed receipt for that executable.
 | --- | ---: | ---: | ---: | ---: |
 | continue | 200 | 1 | 200 | 1 |
 | refuse | 200 | 1 | 403 | 0 |
+| edit with Sanitize | 200 | 1 unchanged | 200 | 1 corrected |
 
-With the module installed (steps 3, 4 and 6), each request must increase exactly one of `continued` and `refused` by one, with no increase in `errors`. Shadow evaluation is asynchronous. Wait for each decision before continuing. With the patch list empty (steps 2, 5 and 7), check only the response and origin count.
+For an editor, after step 7 repeat the direct install **without** `--action`.
+Confirm the policy reports `block`. Each proposed edit now returns 403 with
+zero deliveries. Remove the module again and repeat the baseline.
+
+Read the counters after each case. Each Continue increases `continued` by
+one and each Refuse increases `refused` by one. Each edit increases
+`proposed_edits` by one. Under Block it also increases `refused` by one.
+Check that other counters stay unchanged and `errors` stays zero.
+Shadow evaluation is asynchronous. Wait for each decision before continuing.
+
+At the origin, compare the method, request target and exact body bytes on
+every delivery, including baselines. For corrections, use offsets in the
+original request bytes. Check the resulting body, one correct Content-Length
+and the unrelated test header separately. The [recorded digests](../proof/README.md#target-listener-observations)
+cover the method, target and body only.
 
 A timeout, a missing or extra decision while installed, or an unexpected origin count leaves the case unconfirmed. A paced run cannot establish throughput or completeness under load.
 

@@ -27,6 +27,43 @@ The source index binds each of 312 advisory IDs to its single current
 callback, SHA-256, version, profile, capabilities and release intake.
 A blank migration cell means the advisory has no ledger entry.
 
+## Target listener observations
+
+The [current image target](release-target.json) identifies the release to
+test. Check the original archive, then follow the [listener comparison](../projects/PREVIEW.md#run-a-listener-comparison).
+Keep the original observations private for review. The catalogue reports
+`pending` for every available project without a reviewed observation.
+Earlier runs never fill in gaps, even if the version labels match.
+
+For maintainers, `listener-current.json` is optional. Add it only with an
+independently reviewed run, its file SHA-256 in `listener_sha256` in the
+target record and the updated target digest in the checker. Exclude
+credentials, account IDs, raw traffic, logs and timings. A digest binds
+the reviewed files. It cannot establish that a listener was running.
+
+* Use schema `eden.catalogue.listener.v1`. Record `archive_sha256` and
+  `archive_bytes` from the original OCI file, `cli_sha256` from the
+  executable and `cli_record_sha256` from [the project measurements](cli-current.json).
+* Key `advisories` by the IDs actually measured. Each entry contains the
+  installed `artifact_sha256`, integer `worker_errors` and observed `events`.
+  Include each case once per stage, in file order. The stages are
+  `baseline`, `shadow`, `promoted`, `removed`, `direct` and `cleared`.
+  Editors also require `default` and `restored` after the Sanitize run.
+* Each event records `stage`, zero-based `index`, `mode`, `action`,
+  `decision` from the case, integer HTTP `status`, integer `deliveries`,
+  boolean `edited` and cumulative `counters` for that stage in the order
+  continued, refused, proposed edits. Record null for mode, action and
+  counters while the module is absent.
+* Record `wire_sha256` on the original request. For `original_sha256` and
+  `delivered_sha256`, hash the method, one space, the request target,
+  one zero byte and the original or received body. Use null for the
+  delivery digest when no request arrived. Verify headers separately.
+
+The offline check distinguishes `continuations_only`, `both_decisions`
+(continued and refused requests) and `block_and_sanitize` (the editor
+in both actions). Results apply only to the supplied cases. They leave
+release holds, evidence tiers and the publication ledger unchanged.
+
 ## Released listener results
 
 The [image receipt](sphinx-released-0.13.0.json) binds the

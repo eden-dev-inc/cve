@@ -36,7 +36,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.continuations_only` | True when no case exercises a refusal or edit. Standalone entries have a null value and are excluded from `continuations_only_count`. |
 | `local.project_actions` | Actions offered by the checked project. An empty list means no local project. The running listener must support the chosen action. |
 | `local.cli`, `local.cli_artifact_sha256` | Released CLI result and executable digest, independent of listener status |
-| `local.target_listener` | `pending` for a CLI project awaiting an installed check on the target image, or `unavailable` for a standalone source |
+| `local.target_listener` | `pending` while awaiting a reviewed target run, `unavailable` for a standalone source, or the [observed decisions](../proof/README.md#target-listener-observations) for that exact image |
 | `local.ordinary_refusal_warning` | A prior check found a [refused ordinary request](verification/request-compatibility.md#ordinary-refusals). A false value only means this warning was not recorded. |
 | `local.branch_cli` | When present, version and module digest from a separate [branch run](../proof/branch-checks.json) |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |

@@ -18,6 +18,9 @@ The [readiness report](../docs/patch-readiness.md#read-the-result) identifies
 software declarations that need review, even when local tests passed.
 The [listener instructions](README.md#check-the-branch) cover selecting
 and checking the original Full OCI download.
+The [listener check](../proof/README.md#target-listener-observations) now
+checks the received bytes, removals and both editor actions against the
+reviewed cases. An earlier image cannot supply a result for the target.
 
 ### 1.2.3
 

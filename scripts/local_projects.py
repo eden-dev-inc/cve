@@ -28,6 +28,7 @@ BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
 CURRENT_SHA256 = "d32b021b137d2609952607737376754d8455f15410a8e813eff2fc27d631e95d"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
+TARGET_LISTENER = ROOT / "proof/listener-current.json"
 TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
 # A private listener refused an ordinary example in addition to the published
 # test cases. Keep these warnings until a separate application review clears them.
@@ -441,6 +442,105 @@ def released_results(records, checks):
     return outcomes
 
 
+def delivery_digest(case, corrected):
+    """Match the receiver's method, original request target and exact UTF-8 body bytes."""
+    frame = case["request"].encode()
+    head, body = frame.split(b"\r\n\r\n", 1)
+    method_target = head.split(b"\r\n", 1)[0].rsplit(b" ", 1)[0]
+    if corrected:
+        # cases() already checked disjoint original offsets, framing and UTF-8 boundaries.
+        cursor = len(head) + 4
+        parts = []
+        for edit in case["edits"]:
+            parts.extend((frame[cursor:edit["start"]], edit["replacement"].encode()))
+            cursor = edit["end"]
+        body = b"".join([*parts, frame[cursor:]])
+    return digest(method_target + b"\0" + body)
+
+
+def check_deliveries(name, vectors, events):
+    """Check ordered observations of one tested module, including removal and direct install."""
+    editor = any(case["expected"] == "edit" for case in vectors)
+    action = "sanitize" if editor else "block"
+    phases = [
+        ("baseline", None, None), ("shadow", "shadow", action),
+        ("promoted", "enforce", action), ("removed", None, None),
+        ("direct", "enforce", action), ("cleared", None, None),
+    ]
+    if editor:
+        phases.extend([("default", "enforce", "block"), ("restored", None, None)])
+    require(isinstance(events, list) and len(events) == len(phases) * len(vectors),
+            f"{name}: incomplete or extra listener observations")
+    fields = {"stage", "index", "mode", "action", "decision", "wire_sha256", "original_sha256",
+              "status", "deliveries", "delivered_sha256", "edited", "counters"}
+    for phase, (stage, mode, choice) in enumerate(phases):
+        continued = refused = proposed = 0
+        for i, case in enumerate(vectors):
+            event = events[phase * len(vectors) + i]
+            label = f"{name} {stage} case {i + 1}"
+            decision = case["expected"]
+            original = delivery_digest(case, False)
+            require(isinstance(event, dict) and event.keys() == fields and event["stage"] == stage
+                    and type(event["index"]) is int and event["index"] == i
+                    and event["mode"] == mode and event["action"] == choice and event["decision"] == decision
+                    and event["wire_sha256"] == digest(case["request"].encode())
+                    and event["original_sha256"] == original, f"{label}: wrong listener inputs or action")
+            edit = decision == "edit"
+            denied = decision == "refuse" or (edit and choice == "block")
+            blocked = mode == "enforce" and denied
+            changed = mode == "enforce" and edit and choice == "sanitize"
+            delivered = delivery_digest(case, True) if changed else original
+            require(type(event["status"]) is int and event["status"] == (403 if blocked else 200)
+                    and type(event["deliveries"]) is int and event["deliveries"] == (0 if blocked else 1)
+                    and event["edited"] is changed and (not changed or delivered != original)
+                    and event["delivered_sha256"] == (None if blocked else delivered),
+                    f"{label}: unexpected response, delivery count or receiver bytes")
+            continued += decision == "continue"
+            refused += denied
+            proposed += edit
+            counters = event["counters"]
+            require((counters is None if mode is None else
+                     counters == [continued, refused, proposed] and all(type(n) is int for n in counters)),
+                    f"{label}: unexpected listener counters")
+    if editor:
+        return "block_and_sanitize"
+    return "both_decisions" if any(case["expected"] == "refuse" for case in vectors) else "continuations_only"
+
+
+def target_results(records, checks):
+    """Only independently reviewed observations pinned alongside this exact release count."""
+    target = release_target()
+    if "listener_sha256" not in target:
+        require(not TARGET_LISTENER.exists() and not TARGET_LISTENER.is_symlink(),
+                "Unreviewed listener report. Keep private observations outside proof")
+        return {}
+    raw = read(TARGET_LISTENER)
+    require(digest(raw) == target["listener_sha256"], "Restore the reviewed listener report")
+    receipt = json.loads(raw, object_pairs_hook=unique_fields)
+    require(isinstance(receipt, dict) and receipt.keys() == {
+                "schema", "archive_sha256", "archive_bytes", "cli_sha256", "cli_record_sha256", "advisories"}
+            and receipt["schema"] == "eden.catalogue.listener.v1"
+            and receipt["archive_sha256"] == target["sphinx"]["sha256"]
+            and type(receipt["archive_bytes"]) is int and receipt["archive_bytes"] == target["sphinx"]["size_bytes"]
+            and receipt["cli_sha256"] == target["cli"]["binary_sha256"]
+            and receipt["cli_record_sha256"] == CURRENT_SHA256,
+            "Listener report must match the selected archive and measured CLI projects")
+    results = receipt["advisories"]
+    require(isinstance(results, dict) and results and results.keys() <= checks.keys(),
+            "Listener report needs measured projects only")
+    outcomes = {}
+    for name, result in results.items():
+        check = checks[name]
+        require(isinstance(result, dict) and result.keys() == {"artifact_sha256", "worker_errors", "events"}
+                and result["artifact_sha256"] == check["artifact_sha256"]
+                and type(result["worker_errors"]) is int and result["worker_errors"] == 0,
+                f"{name}: check the installed executable and worker errors")
+        raw_cases = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
+        require(digest(raw_cases) == check["vectors_sha256"], f"{name}: listener cases changed")
+        outcomes[name] = check_deliveries(name, json.loads(raw_cases), result["events"])
+    return outcomes
+
+
 def preview_results(path, checks):
     """Listeners require a matching CLI result. A local test may precede listener verification."""
     reader = csv.DictReader(io.StringIO(read(path).decode()))
@@ -638,6 +738,7 @@ def verify(records, output=None):
     original = check_rows(LOCAL_CHECKS)
     fixture = service_results(SERVICE_CHECKS, records, original) - branch.keys()
     released = released_results(records, original)
+    installed = target_results(records, measured)
     for name in branch:
         released.pop(name)
     observations = preview_results(PREVIEW, prior)
@@ -657,7 +758,7 @@ def verify(records, output=None):
                             for key in ("artifact_sha256", "artifact_bytes", "decisions_sha256")),
                         f"{name}: executable or decisions changed since the earlier CLI check")
             report.update(cli="passed", cli_artifact_sha256=observation["artifact_sha256"],
-                          decisions_sha256=observation["decisions_sha256"], target_listener="pending",
+                          decisions_sha256=observation["decisions_sha256"], target_listener=installed.get(name, "pending"),
                           continuations_only=not report["refusal_cases"] and not report["edit_cases"])
         else:
             require(excluded.get(name) == state, f"{name}: incorrect CLI exclusion")

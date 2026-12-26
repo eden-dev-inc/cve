@@ -342,6 +342,8 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
                    local_projects.SPHINX_RECORD.name, local_projects.SPHINX_CHECKS.name,
                    local_projects.SERVICE_CHECKS.name, local_projects.BRANCH_RECORD.name,
                    local_projects.CURRENT_RECORD.name, local_projects.RELEASE_TARGET.name, *PROOF_CSV}
+    if "listener_sha256" in target:
+        proof_files.add(local_projects.TARGET_LISTENER.name)
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)
