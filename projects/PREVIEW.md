@@ -4,6 +4,14 @@
 [Released Sphinx](#released-sphinx-image) · [Service fixture](#service-fixture) · [Earlier image](#private-listener-run) ·
 [Signed PyJWT file](#test-a-signed-pyjwt-file)
 
+## Current checkout
+
+The [branch measurement](README.md#check-the-branch) checks local projects
+with the published CLI. See the [current results](../proof/cli-current.json)
+and [target archive](../proof/release-target.json). The target listener column
+in the [index](INDEX.md) stays pending until a matching installation is tested.
+The measurements below belong to earlier builds.
+
 ## Released Sphinx image
 
 We used the published Linux AMD64 Eden CLI 2.41.1 and the released

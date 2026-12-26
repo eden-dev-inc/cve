@@ -2,7 +2,8 @@
 
 Find a CVE or GHSA in the [local project index](projects/INDEX.md). Each row
 links to a Rust module or explains why that entry needs a different test.
-Read the case study and [release status](docs/patch-readiness.md) before
+You can [check a project or the whole branch](projects/README.md#check-the-branch)
+with your installed CLI. Read the case study and [release status](docs/patch-readiness.md) before
 using a module. A published version needs its own Registry receipt.
 
 ## Test a patch from your checkout

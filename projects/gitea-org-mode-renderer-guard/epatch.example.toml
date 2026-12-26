@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "gitea-org-mode-renderer-guard"
 version = "0.1.0"
 title = "Gitea Org-mode Renderer Guard"
-summary = "Rendering Org-mode documents in a public Gitea repository can expose server files and potentially lead to command execution. Coverage of the full chain on Gitea is unverified."
+summary = "Only pass-through cases supplied. Protection remains unverified. Rendering Org-mode documents in a public Gitea repository can expose server files and potentially lead to command execution. Coverage of the full chain on Gitea is unverified."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-59774"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

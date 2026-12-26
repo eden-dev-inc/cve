@@ -1,0 +1,21 @@
+{
+  "cli": {
+    "archive_sha256": "edc77cc5d3b83fe0d2b6cfb99fe7c3c5d9d201f0b7e78b236d56d4d96e33a1ef",
+    "archive_size_bytes": 12448668,
+    "binary_sha256": "b87556f99885af78d59a978e81fbd38730fdbd69ec632a4325aba96d5a0b79d2",
+    "binary_size_bytes": 40008240,
+    "platform": "linux-amd64",
+    "product": "eden-cli",
+    "schema_version": 1,
+    "source_revision": "f579485eb559d3849ffad80be4dbf9aa26e30157",
+    "version": "2.42.3"
+  },
+  "schema": "eden.catalogue.release-target.v1",
+  "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+  "sphinx": {
+    "sha256": "f3fdb6b470f6332b78e548b3aaa596cf58769add11a3003f2760f3401f31aa94",
+    "size_bytes": 106403673,
+    "target": "linux-amd64-sphinx-full-oci",
+    "version": "0.13.1"
+  }
+}

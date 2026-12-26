@@ -4,6 +4,7 @@ description: Choose a Registry publication path, check signed release inputs and
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+[Check the branch](../../projects/README.md#check-the-branch) for changed modules or decisions. A local pass alone cannot support a claim about deployment or publication.
 
 # Prepare a Registry release
 
@@ -12,6 +13,12 @@ skip Registry setup. Publishing is a separate decision. Stop on a withdrawn
 module, unresolved hold or unverified publisher. Review the exact source,
 license, notices, application scope and [release intake](../../docs/patch-readiness.md).
 Check name and version availability and obtain authorization before uploading.
+
+Compare the proposed `summary` and `limitations` with the project's
+`epatch.example.toml`. Preserve unresolved warnings in both fields.
+Check the first 320 characters of the summary in the preview. A pass-through
+case alone cannot establish protection. Investigate any ordinary refusal
+before recommending enforcement.
 
 For a [reviewed editor](../../projects/README.md#choose-block-or-sanitize),
 preserve the exact capability mask through the test, release, publisher
@@ -28,8 +35,8 @@ local signature without Lean. If managed signing or proof is required, stop
 and follow the [proof-backed process](#native-release-inputs).
 
 Check `eden patch whoami --help`, `eden catalogue list --help`,
-`eden patch key pin --help` and `eden patch publish --help` on your installed
-CLI. These preview commands may be missing from a signed release. Use a
+`eden patch key pin --help`, `eden patch publish --help` and
+`eden patch pull --help` on your installed CLI. Use a
 human Registry session without a Service context, named Registry or machine
 credential. Set `SOFTWARE` to a product name, package key or software UUID.
 
@@ -125,8 +132,8 @@ of `absent`. Use `release.version_id` as `VERSION_ID` with the same
 authorized Registry. Choose an unused destination.
 
 ```sh
-eden patch pull "$VERSION_ID" --output downloaded.tar
-cmp "$project/dist/runtime.tar" downloaded.tar
+eden patch pull "$VERSION_ID" --output downloaded.tar &&
+  cmp "$project/dist/runtime.tar" downloaded.tar
 ```
 
 Verify `archive.version_id`, `archive.sha256` and `archive.size_bytes`
@@ -134,6 +141,18 @@ against the original release. Require a successful byte comparison.
 [Installation](../../projects/README.md#distribute-through-the-registry)
 requires separate Service authorization. End the Registry session with
 `eden patch logout` when finished.
+
+Give an authorized reader the Registry destination, package name and
+version, confirmed version UUID, Runtime digest and byte count from the
+matched preview. Share the publisher pin independently. The reader can
+[download by UUID](../../projects/README.md#download-a-runtime-by-version)
+without access to your project. Keep private packages within their audience.
+
+Check discovery separately. Search for the package name and CVE tag,
+then check each software target with that CVE. If the exact version is
+available but a filter omits it, compare the target's software ID and
+version bounds with the advisory. Keep unsupported ranges unresolved.
+Never broaden the claim or upload again to make a search match.
 
 ## Native release inputs
 

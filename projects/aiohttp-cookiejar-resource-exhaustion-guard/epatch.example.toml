@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "aiohttp-cookiejar-resource-exhaustion-guard"
 version = "0.1.0"
 title = "Aiohttp CookieJar Resource Exhaustion Guard"
-summary = "Handling response cookies can exhaust CPU or memory in affected aiohttp clients. The local controls cannot establish coverage on the affected product."
+summary = "Release held. Handling response cookies can exhaust CPU or memory in affected aiohttp clients. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128125"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Release held. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -1,5 +1,17 @@
 # SDK checks and release evidence
 
+The [current CLI sweep](cli-current.json) covers 302 CLI projects and
+identifies the other ten by reason. [Repeat the branch check](../projects/README.md#check-the-branch)
+on clean copies. Compare the actual CLI and SDK digests before comparing
+outputs. The [release target](release-target.json) records the Linux AMD64
+CLI and Sphinx archive identities. A matching archive alone cannot establish
+that a listener installed a module or forwarded the expected bytes.
+
+The current offline run includes 964 cases. Of the 302 projects, 89
+exercise refusals, one proposes edits and 212 only check that traffic
+continues. The CLI reported 789 continuations, 172 refusals and three
+proposed edits. No evidence tier is awarded by this check.
+
 [Branch checks](branch-checks.json) record the verified branch CLI used
 for revised modules. For a fresh run, use the latest verified executable
 from your selected CLI branch and the SDK from this checkout. Build and
@@ -37,7 +49,7 @@ that revision. Use the current tables below for this checkout.
 | Input or result | What it binds |
 | --- | --- |
 | [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
-| [Released CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
+| [Earlier CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the earlier listener comparison |
 | [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
 | [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
 | [Prior CLI check](cli-controls-2.41.1.json) | [Offline results](local-checks-2.41.1.csv) before revising the two Tinyproxy inputs |

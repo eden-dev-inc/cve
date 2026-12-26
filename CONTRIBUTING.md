@@ -75,6 +75,12 @@ command checks the whole catalogue and applies the new-entry requirements
 against the base. The same command runs in CI. A passing source check
 does not authorize publication. Lean replay is a separate operation.
 
+For a trusted checkout, [repeat the CLI measurement](projects/README.md#check-the-branch).
+Keep the selected branch and actual CLI, compiler and SDK identities with
+the result. Review any unexpected change in the decisions or module bytes.
+Report unavailable projects separately. Never use an earlier image result
+as evidence for a different archive.
+
 ```sh
 python3 -B scripts/check-lean-proofs.py
 ```

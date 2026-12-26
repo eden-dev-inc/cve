@@ -4,6 +4,7 @@
 import argparse
 from collections import Counter
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -92,9 +93,22 @@ def describe(row, previous, added):
     }
 
 
+def verify_archive(path):
+    """Compare the original downloaded bytes without loading the image."""
+    expected = local_projects.release_target()["sphinx"]
+    if not path.is_file() or path.stat().st_size != expected["size_bytes"]:
+        raise ValueError("Expected the original Full OCI archive with the recorded byte count")
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
+            raise ValueError("Sphinx archive SHA-256 differs from the release target")
+    return expected
+
+
 def check(args):
-    stage = "sdk"
+    stage = "image"
     try:
+        archive = verify_archive(args.image) if args.image else None
+        stage = "sdk"
         records = SDK["catalogue"]()
         SDK["verify_index"](records)
         if args.advisory is not None and args.advisory not in records:
@@ -139,10 +153,13 @@ def check(args):
             "sdk_manifest_sha256": SDK["SDK_MANIFEST"],
             "local_version": project_version,
             "measured_versions": measured,
+            "matched_archive": archive,
             "local_sdk_archive_sha256": local_projects.ARCHIVE,
             "local_sdk_manifest_sha256": local_projects.MANIFEST,
             "local_counts": dict(Counter(row["local"]["status"] for row in rows.values())),
             "cli_counts": dict(Counter(row["local"]["cli"] for row in rows.values())),
+            "continuations_only_count": sum(row["local"]["continuations_only"] is True for row in rows.values()),
+            "target_listener_counts": dict(Counter(row["local"]["target_listener"] for row in rows.values())),
             "service_fixture_counts": dict(Counter(row["local"]["service_fixture"] for row in rows.values())),
             "sphinx_release_counts": dict(Counter(row["local"]["sphinx_release"] for row in rows.values())),
             "preview_counts": dict(Counter(row["local"]["preview"] for row in rows.values())),
@@ -156,6 +173,7 @@ def check(args):
     except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error,
             subprocess.CalledProcessError) as error:
         hints = {
+            "image": "Use the original download named in proof/release-target.json. Do not load a mismatch.",
             "sdk": "Review the SDK sources and regenerate the index with --emit-index.",
             "layouts": "Check the advisory summary and link, then regenerate with --write-layouts.",
             "projects": "Check the source and expected cases against projects/README.md before regenerating.",
@@ -173,6 +191,8 @@ def check(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--base", help="local PR base commit for new-entry evidence rules")
+    parser.add_argument("--image", type=Path, metavar="ARCHIVE",
+                        help="compare a local OCI archive with the recorded Sphinx size and SHA-256")
     parser.add_argument("--advisory", help="show a single CVE or GHSA after validating the whole catalogue")
     parser.add_argument("--json", action="store_true", help="print a versioned JSON report")
     args = parser.parse_args()
@@ -186,10 +206,14 @@ def main():
     else:
         rows = report["advisories"]
         cli = report["measured_versions"]["cli"]
+        target = report["measured_versions"]["sphinx_target"]
+        historical_cli = report["measured_versions"]["sphinx_release_cli"]
         released = report["measured_versions"]["sphinx_release"]
         sphinx = report["measured_versions"]["sphinx"]
         listener_cli = report["measured_versions"]["listener_cli"]
         print("Checked unsigned sources across the catalogue.")
+        if report["matched_archive"]:
+            print(f"Sphinx Full {target} archive matched. No image loaded.")
         held = sum(row["guard_hold"] is not None for row in rows.values())
         if held:
             print(f"Deployment holds on current guards: {held}. Inspect guard_hold in --json.")
@@ -210,15 +234,18 @@ def main():
                 print(f'Local HTTP/1 · {local["path"]} · {local["cases"]} cases · '
                       f'{local["refusal_cases"]} expected refusals · {local["edit_cases"]} expected edits')
                 print("Project actions · " + ", ".join(local["project_actions"]))
+                if local["continuations_only"]:
+                    print("Only continued traffic was tested. Add a reviewed protection case before claiming coverage.")
+                if local["ordinary_refusal_warning"]:
+                    print("An ordinary request was refused in prior tests. Review legitimate traffic in shadow mode.")
                 print(local["next_step"])
                 print(f'eden patch build {local["path"]}')
                 print(f'eden patch test {local["path"]}')
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
-            print(f'Released CLI {cli} offline · {local["cli"]}')
-            if "branch_cli" in local:
-                print(f'Branch CLI {local["branch_cli"]["version"]} offline · passed')
-            print(f'Released Sphinx {released} with CLI {cli} · {local["sphinx_release"].replace("_", " ")}')
+            print(f'Recorded CLI {cli} offline · {local["cli"]}')
+            print(f'Sphinx Full {target} listener · {local["target_listener"]}')
+            print(f'Earlier Sphinx {released} with CLI {historical_cli} · {local["sphinx_release"].replace("_", " ")}')
             print(f'Isolated Service test fixture · {local["service_fixture"]}')
             print(f'Sphinx {sphinx} preview with CLI {listener_cli} · {local["preview"].replace("_", " ")}')
             print(f'{args.advisory} · SDK {row["sdk"]} · {row["target"]} · {row["profile"]} · ABI {row["abi_version"]}')
@@ -233,9 +260,15 @@ def main():
             counts = report["local_counts"]
             print(f'Local projects {report["local_version"]} · ' +
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
-            print(f"Released CLI {cli} offline · " + "  ".join(
+            print(f"Recorded CLI {cli} offline · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
-            print(f"Released Sphinx {released} with CLI {cli} · " + "  ".join(
+            print(f'Only continued traffic was tested for {report["continuations_only_count"]} projects.')
+            warnings = sum(row["local"]["ordinary_refusal_warning"] for row in rows.values())
+            if warnings:
+                print(f"Review ordinary refusals in {warnings} projects. See docs/verification/request-compatibility.md.")
+            print(f"Sphinx Full {target} listener · " + "  ".join(
+                f"{count} {state}" for state, count in sorted(report["target_listener_counts"].items())))
+            print(f"Earlier Sphinx {released} with CLI {historical_cli} · " + "  ".join(
                 f'{count} {state.replace("_", " ")}' for state, count in sorted(report["sphinx_release_counts"].items())))
             print("Isolated Service test fixture · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["service_fixture_counts"].items())))

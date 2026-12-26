@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "flowise-custom-function-module-subpath-guard"
 version = "0.1.0"
 title = "Flowise Custom Function Module Subpath Guard"
-summary = "A Flowise user with flow creation or update permissions can bypass the Custom Function sandbox's network restrictions through an allowed package's subpath. The attacker can make the server reach internal services or cloud metadata."
+summary = "Only pass-through cases supplied. Protection remains unverified. A Flowise user with flow creation or update permissions can bypass the Custom Function sandbox's network restrictions through an allowed package's subpath. The attacker can make the server reach internal services or cloud metadata."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-127214"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

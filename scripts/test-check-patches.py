@@ -30,6 +30,24 @@ def report(*args, expected=0):
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_archive_comparison_only_accepts_the_exact_original_bytes(self):
+        data = b"isolated example"
+        target = {"size_bytes": len(data), "sha256": sha256(data).hexdigest()}
+        with TemporaryDirectory() as work, patch.object(
+                catalogue_public.local_projects, "release_target", return_value={"sphinx": target}):
+            path = Path(work) / "example.tar"
+            path.write_bytes(data)
+            self.assertEqual(CHECK["verify_archive"](path), target)
+            path.write_bytes(data.upper())
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                CHECK["verify_archive"](path)
+            path.write_bytes(data[:-1])
+            with self.assertRaisesRegex(ValueError, "byte count"):
+                CHECK["verify_archive"](path)
+            failed = report("--image", str(path), expected=1)
+            self.assertEqual(failed["stage"], "image")
+            self.assertIn("release-target.json", failed["next_action"])
+
     def test_source_approval_cannot_be_derived_from_candidate_metadata(self):
         name = "CVE-2026-142748"
         lean = CHECK["LEAN"]
@@ -342,7 +360,16 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
-        self.assertEqual(result["cli_counts"], {"passed": 293, "unavailable": 10, "unmeasured": 9})
+        self.assertEqual(result["cli_counts"], {"passed": 302, "unavailable": 10})
+        self.assertEqual(result["continuations_only_count"], 212)
+        self.assertFalse(rows["CVE-2021-44228"]["local"]["continuations_only"])
+        self.assertIsNone(rows["CVE-2025-29927"]["local"]["continuations_only"])
+        self.assertEqual(result["target_listener_counts"], {"pending": 302, "unavailable": 10})
+        self.assertIsNone(result["matched_archive"])
+        target = catalogue_public.local_projects.release_target()
+        self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
+        self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
+        self.assertEqual(rows["CVE-2026-102265"]["local"]["target_listener"], "pending")
         self.assertEqual(result["service_fixture_counts"], {"passed": 293, "unmeasured": 19})
         self.assertEqual(result["sphinx_release_counts"],
                          {"both_decisions": 81, "continuations_only": 212, "unmeasured": 19})
@@ -365,7 +392,8 @@ class ReadinessTests(unittest.TestCase):
         editor = rows["CVE-2021-44228"]["local"]
         self.assertEqual(editor["project_actions"], ["block", "sanitize"])
         self.assertEqual(editor["sphinx_release"], "unmeasured")
-        self.assertEqual(editor["cli"], "unmeasured")
+        self.assertEqual(editor["cli"], "passed")
+        self.assertEqual(editor["target_listener"], "pending")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
         self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
         self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])

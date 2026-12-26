@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "asus-router-cross-site-command-injection-guard"
 version = "0.1.0"
 title = "ASUS Router Cross-Site Command Injection Guard"
-summary = "A cross-site request can cause affected ASUS routers to run commands as root using an administrator's active session. The filter checks the origin of submitted requests."
+summary = "Only pass-through cases supplied. Protection remains unverified. A cross-site request can cause affected ASUS routers to run commands as root using an administrator's active session. The filter checks the origin of submitted requests."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-88711"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

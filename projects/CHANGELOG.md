@@ -2,13 +2,26 @@
 
 ## Unreleased
 
-### 1.2.3 · EDEN-4934
+### 1.3.0
+
+[Measure a single project or the whole branch](README.md#check-the-branch)
+with the installed Eden CLI. The check compares the starter SDK with this
+checkout and tests clean copies. The [index](INDEX.md) separates offline
+results, the target listener and earlier image observations.
+The checker also flags projects that exercise only continued traffic and
+links to [ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals).
+Private release examples carry these warnings and any release hold in
+both the summary and the limitations. The full summary fits the Registry preview.
+The [download walkthrough](README.md#download-a-runtime-by-version) shows
+how to compare the exact Runtime by version UUID before a shadow install.
+
+### 1.2.3
 
 Five Airflow modules now accept semicolons in an ordinary run note while
 retaining the checks on run IDs and configuration. The [route review](../docs/verification/request-compatibility.md)
 lists the field and deployment checks still needed for the other projects.
 
-### 1.2.2 · EDEN-4933
+### 1.2.2
 
 Three HTTP/1 projects now check the declared JSON policy at its boundary.
 The [report](../docs/case-studies/CVE_2026_126613.md) and
@@ -17,7 +30,7 @@ The [message guard](../docs/case-studies/CVE_2026_126623.md) ignores quoted
 punctuation when counting nested arrays and objects. Check the deployment
 scope before use. Prior listener results stay with their original modules.
 
-### 1.2.1 · EDEN-4752 · [#21](https://github.com/eden-dev-inc/cve/pull/21)
+### 1.2.1 · [#21](https://github.com/eden-dev-inc/cve/pull/21)
 
 The [PyJWT walkthrough](../docs/verify-pyjwt.md) checks the module with
 the CLI on your path and the SDK from your branch. An optional offline
@@ -25,7 +38,7 @@ test checks valid tokens in five request locations with PyJWT 2.15.1.
 The guide separates local checks, isolated listener results and the
 evidence still required for a Tier 3 release.
 
-### 1.2.0 · EDEN-4901 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
+### 1.2.0 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
 
 The [planner](../docs/epatch-batch-release.md#check-coverage-first) accepts
 twelve later advisories by ID. Five HTTP/1 projects await qualification and
@@ -33,7 +46,7 @@ seven HTTP/3 entries stay held. Offline Runtime recovery checks the exact
 project, source and SDK before verifying a qualified release. The original
 300-entry batch, SDK and patch versions remain unchanged.
 
-### 1.1.0 · EDEN-4883
+### 1.1.0
 
 The [Log4j project](README.md#choose-block-or-sanitize) uses one HTTP/1
 module for default Block and optional Sanitize. Its five cases require an
@@ -41,14 +54,14 @@ edit-capable CLI. The project index separates edit proposals from refusals
 and preserves the earlier CLI and listener results. The Next.js header
 edit remains held. The SDK and patch versions are unchanged.
 
-### 1.0.1 · EDEN-4860
+### 1.0.1
 
 Maintainers can [reconcile a signed HTTP/1 Runtime](../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean)
 after losing a publication response. The offline check compares both signatures,
 the immutable version and the entitled download before proposing a ledger update.
 Patch versions, SDK pins and existing release holds stay unchanged.
 
-### 1.0.0 · EDEN-4794
+### 1.0.0
 
 The [walkthrough](README.md#check-your-tools) checks installed commands and the selected image.
 The first kit contains 301 [local CLI projects](INDEX.md) and links to

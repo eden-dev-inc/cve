@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "hcl-commerce-storefront-xxe-guard"
 version = "0.1.0"
 title = "HCL Commerce Storefront XXE Guard"
-summary = "The HCL Commerce Storefront REST API can resolve external XML entities without authentication, potentially exposing local files or exhausting memory."
+summary = "Only pass-through cases supplied. Protection remains unverified. The HCL Commerce Storefront REST API can resolve external XML entities without authentication, potentially exposing local files or exhausting memory."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-107950"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

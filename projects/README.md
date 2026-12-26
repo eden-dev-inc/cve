@@ -16,24 +16,28 @@ A successful build does not establish that your application accepts a sample.
 | Observe a project on a running listener | [Install the directory in shadow mode](#try-a-module-on-a-test-listener) |
 | Share a signed file | [Prepare an isolated release](#optional-private-packaging) |
 | Publish to an approved Registry | [Check the publisher and software](#distribute-through-the-registry) |
-| Check the recorded results | [Compare the released CLI and Sphinx listener measurements](PREVIEW.md#released-sphinx-image) |
+| Check every project | [Measure the branch and compare the results](#check-the-branch) |
+| Check a listener result | [Identify the exact release and cases](PREVIEW.md#released-sphinx-image) |
 
 ## Check your tools
 
 Use a trusted checkout and the [signed Eden CLI](https://eden.dev/docs/cli)
 for Linux AMD64 GNU. Verify the commands you need on your machine.
 If you already built this project, [retest or rebuild](#rebuild-a-project).
-The [release check](PREVIEW.md#released-sphinx-image) covers local builds,
-tests, installation, promotion and removal. Check availability of the
-publishing commands separately.
+Use the latest signed release from your selected CLI branch. Keep the
+[earlier listener check](PREVIEW.md#released-sphinx-image) with the image
+it measured. Check availability of the publishing commands separately.
 
 ```sh
+command -v eden
 eden --version
 eden patch build --help
 eden patch test --help
 ```
 
 If a command is missing, check the [CLI release notes](https://eden.dev/changelog/cli).
+If you have several installations, check that your shell is running the
+one you updated. On Linux, `type -a eden` in Bash lists the choices.
 Run `eden update` on a connected machine and check `eden --version` again.
 Stop at the last supported step if a command remains unavailable. A new
 source checkout cannot upgrade an installed CLI or a running listener.
@@ -45,6 +49,45 @@ source checkout cannot upgrade an installed CLI or a running listener.
 | IP module | Check `eden patch init --help` for `--ip`. Use the IP starter and its own SDK. An HTTP project cannot inspect IP packets. |
 | Running listener | Check the installed Sphinx Full image, supported protocols and minimum CLI against your release metadata. See [listener setup](../docs/sphinx-remediation.md#connect-to-the-test-service). |
 | Registry | Check the [publisher requirements](../skills/eden-patch-publish/SKILL.md) before preparing a distribution. |
+
+## Check the branch
+
+For one project, start with the [CLI walkthrough](#try-the-pyjwt-example).
+To compare your tools with this checkout, use the same Linux prerequisites
+and Python 3.11 or newer. Run from a trusted repository root. The first
+`eden patch init` may download the SDK. With that SDK cached and the Rust
+toolchain installed you can repeat the measurement offline.
+
+```sh
+eden --version
+python3 -B scripts/measure-projects.py --advisory CVE-2026-102265
+results=$(mktemp)
+python3 -B scripts/measure-projects.py > "$results" && echo "$results"
+```
+
+The first measurement checks PyJWT. Omit `--advisory` to run every CLI
+project and list each standalone entry under `excluded`. The tool checks
+the starter's SDK against this checkout, then runs `eden patch build` and
+`eden patch test` on clean temporary copies. It leaves local binaries,
+publisher declarations and the publication ledger alone. A failed check
+exits nonzero. Discard the output file if the command fails.
+
+Compare the [recorded CLI and SDK](../proof/cli-current.json) with your
+results. For the same inputs compare the source, case, decision and module
+digests. If your CLI or SDK differs, keep a separate result and review any
+changes. Do not copy an earlier listener result onto a new image.
+
+Before a listener check, set `SPHINX_ARCHIVE` to the path of your original
+Linux AMD64 Full OCI archive. Compare it with the [release metadata](../proof/release-target.json).
+
+```sh
+python3 -B scripts/check-patches.py --image "$SPHINX_ARCHIVE" --advisory CVE-2026-102265
+```
+
+A match verifies its length
+and SHA-256 only. Follow the [listener comparison](PREVIEW.md#run-a-listener-comparison)
+to check delivery. Test Block and Sanitize separately for the editor. Check
+receiver counts and the exact forwarded bytes before claiming a correction.
 
 ## Try the PyJWT example
 
@@ -90,9 +133,9 @@ Use the [PyJWT walkthrough](../docs/verify-pyjwt.md) for the offline
 library check, shadow deployment and receiver counts.
 
 For another advisory, check the counts in its own README. The
-[recorded local run](PREVIEW.md#local-cli-check) includes 81 projects with
-both decisions and 220 with continuations only. That run predates the Log4j
-project. Ten standalone sources still need different checks or have a hold.
+[current CLI results](../proof/cli-current.json) include Log4j. A project
+with continuation cases alone still needs a test of the proposed protection.
+Ten standalone sources need different checks or have a hold.
 See the [individual limits](INDEX.md) before using any result.
 
 ## Choose Block or Sanitize
@@ -303,6 +346,13 @@ Copy the example once, then edit the new file.
 cp -n "$project/epatch.example.toml" "$project/epatch.toml"
 ```
 
+Check the start of `summary` and `limitations` before replacing the review
+fields. Stop if a release hold is present. Pass-through cases alone show
+that the supplied requests continued. They cannot establish protection.
+If a prior test [blocked an ordinary request](../docs/verification/request-compatibility.md#ordinary-refusals),
+check representative traffic in shadow mode before enforcement. Keep unresolved
+warnings in both fields so readers can see them in the Registry preview.
+
 - Set `namespace`, `visibility`, `publisher.kind` and `publisher.id` from
   `eden patch whoami`. Replace every `ORGANIZATION_UUID`, including
   `tenant_id`, and use `researcher_id` for `RESEARCHER_UUID`.
@@ -360,10 +410,52 @@ uses the signed Runtime and source pair. It checks an offline preview before
 any authorized upload and compares the downloaded bytes with the original.
 A preview reserves no version. Publishing leaves the listener unchanged.
 
-For a signed isolated file, substitute its path for the project directory
-in the shadow install and add `--publisher-pin "$PUBLISHER_PIN"`. For a
-hosted release, use `--registry-version "$VERSION_ID"` instead of that path
-with the same independently verified pin and Registry read access.
+### Download a Runtime by version
+
+For an isolated HTTP/1 release, get the Registry version UUID, Runtime
+SHA-256 and byte count from the publisher through a trusted channel.
+Set `VERSION_ID` to that UUID. A CVE tag can match several versions.
+The package version, software UUID and digest of the signed `.epatch`
+identify different things.
+
+Use an account with download access to the same Registry and audience.
+For Eden's hosted Registry, run `eden patch login` if needed. In an empty
+private directory on Linux, run the following without a Service context.
+You don't need the author's checkout or signing key.
+
+```sh
+umask 077
+eden patch pull "$VERSION_ID" --output runtime.tar &&
+  sha256sum runtime.tar &&
+  wc -c < runtime.tar
+```
+
+Check the CLI's `archive.version_id` against the UUID. Both the command
+output and the CLI's `archive.sha256` and `archive.size_bytes` must match
+the publisher's Runtime values. Stop on any error or mismatch.
+
+If a software search misses the release, try the CVE tag or package name.
+The software filter can omit a result when it cannot compare version
+ranges. `eden catalogue list` looks up software IDs. A successful pull
+confirms delivery of that version. Check the affected software, version
+and [module limits](../docs/patch-readiness.md#local-scope) separately.
+
+### Try a signed release in shadow
+
+Get `PUBLISHER_PIN` from an [independently trusted source](../skills/eden-patch-publish/SKILL.md#check-the-publisher-key).
+Complete the [test listener setup](#try-a-module-on-a-test-listener) and
+check its evidence policy. For the hosted version, the installer fetches
+the signed release by UUID. The downloaded Runtime TAR is for comparison.
+
+```sh
+eden --context sphinx patch install "$INTERLAY" --registry-version "$VERSION_ID" \
+  --publisher-pin "$PUBLISHER_PIN" --shadow
+eden --context sphinx interlay patch-policy get "$INTERLAY"
+```
+
+For a signed isolated file, replace `--registry-version "$VERSION_ID"`
+with its `.epatch` path. Keep the same independently verified pin.
+Check the executable digest and shadow decisions as in the listener test.
 [Named self-hosted registries](https://eden.dev/docs/cyber/patch-registry)
 have separate context selection rules. For a proof-backed native upload,
 follow the [signed bundle procedure](../docs/sphinx-epatch.md).
@@ -391,14 +483,17 @@ The following steps are for contributors. Customers can run a project as checked
 1. Follow the [source procedure](../docs/sdk-catalogue.md#update-a-module) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).
 2. Author `projects/<module>/vectors.json` as a UTF-8 array of 1–64 synthetic cases within 1 MiB. Include an ordinary request and any independently established refusal. Use a complete HTTP/1.1 frame with CRLF and a correct byte length. For `continue` and `refuse` supply only `request` and `expected`. For a reviewed body editor, include an `edit` case with an `edits` array of 1–32 ordered non-overlapping spans. Use zero-based `start` and exclusive `end` byte offsets in the original frame, and UTF-8 `replacement` strings totaling at most 65,536 bytes.
 3. Record one row in [local-controls.csv](../proof/local-controls.csv) with the advisory, canonical source digest from the SDK index, the SHA-256 of the exact vectors file, a relevant repository reference and a short explanation. When either digest changes, review the cases against the new source. Never infer the expected decision solely from the last observed result.
-4. Generate a preview into a new folder. Inspect the changes before copying the project files and index into your checkout. The preview uses the checked-in SDK and preserves the relative link. Keep `projects/sdk` unchanged.
-5. Run build and test from a clean checkout of the result. Record CLI, source, SDK, vectors, decisions and executable digests. Document any limits and give separate evidence for running the patch on a listener.
+4. Generate a preview into a new folder. Inspect the changes before copying the project files into your checkout. Keep `projects/sdk` unchanged. If a measurement is missing or stale, the preview marks all CLI projects unmeasured. Leave that preview index outside your checkout.
+5. [Measure the branch](#check-the-branch) after reviewing the changed files. Compare the SDK, compiler, CLI, source, cases, decisions and module bytes. Keep the full measurement separate from the single-project output. A maintainer must review the complete record and its digest before replacing `proof/cli-current.json` and the corresponding digest in `scripts/local_projects.py`. Document any limits and give separate evidence for running the patch on a listener.
 
 ```sh
 sha256sum "$project/vectors.json"
 preview=$(mktemp -d)
 python3 -B scripts/local_projects.py --render "$preview/projects"
-# Review and apply the intended files, then run the repository checks.
+# Review and apply the intended project files. Measure and review the complete checkout.
+# After updating the reviewed record and digest, render again into a fresh folder.
+python3 -B scripts/local_projects.py --render "$preview/measured"
+# Review and apply the measured INDEX.md before running the repository checks.
 python3 -B scripts/check-patches.py --base origin/main
 python3 -B scripts/test-local-projects.py
 ```

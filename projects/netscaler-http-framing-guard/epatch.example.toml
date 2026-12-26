@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "netscaler-http-framing-guard"
 version = "0.1.0"
 title = "NetScaler HTTP Framing Guard"
-summary = "Affected NetScaler ADC and Gateway deployments may interpret HTTP request boundaries inconsistently, allowing requests to bypass access controls. The local controls cannot establish coverage on the affected product."
+summary = "Only pass-through cases supplied. Protection remains unverified. Affected NetScaler ADC and Gateway deployments may interpret HTTP request boundaries inconsistently, allowing requests to bypass access controls. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-88773"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

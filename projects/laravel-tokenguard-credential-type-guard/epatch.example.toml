@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "laravel-tokenguard-credential-type-guard"
 version = "0.1.0"
 title = "Laravel TokenGuard Credential Type Guard"
-summary = "A crafted non-string credential can cause Laravel TokenGuard to select the wrong user under affected MySQL or MariaDB configurations. A caller may then access protected routes as that user."
+summary = "Only pass-through cases supplied. Protection remains unverified. A crafted non-string credential can cause Laravel TokenGuard to select the wrong user under affected MySQL or MariaDB configurations. A caller may then access protected routes as that user."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-114509"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

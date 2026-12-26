@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "beyondtrust-file-operation-origin-guard"
 version = "0.1.0"
 title = "BeyondTrust File Operation Origin Guard"
-summary = "Affected BeyondTrust Remote Support components can accept internal messages without adequately validating their origin, allowing unauthorized file operations under the conditions in the advisory."
+summary = "Only pass-through cases supplied. Protection remains unverified. Affected BeyondTrust Remote Support components can accept internal messages without adequately validating their origin, allowing unauthorized file operations under the conditions in the advisory."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-102764"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

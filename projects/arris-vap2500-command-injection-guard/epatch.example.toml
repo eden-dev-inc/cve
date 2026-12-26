@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "arris-vap2500-command-injection-guard"
 version = "0.1.0"
 title = "Arris VAP2500 Command Injection Guard"
-summary = "The command handler in affected Arris VAP2500 firmware can run operating system commands supplied through the device's web interface."
+summary = "Only pass-through cases supplied. Protection remains unverified. The command handler in affected Arris VAP2500 firmware can run operating system commands supplied through the device's web interface."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2024-5196"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

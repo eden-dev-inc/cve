@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "fortisandbox-jrpc-path-guard"
 version = "0.1.0"
 title = "FortiSandbox JRPC Path Guard"
-summary = "Path traversal in the FortiSandbox JRPC API can allow a remote caller to bypass authentication and gain additional privileges."
+summary = "Only pass-through cases supplied. Protection remains unverified. Path traversal in the FortiSandbox JRPC API can allow a remote caller to bypass authentication and gain additional privileges."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-39813"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]
