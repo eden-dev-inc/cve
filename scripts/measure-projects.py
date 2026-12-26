@@ -2,6 +2,7 @@
 """Measure CLI projects from a trusted checkout without changing the projects or the ledger."""
 
 import argparse
+import http.client
 import json
 import os
 from pathlib import Path
@@ -90,7 +91,70 @@ def measure(executable, version, root, row, source, binding, compiler, sample=No
                                                     "decisions_sha256", "artifact_sha256")})
 
 
-def run(advisory, *, route_samples=False):
+def public_json(host, path, limit):
+    """Read bounded public metadata directly. Never follow redirects or send local credentials."""
+    connection = http.client.HTTPSConnection(host, timeout=15)
+    try:
+        connection.request("GET", path, headers={"Accept": "application/json", "Cache-Control": "no-cache"})
+        with connection.getresponse() as response:
+            local.require(response.status == 200, f"{host} returned HTTP {response.status}")
+            raw = response.read(limit + 1)
+            local.require(len(raw) <= limit, f"Oversized response from {host}")
+            return json.loads(raw, object_pairs_hook=local.unique_fields)
+    finally:
+        connection.close()
+
+
+def check_public(executable):
+    """Compare the installed CLI and latest available Full release to the reviewed branch."""
+    target = local.release_target()
+    cli = target["cli"]
+    manifest = public_json("eden.dev", "/eden/releases/latest/manifest.json", 16384)
+    local.require(json.dumps(manifest, sort_keys=True) == json.dumps(cli, sort_keys=True),
+                  "Public CLI release differs from proof/release-target.json. Refresh the branch measurements.")
+    local.require(executable.is_file() and executable.stat().st_size == cli["binary_size_bytes"]
+                  and local.digest(local.read(executable)) == cli["binary_sha256"],
+                  "Install the signed public Linux AMD64 CLI and check your PATH.")
+    images = public_json("license.eden.dev", "/v1/public/sphinx/images", 1048576)
+    local.require(type(images["schema_version"]) is int and images["schema_version"] == 1,
+                  "Unrecognized public Sphinx catalogue schema.")
+    image = target["sphinx"]
+    candidates = {}
+    for release in images["releases"]:
+        for build in release["builds"]:
+            if "-".join((build["arch"], build["variant"], build["form"])) != image["target"]:
+                continue
+            local.require(all(type(offer["installable"]) is bool for offer in build["offers"]),
+                          "Invalid public Sphinx offer.")
+            modes = {offer["mode"] for offer in build["offers"] if offer["installable"]}
+            if not modes:
+                continue
+            version = release["version"]
+            local.require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Unexpected Sphinx version.")
+            key = tuple(map(int, version.split(".")))
+            local.require(key not in candidates, "Ambiguous public Sphinx release. Check the image catalogue.")
+            candidates[key] = version, build, modes
+    local.require(candidates, "No installable Sphinx release for this target.")
+    version, build, modes = candidates[max(candidates)]
+    local.require(version == image["version"] and build["sha256"] == image["sha256"]
+                  and type(build["sizeBytes"]) is int and build["sizeBytes"] == image["size_bytes"],
+                  "Public Sphinx release differs from proof/release-target.json. Review the new image first.")
+    local.require({"online", "offline"} <= modes, "Check availability of both Sphinx license modes.")
+    return version
+
+
+def compare_results(report, advisory):
+    """A partial run compares just the requested project. A full run includes all exclusions."""
+    expected = local.current_results()
+    if advisory:
+        expected = dict(expected, checks={advisory: expected["checks"].get(advisory)}, excluded={})
+    for name, result in report["checks"].items():
+        local.require(expected["checks"].get(name) == result,
+                      f"{name}: measurements changed. Review source, cases, decisions and module bytes.")
+    local.require(report == expected, "CLI inputs or project inventory changed. Review proof/cli-current.json.")
+
+
+def run(advisory, *, route_samples=False, verify_public=False):
     sdk = runpy.run_path(str(local.ROOT / "scripts/prepare-sdk-catalogue.py"))
     records = sdk["catalogue"]()
     sdk["verify_index"](records)
@@ -106,6 +170,8 @@ def run(advisory, *, route_samples=False):
     tool = shutil.which("eden")
     local.require(tool, "Install the signed Eden CLI and check your PATH.")
     executable = Path(tool).resolve(strict=True)
+    if verify_public:
+        check_public(executable)
     checks = {}
     excluded = {}
     with tempfile.TemporaryDirectory() as scratch:
@@ -136,17 +202,28 @@ def run(advisory, *, route_samples=False):
         local.require(checks.keys() == ({advisory} if advisory else samples.keys()) and not excluded,
                       "Incomplete route sample run")
     schema = "eden.catalogue.route-measurement.v1" if route_samples else "eden.catalogue.cli.v1"
-    return dict(schema=schema, cli=cli, sdk_archive_sha256=local.ARCHIVE,
-                sdk_manifest_sha256=local.MANIFEST, rustc_sha256=compiler, checks=checks, excluded=excluded)
+    report = dict(schema=schema, cli=cli, sdk_archive_sha256=local.ARCHIVE,
+                  sdk_manifest_sha256=local.MANIFEST, rustc_sha256=compiler, checks=checks, excluded=excluded)
+    if verify_public:
+        compare_results(report, advisory)
+        version = check_public(executable)
+        print(f"Matched public CLI {cli['version']}, starter SDK {sdk_version()} and Sphinx Full {version} "
+              f"metadata. Reproduced {len(checks)}, excluded {len(excluded)}. No listener tested.",
+              file=sys.stderr)
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--advisory", help="measure one CLI project by advisory ID")
-    parser.add_argument("--route-samples", action="store_true",
-                        help="replay synthetic route samples separately from the project cases")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--route-samples", action="store_true",
+                      help="replay synthetic route samples separately from the project cases")
+    mode.add_argument("--check-public", action="store_true",
+                      help="check public CLI and Sphinx releases online and compare fresh project results")
     try:
         args = parser.parse_args()
-        print(json.dumps(run(args.advisory, route_samples=args.route_samples), sort_keys=True, indent=2))
-    except (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError) as error:
+        print(json.dumps(run(args.advisory, route_samples=args.route_samples, verify_public=args.check_public),
+                         sort_keys=True, indent=2))
+    except (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError, http.client.HTTPException) as error:
         sys.exit(f"CLI measurement stopped. {error}")

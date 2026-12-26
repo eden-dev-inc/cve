@@ -72,6 +72,29 @@ the starter's SDK against this checkout, then runs `eden patch build` and
 publisher declarations and the publication ledger alone. A failed check
 exits nonzero. Discard the output file if the command fails.
 
+To check the latest public releases and reproduce the recorded results in
+one pass, add `--check-public` to the measurement. For a quick check, add
+`--advisory CVE-2026-102265` to check only PyJWT.
+
+```sh
+python3 -B scripts/measure-projects.py --check-public
+```
+
+This option reads the public [CLI manifest](https://eden.dev/eden/releases/latest/manifest.json)
+and [Sphinx catalogue](https://license.eden.dev/v1/public/sphinx/images)
+before and after the run. It compares the signed installer’s executable
+with this checkout before running it. Use a verified installation. The
+comparison alone cannot authenticate the installer. The latest installable
+Linux AMD64 Full OCI image must match this branch for both license modes.
+The command checks the starter SDK, fresh results and any exclusions against
+the [recorded measurements](../proof/cli-current.json). It sends no patch
+inputs to either metadata endpoint and never loads an image.
+
+If the releases differ, check for a newer catalogue checkout. Maintainers
+can [refresh the measurements](#maintain-the-catalogue) after review.
+Omit `--check-public` for offline work or to measure a different toolchain.
+Keep the new results separate until reviewed.
+
 If the index flags a route sample, [replay the route checks](../docs/verification/request-compatibility.md#route-samples)
 and check whether your application accepts them. These samples run separately
 from the project's own cases.

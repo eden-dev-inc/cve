@@ -65,6 +65,74 @@ class LocalProjects(unittest.TestCase):
                 MEASURE["run"](PYJWT, route_samples=True)
             lookup.assert_not_called()
 
+    def test_public_releases_use_available_build_and_exact_bytes(self):
+        target = local.release_target()
+        content = b"sample CLI"
+        cli = dict(target["cli"], binary_sha256=local.digest(content), binary_size_bytes=len(content))
+        target["cli"] = cli
+        image = target["sphinx"]
+        build = dict(arch="linux-amd64", variant="sphinx-full", form="oci", sha256=image["sha256"],
+                     sizeBytes=image["size_bytes"], offers=[dict(mode=m, installable=True)
+                                                           for m in ("online", "offline")])
+        image["version"] = "1.10.0"
+        def feed(*extra):
+            return dict(schema_version=1, releases=[
+                dict(version="1.10.0", builds=[build]),
+                dict(version="1.9.0", builds=[dict(build, sha256="a" * 64)]),
+                dict(version="2.0.0", builds=[dict(build, arch="linux-arm64"), dict(build, offers=[])]),
+                *extra,
+            ])
+
+        check = MEASURE["check_public"]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(local, "release_target", return_value=target):
+            executable = Path(tmp).resolve() / "eden"
+            executable.write_bytes(content)
+
+            def observe(manifest, images):
+                with patch.dict(check.__globals__, public_json=lambda host, *_:
+                                manifest if host == "eden.dev" else images):
+                    return check(executable)
+
+            self.assertEqual(observe(cli, feed()), "1.10.0")
+            for release, error in (("1.11.0", "differs"), ("1.10.0", "Ambiguous")):
+                with self.assertRaisesRegex(ValueError, error):
+                    observe(cli, feed(dict(version=release, builds=[build])))
+            for change in (dict(sha256="b" * 64), dict(sizeBytes=image["size_bytes"] + 1),
+                           dict(offers=build["offers"][:1]), dict(offers=[dict(installable=1, mode="offline")])):
+                with self.subTest(change=change), patch.dict(build, change), self.assertRaises(ValueError):
+                    observe(cli, feed())
+            with self.assertRaisesRegex(ValueError, "Public CLI"):
+                observe(dict(cli, archive_sha256="a" * 64), feed())
+            executable.write_bytes(b"stale tool")
+            with self.assertRaisesRegex(ValueError, "signed public Linux AMD64 CLI"):
+                observe(cli, feed())
+
+    def test_public_metadata_rejects_redirects_oversize_and_duplicate_fields(self):
+        for status, response in ((302, b"{}"), (200, b" " * 21), (200, b'{"a":1,"a":2}')):
+            with self.subTest(status=status), patch("http.client.HTTPSConnection") as connect:
+                client = connect.return_value
+                reply = client.getresponse.return_value.__enter__.return_value
+                reply.status = status
+                reply.read.return_value = response
+                with self.assertRaises(ValueError):
+                    MEASURE["public_json"]("example.invalid", "/test", 20)
+                client.request.assert_called_once()
+                client.close.assert_called_once()
+
+    def test_public_comparison_requires_the_selected_results_and_all_exclusions(self):
+        compare = MEASURE["compare_results"]
+        full = local.current_results()
+        compare(full, None)
+        single = dict(full, checks={PYJWT: full["checks"][PYJWT]}, excluded={})
+        compare(single, PYJWT)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            compare(dict(full, excluded={}), None)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            compare(single, None)
+        with self.assertRaisesRegex(ValueError, PYJWT):
+            changed = dict(single["checks"][PYJWT], decisions_sha256="a" * 64)
+            compare(dict(single, checks={PYJWT: changed}), PYJWT)
+
     def test_measurement_stops_on_an_incompatible_starter(self):
         response = json.dumps({"sdk_manifest_sha256": "0" * 64})
         with patch.dict(MEASURE["identify"].__globals__,
