@@ -2,6 +2,7 @@
 """Exercise local metadata without executing catalogue submissions."""
 
 import csv
+import io
 import json
 from pathlib import Path
 import runpy
@@ -14,6 +15,7 @@ from unittest.mock import patch
 import local_projects as local
 
 SDK = runpy.run_path(str(Path(__file__).with_name("prepare-sdk-catalogue.py")))
+MEASURE = runpy.run_path(str(Path(__file__).with_name("measure-projects.py")))
 PYJWT = "CVE-2026-102265"
 
 
@@ -24,6 +26,287 @@ class LocalProjects(unittest.TestCase):
         cls.row, cls.source = cls.records[PYJWT]
         cls.project = local.PROJECTS / cls.row["module"]
         cls.control = local.controls(local.CONTROLS)[PYJWT]
+
+    def test_cli_observations_are_specific_to_the_measured_inputs(self):
+        sweep = local.current_results()
+        measured = sweep["checks"][PYJWT]
+        result = dict(cases=20, refusal_cases=5, edit_cases=0, project_actions=["block"])
+        vectors = self.control["vectors_sha256"]
+        local.verify_measurement(self.row, result, vectors, measured)
+        for field, value in (("source_sha256", "a" * 64), ("vectors_sha256", "b" * 64),
+                             ("patch_version", "0.0.0"), ("cases_passed", 19),
+                             ("expected_refusals", 4), ("expected_edits", False),
+                             ("runtime_status", "unknown"), ("supported_actions", ["block", "sanitize"]),
+                             ("artifact_bytes", True), ("artifact_sha256", "0" * 64),
+                             ("decisions_sha256", "")):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
+                local.verify_measurement(self.row, result, vectors, {**measured, field: value})
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 976)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 178)
+        self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
+
+    def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
+        name = "CVE-2026-110279"
+        row = self.records[name][0]
+        original = local.check_rows(local.LOCAL_CHECKS)[name]
+        current = local.current_results()["checks"][name]
+        vectors = local.read(local.PROJECTS / row["module"] / "vectors.json")
+        self.assertEqual([case["expected"] for case in json.loads(vectors)],
+                         ["continue"] * 4 + ["refuse"] * 2)
+        revised = local.extended_cases(name, vectors, original, current)
+        self.assertEqual(revised["vectors_sha256"], local.digest(vectors))
+        self.assertEqual((original["cases_passed"], revised["cases_passed"]), ("2", "6"))
+        for entries in (json.loads(vectors)[:2], json.loads(vectors)[::-1]):
+            with self.assertRaisesRegex(ValueError, "earlier cases"):
+                local.extended_cases(name, json.dumps(entries).encode(), original, current)
+        for field in ("source_sha256", "patch_version", "artifact_sha256", "artifact_bytes"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "same measured module"):
+                local.extended_cases(name, vectors, original, current | {field: "changed"})
+        _, branch = local.branch_results()
+        for field in ("vectors_sha256", "cases_passed", "expected_refusals", "decisions_sha256"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "decision digest"):
+                local.local_results(local.LOCAL_CHECKS, self.records, replacements=branch,
+                                    measurements=local.current_results()["checks"]
+                                    | {name: current | {field: original[field]}})
+
+    def test_route_comparisons_are_bound_to_the_module_and_decisions(self):
+        measured = local.current_results()["checks"]
+        data = local.read(local.ROUTE_SAMPLES)
+        self.assertEqual(len(local.route_samples()), 31)
+        for field in ("artifact_sha256", "vectors_sha256", "decisions_sha256"):
+            with self.subTest(field=field):
+                record = json.loads(data)
+                record["checks"]["CVE-2020-11978"][field] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "review the route samples"):
+                    local.verify_route_samples(record, measured)
+        record = json.loads(data)
+        record["cli_record_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "current CLI sweep"):
+            local.verify_route_samples(record, measured)
+
+    def test_route_sample_selection_never_falls_back_to_project_cases(self):
+        with patch.object(shutil, "which") as lookup:
+            with self.assertRaisesRegex(ValueError, "no route samples"):
+                MEASURE["run"](PYJWT, route_samples=True)
+            lookup.assert_not_called()
+
+    def test_public_releases_use_available_build_and_exact_bytes(self):
+        target = local.release_target()
+        content = b"sample CLI"
+        cli = dict(target["cli"], binary_sha256=local.digest(content), binary_size_bytes=len(content))
+        target["cli"] = cli
+        image = target["sphinx"]
+        build = dict(arch="linux-amd64", variant="sphinx-full", form="oci", sha256=image["sha256"],
+                     sizeBytes=image["size_bytes"], offers=[dict(mode=m, installable=True)
+                                                           for m in ("online", "offline")])
+        image["version"] = "1.10.0"
+        def feed(*extra):
+            return dict(schema_version=1, releases=[
+                dict(version="1.10.0", builds=[build]),
+                dict(version="1.9.0", builds=[dict(build, sha256="a" * 64)]),
+                dict(version="2.0.0", builds=[dict(build, arch="linux-arm64"), dict(build, offers=[])]),
+                *extra,
+            ])
+
+        check = MEASURE["check_public"]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(local, "release_target", return_value=target):
+            executable = Path(tmp).resolve() / "eden"
+            executable.write_bytes(content)
+
+            def observe(manifest, images):
+                with patch.dict(check.__globals__, public_json=lambda host, *_:
+                                manifest if host == "eden.dev" else images):
+                    return check(executable)
+
+            self.assertEqual(observe(cli, feed()), "1.10.0")
+            for release, error in (("1.11.0", "differs"), ("1.10.0", "Ambiguous")):
+                with self.assertRaisesRegex(ValueError, error):
+                    observe(cli, feed(dict(version=release, builds=[build])))
+            for change in (dict(sha256="b" * 64), dict(sizeBytes=image["size_bytes"] + 1),
+                           dict(offers=build["offers"][:1]), dict(offers=[dict(installable=1, mode="offline")])):
+                with self.subTest(change=change), patch.dict(build, change), self.assertRaises(ValueError):
+                    observe(cli, feed())
+            with self.assertRaisesRegex(ValueError, "Public CLI"):
+                observe(dict(cli, archive_sha256="a" * 64), feed())
+            executable.write_bytes(b"stale tool")
+            with self.assertRaisesRegex(ValueError, "signed public Linux AMD64 CLI"):
+                observe(cli, feed())
+
+    def test_public_metadata_rejects_redirects_oversize_and_duplicate_fields(self):
+        for status, response in ((302, b"{}"), (200, b" " * 21), (200, b'{"a":1,"a":2}')):
+            with self.subTest(status=status), patch("http.client.HTTPSConnection") as connect:
+                client = connect.return_value
+                reply = client.getresponse.return_value.__enter__.return_value
+                reply.status = status
+                reply.read.return_value = response
+                with self.assertRaises(ValueError):
+                    MEASURE["public_json"]("example.invalid", "/test", 20)
+                client.request.assert_called_once()
+                client.close.assert_called_once()
+
+    def test_public_comparison_requires_the_selected_results_and_all_exclusions(self):
+        compare = MEASURE["compare_results"]
+        full = local.current_results()
+        compare(full, None)
+        single = dict(full, checks={PYJWT: full["checks"][PYJWT]}, excluded={})
+        compare(single, PYJWT)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            compare(dict(full, excluded={}), None)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            compare(single, None)
+        with self.assertRaisesRegex(ValueError, PYJWT):
+            changed = dict(single["checks"][PYJWT], decisions_sha256="a" * 64)
+            compare(dict(single, checks={PYJWT: changed}), PYJWT)
+
+    def test_full_public_check_inspects_exclusions_and_keeps_stdout_clean(self):
+        excluded = local.current_results()["excluded"]
+
+        def stop_after_selection(root, selected, release):
+            self.assertEqual(set(selected), set(excluded))
+            self.assertNotIn(PYJWT, selected)
+            print("standalone progress")
+            raise ValueError("unexpected exports")
+
+        with patch("sys.stdout", new_callable=io.StringIO) as out, \
+                patch("sys.stderr", new_callable=io.StringIO) as err:
+            with self.assertRaisesRegex(ValueError, "unexpected exports"):
+                MEASURE["check_standalone"](dict(SDK, compile_all=stop_after_selection), self.records)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(err.getvalue(), "standalone progress\n")
+
+    def test_measurement_stops_on_an_incompatible_starter(self):
+        response = json.dumps({"sdk_manifest_sha256": "0" * 64})
+        with patch.dict(MEASURE["identify"].__globals__,
+                        invoke=lambda exe, root, *args: "eden 9.9.9" if args == ("--version",) else response):
+            with self.assertRaisesRegex(ValueError, "Starter and branch SDK differ"):
+                MEASURE["identify"](Path("eden"), local.ROOT)
+
+    def test_measurement_explains_standalone_projects_without_launching_the_cli(self):
+        with patch.object(shutil, "which", return_value=None) as lookup:
+            with self.assertRaisesRegex(ValueError, "application header"):
+                MEASURE["run"]("CVE-2025-29927")
+            with self.assertRaisesRegex(ValueError, "Unknown advisory"):
+                MEASURE["run"]("CVE-1900-0000")
+            lookup.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "Install the signed Eden CLI"):
+                MEASURE["run"](PYJWT)
+
+    def test_cli_observations_cannot_move_to_a_different_executable(self):
+        target = local.release_target()
+        target["cli"]["binary_sha256"] = "0" * 64
+        with patch.object(local, "release_target", return_value=target):
+            with self.assertRaisesRegex(ValueError, "identity differs"):
+                local.current_results()
+
+    def test_target_receipt_needs_review_and_the_same_image_cli_and_module(self):
+        target = local.release_target()
+        request = "GET /title HTTP/1.1\r\nHost: example.invalid\r\n\r\n"
+        vectors = json.dumps([{"request": request, "expected": "continue"}]).encode()
+        artifact = local.digest(b"test module")
+        received = local.digest(b"GET /title\0")
+        checks = {"sample": {"artifact_sha256": artifact, "vectors_sha256": local.digest(vectors)}}
+        records = {"sample": ({"module": "example"}, None)}
+        events = [
+            dict(stage=stage, index=0, mode=mode, action="block" if mode else None,
+                 decision="continue", wire_sha256=local.digest(request.encode()), original_sha256=received,
+                 status=200, deliveries=1, delivered_sha256=received, edited=False,
+                 counters=[1, 0, 0] if mode else None)
+            for stage, mode in (("baseline", None), ("shadow", "shadow"), ("promoted", "enforce"),
+                                ("removed", None), ("direct", "enforce"), ("cleared", None))
+        ]
+        receipt = dict(schema="eden.catalogue.listener.v1", archive_sha256=target["sphinx"]["sha256"],
+                       archive_bytes=target["sphinx"]["size_bytes"], cli_sha256=target["cli"]["binary_sha256"],
+                       cli_record_sha256=local.CURRENT_SHA256,
+                       advisories={"sample": dict(artifact_sha256=artifact, worker_errors=0, events=events)})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "listener.json"
+            (root / "example").mkdir()
+            (root / "example/vectors.json").write_bytes(vectors)
+            with patch.object(local, "PROJECTS", root), patch.object(local, "TARGET_LISTENER", path), \
+                    patch.object(local, "release_target", return_value=target):
+                target.pop("listener_sha256", None)
+                self.assertEqual(local.target_results(records, checks), {})
+                path.write_text(json.dumps(receipt))
+                with self.assertRaisesRegex(ValueError, "Unreviewed"):
+                    local.target_results(records, checks)
+                target["listener_sha256"] = local.digest(path.read_bytes())
+                self.assertEqual(local.target_results(records, checks), {"sample": "continuations_only"})
+                path.write_bytes(path.read_bytes() + b"\n")
+                with self.assertRaisesRegex(ValueError, "Restore"):
+                    local.target_results(records, checks)
+                for obj, key, replacement in (
+                    (receipt, "archive_sha256", "f" * 64), (receipt, "archive_bytes", 1),
+                    (receipt, "cli_sha256", "a" * 64), (receipt, "cli_record_sha256", "b" * 64),
+                    (receipt, "advisories", {}), (receipt["advisories"]["sample"], "worker_errors", False),
+                    (receipt["advisories"]["sample"], "artifact_sha256", "0" * 64),
+                    (events[0], "deliveries", True), (events[1], "counters", [True, 0, 0]),
+                    (events[2], "stage", "direct"), (events[3], "delivered_sha256", None),
+                    (events[4], "mode", "shadow"), (events[5], "deliveries", 2),
+                ):
+                    with self.subTest(field=key), patch.dict(obj, {key: replacement}):
+                        path.write_text(json.dumps(receipt))
+                        target["listener_sha256"] = local.digest(path.read_bytes())
+                        with self.assertRaises(ValueError):
+                            local.target_results(records, checks)
+
+    def test_editor_checks_original_offsets_shadow_sanitize_and_default_block(self):
+        request = ("POST /title HTTP/1.1\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n"
+                   "X-Test: first\r\nx-test:\tsecond \r\n\r\náx /y")
+        frame = request.encode()
+        first = frame.index(b"x", frame.index(b"\r\n\r\n"))
+        edits = [dict(start=first, end=first + 1, replacement="Title"),
+                 dict(start=len(frame) - 1, end=len(frame), replacement="é")]
+        case = dict(request=request, expected="edit", edits=edits)
+        original = local.digest("POST /title\0áx /y".encode())
+        edited = local.digest("POST /title\0áTitle /é".encode())
+        tests = [local.digest(b"first"), local.digest(b"second")]
+
+        def event(stage, mode=None, action=None, output=original, counters=None):
+            receiver = None if output is None else dict(length=11 if output == edited else 6, test_sha256=tests)
+            return dict(stage=stage, index=0, mode=mode, action=action, counters=counters,
+                        decision="edit", wire_sha256=local.digest(frame), original_sha256=original,
+                        status=403 if output is None else 200, deliveries=0 if output is None else 1,
+                        delivered_sha256=output, edited=output == edited, receiver=receiver)
+
+        events = [event("baseline"), event("shadow", "shadow", "sanitize", original, [0, 0, 1]),
+                  event("promoted", "enforce", "sanitize", edited, [0, 0, 1]), event("removed"),
+                  event("direct", "enforce", "sanitize", edited, [0, 0, 1]), event("cleared"),
+                  event("default", "enforce", "block", None, [0, 1, 1]), event("restored")]
+        self.assertEqual(local.check_deliveries("sample", [case], events), "block_and_sanitize")
+        with patch.dict(events[2]):
+            del events[2]["receiver"]
+            with self.assertRaisesRegex(ValueError, "missing editor receiver"):
+                local.check_deliveries("sample", [case], events)
+        for i, receiver in (
+            (0, None), (1, events[2]["receiver"]), (2, events[1]["receiver"]),
+            (2, dict(length=9, test_sha256=tests)), (3, dict(length=[6, 6], test_sha256=tests)),
+            (4, dict(length=11, test_sha256=tests[::-1])), (4, dict(length=11, test_sha256=tests[:1])),
+            (5, dict(length=6, test_sha256=tests + tests)), (6, events[0]["receiver"]),
+            (7, dict(length=6, test_sha256=tests, extra="unreviewed")),
+        ):
+            with self.subTest(stage=i, receiver=receiver), patch.dict(events[i], receiver=receiver):
+                with self.assertRaisesRegex(ValueError, "receiver|received|Content-Length"):
+                    local.check_deliveries("sample", [case], events)
+        for index, changed in ((1, dict(delivered_sha256=edited)), (2, dict(delivered_sha256=original)),
+                               (4, dict(counters=[1, 0, 0])), (6, dict(deliveries=1)),
+                               (6, dict(action="sanitize")), (7, dict(status=403))):
+            with self.subTest(index=index, change=changed), patch.dict(events[index], changed):
+                with self.assertRaises(ValueError):
+                    local.check_deliveries("sample", [case], events)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            local.check_deliveries("sample", [case], events[:6])
+
+    def test_editor_receiver_distinguishes_empty_absent_and_invalid_lengths(self):
+        empty = dict(request="GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n")
+        explicit = dict(request="POST / HTTP/1.1\r\nContent-Length: 0\r\n\r\n")
+        one = dict(request="POST / HTTP/1.1\r\nContent-Length: 1\r\n\r\nx")
+        local.check_editor_receiver("empty", empty, dict(length=None, test_sha256=[]), 0)
+        local.check_editor_receiver("explicit", explicit, dict(length=0, test_sha256=[]), 0)
+        for case, size, observed in [(explicit, 0, None), (explicit, 0, False), (one, 1, True),
+                                     (one, 1, None), (one, 1, 1.0), (one, 1, "1")]:
+            with self.subTest(observed=observed), self.assertRaisesRegex(ValueError, "Content-Length"):
+                local.check_editor_receiver("sample", case, dict(length=observed, test_sha256=[]), size)
 
     def test_projects_are_independent_of_release_status(self):
         reports = local.verify(self.records)
@@ -42,24 +325,36 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(len(changed), 42)
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         version, branch = local.branch_results()
+        sweep = local.current_results()
+        self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"})
+        self.assertEqual(len(sweep["excluded"]), 10)
+        warnings = {n for n, report in reports.items() if report["ordinary_refusal_warning"]}
+        self.assertEqual(len(warnings), 9)
+        self.assertIn("CVE-2026-128126", warnings)
+        self.assertNotIn(PYJWT, warnings)
+        review = local.read(local.ROOT / "docs/verification/request-compatibility.md").decode()
+        for name in warnings:
+            self.assertIn(name, review)
+            self.assertEqual(reports[name]["cli"], "passed")
         self.assertEqual(set(branch), {
             "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
             "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
         })
         for name, item in reports.items():
+            self.assertEqual(item["cli"], "passed" if item["path"] else "unavailable")
+            self.assertEqual(item["target_listener"] == "unavailable", item["path"] is None)
+            self.assertEqual(item["cli_artifact_sha256"], sweep["checks"].get(name, {}).get("artifact_sha256"))
             if name in branch:
                 self.assertEqual(item["branch_cli"], {"version": version,
                                                      "artifact_sha256": branch[name]["artifact_sha256"]})
                 self.assertTrue(all(item[key] == "unmeasured"
-                                    for key in ("cli", "service_fixture", "sphinx_release", "preview")))
-                self.assertIsNone(item["cli_artifact_sha256"])
+                                    for key in ("service_fixture", "sphinx_release", "preview")))
                 self.assertIsNone(item["preview_artifact_sha256"])
                 continue
             self.assertNotIn("branch_cli", item)
-            self.assertEqual(item["cli"], "unmeasured" if item["edit_cases"] else
-                             "passed" if item["path"] else "unavailable")
-            self.assertEqual(item["cli_artifact_sha256"], checks.get(name, {}).get("artifact_sha256"))
-            if name in changed:
+            if name in checks:
+                self.assertEqual(item["cli_artifact_sha256"], checks[name]["artifact_sha256"])
+            if name in changed or (name in checks and item["vectors_sha256"] != checks[name]["vectors_sha256"]):
                 self.assertEqual(item["preview"], "unmeasured")
                 self.assertIsNone(item["preview_artifact_sha256"])
                 self.assertEqual(prior[name]["expected_refusals"], "0")
@@ -92,6 +387,29 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-0342"]["status"], "http3")
         self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
+
+    def test_release_examples_keep_limits_when_copied_out_of_the_catalogue(self):
+        for name, report in local.verify(self.records).items():
+            if not report["path"]:
+                continue
+            with self.subTest(advisory=name):
+                directory = local.ROOT / report["path"]
+                manifest = tomllib.loads((directory / "epatch.example.toml").read_text())
+                self.assertEqual(manifest["visibility"], "tenant_private")
+                self.assertEqual(manifest["affected_component"], "REVIEW_COMPONENT")
+                self.assertEqual(manifest["affected_versions"], "REVIEW_VERSIONS")
+                self.assertLessEqual(len(manifest["summary"]), 320)
+                held = self.records[name][0]["migration"] == "blocked"
+                ordinary = report["ordinary_refusal_warning"]
+                route = report["route_samples"] is not None
+                for field in ("summary", "limitations"):
+                    text = manifest[field]
+                    self.assertEqual(text.startswith("Release held."), held)
+                    self.assertEqual("Protection remains unverified." in text, report["continuations_only"])
+                    self.assertEqual("blocked an ordinary request" in text, ordinary)
+                    self.assertEqual("Blocked a route sample." in text, route)
+                self.assertEqual("Check ordinary traffic." in (directory / "README.md").read_text(), ordinary)
+                self.assertEqual("Check the route." in (directory / "README.md").read_text(), route)
 
     def test_airflow_note_scope(self):
         for name in ("CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252"):
@@ -510,6 +828,94 @@ class LocalProjects(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 local.verify_project(self.project, self.row, self.source, self.control, root)
             self.assertEqual(target.read_bytes(), b"keep this change")
+
+    def test_preview_precedes_measurement_but_cannot_pass_as_a_checked_index(self):
+        editor = "CVE-2021-44228"
+        for name in (PYJWT, editor):
+            sweep = local.current_results()
+            if name == PYJWT:
+                del sweep["checks"][name]
+            else:
+                sweep["checks"][name]["vectors_sha256"] = "a" * 64
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp, patch.object(
+                    local, "current_results", return_value=sweep):
+                output = Path(tmp).resolve()
+                summary = local.verify(self.records, output)
+                project = output / self.records[name][0]["module"]
+                self.assertEqual((project / "src/lib.rs").read_bytes(), self.records[name][1])
+                self.assertEqual(summary[name]["cli"], "unmeasured")
+                self.assertEqual(summary[name]["sphinx_release"], "unmeasured")
+                self.assertIn("Unmeasured preview", (output / "INDEX.md").read_text())
+                with self.assertRaisesRegex(ValueError, "one CLI measurement|refresh the CLI observation"):
+                    local.verify(self.records)
+
+
+class Traffic(unittest.TestCase):
+    # All expectations come from an independent, fictional application contract.
+    normal = {"request": "GET /titles HTTP/1.1\r\nHost: example.invalid\r\n\r\n", "expected": "continue"}
+
+    def test_traffic_is_repeatable_and_keeps_the_expected_effect(self):
+        similar = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/current "))
+        refuse = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/retired "),
+                      expected="refuse")
+        raw = json.dumps([self.normal, similar, refuse]).encode()
+        batches = MEASURE["traffic_batches"](raw, 42)
+        self.assertEqual(batches, MEASURE["traffic_batches"](raw, 42))
+        self.assertNotEqual(batches["project_long"], MEASURE["traffic_batches"](raw, 43)["project_long"])
+        self.assertEqual(batches["project"][0], raw)
+        self.assertEqual(len(batches), 3)
+        requests = set()
+        for data, counts in batches.values():
+            self.assertEqual(counts, {"continue": 2, "refuse": 1, "edit": 0})
+            for case, original in zip(json.loads(data), json.loads(raw), strict=True):
+                requests.add(case["request"])
+                self.assertEqual(case["expected"], original["expected"])
+                self.assertEqual(local.expected_delivery(case, False), local.expected_delivery(original, False))
+        self.assertEqual(len(requests), 9)
+
+    def test_traffic_preserves_byte_offsets_and_multiple_replacements(self):
+        body = "café abc def"
+        header = ("POST /titles HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: text/plain\r\n"
+                  f"Content-Length: {len(body.encode())}\r\n\r\n")
+        frame = header + body
+        start = len((header + "café ").encode())
+        edits = [dict(start=start, end=start + 3, replacement="a"),
+                 dict(start=start + 4, end=start + 7, replacement="four")]
+        raw = json.dumps([self.normal, dict(request=frame, expected="edit", edits=edits)]).encode()
+        extra = json.dumps([dict(self.normal, request=self.normal["request"].replace("/titles", "/other"))]).encode()
+        with self.assertRaisesRegex(ValueError, "reviewed edit"):
+            MEASURE["traffic_batches"](extra, 42, raw)
+        batches = MEASURE["traffic_batches"](raw, 42, extra)
+        self.assertEqual(len(batches), 6)
+        for name, (data, counts) in batches.items():
+            if name.startswith("controls"):
+                self.assertEqual(counts["edit"], 0)
+                continue
+            case = json.loads(data)[1]
+            wire = case["request"].encode()
+            self.assertEqual([wire[e["start"]:e["end"]] for e in case["edits"]], [b"abc", b"def"])
+            desired = "café a four".encode()
+            self.assertEqual(local.expected_delivery(case, True),
+                             (local.digest(b"POST /titles\0" + desired), len(desired)))
+
+    def test_traffic_rejects_repeated_inputs_and_conflicting_trace_headers(self):
+        generate = MEASURE["traffic_batches"]
+        raw = json.dumps([self.normal]).encode()
+        with self.assertRaisesRegex(ValueError, "repeated request"):
+            generate(raw, 0, raw)
+        with self.assertRaisesRegex(ValueError, "already present"):
+            generate(raw.replace(b"Host:", b"x-EXAMPLE-trace:"), 0)
+        for invalid in (-1, 2**64):
+            with self.assertRaisesRegex(ValueError, "seed"):
+                generate(raw, invalid)
+        with self.assertRaisesRegex(ValueError, "1 to 64"):
+            generate(json.dumps([self.normal] * 65).encode(), 1)
+
+    def test_traffic_does_not_create_an_intervention_from_normal_traffic(self):
+        original = json.dumps([self.normal]).encode()
+        for data, counts in MEASURE["traffic_batches"](original, 3).values():
+            self.assertEqual(counts, {"continue": 1, "refuse": 0, "edit": 0})
+            self.assertEqual(json.loads(data)[0]["expected"], "continue")
 
 
 if __name__ == "__main__":

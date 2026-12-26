@@ -6,6 +6,56 @@ rule, check which requests the application accepts on that route. Keep the
 two previously held advisories [CVE-2025-28137](../../cve/CVE-2025-28137/README.md)
 and [CVE-2026-106931](../../cve/CVE-2026-106931/README.md) out of deployment.
 
+## Route samples
+
+Before enforcing a patch, check whether it would interrupt normal work.
+The emulator refused **71 of 208 synthetic requests** across the 31
+projects flagged in the first review. The run repeats 25 of the projects'
+own pass-through controls and adds 183 cases. The samples include a text file,
+different HTTP methods and ordinary punctuation. Some combinations may be
+invalid for your application. A refusal here tells you what to review.
+It does not establish a false positive or prove protection.
+
+From the checkout root, run one project or all 31 with the installed CLI.
+
+```sh
+python3 -B scripts/measure-projects.py --route-samples --advisory CVE-2020-11978
+python3 -B scripts/measure-projects.py --route-samples
+```
+
+The command builds a temporary copy and runs `eden patch test` with the
+[route samples](../../proof/route-samples.json). The expected decisions
+describe observed behavior. For example, a successful comparison with
+`expected_refusals` of 2 means two requests were refused as recorded.
+It does not mean those refusals suit your application. Keep this result
+separate from the project's own cases and from listener evidence.
+
+Check one representative request against an isolated copy of your
+application without a patch. If the application accepts it, replay it in
+shadow and confirm that the receiver gets it exactly once. Review any
+proposed refusal with the application owner before enabling enforcement.
+
+## Ordinary refusals
+
+These nine projects passed their supplied emulator cases. A separate
+private listener check refused an additional ordinary request for each.
+Start in shadow mode and review representative traffic before enforcement.
+The observations below apply to that private run. Repeat them on your image.
+
+| Advisory | Ordinary input | Application without enforcement | With enforcement |
+| --- | --- | --- | --- |
+| CVE-2026-128124 | Long hostname | 421 | 403 before delivery |
+| CVE-2026-128126 | URL-encoded form | 200 | 403 before delivery |
+| CVE-2026-128127 | Multipart form | 200 | 403 before delivery |
+| CVE-2026-128130 | Long sample header | 200 | 403 before delivery |
+| CVE-2026-128131 | Single gzip stream | 200 | 403 before delivery |
+
+The five application comparisons used aiohttp 3.14.3 and 3.14.4. For
+CVE-2026-109163, CVE-2026-111497, CVE-2026-126251 and CVE-2026-128014,
+the listener also refused an ordinary example. Whether the application
+itself would accept that request still needs verification. Preserve the
+warning in release summaries until the application review is complete.
+
 ## Airflow run notes
 
 Airflow's [DAG run schema](https://github.com/apache/airflow/blob/2.10.5/airflow/api_connexion/schemas/dag_run_schema.py#L66-L71)

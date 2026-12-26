@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "realtek-miniigd-newinternalclient-guard"
 version = "0.1.0"
 title = "Realtek Miniigd NewInternalClient Guard"
-summary = "Devices using the Realtek SDK miniigd SOAP service can run commands with device privileges without requiring authentication. Review the configured SOAP listener and message format."
+summary = "Only pass-through cases supplied. Protection remains unverified. Blocked a route sample. Devices using the Realtek SDK miniigd SOAP service can run commands with device privileges without requiring authentication. Review the configured SOAP listener and message format."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2014-8361"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Blocked a route sample. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -2,6 +2,8 @@
 
 An authenticated administrator can exploit input handling in affected Ivanti Endpoint Manager Mobile releases to execute code on the server. This can compromise the system that manages enrolled devices.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-6973/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

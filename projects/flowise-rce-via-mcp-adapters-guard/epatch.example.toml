@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "flowise-rce-via-mcp-adapters-guard"
 version = "0.1.0"
 title = "Flowise RCE via MCP Adapters Guard"
-summary = "An authenticated Flowise user can configure an MCP stdio server to execute arbitrary commands. Code runs with the privileges of the Flowise service and can access its data and credentials."
+summary = "Only pass-through cases supplied. Protection remains unverified. An authenticated Flowise user can configure an MCP stdio server to execute arbitrary commands. Code runs with the privileges of the Flowise service and can access its data and credentials."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-40933"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

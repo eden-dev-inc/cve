@@ -2,6 +2,8 @@
 
 The form submission handler in Edimax BR-6478AC routers can allow remote command execution through unsafe handling of a redirect address.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-9440/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

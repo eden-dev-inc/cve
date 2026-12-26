@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "frankenphp-bundled-library-input-guard"
 version = "0.1.0"
 title = "FrankenPHP Bundled Library Input Guard"
-summary = "Outdated libraries in FrankenPHP container images can leave applications exposed to code execution even after base image updates. The HTTP filter checks selected request content only. Verify the installed image and its bundled libraries."
+summary = "Release held. Only pass-through cases supplied. Protection remains unverified. Outdated libraries in FrankenPHP container images can leave applications exposed to code execution even after base image updates. The HTTP filter checks selected request content only. Verify the installed image and its bundled libraries."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128027"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Release held. Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

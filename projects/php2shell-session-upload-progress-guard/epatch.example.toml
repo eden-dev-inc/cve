@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "php2shell-session-upload-progress-guard"
 version = "0.1.0"
 title = "php2shell Session Upload Progress Guard"
-summary = "PHP applications sharing session files across different serialization settings can misinterpret upload progress data as new session records, potentially allowing code execution. The filter targets uploads that enable progress tracking."
+summary = "Only pass-through cases supplied. Protection remains unverified. PHP applications sharing session files across different serialization settings can misinterpret upload progress data as new session records, potentially allowing code execution. The filter targets uploads that enable progress tracking."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-115560"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

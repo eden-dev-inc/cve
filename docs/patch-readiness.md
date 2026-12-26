@@ -10,13 +10,22 @@ python3 -B scripts/check-patches.py --json
 The checker validates the whole catalogue before showing a single advisory.
 Use `--base origin/main` for pull requests. A shallow checkout needs the
 [comparison and ledger commits](../CONTRIBUTING.md#run-the-public-check).
-There is no network fetch, Rust build, listener connection or signature
-verification during these checks.
+These checks run offline without building Rust code, connecting to a
+listener or verifying a signature.
+
+You can also [run the installed CLI on clean copies](../projects/README.md#check-the-branch).
+To compare files with this checkout's [release target](../proof/release-target.json),
+add `--cli "$(command -v eden)"` for the installed Linux AMD64 binary,
+`--image "$SPHINX_ARCHIVE"` for the original Full OCI archive, or both.
+The checker reads the files without running them. A match leaves the
+listener status unchanged.
 
 ## Read the result
 
 The JSON schema `eden.catalogue.readiness.v2` reports the SDK archive and
 manifest digests, project kit version, intake counts and local observations.
+The top-level `matched_cli` and `matched_archive` fields contain release
+metadata for each matching file. An omitted option gives a null result.
 Under `advisories` each key identifies one CVE or GHSA.
 
 | Field | Meaning |
@@ -24,11 +33,16 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `guard_source`, `source_sha256` | Canonical callback path and digest checked against its plan |
 | `candidate_version`, `profile`, `abi_version` | Unsigned patch version, source profile and host ABI |
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
-| `measured_versions` | `cli` and `sphinx_release` identify the released pair. `listener_cli` and `sphinx` identify the earlier preview. For a new run, [check your tools](../projects/README.md#check-your-tools). |
+| `software_review` | Known problem with the software declaration. Includes a code, guidance and a link to the reviewed record. A null value means no warning is recorded. |
+| `measured_versions` | `cli` identifies the current offline run. `sphinx_target` is the intended listener. `sphinx_release_cli` and `sphinx_release` identify the earlier installed pair. `listener_cli` and `sphinx` identify the preview. |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases`, `local.edit_cases` | Total requests, explicit refusals and edit proposals. Subtract refusals and edits from the total to count ordinary requests. |
+| `local.continuations_only` | True when no case exercises a refusal or edit. Standalone entries have a null value and are excluded from `continuations_only_count`. |
 | `local.project_actions` | Actions offered by the checked project. An empty list means no local project. The running listener must support the chosen action. |
 | `local.cli`, `local.cli_artifact_sha256` | Released CLI result and executable digest, independent of listener status |
+| `local.target_listener` | `pending` while awaiting a reviewed target run, `unavailable` for a standalone source, or the [observed decisions](../proof/README.md#target-listener-observations) for that exact image |
+| `local.ordinary_refusal_warning` | A prior check found a [refused ordinary request](verification/request-compatibility.md#ordinary-refusals). A false value only means this warning was not recorded. |
+| `local.route_samples` | The number of [route samples](verification/request-compatibility.md#route-samples) tested separately and how many the emulator refused. A null value means there is no separate comparison for that project. |
 | `local.branch_cli` | When present, version and module digest from a separate [branch run](../proof/branch-checks.json) |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
 | `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |
@@ -36,7 +50,24 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `evidence` | Presence of a reviewed Lean binding and a reproduction record. Replay and independent verification are separate. |
 | `intake`, `next_action` | Recorded release state and the next required review |
 
-The [released CLI record](../proof/cli-encoding-2.41.1.json),
+Before choosing a Registry target, check `software_review` even if the
+emulator passed. The checker reads a local snapshot of review decisions.
+Compare the linked record with the current issuer and vendor information.
+Use `software_review_counts` to group the warnings in the selected report.
+
+| Code | What to do before publication |
+| --- | --- |
+| `missing_product` | Identify the vendor, product and affected versions from a primary source. Never substitute a test ID. |
+| `scope_review` | Reconcile the project with the named component, affected releases and the operation it can actually protect. |
+| `rejected_id` | Exclude this ID. Review any replacement independently. |
+| `protocol_mismatch` | Confirm the affected protocol reaches a compatible module on the selected listener. |
+
+These warnings leave the ledger unchanged. Always verify the software ID
+and affected versions, even for entries without a warning.
+
+Use `cli_counts` for the [current offline results](../proof/cli-current.json)
+and `target_listener_counts` for the target image. The
+[earlier CLI record](../proof/cli-encoding-2.41.1.json),
 [release listener record](../proof/sphinx-released-0.13.0.json) and
 [older preview record](../proof/preview-2.38.2.json) bind the tables to the
 [exact project files](../proof/README.md#verify-the-preview-inputs). A listener
@@ -46,8 +77,10 @@ Use `sphinx_release_counts` for the installed image and
 `service_fixture_counts` for the separate Service tests. See
 [release measurements and limits](../projects/PREVIEW.md#released-sphinx-image)
 before using this table. These checks leave publication status unchanged.
-[Verify the original CLI archive](../proof/README.md#verify-the-released-cli)
-when reproducing the offline run.
+For the current run, use the [recorded CLI identity](../proof/release-target.json)
+and [branch instructions](../projects/README.md#check-the-branch).
+The [original CLI archive](../proof/README.md#reproduce-the-earlier-cli-check)
+is for reproducing the earlier listener comparison only.
 
 A nonzero exit reports the failing stage and next action. Restore matching
 inputs before relying on the report.
@@ -60,11 +93,23 @@ module. The [branch checks](../proof/branch-checks.json) include the
 For current counts, run the checker on your branch. Count projects with
 `local.refusal_cases` above zero separately from projects that check only
 ordinary traffic. Review any proposed edits in the test file.
+
+The [private release examples](../projects/README.md#optional-private-packaging)
+put holds, pass-through-only coverage and known ordinary refusals first in
+both `summary` and `limitations`. Check both when adapting a manifest.
+The preview shows up to 320 characters of the summary. A missing warning
+does not establish release eligibility.
+
+For an existing release, [verify the Runtime by version UUID](../projects/README.md#download-a-runtime-by-version).
+Record a missing software search result separately from a failed download.
+Neither a matching download nor a search result establishes protection on
+your listener.
+
 `local.project_actions` lists choices in the project. Confirm the listener
 permits the action before installation. `local.edit_cases` counts requests
 with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)
-requires an edit-capable CLI. Its new cases were outside the recorded
-released CLI and image runs. Next.js remains held because the application
+requires an edit-capable CLI. Its edit proposals passed offline. The earlier
+listener run predates that project. Next.js remains held because the application
 header it needs to change is outside the allowed fields.
 The seven HTTP/3 modules require their own semantic producer and
 have deployment holds. The Marimo guard has an authentication hold.
@@ -91,6 +136,12 @@ project tree when present, and SDK against the reviewed Git revision.
 The CLI project lives outside the advisory folder. A change to its code,
 release inputs or test cases needs review before reuse. Keep the original
 migration snapshot and its release journals intact.
+
+Four supplemental projects carry a pass-through warning added after intake.
+Their original ledger pins remain intact. The [inventory checker](../scripts/check-epatch-inventory.py)
+compares each complete project with its reviewed tree in `DECLARATION_TREES`.
+Only `epatch.example.toml` may differ from intake, and its exact bytes are
+pinned. Both the checkout and any release commit must contain that revision.
 
 Review the [release requirements](epatch-standard.md), including exact
 source, Runtime, artifact, applicable proof and publisher identities.

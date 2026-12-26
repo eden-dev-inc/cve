@@ -36,6 +36,40 @@ class SupplementalIntakeTests(unittest.TestCase):
     PYJWT = "CVE-2026-102265"
     HELD = "CVE-2026-0342"
 
+    def test_declaration_refresh_pins_both_the_checkout_and_the_release(self):
+        inventory = load_script("check-epatch-inventory")
+        path = "projects/example"
+        with TemporaryDirectory() as temp, patch.object(inventory, "ROOT", Path(temp)):
+            inventory.git("init", "-q")
+            project = Path(temp) / path
+            project.mkdir(parents=True)
+            example = project / "epatch.example.toml"
+            source = project / "src.rs"
+
+            def snapshot():
+                inventory.git("add", path)
+                inventory.git("-c", "user.name=Fixture", "-c", "user.email=test@example.org",
+                              "commit", "-qm", "fixture", "--no-gpg-sign")
+                return (inventory.git("rev-parse", "HEAD").strip(),
+                        inventory.git("rev-parse", "HEAD:" + path).strip())
+
+            example.write_text("original")
+            source.write_text("same")
+            prior, intake = snapshot()
+            example.write_text("reviewed")
+            release, updated = snapshot()
+            matches = inventory.current_project_matches
+            self.assertTrue(matches(path, intake, updated))
+            self.assertTrue(matches(path, intake, updated, release))
+            self.assertFalse(matches(path, intake, updated, prior))
+            example.write_text("unreviewed")
+            self.assertFalse(matches(path, intake, updated))
+            other, _ = snapshot()
+            self.assertFalse(matches(path, intake, updated, other))
+            source.write_text("changed")
+            _, changed = snapshot()
+            self.assertFalse(matches(path, intake, changed))
+
     def test_project_and_sdk_reject_extra_inputs_but_allow_build_outputs(self):
         inventory = load_script("check-epatch-inventory")
         with TemporaryDirectory() as temporary:

@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "airflow-celery-callback-guard"
 version = "0.1.0"
 title = "Airflow Celery Callback Guard"
-summary = "Unverified callbacks in Apache Airflow's CeleryExecutor can allow anyone with broker write access to run code on workers. The filter checks HTTP requests only. Direct broker traffic remains outside its scope."
+summary = "Release held. Unverified callbacks in Apache Airflow's CeleryExecutor can allow anyone with broker write access to run code on workers. The filter checks HTTP requests only. Direct broker traffic remains outside its scope."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-68982"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Release held. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

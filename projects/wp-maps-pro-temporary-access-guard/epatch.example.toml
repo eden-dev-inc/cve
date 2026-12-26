@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "wp-maps-pro-temporary-access-guard"
 version = "0.1.0"
 title = "WP Maps Pro Temporary Access Guard"
-summary = "An unauthenticated caller can use the WP Maps Pro temporary-access action to create an administrator account and receive a login link. The filter checks for a header without validating WordPress permissions."
+summary = "Only pass-through cases supplied. Protection remains unverified. An unauthenticated caller can use the WP Maps Pro temporary-access action to create an administrator account and receive a login link. The filter checks for a header without validating WordPress permissions."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-8732"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

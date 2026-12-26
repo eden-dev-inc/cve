@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regressions for the public catalogue check. No SDK, compiler or service required."""
 
+from collections import Counter
 import csv
 import json
 from pathlib import Path
@@ -30,6 +31,53 @@ def report(*args, expected=0):
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_route_sample_guidance_distinguishes_separate_checks(self):
+        result = subprocess.run([sys.executable, "-B", COMMAND, "--advisory", "CVE-2020-11978"],
+                                cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertIn("refused 2 of 7 route samples", result.stdout)
+        self.assertIn("--route-samples --advisory CVE-2020-11978", result.stdout)
+
+    def test_cli_comparison_uses_executable_bytes_without_running_the_file(self):
+        data = b"local example"
+        target = {"binary_size_bytes": len(data), "binary_sha256": sha256(data).hexdigest(),
+                  "archive_size_bytes": 1, "archive_sha256": sha256(b"x").hexdigest()}
+        with TemporaryDirectory() as work, patch.object(
+                catalogue_public.local_projects, "release_target", return_value={"cli": target}):
+            binary = Path(work) / "eden"
+            binary.write_bytes(data)
+            link = Path(work) / "installed"
+            link.symlink_to(binary.name)
+            self.assertEqual(CHECK["verify_cli"](link), target)
+            binary.write_bytes(data.upper())
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                CHECK["verify_cli"](binary)
+            binary.write_bytes(b"x")
+            with self.assertRaisesRegex(ValueError, "byte count"):
+                CHECK["verify_cli"](binary)
+            failed = report("--cli", str(binary), expected=1)
+            self.assertEqual(failed["stage"], "cli")
+            self.assertIn("proof/release-target.json", failed["next_action"])
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                CHECK["verify_cli"](binary.parent)
+
+    def test_archive_comparison_only_accepts_the_exact_original_bytes(self):
+        data = b"isolated example"
+        target = {"size_bytes": len(data), "sha256": sha256(data).hexdigest()}
+        with TemporaryDirectory() as work, patch.object(
+                catalogue_public.local_projects, "release_target", return_value={"sphinx": target}):
+            path = Path(work) / "example.tar"
+            path.write_bytes(data)
+            self.assertEqual(CHECK["verify_archive"](path), target)
+            path.write_bytes(data.upper())
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                CHECK["verify_archive"](path)
+            path.write_bytes(data[:-1])
+            with self.assertRaisesRegex(ValueError, "byte count"):
+                CHECK["verify_archive"](path)
+            failed = report("--image", str(path), expected=1)
+            self.assertEqual(failed["stage"], "image")
+            self.assertIn("release-target.json", failed["next_action"])
+
     def test_source_approval_cannot_be_derived_from_candidate_metadata(self):
         name = "CVE-2026-142748"
         lean = CHECK["LEAN"]
@@ -75,6 +123,16 @@ class ReadinessTests(unittest.TestCase):
                 check(article, current + "\n" + addition, row)
         with self.assertRaisesRegex(ValueError, "restore"):
             check(article, current.replace(row["source"], "other.rs"), row)
+
+    def test_article_cannot_call_intervention_cases_continuation_only(self):
+        row = SDK["catalogue"]()["CVE-2026-110279"][0]
+        article = ROOT / "docs/case-studies/CVE_2026_110279.md"
+        stale = article.read_text() + "\nOnly continuation is covered."
+        check = catalogue_public.check_article
+        check(article, stale, row, {"refusal_cases": 0, "edit_cases": 0})
+        for refused, edited in [(1, 0), (0, 1)]:
+            with self.subTest(refused=refused, edited=edited), self.assertRaisesRegex(ValueError, "case study"):
+                check(article, stale, row, {"refusal_cases": refused, "edit_cases": edited})
 
     def test_project_manifest_orders_components_and_counts_links_separately(self):
         with TemporaryDirectory() as tmp:
@@ -342,15 +400,68 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
-        self.assertEqual(result["cli_counts"], {"passed": 293, "unavailable": 10, "unmeasured": 9})
-        self.assertEqual(result["service_fixture_counts"], {"passed": 293, "unmeasured": 19})
+        self.assertEqual(result["cli_counts"], {"passed": 302, "unavailable": 10})
+        self.assertEqual(result["software_review_counts"], {
+            "missing_product": 8, "scope_review": 5, "rejected_id": 1, "protocol_mismatch": 1,
+        })
+        reviewed = {name: row for name, row in rows.items() if row["software_review"]}
+        self.assertEqual(len(reviewed), 15)
+        for name, row in reviewed.items():
+            with self.subTest(software_review=name):
+                self.assertEqual(row["local"]["cli"], "passed")
+                self.assertTrue(row["software_review"]["guidance"])
+                self.assertTrue(row["software_review"]["record"].endswith(f"/{name}.json"))
+        self.assertEqual(rows["CVE-2026-126082"]["intake"], "held")
+        self.assertEqual(rows["CVE-2026-126082"]["software_review"]["code"], "rejected_id")
+        self.assertEqual(rows["CVE-2026-88772"]["software_review"]["code"], "protocol_mismatch")
+        self.assertIsNone(rows["CVE-2026-102265"]["software_review"])
+        self.assertEqual(result["continuations_only_count"], 209)
+        for name in ("CVE-2026-110279", "CVE-2026-49236", "CVE-2026-82102"):
+            extended = rows[name]["local"]
+            self.assertEqual((extended["cases"], extended["refusal_cases"]), (6, 2), name)
+            for field in ("sphinx_release", "service_fixture", "preview"):
+                self.assertEqual(extended[field], "unmeasured", name)
+        samples = [r["local"]["route_samples"] for r in rows.values() if r["local"]["route_samples"]]
+        self.assertEqual(len(samples), 31)
+        self.assertEqual(sum(x["cases"] for x in samples), 208)
+        self.assertEqual(sum(x["refused"] for x in samples), 71)
+        self.assertIsNone(rows["CVE-2026-102265"]["local"]["route_samples"])
+        self.assertEqual(rows["CVE-2026-95645"]["local"]["route_samples"], {"cases": 19, "refused": 15})
+        self.assertTrue(rows["CVE-2026-95645"]["local"]["continuations_only"])
+        self.assertFalse(rows["CVE-2021-44228"]["local"]["continuations_only"])
+        self.assertIsNone(rows["CVE-2025-29927"]["local"]["continuations_only"])
+        self.assertIsNone(result["matched_archive"])
+        self.assertIsNone(result["matched_cli"])
+        target = catalogue_public.local_projects.release_target()
+        observed = set()
+        if "listener_sha256" in target:
+            raw = catalogue_public.local_projects.TARGET_LISTENER.read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), target["listener_sha256"])
+            observed = set(json.loads(raw)["advisories"])
+        expected = Counter()
+        for name, row in rows.items():
+            project = row["local"]
+            if name in observed:
+                self.assertTrue(project["path"])
+                status = ("block_and_sanitize" if project["edit_cases"] else
+                          "both_decisions" if project["refusal_cases"] else "continuations_only")
+            else:
+                status = "pending" if project["path"] else "unavailable"
+            self.assertEqual(project["target_listener"], status, name)
+            expected[status] += 1
+        self.assertEqual(expected["unavailable"], 10)
+        self.assertEqual(expected["pending"], 302 - len(observed))
+        self.assertEqual(result["target_listener_counts"], dict(expected))
+        self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
+        self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
+        self.assertEqual(result["service_fixture_counts"], {"passed": 290, "unmeasured": 22})
         self.assertEqual(result["sphinx_release_counts"],
-                         {"both_decisions": 81, "continuations_only": 212, "unmeasured": 19})
+                         {"both_decisions": 81, "continuations_only": 209, "unmeasured": 22})
         self.assertEqual(rows["CVE-2026-102265"]["local"]["sphinx_release"], "both_decisions")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["sphinx_release"], "unmeasured")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["service_fixture"], "passed")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["service_fixture"], "unmeasured")
-        self.assertEqual(result["preview_counts"], {"listener": 251, "compile_only": 11, "unmeasured": 50})
+        self.assertEqual(result["preview_counts"], {"listener": 248, "compile_only": 11, "unmeasured": 53})
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 312)
@@ -360,16 +471,16 @@ class ReadinessTests(unittest.TestCase):
             "supplemental": {"held": 7, "awaiting_qualification": 5},
         })
         self.assertEqual(result["local_counts"], {"local": 302, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 964)
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 976)
         self.assertEqual(sum(r["local"]["edit_cases"] for r in rows.values()), 3)
         editor = rows["CVE-2021-44228"]["local"]
         self.assertEqual(editor["project_actions"], ["block", "sanitize"])
         self.assertEqual(editor["sphinx_release"], "unmeasured")
-        self.assertEqual(editor["cli"], "unmeasured")
+        self.assertEqual(editor["cli"], "passed")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
         self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
         self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])
-        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 172)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 178)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])
@@ -401,6 +512,23 @@ class ReadinessTests(unittest.TestCase):
                 elif history[name]["qualification_status"] == "pending":
                     self.assertEqual(row["intake"], "awaiting_qualification")
         self.assertEqual(ledger.read_bytes(), original)
+
+    def test_single_review_keeps_the_intake_and_points_to_the_issuer(self):
+        result = report("--advisory", "CVE-2026-9852")
+        self.assertEqual(result["software_review_counts"], {"scope_review": 1})
+        row = result["advisories"]["CVE-2026-9852"]
+        self.assertEqual(row["intake"], "awaiting_qualification")
+        self.assertIn("RTU500", row["software_review"]["guidance"])
+        self.assertIn("SYS600", row["software_review"]["guidance"])
+        self.assertRegex(row["software_review"]["record"],
+                         r"^https://github.com/CVEProject/cvelistV5/blob/[0-9a-f]{40}/cves/2026/9xxx/CVE-2026-9852\.json$")
+
+    def test_human_review_shows_guidance_before_local_commands(self):
+        result = subprocess.run([sys.executable, "-B", COMMAND, "--advisory", "CVE-2014-8361"],
+                                cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertIn("Publication warning · missing_product", result.stdout)
+        self.assertLess(result.stdout.index("Confirm the vendor"), result.stdout.index("eden patch test"))
+        self.assertIn("/cves/2014/8xxx/CVE-2014-8361.json", result.stdout)
 
     def test_current_source_versions_and_manifest_identity(self):
         name = "CVE-2026-102265"

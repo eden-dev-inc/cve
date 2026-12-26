@@ -171,19 +171,48 @@ derive trust from the response or from the package being checked.
 
 ### Confirm one version
 
-The entitled reader saves the authenticated Registry version response as
-`$REGISTRY_METADATA_DIR/$VERSION_ID.json`. Save the response body only and
-keep the full `version` object intact. The organization ID, submitter ID
-and source commit in `provenance` must match the countersigned statement.
+Before publishing, confirm that an independent reader can retrieve both
+the [Registry version record](https://eden.dev/docs/api/registry/version)
+and the Runtime. The ledger needs both. `eden patch pull` checks the
+archive against the Registry and prints a download receipt. That receipt
+omits the full version record. `eden patch publish --verify-readback`
+requires a generated workspace and cannot be used with this Runtime TAR.
+
+After the Registry confirms the immutable version UUID, set `VERSION_ID`
+to that UUID and `REGISTRY_METADATA_DIR` to a new private directory.
+Keep the following three files together.
+
+| File | Source |
+| --- | --- |
+| `$VERSION_ID.json` | Original HTTP 200 JSON body from `GET /api/v1/patch-registry/versions/{version_id}` |
+| `$VERSION_ID.tar` | Runtime saved by the reader's CLI |
+| `$VERSION_ID.pull.json` | Standard output from the same successful pull |
+
+Use the reader's authorized [Registry API client](https://eden.dev/docs/api/registry)
+with Download access and the selected tenant and organization. Replace
+`{version_id}` with the same UUID. Save the entire response body without
+headers, reformatting or extracting the inner `version` object. Check
+`version.id` against `VERSION_ID`. The organization ID, submitter ID and
+source commit in `provenance` must match the countersigned statement.
 The submitter must appear in the signed manifest and as a verified
-researcher in the Registry response. Run the published CLI from that
-reader's session with a new private output directory.
+researcher in the Registry response.
+
+Run the published CLI from the reader's approved hosted Registry session.
+For a scoped CI reader, include both `--tenant` and `--organization` with
+the authorized IDs. Keep credentials outside the evidence directory.
 
 ```sh
-umask 077
-eden patch pull "$VERSION_ID" --output "$REGISTRY_METADATA_DIR/$VERSION_ID.tar" \
-  > "$REGISTRY_METADATA_DIR/$VERSION_ID.pull.json"
+(
+  umask 077
+  set -C
+  eden patch pull "${VERSION_ID:?}" --output "${REGISTRY_METADATA_DIR:?}/$VERSION_ID.tar" \
+    > "$REGISTRY_METADATA_DIR/$VERSION_ID.pull.json"
+)
 ```
+
+If either read fails or the IDs differ, stop. Preserve the original files
+and resolve the discrepancy before repeating a read. Never publish again
+to recover missing evidence.
 
 After a successful pull, run the offline command in the reviewed checkout
 with the release commit and its files available locally. Use a verifier

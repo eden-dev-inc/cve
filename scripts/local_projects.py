@@ -6,6 +6,7 @@ The default check never compiles Rust. No mode loads a compiled patch.
 
 import argparse
 import csv
+from functools import cache
 from hashlib import sha256
 import io
 import json
@@ -25,6 +26,19 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
+CURRENT_RECORD = ROOT / "proof/cli-current.json"
+CURRENT_SHA256 = "959d293bb8cd2415f6498ced535abf580346d3a0eff4690a97d62264afbc7359"
+ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
+ROUTE_SHA256 = "d54e83ca915f6058721533a4cfd49280d473c0ac0dba0e1373394228bb9e923d"
+RELEASE_TARGET = ROOT / "proof/release-target.json"
+TARGET_LISTENER = ROOT / "proof/listener-current.json"
+TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
+# A private listener refused an ordinary example in addition to the published
+# test cases. Keep these warnings until a separate application review clears them.
+TRAFFIC_REVIEW = {
+    "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
+    "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
+}
 BRANCH_SHA256 = "d5908ac02c5f2e041e702a687814c0fc02a8ce446a8f431098d81d4f4ca89208"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
@@ -96,7 +110,7 @@ def version():
 
 def unique_fields(items):
     result = dict(items)
-    require(len(result) == len(items), "Duplicate JSON field in vectors.json")
+    require(len(result) == len(items), "Duplicate JSON field")
     return result
 
 
@@ -185,6 +199,52 @@ def controls(path):
     return rows
 
 
+def sample_bytes(sample):
+    """Reproduce the exact vectors consumed by the CLI."""
+    return json.dumps(sample["vectors"], separators=(",", ":")).encode()
+
+
+def verify_route_samples(record, measured):
+    """Keep synthetic compatibility observations separate from protection cases."""
+    require(record["schema"] == "eden.catalogue.route-samples.v1"
+            and record["cli_record_sha256"] == CURRENT_SHA256,
+            "Recheck route samples against the current CLI sweep")
+    samples = record["checks"]
+    require(isinstance(samples, dict) and samples and samples.keys() <= measured.keys(),
+            "Route samples must identify measured projects")
+    for name, sample in samples.items():
+        raw = sample_bytes(sample)
+        _, refusals, _ = cases(raw, name)
+        decisions = bytes(v["expected"] == "refuse" for v in sample["vectors"])
+        require(refusals and measured[name]["supported_actions"] == ["block"]
+                and sample["artifact_sha256"] == measured[name]["artifact_sha256"]
+                and sample["vectors_sha256"] == digest(raw)
+                and sample["decisions_sha256"] == digest(decisions),
+                f"{name}: review the route samples, module and decisions")
+    return samples
+
+
+@cache
+def route_samples():
+    raw = read(ROUTE_SAMPLES)
+    require(digest(raw) == ROUTE_SHA256, "Review changed route samples")
+    return verify_route_samples(json.loads(raw, object_pairs_hook=unique_fields), current_results()["checks"])
+
+
+def release_warnings(row, refused, edited):
+    """Keep the release decision and observed limits visible outside the index."""
+    warnings = []
+    if row["migration"] == "blocked":
+        warnings.append("Release held.")
+    if not refused and not edited:
+        warnings.append("Only pass-through cases supplied. Protection remains unverified.")
+    if row["advisory"] in TRAFFIC_REVIEW:
+        warnings.append("A prior test blocked an ordinary request. Try shadow mode first.")
+    if row["advisory"] in route_samples():
+        warnings.append("Blocked a route sample.")
+    return warnings
+
+
 def project_files(row, source, control, count, refused, edited):
     """Derive source and metadata only. Expected decisions are independently authored."""
     name = row["advisory"]
@@ -206,8 +266,13 @@ def project_files(row, source, control, count, refused, edited):
                   "are covered. Other request lines pass unchanged. Upgrade the application.")
     example = read(PROJECTS / "epatch.example.toml.in").decode()
     fields = {k: meta[k] for k in ("name", "version", "title", "summary", "advisory", "license")}
+    warnings = release_warnings(row, refused, edited)
+    fields["summary"] = " ".join([*warnings, meta["summary"]])
+    # The Registry preview returns the first 320 characters, without limitations.
+    require(len(fields["summary"]) <= 320,
+            f"{name}: shorten the advisory summary to keep the release warnings visible")
     fields.update(affected_component="REVIEW_COMPONENT",
-                  affected_versions="REVIEW_VERSIONS", limitations=limits,
+                  affected_versions="REVIEW_VERSIONS", limitations=" ".join([*warnings, limits]),
                   capabilities=row["required_capabilities"])
     for key, value in fields.items():
         pattern = rf'^{key} = ".*"$' if isinstance(value, str) else rf"^{key} = [0-9]+$"
@@ -222,6 +287,14 @@ def project_files(row, source, control, count, refused, edited):
             manifest["compatibility"]["capabilities"] == row["required_capabilities"],
             f"{name}: check the local release example")
     hold = "\n**Release held.** Resolve the advisory hold before release.\n" if row["migration"] == "blocked" else ""
+    if name in TRAFFIC_REVIEW:
+        hold += ("\n**Check ordinary traffic.** A prior test refused an ordinary request. "
+                 "[Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) "
+                 "and check your application in shadow mode first.\n")
+    if name in route_samples():
+        hold += ("\n**Check the route.** An earlier emulator run refused a synthetic request. "
+                 "[Replay the samples](../../docs/verification/request-compatibility.md#route-samples) "
+                 "and check what your application accepts before enforcement.\n")
     coverage = (f"{refused} expected refusals." if refused > 1 else "One expected refusal.")
     if not refused:
         coverage = "Only ordinary traffic is covered. These cases cannot demonstrate mitigation."
@@ -290,7 +363,65 @@ def branch_results():
     return record["cli_version"], measured
 
 
-def local_results(path, records, *, replacements=None):
+def release_target():
+    """Identity of the image under review. No installed behavior is inferred."""
+    raw = read(RELEASE_TARGET)
+    require(digest(raw) == TARGET_SHA256, "Review the published release metadata")
+    target = json.loads(raw, object_pairs_hook=unique_fields)
+    require(target["schema"] == "eden.catalogue.release-target.v1"
+            and target["sdk_manifest_sha256"] == MANIFEST, "Release target uses a different SDK")
+    return target
+
+
+def current_results():
+    """Bind the current project sweep to its measured CLI, independently of past listeners."""
+    raw = read(CURRENT_RECORD)
+    require(digest(raw) == CURRENT_SHA256, "Review the CLI measurements for this branch")
+    report = json.loads(raw, object_pairs_hook=unique_fields)
+    cli = release_target()["cli"]
+    require(report["schema"] == "eden.catalogue.cli.v1"
+            and report["cli"] == {key: cli[key] for key in ("version", "binary_sha256")}
+            and report["rustc_sha256"] == json.loads(read(PROJECTS / "sdk/release.json"))["rustc_sha256"]
+            and report["sdk_archive_sha256"] == ARCHIVE and report["sdk_manifest_sha256"] == MANIFEST,
+            "CLI or SDK identity differs from the reviewed release")
+    return report
+
+
+def verify_measurement(row, result, vectors, observation):
+    """Refuse stale cases, source, version or decision counts even for editable projects."""
+    name = row["advisory"]
+    require(observation["source_sha256"] == row["source_sha256"]
+            and observation["vectors_sha256"] == vectors
+            and observation["patch_version"] == row["candidate_version"]
+            and observation["runtime_status"] == "isolated_compatible"
+            and observation["supported_actions"] == result["project_actions"]
+            and all(type(observation[key]) is int and observation[key] == result[field]
+                    for key, field in (("cases_passed", "cases"), ("expected_refusals", "refusal_cases"),
+                                       ("expected_edits", "edit_cases")))
+            and type(observation["artifact_bytes"]) is int and observation["artifact_bytes"] > 0
+            and all(re.fullmatch("[0-9a-f]{64}", observation[key]) and observation[key] != "0" * 64
+                    for key in ("artifact_sha256", "decisions_sha256")),
+            f"{name}: refresh the CLI observation for this source, version and cases")
+
+
+def extended_cases(name, vectors, check, measured):
+    """Keep the earlier input and decision hashes verifiable when appending cases."""
+    entries = json.loads(vectors)
+    prior_count = int(check["cases_passed"])
+    prefix = entries[:prior_count]
+    require(0 < prior_count < len(entries)
+            and check["vectors_sha256"] == digest((json.dumps(prefix, indent=2) + "\n").encode())
+            and check["expected_refusals"] == str(sum(v["expected"] == "refuse" for v in prefix))
+            and check["decisions_sha256"] == digest(bytes(v["expected"] == "refuse" for v in prefix)),
+            f"{name}: preserve the earlier cases and decisions before appending new cases")
+    require(measured is not None and all(str(measured[k]) == check[k] for k in
+            ("source_sha256", "patch_version", "artifact_sha256", "artifact_bytes")),
+            f"{name}: additional cases must use the same measured module")
+    fields = ("vectors_sha256", "cases_passed", "expected_refusals", "decisions_sha256")
+    return check | {k: str(measured[k]) for k in fields}
+
+
+def local_results(path, records, *, replacements=None, measurements=None):
     """Require matching inputs for every project, including any reviewed replacement."""
     results = check_rows(path)
     for name, row in (replacements or {}).items():
@@ -310,6 +441,9 @@ def local_results(path, records, *, replacements=None):
                 f"{name}: invalid CLI result, source, version or SDK")
         vectors = read(PROJECTS / project_name(row) / "vectors.json")
         count, refused, _ = cases(vectors, name)
+        if measurements is not None and check["vectors_sha256"] != digest(vectors):
+            check = extended_cases(name, vectors, check, measurements.get(name))
+            results[name] = check
         decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
         require(check["vectors_sha256"] == digest(vectors) and check["cases_passed"] == str(count)
                 and check["expected_refusals"] == str(refused)
@@ -366,6 +500,128 @@ def released_results(records, checks):
         refused = int(checks[name]["expected_refusals"])
         outcomes[name] = ("continuations_only" if refused == 0 else
                           "refusals_only" if refused == cases else "both_decisions")
+    return outcomes
+
+
+def expected_delivery(case, corrected):
+    """Return the receiver fingerprint and the exact number of body bytes."""
+    frame = case["request"].encode()
+    head, body = frame.split(b"\r\n\r\n", 1)
+    method_target = head.split(b"\r\n", 1)[0].rsplit(b" ", 1)[0]
+    if corrected:
+        # cases() already checked disjoint original offsets, framing and UTF-8 boundaries.
+        cursor = len(head) + 4
+        parts = []
+        for edit in case["edits"]:
+            parts.extend((frame[cursor:edit["start"]], edit["replacement"].encode()))
+            cursor = edit["end"]
+        body = b"".join([*parts, frame[cursor:]])
+    return digest(method_target + b"\0" + body), len(body)
+
+
+def check_editor_receiver(label, case, receiver, size):
+    """Require origin observations even when an installed editor leaves a request alone."""
+    if size is None:
+        require(receiver is None, f"{label}: refused request has a receiver record")
+        return
+    head = case["request"].encode().split(b"\r\n\r\n", 1)[0]
+    headers = [line.partition(b":") for line in head.split(b"\r\n")[1:]]
+    tests = [digest(value.strip(b" \t")) for name, _, value in headers if name.lower() == b"x-test"]
+    has_length = any(name.lower() == b"content-length" for name, _, _ in headers)
+    require(isinstance(receiver, dict) and receiver.keys() == {"length", "test_sha256"},
+            f"{label}: record the editor's received length and X-Test digests")
+    length = receiver["length"]
+    require((type(length) is int and length == size) or (length is None and size == 0 and not has_length),
+            f"{label}: check Content-Length against the received body bytes")
+    require(receiver["test_sha256"] == tests, f"{label}: check the received X-Test fields in order")
+
+
+def check_deliveries(name, vectors, events):
+    """Check ordered observations of one tested module, including removal and direct install."""
+    editor = any(case["expected"] == "edit" for case in vectors)
+    action = "sanitize" if editor else "block"
+    phases = [
+        ("baseline", None, None), ("shadow", "shadow", action),
+        ("promoted", "enforce", action), ("removed", None, None),
+        ("direct", "enforce", action), ("cleared", None, None),
+    ]
+    if editor:
+        phases.extend([("default", "enforce", "block"), ("restored", None, None)])
+    require(isinstance(events, list) and len(events) == len(phases) * len(vectors),
+            f"{name}: incomplete or extra listener observations")
+    fields = {"stage", "index", "mode", "action", "decision", "wire_sha256", "original_sha256",
+              "status", "deliveries", "delivered_sha256", "edited", "counters"}
+    if editor:
+        fields.add("receiver")
+    for phase, (stage, mode, choice) in enumerate(phases):
+        continued = refused = proposed = 0
+        for i, case in enumerate(vectors):
+            event = events[phase * len(vectors) + i]
+            label = f"{name} {stage} case {i + 1}"
+            decision = case["expected"]
+            original, original_size = expected_delivery(case, False)
+            if editor and isinstance(event, dict):
+                require("receiver" in event, f"{label}: missing editor receiver observation")
+            require(isinstance(event, dict) and event.keys() == fields and event["stage"] == stage
+                    and type(event["index"]) is int and event["index"] == i
+                    and event["mode"] == mode and event["action"] == choice and event["decision"] == decision
+                    and event["wire_sha256"] == digest(case["request"].encode())
+                    and event["original_sha256"] == original, f"{label}: wrong listener inputs or action")
+            edit = decision == "edit"
+            denied = decision == "refuse" or (edit and choice == "block")
+            blocked = mode == "enforce" and denied
+            changed = mode == "enforce" and edit and choice == "sanitize"
+            delivered, size = expected_delivery(case, True) if changed else (original, original_size)
+            require(type(event["status"]) is int and event["status"] == (403 if blocked else 200)
+                    and type(event["deliveries"]) is int and event["deliveries"] == (0 if blocked else 1)
+                    and event["edited"] is changed and (not changed or delivered != original)
+                    and event["delivered_sha256"] == (None if blocked else delivered),
+                    f"{label}: unexpected response, delivery count or receiver bytes")
+            if editor:
+                check_editor_receiver(label, case, event["receiver"], None if blocked else size)
+            continued += decision == "continue"
+            refused += denied
+            proposed += edit
+            counters = event["counters"]
+            require((counters is None if mode is None else
+                     counters == [continued, refused, proposed] and all(type(n) is int for n in counters)),
+                    f"{label}: unexpected listener counters")
+    if editor:
+        return "block_and_sanitize"
+    return "both_decisions" if any(case["expected"] == "refuse" for case in vectors) else "continuations_only"
+
+
+def target_results(records, checks):
+    """Only independently reviewed observations pinned alongside this exact release count."""
+    target = release_target()
+    if "listener_sha256" not in target:
+        require(not TARGET_LISTENER.exists() and not TARGET_LISTENER.is_symlink(),
+                "Unreviewed listener report. Keep private observations outside proof")
+        return {}
+    raw = read(TARGET_LISTENER)
+    require(digest(raw) == target["listener_sha256"], "Restore the reviewed listener report")
+    receipt = json.loads(raw, object_pairs_hook=unique_fields)
+    require(isinstance(receipt, dict) and receipt.keys() == {
+                "schema", "archive_sha256", "archive_bytes", "cli_sha256", "cli_record_sha256", "advisories"}
+            and receipt["schema"] == "eden.catalogue.listener.v1"
+            and receipt["archive_sha256"] == target["sphinx"]["sha256"]
+            and type(receipt["archive_bytes"]) is int and receipt["archive_bytes"] == target["sphinx"]["size_bytes"]
+            and receipt["cli_sha256"] == target["cli"]["binary_sha256"]
+            and receipt["cli_record_sha256"] == CURRENT_SHA256,
+            "Listener report must match the selected archive and measured CLI projects")
+    results = receipt["advisories"]
+    require(isinstance(results, dict) and results and results.keys() <= checks.keys(),
+            "Listener report needs measured projects only")
+    outcomes = {}
+    for name, result in results.items():
+        check = checks[name]
+        require(isinstance(result, dict) and result.keys() == {"artifact_sha256", "worker_errors", "events"}
+                and result["artifact_sha256"] == check["artifact_sha256"]
+                and type(result["worker_errors"]) is int and result["worker_errors"] == 0,
+                f"{name}: check the installed executable and worker errors")
+        raw_cases = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
+        require(digest(raw_cases) == check["vectors_sha256"], f"{name}: listener cases changed")
+        outcomes[name] = check_deliveries(name, json.loads(raw_cases), result["events"])
     return outcomes
 
 
@@ -427,24 +683,33 @@ def preview_match(row, report, vectors, observation):
     return "listener"
 
 
-def index(records, reports):
+def index(records, reports, *, preview=False):
+    target = release_target()
+    previous = json.loads(read(SPHINX_RECORD))
+    available = [r for r in reports.values() if r["path"]]
+    continued = sum(not r["refusal_cases"] and not r["edit_cases"] for r in available)
     lines = [
         f"# Local project index · {version()}",
         "",
         "Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).",
         "Each advisory has one current source. The SDK archive and manifest digests must both match.",
         "The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.",
-        "A project with no refusals or edits checks continued traffic only. Edit counts are proposals, not delivery results.",
+        f"Of {len(available)} CLI projects, {continued} check continued traffic only. "
+        "They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.",
         "Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).",
-        f"The [released Sphinx image](../proof/{SPHINX_RECORD.name}) ran the [recorded CLI projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
+        ("**Unmeasured preview.** Review the project files and measure the branch before updating the published index."
+         if preview else f"CLI check uses [measured CLI results](../proof/{CURRENT_RECORD.name}) for {target['cli']['version']}. "
+        "Run the [branch check](README.md#check-the-branch) again after changing tools or source."),
+        f"The [target image](../proof/{RELEASE_TARGET.name}) is Full {target['sphinx']['version']} for Linux AMD64. "
+        "Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.",
+        f"The [earlier image](../proof/{SPHINX_RECORD.name}) ran [these projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",
-        f"[CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
-        f"Entries marked branch passed the [offline branch checks](../proof/{BRANCH_RECORD.name}). Older listener results do not apply to those revisions.",
+        f"[Earlier CLI results](../proof/{LOCAL_CHECKS.name}) and [Service fixture results](../proof/{SERVICE_CHECKS.name}) cover only the projects measured in those runs.",
         "The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.",
         "Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.",
         "",
-        "| Advisory | Local project or reason | Cases | Refusals | CLI check | Released Sphinx | Service fixture | Sphinx preview | Ledger |",
-        "| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |",
+        f"| Advisory | Local project or reason | Cases | Refusals | CLI check | Target {target['sphinx']['version']} | Earlier {previous['sphinx']['version']} | Service fixture | Sphinx preview | Ledger |",
+        "| --- | --- | ---: | ---: | --- | --- | --- | --- | --- | --- |",
     ]
     for name, (row, _) in records.items():
         result = reports[name]
@@ -456,11 +721,14 @@ def index(records, reports):
         status = row["migration"] or "No ledger entry"
         if name in GUARD_HOLDS:
             note = "**Do not deploy.** " + note
+        if result["ordinary_refusal_warning"]:
+            note += " · [Review ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals)"
+        if result["route_samples"]:
+            note += " · [Review route samples](../docs/verification/request-compatibility.md#route-samples)"
         if result["edit_cases"]:
             note += f' · Block or Sanitize · {result["edit_cases"]} edits'
-        cli = "branch" if "branch_cli" in result else result["cli"]
         lines.append(f'| {advisory} | {note} | {result["cases"]} | {result["refusal_cases"]} | '
-                     f'{cli} | {result["sphinx_release"].replace("_", " ")} | '
+                     f'{result["cli"]} | {result["target_listener"]} | {result["sphinx_release"].replace("_", " ")} | '
                      f'{result["service_fixture"]} | {label} | {status} |')
     return ("\n".join(lines) + "\n").encode()
 
@@ -487,22 +755,9 @@ def verify_project(project, row, source, control, output=None):
     return count, refused, edited
 
 
-def verify(records, output=None):
-    verify_sdk(PROJECTS / "sdk")
+def prepare_projects(records, output):
+    """Review project files before consulting the measurements they produce."""
     bindings = controls(CONTROLS)
-    branch_version, branch = branch_results()
-    checks = local_results(LOCAL_CHECKS, records, replacements=branch)
-    prior = check_rows(PREVIEW_CHECKS)
-    # Validate both complete historical runs before selecting still-applicable rows.
-    original = check_rows(LOCAL_CHECKS)
-    fixture = service_results(SERVICE_CHECKS, records, original) - branch.keys()
-    released = released_results(records, original)
-    for name in branch:
-        released.pop(name)
-    observations = preview_results(PREVIEW, prior)
-    require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
-            "The listener run must have its original CLI results")
-    require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
     reports = {}
     seen = set()
     for name, (row, source) in records.items():
@@ -513,11 +768,15 @@ def verify(records, output=None):
         project = PROJECTS / slug
         current = current_source(row, state)
         report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
-                      project_actions=[], source=str(current))
-        vectors = ""
+                      project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW,
+                      route_samples=None)
+        if name in route_samples():
+            vectors = route_samples()[name]["vectors"]
+            report["route_samples"] = dict(cases=len(vectors),
+                                           refused=sum(v["expected"] == "refuse" for v in vectors))
         if state == "local":
             require(name in bindings, f"{name}: add expected cases and a binding to {CONTROLS.name}")
-            vectors = bindings[name]["vectors_sha256"]
+            report["vectors_sha256"] = bindings[name]["vectors_sha256"]
             count, refused, edited = verify_project(project, row, source, bindings.pop(name), output)
             report.update(path=f"projects/{slug}", cases=count, refusal_cases=refused, edit_cases=edited,
                           project_actions=["block", "sanitize"] if edited else ["block"])
@@ -527,9 +786,76 @@ def verify(records, output=None):
             require(not project.exists() and not project.is_symlink(), f"{name}: {action}")
             require(read(ROOT / current) == source and digest(source) == row["source_sha256"],
                     f"{name}: stale SDK source {current}")
-        report["cli"] = "unavailable" if state != "local" else (
-            "passed" if name in checks and name not in branch else "unmeasured")
-        report["cli_artifact_sha256"] = checks[name]["artifact_sha256"] if report["cli"] == "passed" else None
+        reports[name] = report
+    require(not bindings, f"Remove stale local control bindings for {sorted(bindings)}")
+    expected = {records[n][0]["module"] for n, r in reports.items() if r["path"]} | {"sdk"}
+    actual = {p.name for p in PROJECTS.iterdir() if p.is_dir() or p.is_symlink()}
+    require(actual == expected, f"Unexpected or absent project folders {sorted(actual ^ expected)}")
+    return reports
+
+
+def matches_inputs(row, report, observation):
+    return (observation is not None
+            and observation["source_sha256"] == row["source_sha256"]
+            and observation["vectors_sha256"] == report["vectors_sha256"]
+            and observation["patch_version"] == row["candidate_version"])
+
+
+def verify(records, output=None):
+    verify_sdk(PROJECTS / "sdk")
+    reports = prepare_projects(records, output)
+    observed = current_results()
+    measured = observed["checks"]
+    excluded = observed["excluded"]
+    require(isinstance(measured, dict) and isinstance(excluded, dict) and measured.keys().isdisjoint(excluded),
+            "Check CLI measurement and exclusion tables")
+    complete = measured.keys() | excluded.keys() == records.keys()
+    if output and (not complete or any(
+            not matches_inputs(records[name][0], item, measured.get(name)) if item["path"]
+            else excluded.get(name) != item["status"] for name, item in reports.items())):
+        # A partial render is for authoring only. Never mix old observations with new inputs.
+        for item in reports.values():
+            item.update(route_samples=None, cli="unmeasured" if item["path"] else "unavailable",
+                        target_listener="pending" if item["path"] else "unavailable",
+                        service_fixture="unmeasured", sphinx_release="unmeasured", preview="unmeasured")
+        (output / "INDEX.md").write_bytes(index(records, reports, preview=True))
+        return reports
+    require(complete,
+            "Every advisory needs one CLI measurement or a standalone reason")
+    branch_version, branch = branch_results()
+    checks = local_results(LOCAL_CHECKS, records, replacements=branch, measurements=measured)
+    prior = check_rows(PREVIEW_CHECKS)
+    # Validate both complete historical runs before selecting still-applicable rows.
+    original = check_rows(LOCAL_CHECKS)
+    changed = {name for name in checks if checks[name] != original[name]}
+    fixture = service_results(SERVICE_CHECKS, records, original) - changed
+    released = released_results(records, original)
+    installed = target_results(records, measured)
+    for name in changed:
+        released.pop(name)
+    observations = preview_results(PREVIEW, prior)
+    require(prior.keys() == {k for k, v in observations.items() if v["observation"] == "listener"},
+            "The listener run must have its original CLI results")
+    require(observations.keys() <= records.keys(), "Remove observations for unknown advisories")
+    for name, report in reports.items():
+        row = records[name][0]
+        slug = project_name(row)
+        state = report["status"]
+        vectors = report.get("vectors_sha256", "")
+        if state == "local":
+            observation = measured[name]
+            verify_measurement(row, report, vectors, observation)
+            if name in checks:
+                require(all(str(observation[key]) == checks[name][key]
+                            for key in ("artifact_sha256", "artifact_bytes", "decisions_sha256")),
+                        f"{name}: executable or decisions changed since the earlier CLI check")
+            report.update(cli="passed", cli_artifact_sha256=observation["artifact_sha256"],
+                          decisions_sha256=observation["decisions_sha256"], target_listener=installed.get(name, "pending"),
+                          continuations_only=not report["refusal_cases"] and not report["edit_cases"])
+        else:
+            require(excluded.get(name) == state, f"{name}: incorrect CLI exclusion")
+            report.update(cli="unavailable", cli_artifact_sha256=None, target_listener="unavailable",
+                          continuations_only=None)
         if name in branch:
             report["branch_cli"] = dict(version=branch_version, artifact_sha256=branch[name]["artifact_sha256"])
         report["service_fixture"] = "passed" if name in fixture else "unmeasured"
@@ -550,11 +876,6 @@ def verify(records, output=None):
                         f"{name}: unchanged source produced a different executable")
         report["preview_artifact_sha256"] = (None if report["preview"] == "unmeasured"
                                              else observations[name]["artifact_sha256"])
-        reports[name] = report
-    require(not bindings, f"Remove stale local control bindings for {sorted(bindings)}")
-    expected = {records[n][0]["module"] for n, r in reports.items() if r["path"]} | {"sdk"}
-    actual = {p.name for p in PROJECTS.iterdir() if p.is_dir() or p.is_symlink()}
-    require(actual == expected, f"Unexpected or absent project folders {sorted(actual ^ expected)}")
     table = index(records, reports)
     if output:
         (output / "INDEX.md").write_bytes(table)

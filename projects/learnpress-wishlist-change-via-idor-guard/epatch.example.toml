@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "learnpress-wishlist-change-via-idor-guard"
 version = "0.1.0"
 title = "LearnPress Wishlist Change via IDOR Guard"
-summary = "An unauthenticated caller can use the affected LearnPress Course Wishlist add-on to inspect or change another user's wishlist. The filter checks for a session header without verifying wishlist ownership."
+summary = "Only pass-through cases supplied. Protection remains unverified. An unauthenticated caller can use the affected LearnPress Course Wishlist add-on to inspect or change another user's wishlist. The filter checks for a session header without verifying wishlist ownership."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-127213"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

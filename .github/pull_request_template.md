@@ -7,6 +7,7 @@
 <!-- Link each local project or state the unsupported profile and next step. -->
 <!-- Record the output of eden --version, the SDK archive and manifest digests, source and artifact digests, total cases, expected refusals and runtime.status. -->
 <!-- Compare the ordered decision digest and continuation/refusal counts with the recorded cases. -->
+<!-- For catalogue updates, link the branch measurement, identify exclusions and note any refusals of ordinary requests. -->
 <!-- Explain any missing refusal, partial-frame, edit or listener checks. Keep holds visible. -->
 <!-- For a listener run, include the separate CLI and image identities, input digests, decisions, origin hit counts, worker errors and removal check. -->
 

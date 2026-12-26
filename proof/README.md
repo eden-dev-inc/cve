@@ -1,5 +1,25 @@
 # SDK checks and release evidence
 
+The [current CLI sweep](cli-current.json) covers 302 CLI projects and
+identifies the other ten by reason. [Repeat the branch check](../projects/README.md#check-the-branch)
+on clean copies. Compare the actual CLI and SDK digests before comparing
+outputs. The [release target](release-target.json) records the Linux AMD64
+CLI and Sphinx archive identities. A matching archive alone cannot establish
+that a listener installed a module or forwarded the expected bytes.
+
+The current offline run includes 976 cases. Of the 302 projects, 92
+exercise refusals, one proposes edits and 209 only check that traffic
+continues. The CLI reported 795 continuations, 178 refusals and three
+proposed edits. No evidence tier is awarded by this check.
+
+The [route samples](route-samples.json) are a separate offline comparison.
+The CLI reproduced 137 continuations and 71 refusals in 208 executions
+across 31 projects. Of these, 25 repeat a project control that continued.
+[Repeat the comparison](../docs/verification/request-compatibility.md#route-samples)
+before deciding which normal requests need an application check. Compare
+the returned module, vector and decision digests with the recorded checks.
+These samples do not count toward the 976 project cases or a listener result.
+
 [Branch checks](branch-checks.json) record the verified branch CLI used
 for revised modules. For a fresh run, use the latest verified executable
 from your selected CLI branch and the SDK from this checkout. Build and
@@ -14,6 +34,53 @@ stay with the source, cases and candidate version they measured.
 The source index binds each of 312 advisory IDs to its single current
 callback, SHA-256, version, profile, capabilities and release intake.
 A blank migration cell means the advisory has no ledger entry.
+
+## Target listener observations
+
+The [current image target](release-target.json) identifies the release to
+test. Check the original archive, then follow the [listener comparison](../projects/PREVIEW.md#run-a-listener-comparison).
+Keep the original observations private for review. The catalogue reports
+`pending` for every available project without a reviewed observation.
+Earlier runs never fill in gaps, even if the version labels match.
+
+For maintainers, `listener-current.json` is optional. Add it only with an
+independently reviewed run, its file SHA-256 in `listener_sha256` in the
+target record and the updated target digest in the checker. Exclude
+credentials, account IDs, raw traffic, logs and timings. A digest binds
+the reviewed files. It cannot establish that a listener was running.
+
+* Use schema `eden.catalogue.listener.v1`. Record `archive_sha256` and
+  `archive_bytes` from the original OCI file, `cli_sha256` from the
+  executable and `cli_record_sha256` from [the project measurements](cli-current.json).
+* Key `advisories` by the IDs actually measured. Each entry contains the
+  installed `artifact_sha256`, integer `worker_errors` and observed `events`.
+  Include each case once per stage, in file order. The stages are
+  `baseline`, `shadow`, `promoted`, `removed`, `direct` and `cleared`.
+  Editors also require `default` and `restored` after the Sanitize run.
+* Each event records `stage`, zero-based `index`, `mode`, `action`,
+  `decision` from the case, integer HTTP `status`, integer `deliveries`,
+  boolean `edited` and cumulative `counters` for that stage in the order
+  continued, refused, proposed edits. Record null for mode, action and
+  counters while the module is absent.
+* Record `wire_sha256` on the original request. For `original_sha256` and
+  `delivered_sha256`, hash the method, one space, the request target,
+  one zero byte and the original or received body. Use null for the
+  delivery digest when no request arrived.
+* For a project with edits, include `receiver` on every event, even for
+  unchanged cases and baselines. Use null if nothing reached the origin.
+  Otherwise record exactly two fields from that same delivery. Set
+  `length` to the integer Content-Length in bytes. Stop if the header is
+  duplicated or invalid. Only use null for an absent length on an empty
+  request that had no length header. Set `test_sha256` to the ordered
+  list of lowercase SHA-256 digests of the received X-Test values, or
+  `[]` if absent. Match field names case-insensitively, trim only leading
+  and trailing spaces and tabs from each value and hash the remaining bytes.
+  Keep repeated fields separate. Omit `receiver` for projects without edits.
+
+The offline check distinguishes `continuations_only`, `both_decisions`
+(continued and refused requests) and `block_and_sanitize` (the editor
+in both actions). Results apply only to the supplied cases. They leave
+release holds, evidence tiers and the publication ledger unchanged.
 
 ## Released listener results
 
@@ -37,7 +104,7 @@ that revision. Use the current tables below for this checkout.
 | Input or result | What it binds |
 | --- | --- |
 | [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
-| [Released CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the current offline run |
+| [Earlier CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the earlier listener comparison |
 | [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
 | [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
 | [Prior CLI check](cli-controls-2.41.1.json) | [Offline results](local-checks-2.41.1.csv) before revising the two Tinyproxy inputs |
@@ -67,7 +134,26 @@ repeat the steps, see [Run a listener comparison](../projects/PREVIEW.md#run-a-l
 
 ## Verify the released CLI
 
-The [offline check](../projects/PREVIEW.md#local-cli-check) used the
+Start with the [signed CLI installation](https://eden.dev/docs/cli) for
+Linux AMD64. From a trusted checkout, compare your installed executable
+with the [CLI measured on this branch](release-target.json).
+
+```sh
+python3 -B scripts/check-patches.py --cli "$(command -v eden)"
+```
+
+This compares the file length and SHA-256 without executing the CLI.
+Pass the binary path directly if you use an alias or wrapper. The check
+works offline. It cannot determine whether a newer release is available.
+If the files differ, check `type -a eden` in Bash and the
+[release notes](https://eden.dev/changelog/cli). If you already have a
+newer signed release, [repeat the branch measurement](../projects/README.md#check-the-branch)
+and keep the results separate. To check the original image too, add
+`--image "$SPHINX_ARCHIVE"`.
+
+## Reproduce the earlier CLI check
+
+The [earlier offline check](../projects/PREVIEW.md#local-cli-check) used the
 [original Linux AMD64 archive](https://eden.dev/eden/releases/2.41.1/linux-amd64/eden-cli.tar.gz)
 and [catalogue revision `9ac0577f`](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
 For normal use, follow the [CLI installation guide](https://eden.dev/docs/cli).

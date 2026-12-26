@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "airflow-run-id-trigger-guard"
 version = "0.1.1"
 title = "Airflow Run ID Trigger Guard"
-summary = "An Apache Airflow user who can start example workflows may run commands through an unchecked workflow run identifier."
+summary = "Blocked a route sample. An Apache Airflow user who can start example workflows may run commands through an unchecked workflow run identifier."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2022-40127"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Blocked a route sample. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

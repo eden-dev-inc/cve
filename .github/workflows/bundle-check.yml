@@ -12,10 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # Offline validation also needs the original trees and any older
-          # release commits referenced by qualified supplemental entries.
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
+      # The ledger needs historical trees. Fetch only the merge commit's
+      # ancestry so the public job log never lists unrelated branch names.
+      - name: Fetch the history for this pull request
+        run: git fetch --no-tags --no-recurse-submodules --unshallow origin "$GITHUB_SHA"
       - name: Check every source, new-entry evidence and release intake
         run: python3 -B scripts/check-patches.py --base HEAD^1
       - name: Check catalogue readiness reporting

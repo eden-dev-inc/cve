@@ -2,6 +2,8 @@
 
 Apache Airflow workflows that pass untrusted trigger settings to shell commands can let users run commands with task privileges. This affects workflows based on the unsafe documentation example.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-42252/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

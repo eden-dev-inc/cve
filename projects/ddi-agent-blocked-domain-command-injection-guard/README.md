@@ -2,6 +2,8 @@
 
 Affected ManageEngine DDI Central installations can run unintended commands on managed Windows systems when authenticated users change blocked domain policies. The filter checks domain values in those policies.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-95645/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

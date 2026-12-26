@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "splunk-postgresql-sidecar-file-write-guard"
 version = "0.1.0"
 title = "Splunk PostgreSQL Sidecar File Write Guard"
-summary = "An unauthenticated attacker who can reach the PostgreSQL sidecar in affected Splunk Enterprise releases can create or truncate arbitrary files. Confirm that the affected route is covered before relying on the filter."
+summary = "Only pass-through cases supplied. Protection remains unverified. An unauthenticated attacker who can reach the PostgreSQL sidecar in affected Splunk Enterprise releases can create or truncate arbitrary files. Confirm that the affected route is covered before relying on the filter."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-20253"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]
