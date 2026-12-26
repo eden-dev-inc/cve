@@ -2,6 +2,8 @@
 """Measure CLI projects from a trusted checkout without changing the projects or the ledger."""
 
 import argparse
+from contextlib import redirect_stdout
+import csv
 import http.client
 import json
 import os
@@ -154,6 +156,15 @@ def compare_results(report, advisory):
     local.require(report == expected, "CLI inputs or project inventory changed. Review proof/cli-current.json.")
 
 
+def check_standalone(sdk, records):
+    """Check generated layouts and compile standalone sources without loading the modules."""
+    sdk["layouts"](local.ROOT, records, sdk["candidate_bytes"], sdk["HTTP3"])
+    reports = local.verify(records)
+    # Keep the CLI measurement on stdout byte-compatible with proof/cli-current.json.
+    with redirect_stdout(sys.stderr):
+        local.compile_unlinked(sdk, records, reports)
+
+
 def run(advisory, *, route_samples=False, verify_public=False):
     sdk = runpy.run_path(str(local.ROOT / "scripts/prepare-sdk-catalogue.py"))
     records = sdk["catalogue"]()
@@ -180,6 +191,8 @@ def run(advisory, *, route_samples=False, verify_public=False):
         local.verify_sdk(root / "sdk")
         compiler = json.loads(local.read(root / "sdk/release.json"))["rustc_sha256"]
         cli = identify(executable, root)
+        if verify_public and not advisory:
+            check_standalone(sdk, records)
         for name, (row, source) in records.items():
             if advisory and advisory != name:
                 continue
@@ -208,7 +221,7 @@ def run(advisory, *, route_samples=False, verify_public=False):
         compare_results(report, advisory)
         version = check_public(executable)
         print(f"Matched public CLI {cli['version']}, starter SDK {sdk_version()} and Sphinx Full {version} "
-              f"metadata. Reproduced {len(checks)}, excluded {len(excluded)}. No listener tested.",
+              f"metadata. Reproduced {len(checks)} CLI projects, {len(excluded)} compile only. No listener tested.",
               file=sys.stderr)
     return report
 
@@ -220,10 +233,11 @@ if __name__ == "__main__":
     mode.add_argument("--route-samples", action="store_true",
                       help="replay synthetic route samples separately from the project cases")
     mode.add_argument("--check-public", action="store_true",
-                      help="check public CLI and Sphinx releases online and compare fresh project results")
+                      help="check public releases and project results, including standalone builds for a full run")
     try:
         args = parser.parse_args()
         print(json.dumps(run(args.advisory, route_samples=args.route_samples, verify_public=args.check_public),
                          sort_keys=True, indent=2))
-    except (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError, http.client.HTTPException) as error:
+    except (OSError, KeyError, ValueError, TypeError, csv.Error, subprocess.SubprocessError,
+            http.client.HTTPException) as error:
         sys.exit(f"CLI measurement stopped. {error}")

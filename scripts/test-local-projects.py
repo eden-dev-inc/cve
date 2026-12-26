@@ -2,6 +2,7 @@
 """Exercise local metadata without executing catalogue submissions."""
 
 import csv
+import io
 import json
 from pathlib import Path
 import runpy
@@ -132,6 +133,22 @@ class LocalProjects(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, PYJWT):
             changed = dict(single["checks"][PYJWT], decisions_sha256="a" * 64)
             compare(dict(single, checks={PYJWT: changed}), PYJWT)
+
+    def test_full_public_check_inspects_exclusions_and_keeps_stdout_clean(self):
+        excluded = local.current_results()["excluded"]
+
+        def stop_after_selection(root, selected, release):
+            self.assertEqual(set(selected), set(excluded))
+            self.assertNotIn(PYJWT, selected)
+            print("standalone progress")
+            raise ValueError("unexpected exports")
+
+        with patch("sys.stdout", new_callable=io.StringIO) as out, \
+                patch("sys.stderr", new_callable=io.StringIO) as err:
+            with self.assertRaisesRegex(ValueError, "unexpected exports"):
+                MEASURE["check_standalone"](dict(SDK, compile_all=stop_after_selection), self.records)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(err.getvalue(), "standalone progress\n")
 
     def test_measurement_stops_on_an_incompatible_starter(self):
         response = json.dumps({"sdk_manifest_sha256": "0" * 64})

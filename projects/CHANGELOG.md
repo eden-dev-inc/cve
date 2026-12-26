@@ -8,6 +8,8 @@
 with the installed Eden CLI. The check compares the starter SDK with this
 checkout and tests clean copies. Add `--check-public` to detect a changed
 public CLI, Sphinx image or project result before a listener check.
+A full public check also verifies package templates and builds and inspects
+the standalone modules. Their digests appear separately from CLI results.
 The [index](INDEX.md) separates offline
 results, the target listener and earlier image observations.
 The checker also flags projects that exercise only continued traffic and

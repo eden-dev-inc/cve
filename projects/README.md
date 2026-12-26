@@ -86,9 +86,17 @@ before and after the run. It compares the signed installer’s executable
 with this checkout before running it. Use a verified installation. The
 comparison alone cannot authenticate the installer. The latest installable
 Linux AMD64 Full OCI image must match this branch for both license modes.
-The command checks the starter SDK, fresh results and any exclusions against
-the [recorded measurements](../proof/cli-current.json). It sends no patch
-inputs to either metadata endpoint and never loads an image.
+The command checks the starter SDK and fresh CLI results against the
+[recorded measurements](../proof/cli-current.json). It sends no patch inputs
+to either metadata endpoint and never loads an image.
+
+The full run also checks the generated package templates and compiles each
+standalone source with the same SDK. Install GNU binutils for `nm`. The check
+inspects the target architecture, exported entry point and absence of imports
+without loading those modules. A failed build or inspection stops the run.
+Each standalone digest appears on standard error. The JSON on standard output
+keeps these entries under `excluded` because they have no CLI case results.
+Release holds stay in place. A single-project run skips these extra checks.
 
 If the releases differ, check for a newer catalogue checkout. Maintainers
 can [refresh the measurements](#maintain-the-catalogue) after review.
