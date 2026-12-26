@@ -41,8 +41,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1000)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 190)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1054)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 215)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -337,6 +337,7 @@ class LocalProjects(unittest.TestCase):
             self.assertIn(name, review)
             self.assertEqual(reports[name]["cli"], "passed")
         self.assertEqual(set(branch), {
+            "CVE-2024-5223", "CVE-2026-119171", "CVE-2026-123668", "CVE-2026-44578", "CVE-2026-9859",
             "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
             "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
         })

@@ -27,9 +27,9 @@ PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
-CURRENT_SHA256 = "dc3f40f60db5edf0caebd9acb9577ad3ffc570d85902d19133faa34fc3fd02c8"
+CURRENT_SHA256 = "f28cf0549667d1deb0cd6628f21a1e5e87019655a03ddbc6a4c1d9e62c5e4ec5"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "18572c3ce708fadfe7481a01d7139930b68fcd090bc2a4dd84fd3c06b69f1f7d"
+ROUTE_SHA256 = "6ec5c5738ab0f52f3206129120b6bfe79fcb05afee2fa11328a8341f9eb1607c"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
 TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
@@ -38,17 +38,17 @@ TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b
 # A passing project run cannot clear a disagreement in separate controls.
 # Remove a review only after verifying the corrected module and the disputed behavior.
 SUPPLEMENTAL_REVIEW = {
-    "CVE-2024-5223": "The markup check did not match the expected refusal.",
-    "CVE-2026-9859": "The board filter refused an ordinary title.",
-    "CVE-2026-44578": "The additional URL check stopped before verification.",
-    "CVE-2026-119171": "The quantity check did not match the expected refusal.",
-    "CVE-2026-123668": "The quantity check did not match the expected refusal.",
+    "CVE-2024-5223": "This route checks raw tag openings in the body. Encoded content and file rendering need application checks.",
+    "CVE-2026-9859": "This route checks JSON member names. Confirm the board endpoint and the permissions your application enforces.",
+    "CVE-2026-44578": "This API route checks literal URL schemes. Verify the actual upgrade path and proxy behavior independently.",
+    "CVE-2026-119171": "Use only for JSON carts requiring integer counts. Check your add-on, route and accepted number formats.",
+    "CVE-2026-123668": "Use only for JSON checkout requests requiring integer counts. Check your route and accepted number formats.",
 }
 TRAFFIC_REVIEW = {
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
 }
-BRANCH_SHA256 = "d5908ac02c5f2e041e702a687814c0fc02a8ce446a8f431098d81d4f4ca89208"
+BRANCH_SHA256 = "22173e38631862616c3fab39bacdd09d0b0a403fc8dbbff9488a4594b4024b1e"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"

@@ -6,5 +6,41 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2024-5223.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 4\r\n\r\nBlue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 13\r\n\r\nRed and green"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\n<b>Blue</b>"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 10\r\n\r\n<i>Red</i>"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 16\r\n\r\nStock < 50 units"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 12\r\n\r\n<p>Green</p>"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 36\r\n\r\n<strong title=\"Colour\">Blue</strong>"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /other HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\n<b>Blue</b>"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/cms/postx HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 16\r\n\r\nBlue &amp; green"
   }
 ]

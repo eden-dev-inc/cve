@@ -10,5 +10,57 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-119171.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 14\r\n\r\n{\"quantity\":1}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 15\r\n\r\n{\"quantity\":24}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 16\r\n\r\n{\"quantity\":1.5}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"quantity\":2.25}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 30\r\n\r\n{\"quantity\": 2, \"price\": 1.25}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 48\r\n\r\n{\"notes\":\"quantity\", \"items\":[{\"quantity\":\"3\"}]}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 49\r\n\r\n{\"items\":[{\"quantity\" : 4}, {\"quantity\" : 0.50}]}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 19\r\n\r\n{\"Quantity\":\"1.75\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /other HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"quantity\":0.75}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 18\r\n\r\n{\"quantity\": 0.75}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"quantity\":2e-1}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 51\r\n\r\n{\"quantity\":10,\"notes\":\"Example \\\"quantity\\\": 1.5\"}"
+  },
+  {
+    "request": "POST /wc-ajax/add_to_cart HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 19\r\n\r\n{\"quantity\":\"each\"}",
+    "expected": "continue"
   }
 ]

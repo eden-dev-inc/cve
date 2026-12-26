@@ -17,6 +17,17 @@ the project warning before packaging or deploying. Six more projects
 compare allowed requests with refusals in the HTTP/1 emulator, covering
 origin checks, media preferences and URL handling.
 
+Five revised HTTP/1 modules add 54 examples while preserving the original
+requests. [WooCommerce](woocommerce-paid-option-surcharge-bypass-guard/)
+and [GetPaid](getpaid-payment-bypass-via-fractional-quantity-guard/) check
+integer-only quantities. [Mattermost](mattermost-board-channelid-permission-bypass-guard/)
+distinguishes JSON keys from titles. [PostX](postx-xss-via-file-upload-guard/)
+checks raw tags and [Next.js](next-js-websocket-url-guard/) checks literal
+URL schemes. The emulator matched all 67 examples, with 42 continuations
+and 25 refusals, and both trace variations. Keep these projects out of
+publication and deployment until the application checks pass.
+Earlier listener results do not apply to the revised modules.
+
 [Batik](apache-batik-xml-base-origin-guard/) and
 [DataStage](datastage-connector-url-guard/) now compare relative references
 with absolute URLs in the emulator. Each project keeps its two original

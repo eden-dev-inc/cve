@@ -10,5 +10,45 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-9859.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 18\r\n\r\n{\"title\":\"Sketch\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 21\r\n\r\n{\"title\":\"channelId\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 23\r\n\r\n{\"channelId\":\"palette\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"channelId\":\"canvas\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 36\r\n\r\n{\"title\":\"Blue \\\"channelId\\\" board\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 52\r\n\r\n{\"title\":\"Notes\", \"items\":[{\"CHANNELID\" : \"green\"}]}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /other HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 20\r\n\r\n{\"channelId\":\"blue\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 38\r\n\r\n{\"note\":\"channelId\", \"channelId\":null}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 27\r\n\r\n{\"channelIdentity\":\"green\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v4/boards/board-1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 51\r\n\r\n{\"title\":\"To do\", \"board\":{\"channel\\u0049d\":\"red\"}}"
   }
 ]

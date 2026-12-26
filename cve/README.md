@@ -39,7 +39,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2024-5218](CVE-2024-5218/README.md) | [reviews-rating-xss-via-upload-guard](../projects/reviews-rating-xss-via-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-5220](CVE-2024-5220/README.md) | [nd-shortcodes-xss-via-uploader-guard](../projects/nd-shortcodes-xss-via-uploader-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-5221](CVE-2024-5221/README.md) | [qi-blocks-xss-via-uploader-guard](../projects/qi-blocks-xss-via-uploader-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2024-5223](CVE-2024-5223/README.md) | [postx-xss-via-file-upload-guard](../projects/postx-xss-via-file-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-5223](CVE-2024-5223/README.md) | [postx-xss-via-file-upload-guard](../projects/postx-xss-via-file-upload-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2024-5225](CVE-2024-5225/README.md) | [litellm-sqli-via-spend-logs-guard](../projects/litellm-sqli-via-spend-logs-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-5227](CVE-2024-5227/README.md) | [tp-link-pptp-vpn-command-injection-guard](../projects/tp-link-pptp-vpn-command-injection-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2024-5229](CVE-2024-5229/README.md) | [primary-addon-for-elementor-stored-xss-guard](../projects/primary-addon-for-elementor-stored-xss-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -101,7 +101,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-116468](CVE-2026-116468/README.md) | [wildfly-deployment-handler-rbac-bypass-guard](../projects/wildfly-deployment-handler-rbac-bypass-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-116606](CVE-2026-116606/README.md) | [barracuda-esg-backup-restore-auth-bypass-guard](../cve/CVE-2026-116606/http-request-filter/src/lib.rs) | 0.1.0 | Withdrawn | pending |
 | [CVE-2026-118527](CVE-2026-118527/README.md) | [ivanti-connect-secure-predictable-upload-guard](../projects/ivanti-connect-secure-predictable-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-119171](CVE-2026-119171/README.md) | [woocommerce-paid-option-surcharge-bypass-guard](../projects/woocommerce-paid-option-surcharge-bypass-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-119171](CVE-2026-119171/README.md) | [woocommerce-paid-option-surcharge-bypass-guard](../projects/woocommerce-paid-option-surcharge-bypass-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-119302](CVE-2026-119302/README.md) | [notificationx-unauth-shortcode-execution-guard](../projects/notificationx-unauth-shortcode-execution-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-119618](CVE-2026-119618/README.md) | [apache-http-server-http-2-header-guard](../projects/apache-http-server-http-2-header-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2026-119977](CVE-2026-119977/README.md) | [wordpress-upgrade-staging-path-guard](../projects/wordpress-upgrade-staging-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -115,7 +115,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-123488](CVE-2026-123488/README.md) | [craft-cms-search-sql-injection-guard](../projects/craft-cms-search-sql-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-123628](CVE-2026-123628/README.md) | [webmethods-integration-server-environment-guard](../projects/webmethods-integration-server-environment-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-123659](CVE-2026-123659/README.md) | [profilepress-member-directory-role-bypass-guard](../projects/profilepress-member-directory-role-bypass-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-123668](CVE-2026-123668/README.md) | [getpaid-payment-bypass-via-fractional-quantity-guard](../projects/getpaid-payment-bypass-via-fractional-quantity-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-123668](CVE-2026-123668/README.md) | [getpaid-payment-bypass-via-fractional-quantity-guard](../projects/getpaid-payment-bypass-via-fractional-quantity-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-123807](CVE-2026-123807/README.md) | [signal-k-resources-api-traversal-guard](../projects/signal-k-resources-api-traversal-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-124020](CVE-2026-124020/README.md) | [cwp-password-reset-host-header-guard](../projects/cwp-password-reset-host-header-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-124021](CVE-2026-124021/README.md) | [cwp-authorization-bypass-in-the-remote-api-guard](../projects/cwp-authorization-bypass-in-the-remote-api-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -221,7 +221,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-42208](CVE-2026-42208/README.md) | [litellm-proxy-api-key-sql-guard](../projects/litellm-proxy-api-key-sql-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-42252](CVE-2026-42252/README.md) | [airflow-dagrun-conf-template-guard](../projects/airflow-dagrun-conf-template-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-42271](CVE-2026-42271/README.md) | [litellm-mcp-stdio-test-request-guard](../projects/litellm-mcp-stdio-test-request-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-44578](CVE-2026-44578/README.md) | [next-js-websocket-url-guard](../projects/next-js-websocket-url-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-44578](CVE-2026-44578/README.md) | [next-js-websocket-url-guard](../projects/next-js-websocket-url-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-44929](CVE-2026-44929/README.md) | [ssrf-in-apache-batik-guard](../projects/ssrf-in-apache-batik-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-45434](CVE-2026-45434/README.md) | [ofbiz-password-change-access-guard](../projects/ofbiz-password-change-access-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-46442](CVE-2026-46442/README.md) | [flowise-node-custom-function-request-guard](../projects/flowise-node-custom-function-request-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -316,5 +316,5 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-97229](CVE-2026-97229/README.md) | [gitlab-ci-cd-regex-rule-guard](../projects/gitlab-ci-cd-regex-rule-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-9767](CVE-2026-9767/README.md) | [wordpress-school-management-erp-sql-injection-guard](../projects/wordpress-school-management-erp-sql-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-9852](CVE-2026-9852/README.md) | [hitachi-rtu500-file-upload-traversal-guard](../projects/hitachi-rtu500-file-upload-traversal-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-9859](CVE-2026-9859/README.md) | [mattermost-board-channelid-permission-bypass-guard](../projects/mattermost-board-channelid-permission-bypass-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-9859](CVE-2026-9859/README.md) | [mattermost-board-channelid-permission-bypass-guard](../projects/mattermost-board-channelid-permission-bypass-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [GHSA-34m4-m9fh-gqp5](GHSA-34m4-m9fh-gqp5/README.md) | [ruby2shell-case-conversion-overflow-guard](../projects/ruby2shell-case-conversion-overflow-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
