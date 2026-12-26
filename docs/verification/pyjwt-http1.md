@@ -25,9 +25,9 @@ shadow, promotion, removal, direct installation and removal.
 
 | Observation | Requests | Result |
 | --- | ---: | --- |
-| Branch CLI, counting receiver | 120 | 110 unchanged deliveries, 10 enforced refusals, no worker errors |
+| Branch CLI, counting receiver | 120 | 110 deliveries with matching method, target and body, 10 enforced refusals, no worker errors |
 | Published CLI, application receiver | 450 | 90 accepted tokens, 330 application rejections, 30 enforced refusals with zero application arrivals |
-| Offline library check with the branch CLI | 15 | Three locally signed tokens, each accepted in five placements using PyJWT 2.15.1 |
+| Offline library check with the branch CLI | 15 | PyJWT 2.15.1 verified three signed tokens locally. The emulator continued all 15 placements. |
 
 The two installed runs used isolated identities and an isolated Registry.
 Neither establishes public availability, exploit reproduction, Lean

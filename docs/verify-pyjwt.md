@@ -14,6 +14,8 @@ nested header can also be blocked. Keep the upstream fix in place.
 ## Build and test locally
 
 Use a clean checkout of the branch you intend to test on Linux AMD64.
+Install Python 3.11 or newer and check the [build prerequisites](../projects/README.md#try-the-pyjwt-example)
+for Rust, the linker, SDK symlinks, Bubblewrap and user namespaces.
 Use its latest verified Eden CLI and the [SDK supplied in the checkout](../projects/README.md#which-sdk-do-these-modules-use).
 In a release job, put the verified executable selected for that branch
 first on `PATH`. A developer using the public channel can [check for updates](../projects/README.md#check-your-tools).
@@ -58,9 +60,10 @@ printf '%s  %s\n' 42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e1
 python3 -IBS scripts/test-pyjwt-compatibility.py --wheel "$wheel"
 ```
 
-The last command runs offline in a fresh temporary project. It builds once,
-checks all 20 cases and verifies three freshly signed tokens locally. Each
-token must pass through all five request locations in the emulator.
+The last command runs offline in a fresh temporary project. It checks all
+20 cases and verifies three freshly signed tokens locally. The emulator must
+continue each token in all five request locations. Each test rebuilds the
+source and the script checks both sets against the same executable digest.
 Expect `cases_passed` of 20, `ordinary_passed` of 15 and a null `tier`.
 Keep the report with your commit. The script removes its scratch files.
 Delete your copy of the wheel when finished.
