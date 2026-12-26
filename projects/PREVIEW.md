@@ -299,9 +299,15 @@ Shadow evaluation is asynchronous. Wait for each decision before continuing.
 
 At the origin, compare the method, request target and exact body bytes on
 every delivery, including baselines. For corrections, use offsets in the
-original request bytes. Check the resulting body, one correct Content-Length
-and the unrelated test header separately. The [recorded digests](../proof/README.md#target-listener-observations)
-cover the method, target and body only.
+original request bytes. Compare Content-Length with the number of **bytes**
+in the delivered body, including any UTF-8 replacements. Check that each
+X-Test value arrived unchanged and in order. Stop if a length is missing
+from a body request, repeated or incorrect.
+
+For an editor, keep [the receiver fields](../proof/README.md#target-listener-observations)
+with the body digest from the same delivery. Read them at the origin.
+Copying them from the input file would hide a forwarding error. A blocked
+request must have no delivery and no receiver fields.
 
 A timeout, a missing or extra decision while installed, or an unexpected origin count leaves the case unconfirmed. A paced run cannot establish throughput or completeness under load.
 

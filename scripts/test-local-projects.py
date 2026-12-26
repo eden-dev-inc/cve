@@ -142,7 +142,8 @@ class LocalProjects(unittest.TestCase):
                             local.target_results(records, checks)
 
     def test_editor_checks_original_offsets_shadow_sanitize_and_default_block(self):
-        request = "POST /title HTTP/1.1\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\náx /y"
+        request = ("POST /title HTTP/1.1\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n"
+                   "X-Test: first\r\nx-test:\tsecond \r\n\r\náx /y")
         frame = request.encode()
         first = frame.index(b"x", frame.index(b"\r\n\r\n"))
         edits = [dict(start=first, end=first + 1, replacement="Title"),
@@ -150,18 +151,34 @@ class LocalProjects(unittest.TestCase):
         case = dict(request=request, expected="edit", edits=edits)
         original = local.digest("POST /title\0áx /y".encode())
         edited = local.digest("POST /title\0áTitle /é".encode())
+        tests = [local.digest(b"first"), local.digest(b"second")]
 
         def event(stage, mode=None, action=None, output=original, counters=None):
+            receiver = None if output is None else dict(length=11 if output == edited else 6, test_sha256=tests)
             return dict(stage=stage, index=0, mode=mode, action=action, counters=counters,
                         decision="edit", wire_sha256=local.digest(frame), original_sha256=original,
                         status=403 if output is None else 200, deliveries=0 if output is None else 1,
-                        delivered_sha256=output, edited=output == edited)
+                        delivered_sha256=output, edited=output == edited, receiver=receiver)
 
         events = [event("baseline"), event("shadow", "shadow", "sanitize", original, [0, 0, 1]),
                   event("promoted", "enforce", "sanitize", edited, [0, 0, 1]), event("removed"),
                   event("direct", "enforce", "sanitize", edited, [0, 0, 1]), event("cleared"),
                   event("default", "enforce", "block", None, [0, 1, 1]), event("restored")]
         self.assertEqual(local.check_deliveries("sample", [case], events), "block_and_sanitize")
+        with patch.dict(events[2]):
+            del events[2]["receiver"]
+            with self.assertRaisesRegex(ValueError, "missing editor receiver"):
+                local.check_deliveries("sample", [case], events)
+        for i, receiver in (
+            (0, None), (1, events[2]["receiver"]), (2, events[1]["receiver"]),
+            (2, dict(length=9, test_sha256=tests)), (3, dict(length=[6, 6], test_sha256=tests)),
+            (4, dict(length=11, test_sha256=tests[::-1])), (4, dict(length=11, test_sha256=tests[:1])),
+            (5, dict(length=6, test_sha256=tests + tests)), (6, events[0]["receiver"]),
+            (7, dict(length=6, test_sha256=tests, extra="unreviewed")),
+        ):
+            with self.subTest(stage=i, receiver=receiver), patch.dict(events[i], receiver=receiver):
+                with self.assertRaisesRegex(ValueError, "receiver|received|Content-Length"):
+                    local.check_deliveries("sample", [case], events)
         for index, changed in ((1, dict(delivered_sha256=edited)), (2, dict(delivered_sha256=original)),
                                (4, dict(counters=[1, 0, 0])), (6, dict(deliveries=1)),
                                (6, dict(action="sanitize")), (7, dict(status=403))):
@@ -170,6 +187,17 @@ class LocalProjects(unittest.TestCase):
                     local.check_deliveries("sample", [case], events)
         with self.assertRaisesRegex(ValueError, "incomplete"):
             local.check_deliveries("sample", [case], events[:6])
+
+    def test_editor_receiver_distinguishes_empty_absent_and_invalid_lengths(self):
+        empty = dict(request="GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n")
+        explicit = dict(request="POST / HTTP/1.1\r\nContent-Length: 0\r\n\r\n")
+        one = dict(request="POST / HTTP/1.1\r\nContent-Length: 1\r\n\r\nx")
+        local.check_editor_receiver("empty", empty, dict(length=None, test_sha256=[]), 0)
+        local.check_editor_receiver("explicit", explicit, dict(length=0, test_sha256=[]), 0)
+        for case, size, observed in [(explicit, 0, None), (explicit, 0, False), (one, 1, True),
+                                     (one, 1, None), (one, 1, 1.0), (one, 1, "1")]:
+            with self.subTest(observed=observed), self.assertRaisesRegex(ValueError, "Content-Length"):
+                local.check_editor_receiver("sample", case, dict(length=observed, test_sha256=[]), size)
 
     def test_projects_are_independent_of_release_status(self):
         reports = local.verify(self.records)

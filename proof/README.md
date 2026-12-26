@@ -65,7 +65,17 @@ the reviewed files. It cannot establish that a listener was running.
 * Record `wire_sha256` on the original request. For `original_sha256` and
   `delivered_sha256`, hash the method, one space, the request target,
   one zero byte and the original or received body. Use null for the
-  delivery digest when no request arrived. Verify headers separately.
+  delivery digest when no request arrived.
+* For a project with edits, include `receiver` on every event, even for
+  unchanged cases and baselines. Use null if nothing reached the origin.
+  Otherwise record exactly two fields from that same delivery. Set
+  `length` to the integer Content-Length in bytes. Stop if the header is
+  duplicated or invalid. Only use null for an absent length on an empty
+  request that had no length header. Set `test_sha256` to the ordered
+  list of lowercase SHA-256 digests of the received X-Test values, or
+  `[]` if absent. Match field names case-insensitively, trim only leading
+  and trailing spaces and tabs from each value and hash the remaining bytes.
+  Keep repeated fields separate. Omit `receiver` for projects without edits.
 
 The offline check distinguishes `continuations_only`, `both_decisions`
 (continued and refused requests) and `block_and_sanitize` (the editor

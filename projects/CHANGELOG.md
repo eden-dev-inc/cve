@@ -25,7 +25,9 @@ to compare its bytes with the CLI measured on this branch. The
 the original Full OCI download with `--image`.
 The [listener check](../proof/README.md#target-listener-observations) now
 checks the received bytes, removals and both editor actions against the
-reviewed cases. An earlier image cannot supply a result for the target.
+reviewed cases. For editors it checks Content-Length and X-Test values
+at the origin, including on unchanged requests. An earlier image cannot
+supply a result for the target.
 
 ### 1.2.3
 

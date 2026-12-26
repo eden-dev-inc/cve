@@ -483,8 +483,8 @@ def released_results(records, checks):
     return outcomes
 
 
-def delivery_digest(case, corrected):
-    """Match the receiver's method, original request target and exact UTF-8 body bytes."""
+def expected_delivery(case, corrected):
+    """Return the receiver fingerprint and the exact number of body bytes."""
     frame = case["request"].encode()
     head, body = frame.split(b"\r\n\r\n", 1)
     method_target = head.split(b"\r\n", 1)[0].rsplit(b" ", 1)[0]
@@ -496,7 +496,24 @@ def delivery_digest(case, corrected):
             parts.extend((frame[cursor:edit["start"]], edit["replacement"].encode()))
             cursor = edit["end"]
         body = b"".join([*parts, frame[cursor:]])
-    return digest(method_target + b"\0" + body)
+    return digest(method_target + b"\0" + body), len(body)
+
+
+def check_editor_receiver(label, case, receiver, size):
+    """Require origin observations even when an installed editor leaves a request alone."""
+    if size is None:
+        require(receiver is None, f"{label}: refused request has a receiver record")
+        return
+    head = case["request"].encode().split(b"\r\n\r\n", 1)[0]
+    headers = [line.partition(b":") for line in head.split(b"\r\n")[1:]]
+    tests = [digest(value.strip(b" \t")) for name, _, value in headers if name.lower() == b"x-test"]
+    has_length = any(name.lower() == b"content-length" for name, _, _ in headers)
+    require(isinstance(receiver, dict) and receiver.keys() == {"length", "test_sha256"},
+            f"{label}: record the editor's received length and X-Test digests")
+    length = receiver["length"]
+    require((type(length) is int and length == size) or (length is None and size == 0 and not has_length),
+            f"{label}: check Content-Length against the received body bytes")
+    require(receiver["test_sha256"] == tests, f"{label}: check the received X-Test fields in order")
 
 
 def check_deliveries(name, vectors, events):
@@ -514,13 +531,17 @@ def check_deliveries(name, vectors, events):
             f"{name}: incomplete or extra listener observations")
     fields = {"stage", "index", "mode", "action", "decision", "wire_sha256", "original_sha256",
               "status", "deliveries", "delivered_sha256", "edited", "counters"}
+    if editor:
+        fields.add("receiver")
     for phase, (stage, mode, choice) in enumerate(phases):
         continued = refused = proposed = 0
         for i, case in enumerate(vectors):
             event = events[phase * len(vectors) + i]
             label = f"{name} {stage} case {i + 1}"
             decision = case["expected"]
-            original = delivery_digest(case, False)
+            original, original_size = expected_delivery(case, False)
+            if editor and isinstance(event, dict):
+                require("receiver" in event, f"{label}: missing editor receiver observation")
             require(isinstance(event, dict) and event.keys() == fields and event["stage"] == stage
                     and type(event["index"]) is int and event["index"] == i
                     and event["mode"] == mode and event["action"] == choice and event["decision"] == decision
@@ -530,12 +551,14 @@ def check_deliveries(name, vectors, events):
             denied = decision == "refuse" or (edit and choice == "block")
             blocked = mode == "enforce" and denied
             changed = mode == "enforce" and edit and choice == "sanitize"
-            delivered = delivery_digest(case, True) if changed else original
+            delivered, size = expected_delivery(case, True) if changed else (original, original_size)
             require(type(event["status"]) is int and event["status"] == (403 if blocked else 200)
                     and type(event["deliveries"]) is int and event["deliveries"] == (0 if blocked else 1)
                     and event["edited"] is changed and (not changed or delivered != original)
                     and event["delivered_sha256"] == (None if blocked else delivered),
                     f"{label}: unexpected response, delivery count or receiver bytes")
+            if editor:
+                check_editor_receiver(label, case, event["receiver"], None if blocked else size)
             continued += decision == "continue"
             refused += denied
             proposed += edit
