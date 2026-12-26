@@ -227,6 +227,11 @@ def check(args):
                 rows[name]["local"] = projects[name]
                 if projects[name]["status"] in ("withdrawn", "edits"):
                     rows[name]["next_action"] = projects[name]["next_step"]
+                if review := projects[name]["supplemental_review"]:
+                    rows[name]["next_action"] = (
+                        f"Do not publish or deploy. {review} Recheck the application and module. "
+                        + rows[name]["next_action"]
+                    )
         return {
             "schema": SCHEMA, "ok": True, "base": base,
             "sdk_archive_sha256": SDK["SDK_ARCHIVE"],
@@ -364,6 +369,10 @@ def main():
             if reviews:
                 print(f'Review software targets for {sum(reviews.values())} entries before publication. '
                       'See software_review in --json.')
+            unresolved = sum(bool(row["local"]["supplemental_review"]) for row in rows.values())
+            if unresolved:
+                print(f"Do not publish or deploy {unresolved} projects with unresolved supplemental checks. "
+                      "See local.supplemental_review in --json.")
             warnings = sum(row["local"]["ordinary_refusal_warning"] for row in rows.values())
             if warnings:
                 print(f"Review ordinary refusals in {warnings} projects. See docs/verification/request-compatibility.md.")

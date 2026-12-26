@@ -40,6 +40,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.continuations_only` | True when no case exercises a refusal or edit. Standalone entries have a null value and are excluded from `continuations_only_count`. |
 | `local.project_actions` | Actions offered by the checked project. An empty list means no local project. The running listener must support the chosen action. |
 | `local.cli`, `local.cli_artifact_sha256` | Released CLI result and executable digest, independent of listener status |
+| `local.supplemental_review` | A separate check needs review. Stop before signing, publishing or enforcing this module. A null value means no unresolved check is recorded. |
 | `local.target_listener` | `pending` while awaiting a reviewed target run, `unavailable` for a standalone source, or the [observed decisions](../proof/README.md#target-listener-observations) for that exact image |
 | `local.ordinary_refusal_warning` | A prior check found a [refused ordinary request](verification/request-compatibility.md#ordinary-refusals). A false value only means this warning was not recorded. |
 | `local.route_samples` | The number of [route samples](verification/request-compatibility.md#route-samples) tested separately and how many the emulator refused. A null value means there is no separate comparison for that project. |

@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-64849.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/2.0/mlflow-webhook/test HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 14\r\n\r\n{\"name\":\"sky\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/2.0/mlflow-webhook/test HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"name\":\"sketch\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/2.0/mlflow-webhook/test HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 36\r\n\r\n{\"url\":\"https://colour.invalid/sky\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/2.0/mlflow-webhook/test HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 38\r\n\r\n{\"url\":\"http://colour.invalid/sketch\"}",
+    "expected": "refuse"
   }
 ]

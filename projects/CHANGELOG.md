@@ -11,6 +11,12 @@ a repeatable seed. The CLI checks the original decisions and exact body
 edits again with added trace fields. A pass-through-only run identifies
 the missing intervention case before packaging.
 
+The [readiness report](../docs/patch-readiness.md) flags unresolved
+supplemental checks even when the original project cases pass. Check
+the project warning before packaging or deploying. Six more projects
+compare allowed requests with refusals in the HTTP/1 emulator, covering
+origin checks, media preferences and URL handling.
+
 [Batik](apache-batik-xml-base-origin-guard/) and
 [DataStage](datastage-connector-url-guard/) now compare relative references
 with absolute URLs in the emulator. Each project keeps its two original

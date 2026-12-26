@@ -12,6 +12,8 @@ For [local tests](../eden-patch-quickstart/SKILL.md) and directory installs,
 skip Registry setup. Publishing is a separate decision. Stop on a withdrawn
 module, unresolved hold or unverified publisher. Review the exact source,
 license, notices, application scope and [release intake](../../docs/patch-readiness.md).
+Read `local.supplemental_review` in the [readiness report](../../docs/patch-readiness.md).
+Stop when it has a value, even if the project's own cases pass.
 Check name and version availability and obtain authorization before uploading.
 
 For an HTTP/1 author project, run the [synthetic traffic check](../eden-patch-traffic/SKILL.md)

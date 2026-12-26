@@ -2,6 +2,8 @@
 
 A GetPaid customer can submit a non-integer quantity and get a priced invoice marked as paid without a corresponding charge.
 
+**Do not deploy.** The quantity check did not match the expected refusal. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-123668/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

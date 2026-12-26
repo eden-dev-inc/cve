@@ -27,14 +27,23 @@ PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
-CURRENT_SHA256 = "959d293bb8cd2415f6498ced535abf580346d3a0eff4690a97d62264afbc7359"
+CURRENT_SHA256 = "dc3f40f60db5edf0caebd9acb9577ad3ffc570d85902d19133faa34fc3fd02c8"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "d54e83ca915f6058721533a4cfd49280d473c0ac0dba0e1373394228bb9e923d"
+ROUTE_SHA256 = "18572c3ce708fadfe7481a01d7139930b68fcd090bc2a4dd84fd3c06b69f1f7d"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
 TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
 # A private listener refused an ordinary example in addition to the published
 # test cases. Keep these warnings until a separate application review clears them.
+# A passing project run cannot clear a disagreement in separate controls.
+# Remove a review only after verifying the corrected module and the disputed behavior.
+SUPPLEMENTAL_REVIEW = {
+    "CVE-2024-5223": "The markup check did not match the expected refusal.",
+    "CVE-2026-9859": "The board filter refused an ordinary title.",
+    "CVE-2026-44578": "The additional URL check stopped before verification.",
+    "CVE-2026-119171": "The quantity check did not match the expected refusal.",
+    "CVE-2026-123668": "The quantity check did not match the expected refusal.",
+}
 TRAFFIC_REVIEW = {
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
@@ -238,6 +247,8 @@ def release_warnings(row, refused, edited):
         warnings.append("Release held.")
     if not refused and not edited:
         warnings.append("Only pass-through cases supplied. Protection remains unverified.")
+    if row["advisory"] in SUPPLEMENTAL_REVIEW:
+        warnings.append("Supplemental check unresolved. Do not deploy.")
     if row["advisory"] in TRAFFIC_REVIEW:
         warnings.append("A prior test blocked an ordinary request. Try shadow mode first.")
     if row["advisory"] in route_samples():
@@ -287,6 +298,9 @@ def project_files(row, source, control, count, refused, edited):
             manifest["compatibility"]["capabilities"] == row["required_capabilities"],
             f"{name}: check the local release example")
     hold = "\n**Release held.** Resolve the advisory hold before release.\n" if row["migration"] == "blocked" else ""
+    if name in SUPPLEMENTAL_REVIEW:
+        hold += (f"\n**Do not deploy.** {SUPPLEMENTAL_REVIEW[name]} "
+                 "Review the supplemental check before signing or enforcing this module.\n")
     if name in TRAFFIC_REVIEW:
         hold += ("\n**Check ordinary traffic.** A prior test refused an ordinary request. "
                  "[Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) "
@@ -719,7 +733,7 @@ def index(records, reports, *, preview=False):
         advisory = f"[{name}](../cve/{name}/README.md)"
         label = result["preview"].replace("_", " ")
         status = row["migration"] or "No ledger entry"
-        if name in GUARD_HOLDS:
+        if name in GUARD_HOLDS or name in SUPPLEMENTAL_REVIEW:
             note = "**Do not deploy.** " + note
         if result["ordinary_refusal_warning"]:
             note += " · [Review ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals)"
@@ -769,7 +783,7 @@ def prepare_projects(records, output):
         current = current_source(row, state)
         report = dict(status=state, next_step=action, path=None, cases=0, refusal_cases=0, edit_cases=0,
                       project_actions=[], source=str(current), ordinary_refusal_warning=name in TRAFFIC_REVIEW,
-                      route_samples=None)
+                      supplemental_review=SUPPLEMENTAL_REVIEW.get(name), route_samples=None)
         if name in route_samples():
             vectors = route_samples()[name]["vectors"]
             report["route_samples"] = dict(cases=len(vectors),

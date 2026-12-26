@@ -2,6 +2,8 @@
 
 A Mattermost board editor can associate a board with a channel without the necessary permission, bypassing channel access controls.
 
+**Do not deploy.** The board filter refused an ordinary title. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-9859/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

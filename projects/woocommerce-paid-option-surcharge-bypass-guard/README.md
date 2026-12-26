@@ -2,6 +2,8 @@
 
 Affected WooCommerce add-ons can accept a paid product option at an unintended price. The local controls cannot establish coverage on the affected product.
 
+**Do not deploy.** The quantity check did not match the expected refusal. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-119171/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

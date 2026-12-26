@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-96655.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /player/timeline?url=sky HTTP/1.1\r\nHost: palette.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /player/timeline?url=sketch HTTP/1.1\r\nHost: palette.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /player/timeline?url=https://colour.invalid/sky HTTP/1.1\r\nHost: palette.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /player/timeline?url=http://colour.invalid/sketch HTTP/1.1\r\nHost: palette.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

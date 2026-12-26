@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-96656.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /prefs/setPreference HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 38\r\n\r\n{\"name\":\"displayTitle\",\"value\":\"Blue\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /prefs/setPreference HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 32\r\n\r\n{\"name\":\"theme\",\"value\":\"Light\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /prefs/setPreference HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 47\r\n\r\n{\"name\":\"TranscoderH264Options\",\"value\":\"Blue\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /prefs/setPreference HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 48\r\n\r\n{\"name\":\"TranscoderH264Options\",\"value\":\"Green\"}",
+    "expected": "refuse"
   }
 ]

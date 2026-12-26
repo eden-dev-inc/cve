@@ -41,8 +41,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 976)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 178)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1000)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 190)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -402,12 +402,16 @@ class LocalProjects(unittest.TestCase):
                 held = self.records[name][0]["migration"] == "blocked"
                 ordinary = report["ordinary_refusal_warning"]
                 route = report["route_samples"] is not None
+                review = report["supplemental_review"]
+                if review:
+                    self.assertIn(review, (directory / "README.md").read_text())
                 for field in ("summary", "limitations"):
                     text = manifest[field]
                     self.assertEqual(text.startswith("Release held."), held)
                     self.assertEqual("Protection remains unverified." in text, report["continuations_only"])
                     self.assertEqual("blocked an ordinary request" in text, ordinary)
                     self.assertEqual("Blocked a route sample." in text, route)
+                    self.assertEqual("Supplemental check unresolved. Do not deploy." in text, bool(review))
                 self.assertEqual("Check ordinary traffic." in (directory / "README.md").read_text(), ordinary)
                 self.assertEqual("Check the route." in (directory / "README.md").read_text(), route)
 
