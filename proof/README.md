@@ -150,7 +150,7 @@ before signing. The follow-up runs changed twelve sources and added cases
 to 42 projects. The previous [CLI receipt](cli-routed-2.41.1.json),
 [local checks](local-routed-2.41.1.csv) and [Service observations](service-checks-2.41.1.csv)
 preserve the results before the four content coding changes. The [project index](../projects/INDEX.md) identifies the
-256 local projects that still match the historical listener measurements.
+local projects that still match the historical listener measurements.
 
 The [Log4j editor](../projects/README.md#choose-block-or-sanitize) moved
 unchanged into the project kit after those runs. Its earlier compile-only
@@ -161,7 +161,7 @@ separately. Its five new cases add no earlier CLI or listener passes.
 The comparison covers regular files under
 each project directory and the shared SDK. Compare both manifests from
 the repository root in a full checkout that includes the [encoding revision](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
-The earlier run predates the editor and the three revised JSON projects. Each manifest excludes files directly in
+The earlier run predates the editor and the revised JSON and Airflow projects. Each manifest excludes files directly in
 `projects/` and local build outputs. Each project SDK link must point to
 `../sdk` and is counted separately.
 

@@ -85,10 +85,12 @@ The incremental offline comparison retested the [bundled Brotli](bundled-brotli-
 the prior results for 297 projects with identical inputs. The size guards now
 read parsed headers. A plain-text body containing a header-like line passes.
 These controls test the encoded size policy. They do not test a decoder.
-The [original image run](#private-listener-run) still matches 256 projects.
-The released image and the [Service fixture](#service-fixture) still
-match 298. Three revised JSON projects have separate [branch checks](../proof/branch-checks.json).
-Earlier results do not apply to the new versions.
+Use the [current project index](INDEX.md) to see which inputs still match
+the [original image run](#private-listener-run), the released image or
+the [Service fixture](#service-fixture). The revised JSON and
+[Airflow projects](../docs/verification/request-compatibility.md#airflow-run-notes)
+have separate [branch checks](../proof/branch-checks.json). Earlier listener
+observations apply only to the versions that ran.
 [Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
 
 Eleven sources compiled separately at the time. Ten remain standalone.

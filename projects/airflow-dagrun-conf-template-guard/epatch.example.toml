@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "airflow-dagrun-conf-template-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Airflow DagRun Conf Template Guard"
 summary = "Apache Airflow workflows that pass untrusted trigger settings to shell commands can let users run commands with task privileges. This affects workflows based on the unsafe documentation example."
 visibility = "tenant_private"

@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "airflow-example-dag-trigger-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Airflow Example DAG Trigger Guard"
 summary = "Apache Airflow users who can start example workflows may run operating system commands with the web server's privileges through unchecked workflow parameters."
 visibility = "tenant_private"

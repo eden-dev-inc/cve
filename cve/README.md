@@ -12,7 +12,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2017-5689](CVE-2017-5689/README.md) | [intel-amt-digest-authentication-guard](../projects/intel-amt-digest-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2017-7921](CVE-2017-7921/README.md) | [hikvision-securityserver-access-guard](../projects/hikvision-securityserver-access-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2019-7256](CVE-2019-7256/README.md) | [linear-emerge-e3-command-injection-guard](../projects/linear-emerge-e3-command-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2020-11978](CVE-2020-11978/README.md) | [airflow-example-dag-trigger-guard](../projects/airflow-example-dag-trigger-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2020-11978](CVE-2020-11978/README.md) | [airflow-example-dag-trigger-guard](../projects/airflow-example-dag-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2020-11981](CVE-2020-11981/README.md) | [airflow-celery-queue-guard](../projects/airflow-celery-queue-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2020-13927](CVE-2020-13927/README.md) | [airflow-experimental-api-guard](../projects/airflow-experimental-api-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2020-36847](CVE-2020-36847/README.md) | [simple-file-list-executable-rename-guard](../projects/simple-file-list-executable-rename-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -20,10 +20,10 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2021-38540](CVE-2021-38540/README.md) | [airflow-variable-import-guard](../projects/airflow-variable-import-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2021-43798](CVE-2021-43798/README.md) | [grafana-plugin-path-traversal-file-read-guard](../projects/grafana-plugin-path-traversal-file-read-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2021-44228](CVE-2021-44228/README.md) | [log4j-jndi-lookup-guard](../projects/log4j-jndi-lookup-guard/src/lib.rs) | 0.1.0 | CLI · Block or Sanitize | pending |
-| [CVE-2022-24288](CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](../projects/airflow-example-dag-param-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2022-24288](CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](../projects/airflow-example-dag-param-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2022-25486](CVE-2022-25486/README.md) | [cuppacms-url-parameter-guard](../projects/cuppacms-url-parameter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2022-40127](CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](../projects/airflow-run-id-trigger-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-22884](CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](../projects/airflow-mysql-provider-trigger-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2022-40127](CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](../projects/airflow-run-id-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
+| [CVE-2023-22884](CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](../projects/airflow-mysql-provider-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2023-22894](CVE-2023-22894/README.md) | [strapi-admin-query-filter-guard](../projects/strapi-admin-query-filter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-27524](CVE-2023-27524/README.md) | [superset-session-forgery-guard](../projects/superset-session-forgery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-34468](CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](../projects/apache-nifi-h2-connection-url-code-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -219,7 +219,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-41940](CVE-2026-41940/README.md) | [cpanel-and-whm-login-flow-authentication-bypass-guard](../projects/cpanel-and-whm-login-flow-authentication-bypass-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-42016](CVE-2026-42016/README.md) | [jfrog-artifactory-token-scope-confusion-guard](../projects/jfrog-artifactory-token-scope-confusion-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-42208](CVE-2026-42208/README.md) | [litellm-proxy-api-key-sql-guard](../projects/litellm-proxy-api-key-sql-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-42252](CVE-2026-42252/README.md) | [airflow-dagrun-conf-template-guard](../projects/airflow-dagrun-conf-template-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-42252](CVE-2026-42252/README.md) | [airflow-dagrun-conf-template-guard](../projects/airflow-dagrun-conf-template-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-42271](CVE-2026-42271/README.md) | [litellm-mcp-stdio-test-request-guard](../projects/litellm-mcp-stdio-test-request-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-44578](CVE-2026-44578/README.md) | [next-js-websocket-url-guard](../projects/next-js-websocket-url-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-44929](CVE-2026-44929/README.md) | [ssrf-in-apache-batik-guard](../projects/ssrf-in-apache-batik-guard/src/lib.rs) | 0.1.0 | CLI | pending |

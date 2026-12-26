@@ -54,9 +54,12 @@ inputs before relying on the report.
 
 ## Local scope
 
-The [project index](../projects/INDEX.md) lists 302 local projects and
-10 standalone sources. Of the local projects, 84 include refusal controls,
-217 check ordinary traffic only and one checks exact body edits.
+Use the [project index](../projects/INDEX.md) to check the cases for each
+module. The [branch checks](../proof/branch-checks.json) include the
+[Airflow run note cases](verification/request-compatibility.md#airflow-run-notes).
+For current counts, run the checker on your branch. Count projects with
+`local.refusal_cases` above zero separately from projects that check only
+ordinary traffic. Review any proposed edits in the test file.
 `local.project_actions` lists choices in the project. Confirm the listener
 permits the action before installation. `local.edit_cases` counts requests
 with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)

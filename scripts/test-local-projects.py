@@ -42,7 +42,10 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(len(changed), 42)
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         version, branch = local.branch_results()
-        self.assertEqual(set(branch), {"CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655"})
+        self.assertEqual(set(branch), {
+            "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
+            "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
+        })
         for name, item in reports.items():
             if name in branch:
                 self.assertEqual(item["branch_cli"], {"version": version,
@@ -89,6 +92,22 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(reports["CVE-2026-0342"]["status"], "http3")
         self.assertEqual(reports["CVE-2026-0342"]["preview"], "compile_only")
         self.assertEqual(reports["CVE-2026-39987"]["status"], "guard_hold")
+
+    def test_airflow_note_scope(self):
+        for name in ("CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252"):
+            with self.subTest(advisory=name):
+                row, _ = self.records[name]
+                project = local.PROJECTS / row["module"]
+                entries = json.loads((project / "vectors.json").read_bytes())
+                examples = {(item["request"].split("\r\n\r\n", 1)[1], item["expected"]) for item in entries}
+                text = "Weekly summary; approved"
+                for fields, decision in [
+                    ({"conf": {}, "note": text}, "continue"),
+                    ({"conf": {"note": text}}, "refuse"),
+                    ({"note": text, "conf": {"title": text}}, "refuse"),
+                    ({"dag_run_id": text, "note": "Completed"}, "refuse"),
+                ]:
+                    self.assertIn((json.dumps(fields, separators=(",", ":")), decision), examples)
 
     def test_revised_modules_require_fresh_source_version_and_cases(self):
         _, branch = local.branch_results()
