@@ -9,6 +9,10 @@ Before freezing a round, the organizer checks the [CLI and SDK](../../../project
 
 Work from a trusted checkout of `evals/`. Use the [Pi reference workflow](../../PI.md) with a schema 3 round and schema 2 reports. For a separately installed skill locate the matching kit revision first. Keep this skill, the plan and all results out of the agent workspace.
 
+## Compare synthetic patches
+
+Use the [synthetic profile](../../SYNTHETIC.md) for the three pilot and twelve comparison cases. Keep the panels separate. Verify the original kit, study, console and session seals before opening either report. Show first attempts, paired fixes and regressions, exact repairs, errors on valid requests, missed interventions and coverage. Distinguish observed behavior, intelligence including confirmed source failures, isolated eligibility and joint passes. Withhold incomplete scores and keep latency, tokens and unavailable billed costs separate. Results apply to the named simulations only.
+
 ## Compare first attempts and revisions
 
 Use [signed-in calibration](../../CALIBRATION.md) only for the two fictional services. Freeze the roster and verify the session count before spending signed-in quota. Keep the command and attempt casts. Reproduce the report with the separate seal and compare request outcomes, binary checks and usage separately. Withhold incomplete scores. Keep these results out of advisory registration and model rankings.

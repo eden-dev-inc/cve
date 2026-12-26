@@ -10,6 +10,8 @@ from bench import require
 
 # Linux AMD64 executable from the reviewed proof/cli-2.41.1.json release.
 CLI_SHA256 = "14c421ae11adcda9f303f22ee7d3fae44ae436776ab718a5168e14bd2913ab93"
+# Published Linux AMD64 2.42.3. Only the synthetic profile opts in.
+EDIT_CLI_SHA256 = "b87556f99885af78d59a978e81fbd38730fdbd69ec632a4325aba96d5a0b79d2"
 TOOLCHAIN = "nightly-2026-09-17-x86_64-unknown-linux-gnu"
 
 
@@ -91,10 +93,11 @@ def isolated(eden, project, op, timeout):
                           capture_output=True, timeout=timeout)
 
 
-def prepare(eden, sdk):
+def prepare(eden, sdk, *, synthetic=False):
+    version, expected = ("2.42.3", EDIT_CLI_SHA256) if synthetic else ("2.41.1", CLI_SHA256)
     require(os.geteuid() != 0, "use a dedicated unprivileged builder")
-    require(eden and b.digest(b.read(eden, 48*1024*1024)) == CLI_SHA256,
-            "supply the pinned Eden 2.41.1 executable")
+    require(eden and b.digest(b.read(eden, 48*1024*1024)) == expected,
+            f"supply the pinned Eden {version} executable")
     eden = eden.resolve()
     members = b.sdk_files(sdk, b.HTTP_013)
     marker = b.read(b.ROOT/"http-013/patch.toml")
@@ -102,7 +105,7 @@ def prepare(eden, sdk):
         project = Path(tmp)/"project"
         project.mkdir()
         probe = isolated(eden, project, "preflight", 15)
-        require(probe.returncode == 0 and probe.stdout.strip() == b"eden 2.41.1",
+        require(probe.returncode == 0 and probe.stdout.strip() == f"eden {version}".encode(),
                 "author CLI isolation unavailable")
 
     def check(reply, seconds):
