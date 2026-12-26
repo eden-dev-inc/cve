@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "advisory": "CVE-2026-126613",
+      "artifact_bytes": 3448,
+      "artifact_sha256": "4ad79fefc842a7acd60e8ddca45cde8f39221d35266fe8a87fa019efd68aa3e0",
+      "cases_passed": 7,
+      "decisions_sha256": "06b33b225f9867a9f16c972edabdc04a8b7276131357842ee7ff74e5ab98658e",
+      "expected_refusals": 2,
+      "patch_version": "0.1.1",
+      "sdk_archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+      "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+      "source_sha256": "0c3b67e5adcea93f7e20569431c38d262b8f480bd2aca9d3cc6257a2316b9ab7",
+      "vectors_sha256": "784550d3183c4ddfd86c114042331a5e5943089bde0af053a8d3c95686fb5a1a"
+    },
+    {
+      "advisory": "CVE-2026-126623",
+      "artifact_bytes": 5544,
+      "artifact_sha256": "2b6686b335eae1acb6c7d49896ea1a545fa185a328beaa6882c39448e3880b88",
+      "cases_passed": 12,
+      "decisions_sha256": "22f41e35eb7b3a8df4350228a26d6f51e8d494269717d69cff4622d901f3e700",
+      "expected_refusals": 4,
+      "patch_version": "0.1.1",
+      "sdk_archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+      "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+      "source_sha256": "d711f379ef24415039b608a60f5f2d38f94927ef12548a0d75bb234f55bc853b",
+      "vectors_sha256": "7f1fe1beb110d0e05f3bca45cd20e05f4745d31a33fa1e9174a9192f28e48846"
+    },
+    {
+      "advisory": "CVE-2026-63655",
+      "artifact_bytes": 3168,
+      "artifact_sha256": "a113eb6a341b899a7f8c61da38fc3b3fc26cf883dfab89d2263598576e512b56",
+      "cases_passed": 7,
+      "decisions_sha256": "06b33b225f9867a9f16c972edabdc04a8b7276131357842ee7ff74e5ab98658e",
+      "expected_refusals": 2,
+      "patch_version": "0.1.1",
+      "sdk_archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+      "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+      "source_sha256": "4c69f0902d81156658158e6eded0d1ba192e4d5221a94588bacf2a2d6e7e0194",
+      "vectors_sha256": "eb677da5236350a5b6f61d697215277111a07e7252daa753dfa770fc5235483b"
+    }
+  ],
+  "cli_sha256": "b87556f99885af78d59a978e81fbd38730fdbd69ec632a4325aba96d5a0b79d2",
+  "cli_version": "2.42.3"
+}

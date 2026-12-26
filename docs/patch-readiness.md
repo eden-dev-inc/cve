@@ -28,7 +28,8 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases`, `local.edit_cases` | Total requests, explicit refusals and edit proposals. Subtract refusals and edits from the total to count ordinary requests. |
 | `local.project_actions` | Actions offered by the checked project. An empty list means no local project. The running listener must support the chosen action. |
-| `local.cli`, `local.cli_artifact_sha256` | Measured CLI result and executable digest, independent of listener status |
+| `local.cli`, `local.cli_artifact_sha256` | Released CLI result and executable digest, independent of listener status |
+| `local.branch_cli` | When present, version and module digest from a separate [branch run](../proof/branch-checks.json) |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
 | `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |
 | `local.preview` | A matching earlier image observation, compile-only check or no matching measurement |
@@ -54,8 +55,8 @@ inputs before relying on the report.
 ## Local scope
 
 The [project index](../projects/INDEX.md) lists 302 local projects and
-10 standalone sources. Of the local projects, 81 include refusal controls,
-220 check ordinary traffic only and one checks exact body edits.
+10 standalone sources. Of the local projects, 84 include refusal controls,
+217 check ordinary traffic only and one checks exact body edits.
 `local.project_actions` lists choices in the project. Confirm the listener
 permits the action before installation. `local.edit_cases` counts requests
 with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)

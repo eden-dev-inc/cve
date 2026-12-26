@@ -216,6 +216,8 @@ def main():
             else:
                 print(f'Local project unavailable ({local["status"]}). {local["next_step"]}')
             print(f'Released CLI {cli} offline · {local["cli"]}')
+            if "branch_cli" in local:
+                print(f'Branch CLI {local["branch_cli"]["version"]} offline · passed')
             print(f'Released Sphinx {released} with CLI {cli} · {local["sphinx_release"].replace("_", " ")}')
             print(f'Isolated Service test fixture · {local["service_fixture"]}')
             print(f'Sphinx {sphinx} preview with CLI {listener_cli} · {local["preview"].replace("_", " ")}')

@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "hmailserver-json-reader-complexity-dos-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "hMailServer JSON-reader Complexity DoS Guard"
 summary = "An expensive JSON input can hold worker threads in affected Progressive Robot hMailServer releases and interrupt mail or REST processing."
 visibility = "tenant_private"

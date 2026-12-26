@@ -1,5 +1,13 @@
 # SDK checks and release evidence
 
+[Branch checks](branch-checks.json) record the verified branch CLI used
+for revised modules. For a fresh run, use the latest verified executable
+from your selected CLI branch and the SDK from this checkout. Build and
+test each revised project. Compare the module, cases, decisions and SDK
+hashes. Record the actual CLI version and executable hash with the run.
+These are offline checks. Earlier listener and released CLI observations
+stay with the source, cases and candidate version they measured.
+
 [Source index](sdk-catalogue.csv) · [Project coverage](../projects/INDEX.md) ·
 [Build instructions](../docs/sdk-catalogue.md) · [Release requirements](../docs/epatch-standard.md)
 
@@ -48,7 +56,7 @@ The [six-stage comparison](../projects/PREVIEW.md#service-fixture) used a
 Linux AMD64 HTTP/1.1 Service test build at engine revision
 `831bb182efd01da82d24b8fac1370b12f2bec7f9`. Each `recorded_revision`
 identifies the catalogue inputs for that row. Compare its three input digests
-with the [current CLI checks](local-encoding-2.41.1.csv). The observation digest
+with the [recorded CLI checks](local-encoding-2.41.1.csv). The observation digest
 identifies the private per-request result. It carries no publisher signature.
 
 The measured [Service table](service-encoding-2.41.1.csv) has SHA-256
@@ -142,7 +150,7 @@ before signing. The follow-up runs changed twelve sources and added cases
 to 42 projects. The previous [CLI receipt](cli-routed-2.41.1.json),
 [local checks](local-routed-2.41.1.csv) and [Service observations](service-checks-2.41.1.csv)
 preserve the results before the four content coding changes. The [project index](../projects/INDEX.md) identifies the
-259 local projects that still match the historical listener measurements.
+256 local projects that still match the historical listener measurements.
 
 The [Log4j editor](../projects/README.md#choose-block-or-sanitize) moved
 unchanged into the project kit after those runs. Its earlier compile-only
@@ -153,7 +161,7 @@ separately. Its five new cases add no earlier CLI or listener passes.
 The comparison covers regular files under
 each project directory and the shared SDK. Compare both manifests from
 the repository root in a full checkout that includes the [encoding revision](https://github.com/eden-dev-inc/cve/tree/9ac0577f9ffe692275a62d204431794096d481e1).
-The earlier run excludes the new editor. Each manifest excludes files directly in
+The earlier run predates the editor and the three revised JSON projects. Each manifest excludes files directly in
 `projects/` and local build outputs. Each project SDK link must point to
 `../sdk` and is counted separately.
 
@@ -167,33 +175,40 @@ python3 -B - <<'PY'
 from hashlib import sha256
 from pathlib import Path
 import json, subprocess
-tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "projects"])
-paths = sorted(Path(name) for name in tracked.decode().split("\0") if name)
-def project_files(*, measured):
+import io, sys, tarfile
+sys.path.insert(0, str(Path("scripts").resolve()))
+from catalogue_public import CURRENT_PROJECTS, check_project_paths
+
+current = check_project_paths(Path.cwd())
+assert current["manifest_sha256"] == CURRENT_PROJECTS
+
+def measured_projects(revision):
+    # Reproduce the recorded tree even when the branch has newer modules.
+    data = subprocess.check_output(["git", "archive", "--format=tar", revision, "projects"])
     manifest = sha256()
     files = links = 0
-    for path in paths:
-        if len(path.parts) < 3 or (measured and path.parts[1] == "log4j-jndi-lookup-guard"):
-            continue
-        if path.is_symlink():
-            assert path.name == "sdk" and path.readlink() == Path("../sdk")
-            links += 1
-            continue
-        digest = sha256(path.read_bytes()).hexdigest()
-        manifest.update(f"{digest}  {path.as_posix()}\n".encode())
-        files += 1
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tree:
+        for item in sorted(tree, key=lambda entry: Path(entry.name)):
+            path = Path(item.name)
+            if item.isdir() or len(path.parts) < 3:
+                continue
+            if item.issym():
+                assert path.name == "sdk" and item.linkname == "../sdk"
+                links += 1
+                continue
+            assert item.isfile()
+            digest = sha256(tree.extractfile(item).read()).hexdigest()
+            manifest.update(f"{digest}  {path.as_posix()}\n".encode())
+            files += 1
     return dict(regular_files=files, sdk_links=links, manifest_sha256=manifest.hexdigest())
 
-current = project_files(measured=False)
-assert current == dict(regular_files=2442, sdk_links=302,
-                       manifest_sha256="39ffd8ebb11aec6bce921fed8a526b0422d34a3d154daec1caf346eebe08c23f")
-actual = project_files(measured=True)
 release = json.loads(Path("proof/cli-encoding-2.41.1.json").read_bytes())
 routed = json.loads(Path("proof/cli-routed-2.41.1.json").read_bytes())
 controls = json.loads(Path("proof/cli-controls-2.41.1.json").read_bytes())
 original = json.loads(Path("proof/cli-2.41.1.json").read_bytes())
 local = json.loads(Path("proof/preview-2.41.0.json").read_bytes())
 listener = json.loads(Path("proof/preview-2.38.2.json").read_bytes())
+actual = measured_projects(release["catalogue_revision"])
 assert actual == release["project_files"]
 assert release["cli"] == routed["cli"] == controls["cli"] == original["cli"]
 assert routed["project_files"] == actual | {"manifest_sha256": "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"}

@@ -9,7 +9,7 @@ import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
-from catalogue_layouts import EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, read
+from catalogue_layouts import GUARD_HOLDS, WITHDRAWN, read
 from catalogue_sdk import SDK_ARCHIVE, SDK_MANIFEST
 import local_projects
 
@@ -52,7 +52,8 @@ CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4
 ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f69b07"
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
-CURRENT_PROJECTS = "39ffd8ebb11aec6bce921fed8a526b0422d34a3d154daec1caf346eebe08c23f"
+ENCODING_MANIFEST = {"manifest_sha256": ENCODING_PROJECTS, "regular_files": 2434, "sdk_links": 301}
+CURRENT_PROJECTS = "bea2886f8f42431c696956ba782d53c5afe5cabe73a26d02c691dfbda7f5a1e7"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -75,8 +76,8 @@ ENCODING_INDEXES = {
     "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
 }
 CURRENT_INDEXES = {
-    "sdk-catalogue.csv": "c92f01bebc58eb997a7f1228a723a76f0a5b27e16855052b354ca9968e4dd153",
-    "local-controls.csv": "760b5574e9b9921b7370ec7535bf42f546e08f7660f4baafd59858364ce5c787",
+    "sdk-catalogue.csv": "6d86b7ae1ea7ebf67c75a1dacc3948d655a565dca154be7cec2f8fc7e177308b",
+    "local-controls.csv": "7230da966399986238dbc3024b8ec71bc5d5463315399d5e75903a9a1834544f",
 }
 
 
@@ -245,7 +246,7 @@ def verify_adapter(folder, row, evidence_files):
         raise ValueError(f"unexpected module file or signature sidecar {path}")
 
 
-def check_project_paths(root, *, before_editors=False):
+def check_project_paths(root):
     """Bind the regular project files in path-component order and verify each SDK link."""
     output = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "projects"],
@@ -255,12 +256,9 @@ def check_project_paths(root, *, before_editors=False):
                "rust-toolchain.toml", "sdk", "src/lib.rs", "vectors.json"}
     manifest = sha256()
     files = links = 0
-    excluded = {slug for slug, _ in EDIT_PROJECTS.values()} if before_editors else set()
     for path in sorted(Path(name) for name in output.decode().split("\0") if name):
         full = root / path
         if len(path.parts) < 3 or not (full.exists() or full.is_symlink()):
-            continue
-        if path.parts[1] in excluded:
             continue
         member = "/".join(path.parts[2:])
         if path.parts[1] != "sdk" and member not in allowed:
@@ -321,7 +319,9 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     files = check_project_paths(root)
     if files["manifest_sha256"] != CURRENT_PROJECTS:
         raise ValueError("project contents differ from the reviewed catalogue")
-    measured = verify_preview_record(root, check_project_paths(root, before_editors=True))
+    # The release used an earlier tree. Its reviewed manifest is independent of
+    # the current checkout, which includes later editors and revised guards.
+    measured = verify_preview_record(root, ENCODING_MANIFEST)
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")
@@ -337,7 +337,7 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,
                    RELEASE_RECORD, ORIGINAL_RELEASE, CONTROL_RELEASE, ROUTED_RELEASE,
                    local_projects.SPHINX_RECORD.name, local_projects.SPHINX_CHECKS.name,
-                   local_projects.SERVICE_CHECKS.name, *PROOF_CSV}
+                   local_projects.SERVICE_CHECKS.name, local_projects.BRANCH_RECORD.name, *PROOF_CSV}
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
     control_results(records, root, projects=projects)

@@ -1,4 +1,4 @@
-# Local project index · 1.2.1
+# Local project index · 1.2.2
 
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
@@ -8,6 +8,7 @@ Projects without EDIT can continue or refuse requests. Only a reviewed correctio
 The [released Sphinx image](../proof/sphinx-released-0.13.0.json) ran the [recorded CLI projects](../proof/cli-encoding-2.41.1.json) on an isolated HTTP/1 listener.
 See [per-project results](../proof/sphinx-released-0.13.0.csv) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).
 [CLI results](../proof/local-encoding-2.41.1.csv) and [Service fixture results](../proof/service-encoding-2.41.1.csv) cover only the projects measured in those runs.
+Entries marked branch passed the [offline branch checks](../proof/branch-checks.json). Older listener results do not apply to those revisions.
 The [Service fixture](PREVIEW.md#service-fixture) used an isolated test build. The [Sphinx preview](PREVIEW.md#private-listener-run) column covers only the earlier image.
 Check [release intake](../docs/patch-readiness.md#release-intake) before use. Each hold applies independently.
 
@@ -147,8 +148,8 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-126251](../cve/CVE-2026-126251/README.md) | [fortiauthenticator-authorization-route-guard](fortiauthenticator-authorization-route-guard/) | 3 | 1 | passed | both decisions | passed | listener | pending |
 | [CVE-2026-126257](../cve/CVE-2026-126257/README.md) | [fortiauthenticator-hardcoded-password-guard](fortiauthenticator-hardcoded-password-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-126263](../cve/CVE-2026-126263/README.md) | [fortimail-authenticated-request-sql-guard](fortimail-authenticated-request-sql-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-126613](../cve/CVE-2026-126613/README.md) | [hmailserver-rest-unbounded-json-allocation-guard](hmailserver-rest-unbounded-json-allocation-guard/) | 3 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-126623](../cve/CVE-2026-126623/README.md) | [hmailserver-json-reader-complexity-dos-guard](hmailserver-json-reader-complexity-dos-guard/) | 3 | 0 | passed | continuations only | passed | listener | pending |
+| [CVE-2026-126613](../cve/CVE-2026-126613/README.md) | [hmailserver-rest-unbounded-json-allocation-guard](hmailserver-rest-unbounded-json-allocation-guard/) | 7 | 2 | branch | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-126623](../cve/CVE-2026-126623/README.md) | [hmailserver-json-reader-complexity-dos-guard](hmailserver-json-reader-complexity-dos-guard/) | 12 | 4 | branch | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-126714](../cve/CVE-2026-126714/README.md) | [phpaftershell-session-upload-progress-guard](phpaftershell-session-upload-progress-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-127213](../cve/CVE-2026-127213/README.md) | [learnpress-wishlist-change-via-idor-guard](learnpress-wishlist-change-via-idor-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-127214](../cve/CVE-2026-127214/README.md) | [flowise-custom-function-module-subpath-guard](flowise-custom-function-module-subpath-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
@@ -251,7 +252,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-61511](../cve/CVE-2026-61511/README.md) | [vbulletin-eval-injection-in-the-template-runtime-guard](vbulletin-eval-injection-in-the-template-runtime-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-62071](../cve/CVE-2026-62071/README.md) | [wordpress-file-upload-plugin-sql-injection-guard](wordpress-file-upload-plugin-sql-injection-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-63030](../cve/CVE-2026-63030/README.md) | [wordpress-rest-batch-route-and-sql-guard](wordpress-rest-batch-route-and-sql-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
-| [CVE-2026-63655](../cve/CVE-2026-63655/README.md) | [tsparticles-mcp-unbounded-request-body-guard](tsparticles-mcp-unbounded-request-body-guard/) | 3 | 0 | passed | continuations only | passed | listener | pending |
+| [CVE-2026-63655](../cve/CVE-2026-63655/README.md) | [tsparticles-mcp-unbounded-request-body-guard](tsparticles-mcp-unbounded-request-body-guard/) | 7 | 2 | branch | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-6483](../cve/CVE-2026-6483/README.md) | [wavlink-wl-wn530h4-internet-cgi-command-guard](wavlink-wl-wn530h4-internet-cgi-command-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-64849](../cve/CVE-2026-64849/README.md) | [mlflow-ssrf-in-webhook-delivery-guard](mlflow-ssrf-in-webhook-delivery-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |
 | [CVE-2026-66066](../cve/CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](rails-active-storage-libvips-input-guard/) | 2 | 0 | passed | continuations only | passed | listener | pending |

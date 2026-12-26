@@ -38,7 +38,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIs(plan["signed"], False)
                 self.assertEqual(plan["source"], row["source"])
                 self.assertEqual((ROOT / row["source"]).read_bytes(), source)
-                self.assertEqual(plan["candidate_version"], "0.1.0")
+                self.assertEqual(plan["candidate_version"], tomllib.loads((adapter / "module.toml").read_text())["version"])
                 self.assertNotIn("original_sha256", plan)
                 self.assertEqual(plan["sdk_archive_sha256"], PREPARE["SDK_ARCHIVE"])
                 self.assertEqual(plan["sdk_manifest_sha256"], PREPARE["SDK_MANIFEST"])

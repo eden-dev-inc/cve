@@ -140,8 +140,8 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-126251](CVE-2026-126251/README.md) | [fortiauthenticator-authorization-route-guard](../projects/fortiauthenticator-authorization-route-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-126257](CVE-2026-126257/README.md) | [fortiauthenticator-hardcoded-password-guard](../projects/fortiauthenticator-hardcoded-password-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-126263](CVE-2026-126263/README.md) | [fortimail-authenticated-request-sql-guard](../projects/fortimail-authenticated-request-sql-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-126613](CVE-2026-126613/README.md) | [hmailserver-rest-unbounded-json-allocation-guard](../projects/hmailserver-rest-unbounded-json-allocation-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-126623](CVE-2026-126623/README.md) | [hmailserver-json-reader-complexity-dos-guard](../projects/hmailserver-json-reader-complexity-dos-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-126613](CVE-2026-126613/README.md) | [hmailserver-rest-unbounded-json-allocation-guard](../projects/hmailserver-rest-unbounded-json-allocation-guard/src/lib.rs) | 0.1.1 | CLI | pending |
+| [CVE-2026-126623](CVE-2026-126623/README.md) | [hmailserver-json-reader-complexity-dos-guard](../projects/hmailserver-json-reader-complexity-dos-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-126714](CVE-2026-126714/README.md) | [phpaftershell-session-upload-progress-guard](../projects/phpaftershell-session-upload-progress-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-127213](CVE-2026-127213/README.md) | [learnpress-wishlist-change-via-idor-guard](../projects/learnpress-wishlist-change-via-idor-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-127214](CVE-2026-127214/README.md) | [flowise-custom-function-module-subpath-guard](../projects/flowise-custom-function-module-subpath-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -244,7 +244,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-61511](CVE-2026-61511/README.md) | [vbulletin-eval-injection-in-the-template-runtime-guard](../projects/vbulletin-eval-injection-in-the-template-runtime-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-62071](CVE-2026-62071/README.md) | [wordpress-file-upload-plugin-sql-injection-guard](../projects/wordpress-file-upload-plugin-sql-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-63030](CVE-2026-63030/README.md) | [wordpress-rest-batch-route-and-sql-guard](../projects/wordpress-rest-batch-route-and-sql-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-63655](CVE-2026-63655/README.md) | [tsparticles-mcp-unbounded-request-body-guard](../projects/tsparticles-mcp-unbounded-request-body-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-63655](CVE-2026-63655/README.md) | [tsparticles-mcp-unbounded-request-body-guard](../projects/tsparticles-mcp-unbounded-request-body-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-6483](CVE-2026-6483/README.md) | [wavlink-wl-wn530h4-internet-cgi-command-guard](../projects/wavlink-wl-wn530h4-internet-cgi-command-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-64849](CVE-2026-64849/README.md) | [mlflow-ssrf-in-webhook-delivery-guard](../projects/mlflow-ssrf-in-webhook-delivery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-66066](CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](../projects/rails-active-storage-libvips-input-guard/src/lib.rs) | 0.1.0 | CLI | pending |
