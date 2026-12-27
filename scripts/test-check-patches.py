@@ -31,6 +31,16 @@ def report(*args, expected=0):
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_offline_summary_uses_the_recorded_cli_cases_only(self):
+        checks = catalogue_public.local_projects.current_results()["checks"].values()
+        cases = sum(check["cases_passed"] for check in checks)
+        refused = sum(check["expected_refusals"] for check in checks)
+        edits = sum(check["expected_edits"] for check in checks)
+        result = subprocess.run([sys.executable, "-B", COMMAND], cwd=ROOT,
+                                capture_output=True, text=True, check=True)
+        self.assertIn(f"Recorded project cases {cases:,} · {cases - refused - edits:,} continued · "
+                      f"{refused:,} refused · {edits:,} proposed edits", result.stdout.splitlines())
+
     def test_route_sample_guidance_distinguishes_separate_checks(self):
         result = subprocess.run([sys.executable, "-B", COMMAND, "--advisory", "CVE-2020-11978"],
                                 cwd=ROOT, capture_output=True, text=True, check=True)

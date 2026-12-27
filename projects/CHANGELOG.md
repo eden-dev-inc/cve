@@ -14,6 +14,13 @@ the missing intervention case before packaging. For JSON POST policies,
 valid lookalikes and expected refusals with `--json-families`. The report
 counts examples separately from repeated layouts and trace fields.
 
+[Repeat the signed-file comparison](PREVIEW.md#signed-files-on-the-target-image)
+for PyJWT blocking and Log4j blocking and sanitization on the target image.
+
+Run `python3 -B scripts/check-patches.py` to see the recorded project
+case totals for this checkout. The summary shows continuations, refusals
+and proposed edits separately from route samples and installed results.
+
 The [readiness report](../docs/patch-readiness.md) flags unresolved
 supplemental checks even when the original project cases pass. Check
 the project warning before packaging or deploying. Six more projects

@@ -32,7 +32,7 @@ ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
 ROUTE_SHA256 = "f08a7d853bca04a6b4f7cd48be656a40bef1761bdad6d5285f84bc829503835b"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "681adb2c72a737d3b3b5b0e863e5c0c0c977e1dfd356ecda8c09987615e447b5"
+TARGET_SHA256 = "b265f00bc5703a97312e357f3b62b4bb68c1e51171e63c71796c9fa5e700e538"
 # A private listener refused an ordinary example in addition to the published
 # test cases. Keep these warnings until a separate application review clears them.
 # A passing project run cannot clear a disagreement in separate controls.

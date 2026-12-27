@@ -126,7 +126,8 @@ on each advisory and `inventory_counts` for the totals in the current selection.
 | [migration](epatch-migration.csv) | 287 | 13 | Original 300, included by `--all` |
 | [supplemental](epatch-supplement.csv) | 5 | 7 | Select each advisory explicitly |
 
-For example, PyJWT is pending. Its local tests do not authorize a release.
+PyJWT remains pending for Registry qualification. You can separately
+[check the signed file on the target listener](../projects/PREVIEW.md#signed-files-on-the-target-image).
 The seven HTTP/3 additions retain their individual deployment holds. An
 unlisted source still reports `inventory: null` and `needs_intake` until a
 maintainer reviews its source and adds it to a pinned inventory. The checker

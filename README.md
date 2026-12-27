@@ -27,9 +27,10 @@ eden patch test "$project"
 Expect 20 cases and `runtime.status` of `isolated_compatible`.
 [Check your CLI and the target image](projects/PREVIEW.md#current-checkout)
 before [trying shadow mode](projects/README.md#try-a-module-on-a-test-listener).
-The [earlier PyJWT listener run](projects/PREVIEW.md#released-sphinx-image)
-blocked five requests and forwarded 15. Check the current listener result
-separately. Local checks grant no evidence tier or Lean verification.
+On the [target image](projects/PREVIEW.md#signed-files-on-the-target-image),
+PyJWT blocked five of 20 cases and forwarded 15. Log4j edited three of
+five requests in Sanitize mode. Local checks grant no evidence tier or
+Lean verification.
 
 To compare model-generated patches, [run the pinned Sphinx evaluation](evals/README.md).
 You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.

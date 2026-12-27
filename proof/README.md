@@ -7,10 +7,11 @@ outputs. The [release target](release-target.json) records the Linux AMD64
 CLI and Sphinx archive identities. A matching archive alone cannot establish
 that a listener installed a module or forwarded the expected bytes.
 
-The current offline run includes 1000 cases. Of the 302 projects, 98
-exercise refusals, one proposes edits and 203 only check that traffic
-continues. The CLI reported 807 continuations, 190 refusals and three
-proposed edits. No evidence tier is awarded by this check.
+Run `python3 -B scripts/check-patches.py` from the repository root for
+the recorded counts on this checkout. The offline summary counts each
+project case once. It separates continuations, refusals and proposed edits.
+A project with only continuations still needs an intervention case to
+show protection. These checks award no evidence tier.
 
 The [route samples](route-samples.json) are a separate offline comparison.
 The CLI reproduced 137 continuations and 71 refusals in 208 executions
@@ -18,7 +19,7 @@ across 31 projects. Of these, 25 repeat a project control that continued.
 [Repeat the comparison](../docs/verification/request-compatibility.md#route-samples)
 before deciding which normal requests need an application check. Compare
 the returned module, vector and decision digests with the recorded checks.
-These samples do not count toward the 1000 project cases or a listener result.
+The summary excludes these samples from project and listener counts.
 
 [Branch checks](branch-checks.json) record the verified branch CLI used
 for revised modules. For a fresh run, use the latest verified executable
@@ -42,6 +43,9 @@ test. Check the original archive, then follow the [listener comparison](../proje
 Keep the original observations private for review. The catalogue reports
 `pending` for every available project without a reviewed observation.
 Earlier runs never fill in gaps, even if the version labels match.
+
+[Reviewed events](listener-current.json) cover PyJWT Block and Log4j
+Block and Sanitize. See the [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image).
 
 For maintainers, `listener-current.json` is optional. Add it only with an
 independently reviewed run, its file SHA-256 in `listener_sha256` in the

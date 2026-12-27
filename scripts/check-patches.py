@@ -364,6 +364,12 @@ def main():
                   "  ".join(f"{count} {state}" for state, count in sorted(counts.items())))
             print(f"Recorded CLI {cli} offline · " + "  ".join(
                 f'{count} {state}' for state, count in sorted(report["cli_counts"].items())))
+            checked = [row["local"] for row in rows.values() if row["local"]["cli"] == "passed"]
+            cases = sum(item["cases"] for item in checked)
+            refused = sum(item["refusal_cases"] for item in checked)
+            edits = sum(item["edit_cases"] for item in checked)
+            print(f"Recorded project cases {cases:,} · {cases - refused - edits:,} continued · "
+                  f"{refused:,} refused · {edits:,} proposed edits")
             print(f'The supplied cases only exercise continued traffic in {report["continuations_only_count"]} projects.')
             reviews = report["software_review_counts"]
             if reviews:

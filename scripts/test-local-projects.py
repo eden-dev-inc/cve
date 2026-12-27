@@ -851,7 +851,12 @@ class LocalProjects(unittest.TestCase):
                 self.assertEqual(summary[name]["cli"], "unmeasured")
                 self.assertEqual(summary[name]["sphinx_release"], "unmeasured")
                 self.assertIn("Unmeasured preview", (output / "INDEX.md").read_text())
-                with self.assertRaisesRegex(ValueError, "one CLI measurement|refresh the CLI observation"):
+                if name == editor:
+                    with self.assertRaisesRegex(ValueError, f"{editor}: listener cases changed"):
+                        local.verify(self.records)
+                # An unmeasured target must still reject stale or missing CLI inputs.
+                reason = "one CLI measurement" if name == PYJWT else "refresh the CLI observation"
+                with patch.object(local, "target_results", return_value={}), self.assertRaisesRegex(ValueError, reason):
                     local.verify(self.records)
 
 

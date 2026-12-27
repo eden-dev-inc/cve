@@ -11,7 +11,34 @@ with the published CLI. See the [current results](../proof/cli-current.json)
 and [target archive](../proof/release-target.json). The target listener column
 in the [index](INDEX.md) stays pending until a matching installation is tested.
 Use the [listener comparison](#run-a-listener-comparison) on the actual image.
-The measurements below belong to earlier builds.
+### Signed files on the target image
+
+We built, tested and packaged the [PyJWT](pyjwt-deeply-nested-token-header-guard/)
+and [Log4j](log4j-jndi-lookup-guard/) projects with the published CLI.
+We installed each signed file on a dedicated HTTP/1.1 listener using a
+disposable test publisher and the original published Full Linux AMD64 image.
+The listener required no optional evidence. A mismatched publisher pin
+left the empty patch list and its revision unchanged.
+
+| Module | Baseline and shadow | After promotion and on direct install | After each removal |
+| --- | --- | --- | --- |
+| PyJWT, Block | All 20 delivered unchanged | 15 unchanged, five refused | All 20 delivered unchanged |
+| Log4j, Sanitize | All five delivered unchanged | Two unchanged, three edited | All five delivered unchanged |
+
+For Log4j, installing the same file with the default Block action refused
+those three requests and delivered two unchanged. We checked the received
+body, Content-Length and unrelated test headers. No refused request reached
+the counting origin. Both modules reported zero worker errors.
+
+[Inspect the recorded events](../proof/listener-current.json) or
+[repeat the stages](#run-a-listener-comparison). For the signed-file path,
+follow the [file instructions](#test-a-signed-pyjwt-file) and keep the same
+publisher pin throughout. Use [Sanitize](README.md#choose-block-or-sanitize)
+only for the Log4j example on a dedicated text route that permits edits.
+
+These results cover the recorded HTTP cases. They establish neither
+application-wide protection nor a Registry publication. No tier or Lean
+verification is claimed. The following sections describe older measurements.
 
 ## Released Sphinx image
 
