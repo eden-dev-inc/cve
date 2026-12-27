@@ -122,6 +122,21 @@ class SupplementalIntakeTests(unittest.TestCase):
         self.assertEqual(result.returncode, status, result.stderr)
         return result.stderr if status else json.loads(result.stdout)
 
+    def test_source_manifest_reports_current_project_tree_ids(self):
+        inventory = load_script("check-epatch-inventory")
+        manifest = self.command("--source-manifest", tool=FINALIZER.INVENTORY_CHECK)
+        entries = manifest["supplemental"]["advisories"]
+        with FINALIZER.SUPPLEMENT.open() as handle:
+            self.assertCountEqual([entry["advisory"] for entry in entries],
+                                  [row["advisory"] for row in DictReader(handle)])
+        for entry in entries:
+            with self.subTest(advisory=entry["advisory"]):
+                expected = ""
+                if entry["source"].startswith("projects/"):
+                    project = Path(entry["source"]).parent.parent.as_posix()
+                    expected = inventory.git("rev-parse", "--verify", f"HEAD:{project}").strip()
+                self.assertEqual(entry["project_tree"], expected)
+
     def test_original_batch_and_explicit_planning(self):
         batch = self.command("--all", "--plan")
         with FINALIZER.INVENTORY.open() as handle:

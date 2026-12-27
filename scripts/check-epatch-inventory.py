@@ -249,7 +249,8 @@ def check_supplement(row):
     return {
         "advisory": advisory, "qualification_status": row["qualification_status"],
         "source_tree": row["pinned_source_tree_sha"], "source": source,
-        "project_tree": replacement or project_tree, "source_sha256": plan["source_sha256"],
+        "project_tree": replacement[0] if replacement else project_tree,
+        "source_sha256": plan["source_sha256"],
         "sdk_archive_sha256": SDK_ARCHIVE, "inventory_row_sha256": inventory_row_sha256(row),
     }
 

@@ -21,6 +21,12 @@ python3 -B scripts/check-epatch-inventory.py
 python3 -B scripts/finalize-epatch-catalogue.py --advisory CVE-2026-102265 --plan
 ```
 
+To inspect the reviewed inputs, run
+`python3 -B scripts/check-epatch-inventory.py --source-manifest`.
+For each supplemental entry, `project_tree` is the Git tree ID of the reviewed
+CLI project, or an empty string for a standalone source. The CSV keeps the
+original intake pin even when a reviewed project update changes the tree.
+
 Expect `inventory` to be `supplemental` and PyJWT to report
 `awaiting_qualification` with no release group. Stop there while pending.
 These rows support planning and [signed Runtime recovery](#recover-a-signed-runtime-without-lean)

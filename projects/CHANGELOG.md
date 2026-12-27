@@ -6,6 +6,10 @@
 
 [Review the project kit changes in PR #52](https://github.com/eden-dev-inc/cve/pull/52).
 
+The [source manifest](../docs/epatch-batch-release.md#check-coverage-first)
+reports a single Git tree ID for each reviewed supplemental project, including
+projects with approved file changes.
+
 [Test synthetic HTTP traffic](../skills/eden-patch-traffic/SKILL.md) with
 a repeatable seed. The CLI checks the original decisions and exact body
 edits again with added trace fields. A pass-through-only run identifies
