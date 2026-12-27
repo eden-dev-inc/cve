@@ -427,15 +427,23 @@ class ReadinessTests(unittest.TestCase):
         self.assertIsNone(rows["CVE-2026-102265"]["software_review"])
         self.assertEqual(result["continuations_only_count"], 174)
         unresolved = {n for n, row in rows.items() if row["local"]["supplemental_review"]}
-        self.assertEqual(unresolved, {"CVE-2024-5223", "CVE-2026-9859", "CVE-2026-44578",
+        self.assertEqual(unresolved, {"CVE-2026-111560", "CVE-2025-24016", "CVE-2024-5223", "CVE-2026-9859", "CVE-2026-44578",
                                       "CVE-2026-119171", "CVE-2026-123668"})
         for name in unresolved:
             project = rows[name]["local"]
             self.assertEqual(project["cli"], "passed")
-            self.assertGreater(project["refusal_cases"], 0)
+            if name == "CVE-2026-111560":
+                self.assertIn("PATCH_MODULE_INVALID", project["supplemental_review"])
+                self.assertEqual(project["target_listener"], "pending")
+            elif name == "CVE-2025-24016":
+                self.assertIn("HTTP 503", project["supplemental_review"])
+                self.assertEqual(project["target_listener"], "pending")
+                self.assertEqual(project["refusal_cases"], 0)
+            else:
+                self.assertGreater(project["refusal_cases"], 0)
+                for field in ("sphinx_release", "service_fixture", "preview"):
+                    self.assertEqual(project[field], "unmeasured", name)
             self.assertGreater(project["cases"], project["refusal_cases"])
-            for field in ("sphinx_release", "service_fixture", "preview"):
-                self.assertEqual(project[field], "unmeasured", name)
             self.assertTrue(rows[name]["next_action"].startswith("Do not publish or deploy."))
             self.assertIn(rows[name]["local"]["supplemental_review"], rows[name]["next_action"])
         seven_cases = {

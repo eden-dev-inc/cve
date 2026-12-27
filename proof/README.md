@@ -44,8 +44,13 @@ Keep the original observations private for review. The catalogue reports
 `pending` for every available project without a reviewed observation.
 Earlier runs never fill in gaps, even if the version labels match.
 
-[Reviewed events](listener-current.json) cover PyJWT Block and Log4j
-Block and Sanitize. See the [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image).
+[Reviewed events](listener-current.json) cover 271 signed local files.
+For 155 of them, only unchanged traffic was observed. Check the
+[per-project status](../projects/INDEX.md) and [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image)
+before drawing conclusions about a particular patch. The public record
+leaves out 11 private controls, 13 held projects and five projects awaiting
+application review. The [unresolved listener checks](../projects/PREVIEW.md#unresolved-listener-checks)
+are also excluded. Ten standalone sources have no local CLI project.
 
 For maintainers, `listener-current.json` is optional. Add it only with an
 independently reviewed run, its file SHA-256 in `listener_sha256` in the

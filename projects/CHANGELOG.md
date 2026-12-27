@@ -14,8 +14,12 @@ the missing intervention case before packaging. For JSON POST policies,
 valid lookalikes and expected refusals with `--json-families`. The report
 counts examples separately from repeated layouts and trace fields.
 
-[Repeat the signed-file comparison](PREVIEW.md#signed-files-on-the-target-image)
-for PyJWT blocking and Log4j blocking and sanitization on the target image.
+[Check signed-file delivery](PREVIEW.md#signed-files-on-the-target-image)
+for 271 projects on the released Full image. The [index](INDEX.md) separates
+unchanged traffic from observed refusals and edits. The walkthrough
+includes PyJWT blocking and Log4j blocking and sanitization.
+The [unresolved checks](PREVIEW.md#unresolved-listener-checks) explain
+which files to hold after an installation error or an unexpected HTTP 503.
 
 Run `python3 -B scripts/check-patches.py` to see the recorded project
 case totals for this checkout. The summary shows continuations, refusals

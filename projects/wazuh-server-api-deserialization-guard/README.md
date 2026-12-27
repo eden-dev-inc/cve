@@ -2,6 +2,8 @@
 
 Unsafe handling of data by Wazuh's DistributedAPI can lead to Python code execution on the server. The local controls cannot establish coverage on the affected product.
 
+**Do not deploy.** An ordinary request returned HTTP 503 after direct installation. Resolve the listener error and verify the affected application path. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2025-24016/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

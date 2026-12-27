@@ -11,14 +11,33 @@ with the published CLI. See the [current results](../proof/cli-current.json)
 and [target archive](../proof/release-target.json). The target listener column
 in the [index](INDEX.md) stays pending until a matching installation is tested.
 Use the [listener comparison](#run-a-listener-comparison) on the actual image.
+
 ### Signed files on the target image
 
-We built, tested and packaged the [PyJWT](pyjwt-deeply-nested-token-header-guard/)
-and [Log4j](log4j-jndi-lookup-guard/) projects with the published CLI.
-We installed each signed file on a dedicated HTTP/1.1 listener using a
-disposable test publisher and the original published Full Linux AMD64 image.
+We built, tested and packaged 271 projects with the published CLI and
+installed each signed file on an isolated HTTP/1.1 listener. We used
+disposable test publishers and the published Full Linux AMD64 image.
 The listener required no optional evidence. A mismatched publisher pin
 left the empty patch list and its revision unchanged.
+
+We replayed 996 cases through baseline, shadow, promotion, removal,
+direct installation and removal again. We also tested the editor with its
+default action and after removal. Of 5,986 requests, the origin received
+5,533, including 6 edits. It received none of the 453 refused requests.
+All shadow requests arrived unchanged. No worker reported an error.
+
+* 115 modules both forwarded and refused requests.
+* One module demonstrated both Block and Sanitize.
+* 155 modules forwarded every example. These cases show that the
+  supplied traffic still works. Each module needs an independent example
+  that exercises its intended protection.
+
+[Find your project's result](INDEX.md) in the target listener column.
+The public record excludes private controls and projects on hold.
+See the [unresolved listener checks](#unresolved-listener-checks) for the
+interrupted comparison and the file Sphinx declined.
+The [PyJWT](pyjwt-deeply-nested-token-header-guard/) and
+[Log4j](log4j-jndi-lookup-guard/) examples show how to read the counts.
 
 | Module | Baseline and shadow | After promotion and on direct install | After each removal |
 | --- | --- | --- | --- |
@@ -27,8 +46,7 @@ left the empty patch list and its revision unchanged.
 
 For Log4j, installing the same file with the default Block action refused
 those three requests and delivered two unchanged. We checked the received
-body, Content-Length and unrelated test headers. No refused request reached
-the counting origin. Both modules reported zero worker errors.
+body, Content-Length and unrelated test headers at the counting origin.
 
 [Inspect the recorded events](../proof/listener-current.json) or
 [repeat the stages](#run-a-listener-comparison). For the signed-file path,
@@ -38,7 +56,29 @@ only for the Log4j example on a dedicated text route that permits edits.
 
 These results cover the recorded HTTP cases. They establish neither
 application-wide protection nor a Registry publication. No tier or Lean
-verification is claimed. The following sections describe older measurements.
+verification is claimed.
+
+### Unresolved listener checks
+
+**Keep both projects out of deployment and publication.** A passing
+repeat leaves the original failure unresolved.
+
+**[Barracuda](barracuda-timezone-setting-os-command-injection-guard/)**
+returned `HTTP 422` with `PATCH_MODULE_INVALID` during shadow installation.
+Sphinx left the patch list and revision unchanged. A fresh test publisher
+installed the same Runtime on an isolated listener and both ordinary
+cases passed. The new signature and listener prevent an exact replay.
+Check the digest, SDK and process isolation before investigating the
+installation error.
+
+**[Wazuh](wazuh-server-api-deserialization-guard/)** has two offline cases that expect ordinary traffic to pass. After direct
+installation, the second request returned HTTP 503 instead of 200.
+A separate run of the same Runtime forwarded both ordinary cases.
+The first failure remains unexplained. Keep this result pending
+until the cause is understood and the comparison passes. These tests cover
+ordinary traffic only. Neither module demonstrated protection.
+
+The following sections describe older measurements.
 
 ## Released Sphinx image
 

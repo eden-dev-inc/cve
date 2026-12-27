@@ -32,12 +32,14 @@ ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
 ROUTE_SHA256 = "f08a7d853bca04a6b4f7cd48be656a40bef1761bdad6d5285f84bc829503835b"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "b265f00bc5703a97312e357f3b62b4bb68c1e51171e63c71796c9fa5e700e538"
-# A private listener refused an ordinary example in addition to the published
-# test cases. Keep these warnings until a separate application review clears them.
+TARGET_SHA256 = "69950acf9e7d5c93a04ef9eb503e6d41e3052b44ef2a3612cb8e3776f3ddc9a4"
+# These projects need follow-up after a listener or application check.
+# Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.
 # Remove a review only after verifying the corrected module and the disputed behavior.
 SUPPLEMENTAL_REVIEW = {
+    "CVE-2026-111560": "Shadow installation returned HTTP 422 with PATCH_MODULE_INVALID. Verify module installation on an isolated listener.",
+    "CVE-2025-24016": "An ordinary request returned HTTP 503 after direct installation. Resolve the listener error and verify the affected application path.",
     "CVE-2024-5223": "This route checks raw tag openings in the body. Encoded content and file rendering need application checks.",
     "CVE-2026-9859": "This route checks JSON member names. Confirm the board endpoint and the permissions your application enforces.",
     "CVE-2026-44578": "This API route checks literal URL schemes. Verify the actual upgrade path and proxy behavior independently.",
