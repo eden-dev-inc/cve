@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "totolink-a810r-command-injection-guard"
 version = "0.1.0"
 title = "TOTOLINK A810R Command Injection Guard"
-summary = "TOTOLINK A810R firmware can execute commands through its notice settings without authentication. The local controls cannot establish coverage on the affected product."
+summary = "Release held. Only pass-through cases supplied. Protection remains unverified. TOTOLINK A810R firmware can execute commands through its notice settings without authentication. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2025-28137"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Release held. Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

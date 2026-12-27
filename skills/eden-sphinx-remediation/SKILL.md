@@ -4,6 +4,7 @@ description: Review a current protocol SDK patch and verify its behavior on an a
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+[Check the image archive](../../projects/README.md#check-the-branch) before comparing traffic. Record Block and Sanitize separately when both are available.
 
 # Verify a scoped HTTP module
 

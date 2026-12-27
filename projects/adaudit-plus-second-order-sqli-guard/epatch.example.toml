@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "adaudit-plus-second-order-sqli-guard"
 version = "0.1.0"
 title = "ADAudit Plus Second-order SQLi Guard"
-summary = "Stored input in custom ADAudit Plus reports can change a database query when the report runs, putting audit data at risk."
+summary = "Only pass-through cases supplied. Protection remains unverified. Stored input in custom ADAudit Plus reports can change a database query when the report runs, putting audit data at risk."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-76981"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

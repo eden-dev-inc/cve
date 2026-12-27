@@ -2,6 +2,8 @@
 
 An authenticated administrator can inject shell commands through the affected Barracuda timezone setting and run them with root privileges.
 
+**Do not deploy.** Shadow installation returned HTTP 422 with PATCH_MODULE_INVALID. Verify module installation on an isolated listener. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-111560/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

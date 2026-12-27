@@ -2,13 +2,122 @@
 
 ## Unreleased
 
-### 1.2.3 · EDEN-4934
+### 1.3.0
+
+[Review the project kit changes in PR #52](https://github.com/eden-dev-inc/cve/pull/52).
+
+The [source manifest](../docs/epatch-batch-release.md#check-coverage-first)
+reports a single Git tree ID for each reviewed supplemental project, including
+projects with approved file changes.
+
+[Test synthetic HTTP traffic](../skills/eden-patch-traffic/SKILL.md) with
+a repeatable seed. The CLI checks the original decisions and exact body
+edits again with added trace fields. A pass-through-only run identifies
+the missing intervention case before packaging. For JSON POST policies,
+[generate requests](README.md#generate-json-examples) from ordinary examples,
+valid lookalikes and expected refusals with `--json-families`. The report
+counts examples separately from repeated layouts and trace fields.
+
+[Check signed-file delivery](PREVIEW.md#signed-files-on-the-target-image)
+for 271 projects on the released Full image. The [index](INDEX.md) separates
+unchanged traffic from observed refusals and edits. The walkthrough
+includes PyJWT blocking and Log4j blocking and sanitization.
+The [unresolved checks](PREVIEW.md#unresolved-listener-checks) explain
+which files to hold after an installation error or an unexpected HTTP 503.
+
+Run `python3 -B scripts/check-patches.py` to see the recorded project
+case totals for this checkout. The summary shows continuations, refusals
+and proposed edits separately from route samples and installed results.
+For projects with synthetic route samples, it also shows how many of those
+requests were tested on the target listener and how many it refused.
+
+The [readiness report](../docs/patch-readiness.md) flags unresolved
+supplemental checks even when the original project cases pass. Check
+the project warning before packaging or deploying. For a pending project,
+`--advisory` now shows the next review, from missing intervention cases to
+the publisher and signed release checks. Six more projects
+compare allowed requests with refusals in the HTTP/1 emulator, covering
+origin checks, media preferences and URL handling.
+
+Ten HTTP/1 projects add 40 examples for mail and document selection,
+forms and settings. Check the [portal example](velocloud-orchestrator-operator-escalation-guard/)
+before rollout. Even a disabled operator flag triggers the text rule.
+Repeat listener checks after changing a project's cases.
+
+Seven HTTP/1 projects add 28 examples for webhook fields, flow settings,
+file operations, text encoding, virtual domains, board and task references,
+and host ports. Try the [Starlette project](starlette-host-header-validation-guard/)
+to compare valid and invalid ports on the same path. Repeat listener checks
+with the new cases before deployment.
+
+Seven more projects now compare ordinary requests with refusals. The
+[ContextForge](contextforge-public-tool-ownership-guard/) and PrestaShop
+examples cover field changes and a fixed shop selection. The remaining
+examples check exports, external references, interface names and service
+names. These 28 additional inputs retire earlier listener observations
+for the affected projects. Confirm the application rules before enforcing
+the examples.
+
+Five revised HTTP/1 modules add 54 examples while preserving the original
+requests. [WooCommerce](woocommerce-paid-option-surcharge-bypass-guard/)
+and [GetPaid](getpaid-payment-bypass-via-fractional-quantity-guard/) check
+integer-only quantities. [Mattermost](mattermost-board-channelid-permission-bypass-guard/)
+distinguishes JSON keys from titles. [PostX](postx-xss-via-file-upload-guard/)
+checks raw tags and [Next.js](next-js-websocket-url-guard/) checks literal
+URL schemes. The emulator matched all 67 examples, with 42 continuations
+and 25 refusals, and both trace variations. Keep these projects out of
+publication and deployment until the application checks pass.
+Earlier listener results do not apply to the revised modules.
+
+[Batik](apache-batik-xml-base-origin-guard/) and
+[DataStage](datastage-connector-url-guard/) now compare relative references
+with absolute URLs in the emulator. Each project keeps its two original
+cases and adds four new ones. Earlier listener checks cover only the
+original cases.
+
+[ContextForge](contextforge-upstream-authorization-header-guard/) now checks
+two spellings of a restricted header and ordinary requests with and without
+an unrelated header. Earlier listener results cover only the original cases.
+
+[Measure a single project or the whole branch](README.md#check-the-branch)
+with the installed Eden CLI. The check compares the starter SDK with this
+checkout and tests clean copies. Add `--check-public` to detect a changed
+public CLI, Sphinx image or project result before a listener check.
+A full public check also verifies package templates and builds and inspects
+the standalone modules. Their digests appear separately from CLI results.
+The [index](INDEX.md) separates offline
+results, the target listener and earlier image observations.
+The checker also flags projects that exercise only continued traffic and
+links to [ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals).
+Private release examples carry these warnings and any release hold in
+both the summary and the limitations. The full summary fits the Registry preview.
+For 31 projects the index and release examples also flag refused
+[route samples](../docs/verification/request-compatibility.md#route-samples).
+Replay them separately with `scripts/measure-projects.py --route-samples`.
+The [download walkthrough](README.md#download-a-runtime-by-version) shows
+how to compare the exact Runtime by version UUID before a shadow install.
+The [readiness report](../docs/patch-readiness.md#read-the-result) identifies
+software declarations that need review, even when local tests passed.
+Use `scripts/check-patches.py --cli` with the installed executable path
+to compare its bytes with the CLI measured on this branch. The
+[listener instructions](README.md#check-the-branch) also cover checking
+the original Full OCI download with `--image`.
+The [listener check](../proof/README.md#target-listener-observations) now
+checks the received bytes, removals and both editor actions against the
+reviewed cases. For editors it checks Content-Length and X-Test values
+at the origin, including on unchanged requests. An earlier image cannot
+supply a result for the target.
+The [publication guide](../docs/epatch-batch-release.md#confirm-one-version)
+explains how an independent reader collects the Registry version record
+alongside the CLI download and receipt for a signed Runtime without Lean.
+
+### 1.2.3
 
 Five Airflow modules now accept semicolons in an ordinary run note while
 retaining the checks on run IDs and configuration. The [route review](../docs/verification/request-compatibility.md)
 lists the field and deployment checks still needed for the other projects.
 
-### 1.2.2 · EDEN-4933
+### 1.2.2
 
 Three HTTP/1 projects now check the declared JSON policy at its boundary.
 The [report](../docs/case-studies/CVE_2026_126613.md) and
@@ -17,7 +126,7 @@ The [message guard](../docs/case-studies/CVE_2026_126623.md) ignores quoted
 punctuation when counting nested arrays and objects. Check the deployment
 scope before use. Prior listener results stay with their original modules.
 
-### 1.2.1 · EDEN-4752 · [#21](https://github.com/eden-dev-inc/cve/pull/21)
+### 1.2.1 · [#21](https://github.com/eden-dev-inc/cve/pull/21)
 
 The [PyJWT walkthrough](../docs/verify-pyjwt.md) checks the module with
 the CLI on your path and the SDK from your branch. An optional offline
@@ -25,7 +134,7 @@ test checks valid tokens in five request locations with PyJWT 2.15.1.
 The guide separates local checks, isolated listener results and the
 evidence still required for a Tier 3 release.
 
-### 1.2.0 · EDEN-4901 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
+### 1.2.0 · [#45](https://github.com/eden-dev-inc/cve/pull/45)
 
 The [planner](../docs/epatch-batch-release.md#check-coverage-first) accepts
 twelve later advisories by ID. Five HTTP/1 projects await qualification and
@@ -33,7 +142,7 @@ seven HTTP/3 entries stay held. Offline Runtime recovery checks the exact
 project, source and SDK before verifying a qualified release. The original
 300-entry batch, SDK and patch versions remain unchanged.
 
-### 1.1.0 · EDEN-4883
+### 1.1.0
 
 The [Log4j project](README.md#choose-block-or-sanitize) uses one HTTP/1
 module for default Block and optional Sanitize. Its five cases require an
@@ -41,14 +150,14 @@ edit-capable CLI. The project index separates edit proposals from refusals
 and preserves the earlier CLI and listener results. The Next.js header
 edit remains held. The SDK and patch versions are unchanged.
 
-### 1.0.1 · EDEN-4860
+### 1.0.1
 
 Maintainers can [reconcile a signed HTTP/1 Runtime](../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean)
 after losing a publication response. The offline check compares both signatures,
 the immutable version and the entitled download before proposing a ledger update.
 Patch versions, SDK pins and existing release holds stay unchanged.
 
-### 1.0.0 · EDEN-4794
+### 1.0.0
 
 The [walkthrough](README.md#check-your-tools) checks installed commands and the selected image.
 The first kit contains 301 [local CLI projects](INDEX.md) and links to

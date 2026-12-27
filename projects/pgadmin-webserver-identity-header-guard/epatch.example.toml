@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "pgadmin-webserver-identity-header-guard"
 version = "0.1.0"
 title = "pgAdmin Webserver Identity Header Guard"
-summary = "An unauthenticated attacker who can reach an affected pgAdmin 4 instance with Webserver authentication enabled can impersonate a user, including an administrator. Header presence alone cannot establish identity or permissions."
+summary = "Only pass-through cases supplied. Protection remains unverified. An unauthenticated attacker who can reach an affected pgAdmin 4 instance with Webserver authentication enabled can impersonate a user, including an administrator. Header presence alone cannot establish identity or permissions."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-86863"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-119302.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/notificationx/v1/preview?template=notice HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/notificationx/v1/preview?template=notice&post_title=summer HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/notificationx/v1/preview?template=notice&post_id=sample HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/notificationx/v1/preview?template=notice&shortcode= HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-114625.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /portal/rest/edges/list HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 15\r\n\r\n{\"sort\":\"name\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /portal/rest/edges/list HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 20\r\n\r\n{\"operation\":\"list\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /portal/rest/edges/list HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 18\r\n\r\n{\"operator\":false}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /portal/rest/edges/list HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 25\r\n\r\n{\"includeOperator\":false}",
+    "expected": "refuse"
   }
 ]

@@ -2,7 +2,8 @@
 
 Find a CVE or GHSA in the [local project index](projects/INDEX.md). Each row
 links to a Rust module or explains why that entry needs a different test.
-Read the case study and [release status](docs/patch-readiness.md) before
+You can [check a project or the whole branch](projects/README.md#check-the-branch)
+with your installed CLI. Read the case study and [release status](docs/patch-readiness.md) before
 using a module. A published version needs its own Registry receipt.
 
 ## Test a patch from your checkout
@@ -24,10 +25,12 @@ eden patch test "$project"
 ```
 
 Expect 20 cases and `runtime.status` of `isolated_compatible`.
-[Compare the published CLI and Sphinx results](projects/PREVIEW.md#released-sphinx-image)
-or [try shadow mode](projects/README.md#try-a-module-on-a-test-listener).
-For PyJWT, enforcing the module blocked five requests and forwarded 15.
-These local checks grant no evidence tier or Lean verification.
+[Check your CLI and the target image](projects/PREVIEW.md#current-checkout)
+before [trying shadow mode](projects/README.md#try-a-module-on-a-test-listener).
+On the [target image](projects/PREVIEW.md#signed-files-on-the-target-image),
+PyJWT blocked five of 20 cases and forwarded 15. Log4j edited three of
+five requests in Sanitize mode. Local checks grant no evidence tier or
+Lean verification.
 
 To compare model-generated patches, [run the pinned Sphinx evaluation](evals/README.md).
 You can try one CLI workspace or rehearse all 36 Pi attempts without a model account.
@@ -119,6 +122,10 @@ source and Runtime requirements.
   HTTP/1 starter and unsigned build.
 - [Eden patch offline](skills/eden-patch-offline/SKILL.md) — author,
   compile and verify using the pinned producer and CLI.
+- [Synthetic patch traffic](skills/eden-patch-traffic/SKILL.md) — compare
+  valid traffic and expected interventions offline before packaging.
+  Try the [JSON example](projects/README.md#generate-json-examples) or
+  ask a compatible agent to use `$eden-patch-traffic` from this checkout.
 - [Eden patch publish](skills/eden-patch-publish/SKILL.md) — choose a release path
   and check receipts.
 - [Contribute a CVE bundle](skills/eden-cve-contributor/SKILL.md) — the

@@ -2,6 +2,8 @@
 
 Affected MajorDoMo queue workers can run unintended commands under certain timing conditions. The local controls cannot establish coverage on the affected product.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-27175/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

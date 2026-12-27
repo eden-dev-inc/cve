@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "ruby2shell-case-conversion-overflow-guard"
 version = "0.1.0"
 title = "Ruby2Shell Case Conversion Overflow Guard"
-summary = "A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The local controls cannot establish coverage on the affected product."
+summary = "Release held. Only pass-through cases supplied. Protection remains unverified. A memory error during Ruby string case conversion can corrupt the heap and potentially lead to code execution. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "GHSA-34m4-m9fh-gqp5"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Release held. Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

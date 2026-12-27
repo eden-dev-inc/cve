@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "aiohttp-host-header-mask-guard"
 version = "0.1.0"
 title = "aiohttp Host Header Mask Guard"
-summary = "A long Host header can make an affected aiohttp server take excessive time to reject it when a configured domain mask contains multiple wildcards. The local controls cannot establish coverage on the affected product."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. A long Host header can make an affected aiohttp server take excessive time to reject it when a configured domain mask contains multiple wildcards. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128124"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "A prior test blocked an ordinary request. Try shadow mode first. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

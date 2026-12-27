@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "apache-mod-vhost-alias-host-header-guard"
 version = "0.1.0"
 title = "Apache mod_vhost_alias Host Header Guard"
-summary = "A flaw in Apache HTTP Server's mod_vhost_alias module can corrupt memory while it builds the path for a virtual host."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. A flaw in Apache HTTP Server's mod_vhost_alias module can corrupt memory while it builds the path for a virtual host."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-109163"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "A prior test blocked an ordinary request. Try shadow mode first. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

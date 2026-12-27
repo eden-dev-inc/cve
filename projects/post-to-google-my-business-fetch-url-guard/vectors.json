@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-127217.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 30\r\n\r\naction=ptgmb_fetch&url=gallery"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 36\r\n\r\naction=ptgmb_fetch&url=gallery/today"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 52\r\n\r\naction=ptgmb_fetch&url=https://gallery.invalid/today"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 50\r\n\r\naction=ptgmb_fetch&url=https://poster.invalid/save"
   }
 ]

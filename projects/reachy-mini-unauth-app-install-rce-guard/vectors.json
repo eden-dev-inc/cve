@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-96455.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/apps/install HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nsky",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/apps/install HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nsketch",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/apps/install HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 26\r\n\r\nhttps://colour.invalid/sky",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/apps/install HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: text/plain\r\nContent-Length: 28\r\n\r\nhttp://colour.invalid/sketch",
+    "expected": "refuse"
   }
 ]

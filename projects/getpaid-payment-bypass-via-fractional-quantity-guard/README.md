@@ -2,6 +2,8 @@
 
 A GetPaid customer can submit a non-integer quantity and get a priced invoice marked as paid without a corresponding charge.
 
+**Do not deploy.** Use only for JSON checkout requests requiring integer counts. Check your route and accepted number formats. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-123668/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
@@ -11,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 3 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
-Check ordinary requests based on the advisory’s example routes and a separate health request.
+The [test file](vectors.json) contains 16 cases. 6 expected refusals.
+Check integer counts alongside decimal and exponent quantities in JSON on the checkout route.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

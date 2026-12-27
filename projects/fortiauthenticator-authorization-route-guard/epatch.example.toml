@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "fortiauthenticator-authorization-route-guard"
 version = "0.1.0"
 title = "FortiAuthenticator Authorization Route Guard"
-summary = "Incorrect authorization can let an attacker bypass authentication on affected FortiAuthenticator releases and access protected appliance functions. Verify authentication and authorization at the application boundary."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. Incorrect authorization can let an attacker bypass authentication on affected FortiAuthenticator releases and access protected appliance functions. Verify authentication and authorization at the application boundary."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-126251"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "A prior test blocked an ordinary request. Try shadow mode first. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

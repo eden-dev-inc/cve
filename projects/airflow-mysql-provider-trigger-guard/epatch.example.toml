@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "airflow-mysql-provider-trigger-guard"
 version = "0.1.1"
 title = "Airflow MySQL Provider Trigger Guard"
-summary = "The example workflow in Apache Airflow's MySQL provider can pass unsafe connection settings to the operating system, allowing command execution."
+summary = "Blocked a route sample. The example workflow in Apache Airflow's MySQL provider can pass unsafe connection settings to the operating system, allowing command execution."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2023-22884"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Blocked a route sample. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

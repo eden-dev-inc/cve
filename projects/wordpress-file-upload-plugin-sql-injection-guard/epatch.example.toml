@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "wordpress-file-upload-plugin-sql-injection-guard"
 version = "0.1.0"
 title = "WordPress File Upload Plugin SQL Injection Guard"
-summary = "SQL injection in the WordPress File Upload plugin can expose database records without authentication and affect site availability."
+summary = "Only pass-through cases supplied. Protection remains unverified. SQL injection in the WordPress File Upload plugin can expose database records without authentication and affect site availability."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-62071"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -27,7 +27,10 @@ Keep incomplete work in a draft until Sphinx can install the release.
    to review the index and update generated plans and Runtime inputs.
    Link the source and its limits in the [advisory articles](docs/case-studies/README.md).
    Include any unresolved guard or release restriction.
-5. Review case expectations independently. Record only matching observations
+5. Review case expectations independently. For HTTP/1 projects, run the
+   [synthetic traffic check](skills/eden-patch-traffic/SKILL.md) before
+   packaging. Report distinct examples, generated repeats and any gaps.
+   Record only matching observations
    and remove stale records whenever an input changes. Avoid duplicating
    source, signatures or raw captures in articles.
 6. New entries require [reviewed Lean inputs](proof/README.md) and the
@@ -74,6 +77,12 @@ to see a single entry or `--json` for the machine-readable report. The
 command checks the whole catalogue and applies the new-entry requirements
 against the base. The same command runs in CI. A passing source check
 does not authorize publication. Lean replay is a separate operation.
+
+For a trusted checkout, [repeat the CLI measurement](projects/README.md#check-the-branch).
+Keep the selected branch and actual CLI, compiler and SDK identities with
+the result. Review any unexpected change in the decisions or module bytes.
+Report unavailable projects separately. Never use an earlier image result
+as evidence for a different archive.
 
 ```sh
 python3 -B scripts/check-lean-proofs.py

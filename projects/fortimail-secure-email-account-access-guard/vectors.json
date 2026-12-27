@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126157.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /webmail/inbox?view=list HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /webmail/inbox?view=list&mailbox_label=sample HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /webmail/inbox?view=list&mailbox=sample HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /webmail/inbox?mailbox=sample&sort=date HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]

@@ -4,6 +4,7 @@ description: Prepare and compile local catalogue inputs or verify an existing si
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+[Compare the branch SDK and CLI](../../projects/README.md#check-the-branch) before an offline run. Cache the signed tools, SDK and compiler while connected.
 
 # Work with a pinned SDK offline
 
@@ -26,7 +27,8 @@ cat "$work/one/build-results.csv"
 
 Review the profile, source SHA-256 and unsigned ELF digest. Use
 [the local CLI](../eden-patch-quickstart/SKILL.md) for supported HTTP/1
-controls. Use the [SDK controls](../../docs/sdk-catalogue.md#exercise-the-sdk-controls)
+controls. Run the [synthetic traffic check](../eden-patch-traffic/SKILL.md)
+before packaging. Use the [SDK controls](../../docs/sdk-catalogue.md#exercise-the-sdk-controls)
 only for their named modules. A standalone compilation grants no installed
 evidence. Respect guard and release holds.
 

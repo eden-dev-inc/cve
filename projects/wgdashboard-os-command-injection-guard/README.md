@@ -2,6 +2,8 @@
 
 An authenticated WGDashboard user can run commands as root, compromising the host and its WireGuard configuration. Confirm the affected release with the maintainer because the version references conflict.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-15733/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

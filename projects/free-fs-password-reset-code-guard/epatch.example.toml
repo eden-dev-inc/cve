@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "free-fs-password-reset-code-guard"
 version = "0.1.0"
 title = "free-fs Password Reset Code Guard"
-summary = "Missing attempt limits on free-fs password recovery can lead to account takeover. The filter checks for a reset header and cannot enforce attempt limits or verify a reset session."
+summary = "Only pass-through cases supplied. Protection remains unverified. Missing attempt limits on free-fs password recovery can lead to account takeover. The filter checks for a reset header and cannot enforce attempt limits or verify a reset session."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-129161"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

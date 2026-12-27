@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "litellm-proxy-api-key-sql-guard"
 version = "0.1.0"
 title = "LiteLLM Proxy API Key SQL Guard"
-summary = "SQL injection during LiteLLM proxy API key handling can expose or change database records without authentication. The filter checks request paths and bodies and leaves the affected authorization header uninspected."
+summary = "Only pass-through cases supplied. Protection remains unverified. SQL injection during LiteLLM proxy API key handling can expose or change database records without authentication. The filter checks request paths and bodies and leaves the affected authorization header uninspected."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-42208"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

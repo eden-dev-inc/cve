@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "mongoose-data-merge-prototype-pollution-guard"
 version = "0.1.0"
 title = "Mongoose Data-merge Prototype Pollution Guard"
-summary = "An affected Mongoose application can follow inherited properties during document initialization or updates, exposing it to prototype pollution."
+summary = "Only pass-through cases supplied. Protection remains unverified. An affected Mongoose application can follow inherited properties during document initialization or updates, exposing it to prototype pollution."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-125117"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

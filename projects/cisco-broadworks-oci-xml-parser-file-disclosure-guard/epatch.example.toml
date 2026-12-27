@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "cisco-broadworks-oci-xml-parser-file-disclosure-guard"
 version = "0.1.0"
 title = "Cisco BroadWorks OCI XML Parser File Disclosure Guard"
-summary = "An unauthenticated caller can exploit external entity resolution in the affected Cisco BroadWorks OCI XML parser to read configuration information."
+summary = "Only pass-through cases supplied. Protection remains unverified. An unauthenticated caller can exploit external entity resolution in the affected Cisco BroadWorks OCI XML parser to read configuration information."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-20320"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

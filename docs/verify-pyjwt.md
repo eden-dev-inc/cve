@@ -17,6 +17,9 @@ Use a clean checkout of the branch you intend to test on Linux AMD64.
 Install Python 3.11 or newer and check the [build prerequisites](../projects/README.md#try-the-pyjwt-example)
 for Rust, the linker, SDK symlinks, Bubblewrap and user namespaces.
 Use its latest verified Eden CLI and the [SDK supplied in the checkout](../projects/README.md#which-sdk-do-these-modules-use).
+To compare with the [current CLI run](../proof/cli-current.json), follow
+the [branch check](../projects/README.md#check-the-branch). Confirm the archive
+and repeat the listener steps before attributing results to a newer image.
 In a release job, put the verified executable selected for that branch
 first on `PATH`. A developer using the public channel can [check for updates](../projects/README.md#check-your-tools).
 Record the actual commit and tool versions for each run. No sign-in,
@@ -106,9 +109,14 @@ omitting `--shadow` on a cleared listener, then repeat the removal.
 
 ## What was measured
 
-The [measurement record](verification/pyjwt-http1.md) identifies the
-exact inputs for these two isolated runs. The first used a private
-Registry and a separate reader. Repeat the checks when inputs change.
+We built and packaged the module with the published CLI. We installed
+the signed file on an isolated HTTP/1 listener running the
+[released Full image](../proof/release-target.json) and counted deliveries
+at the receiver. To repeat the file installation,
+use the [signed-file instructions](../projects/PREVIEW.md#repeat-the-signed-file-check)
+and the same independent publisher pin throughout. Compare the phases
+below with the [recorded events](../proof/listener-current.json) for
+`CVE-2026-102265`. Repeat the checks when inputs change.
 
 | Phase | Supplied controls | Arrived at receiver | Blocked before arrival |
 | --- | ---: | ---: | ---: |
@@ -119,8 +127,13 @@ Registry and a separate reader. Repeat the checks when inputs change.
 | Installed directly | 20 | 15 | 5 |
 | Cleared | 20 | 20 | 0 |
 
-A separate application comparison on the same private image with a
-different CLI build used all three PyJWT versions, six phases and five additional
+Of 120 requests, 110 arrived at the receiver. The ten enforced refusals
+never reached it. The module reported zero worker errors. This check used
+a disposable test key. It establishes listener behavior for the supplied
+requests only. The [public release still needs qualification](patch-readiness.md#release-intake).
+
+The [earlier private measurements](verification/pyjwt-http1.md) include a
+separate application comparison using all three PyJWT versions, six phases and five additional
 valid-token requests per phase. All 90 valid requests reached the
 application and returned 200. All 30 enforced refusals returned 403
 without reaching the application. The 330 other requests reached the

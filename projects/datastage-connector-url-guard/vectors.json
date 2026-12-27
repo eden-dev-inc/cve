@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-82102.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /v3/connectors/db1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"url\":\"assets/\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v3/connectors/db1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 23\r\n\r\n{\"url\":\"assets/swatch\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v3/connectors/db1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 40\r\n\r\n{\"url\":\"https://colour.invalid/assets/\"}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v3/connectors/db1 HTTP/1.1\r\nHost: palette.invalid\r\nContent-Type: application/json\r\nContent-Length: 45\r\n\r\n{\"url\":\"http://colour.invalid/assets/swatch\"}",
+    "expected": "refuse"
   }
 ]

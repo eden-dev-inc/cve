@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126170.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v2/monitor HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 16\r\n\r\n{\"label\":\"June\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v2/monitor HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 25\r\n\r\n{\"label\":\"June%20report\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v2/monitor HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 15\r\n\r\n{\"label\":\"%00\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v2/monitor HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 15\r\n\r\n{\"label\":\"%ff\"}"
   }
 ]

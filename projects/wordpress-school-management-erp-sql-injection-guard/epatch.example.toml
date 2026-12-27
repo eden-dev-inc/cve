@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "wordpress-school-management-erp-sql-injection-guard"
 version = "0.1.0"
 title = "WordPress School Management ERP SQL Injection Guard"
-summary = "WordPress users with access to School Management sorting controls can alter database queries through SQL injection, putting school records at risk."
+summary = "Only pass-through cases supplied. Protection remains unverified. WordPress users with access to School Management sorting controls can alter database queries through SQL injection, putting school records at risk."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-9767"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

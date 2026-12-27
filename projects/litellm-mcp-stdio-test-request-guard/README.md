@@ -2,6 +2,8 @@
 
 A caller with access to LiteLLM's MCP test endpoints can submit a stdio configuration that launches a process on the proxy host. The process can access files and credentials available to the proxy account.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-42271/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

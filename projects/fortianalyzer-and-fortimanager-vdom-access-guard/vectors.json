@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126229.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/v2/monitor?page=2 HTTP/1.1\r\nHost: gallery.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/v2/monitor?label=blue HTTP/1.1\r\nHost: gallery.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/v2/monitor?vdom=blue HTTP/1.1\r\nHost: gallery.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/v2/monitor?page=2&vdom=green HTTP/1.1\r\nHost: gallery.invalid\r\n\r\n"
   }
 ]

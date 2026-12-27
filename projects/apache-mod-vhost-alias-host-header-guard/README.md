@@ -2,6 +2,8 @@
 
 A flaw in Apache HTTP Server's mod_vhost_alias module can corrupt memory while it builds the path for a virtual host.
 
+**Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-109163/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

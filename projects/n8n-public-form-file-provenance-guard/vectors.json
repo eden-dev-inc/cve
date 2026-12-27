@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-21858.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /webhook/form HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 18\r\n\r\n{\"title\":\"Summer\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /webhook/form HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 25\r\n\r\n{\"fileName\":\"summer.txt\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /webhook/form HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 15\r\n\r\n{\"filePath\":\"\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /webhook/form HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 34\r\n\r\n{\"title\":\"Summer\",\"filePath\":null}"
   }
 ]

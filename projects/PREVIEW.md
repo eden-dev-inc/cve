@@ -1,8 +1,84 @@
 # Local CLI and Sphinx listener measurements
 
 [Project setup](README.md) · [Verify the released CLI](../proof/README.md#verify-the-released-cli) ·
-[Released Sphinx](#released-sphinx-image) · [Service fixture](#service-fixture) · [Earlier image](#private-listener-run) ·
+[Earlier Sphinx release](#released-sphinx-image) · [Service fixture](#service-fixture) · [Earlier image](#private-listener-run) ·
 [Signed PyJWT file](#test-a-signed-pyjwt-file)
+
+## Current checkout
+
+The [branch measurement](README.md#check-the-branch) checks local projects
+with the published CLI. See the [current results](../proof/cli-current.json)
+and [target archive](../proof/release-target.json). The target listener column
+in the [index](INDEX.md) stays pending until a matching installation is tested.
+Use the [listener comparison](#run-a-listener-comparison) on the actual image.
+
+### Signed files on the target image
+
+We built, tested and packaged 271 projects with the published CLI and
+installed each signed file on an isolated HTTP/1.1 listener. We used
+disposable test publishers and the published Full Linux AMD64 image.
+The listener required no optional evidence. A mismatched publisher pin
+left the empty patch list and its revision unchanged.
+
+We replayed 996 cases through baseline, shadow, promotion, removal,
+direct installation and removal again. We also tested the editor with its
+default action and after removal. Of 5,986 requests, the origin received
+5,533, including 6 edits. It received none of the 453 refused requests.
+All shadow requests arrived unchanged. No worker reported an error.
+
+* 115 modules both forwarded and refused requests.
+* One module demonstrated both Block and Sanitize.
+* 155 modules forwarded every example. These cases show that the
+  supplied traffic still works. Each module needs an independent example
+  that exercises its intended protection.
+
+[Find your project's result](INDEX.md) in the target listener column.
+The public record excludes private controls and projects on hold.
+See the [unresolved listener checks](#unresolved-listener-checks) for the
+interrupted comparison and the file Sphinx declined.
+The [PyJWT](pyjwt-deeply-nested-token-header-guard/) and
+[Log4j](log4j-jndi-lookup-guard/) examples show how to read the counts.
+
+| Module | Baseline and shadow | After promotion and on direct install | After each removal |
+| --- | --- | --- | --- |
+| PyJWT, Block | All 20 delivered unchanged | 15 unchanged, five refused | All 20 delivered unchanged |
+| Log4j, Sanitize | All five delivered unchanged | Two unchanged, three edited | All five delivered unchanged |
+
+For Log4j, installing the same file with the default Block action refused
+those three requests and delivered two unchanged. We checked the received
+body, Content-Length and unrelated test headers at the counting origin.
+
+[Inspect the recorded events](../proof/listener-current.json) or
+[repeat the stages](#run-a-listener-comparison). For the signed-file path,
+follow the [file instructions](#test-a-signed-pyjwt-file) and keep the same
+publisher pin throughout. Use [Sanitize](README.md#choose-block-or-sanitize)
+only for the Log4j example on a dedicated text route that permits edits.
+
+These results cover the recorded HTTP cases. They establish neither
+application-wide protection nor a Registry publication. No tier or Lean
+verification is claimed.
+
+### Unresolved listener checks
+
+**Keep both projects out of deployment and publication.** A passing
+repeat leaves the original failure unresolved.
+
+**[Barracuda](barracuda-timezone-setting-os-command-injection-guard/)**
+returned `HTTP 422` with `PATCH_MODULE_INVALID` during shadow installation.
+Sphinx left the patch list and revision unchanged. A fresh test publisher
+installed the same Runtime on an isolated listener and both ordinary
+cases passed. The new signature and listener prevent an exact replay.
+Check the digest, SDK and process isolation before investigating the
+installation error.
+
+**[Wazuh](wazuh-server-api-deserialization-guard/)** has two offline cases that expect ordinary traffic to pass. After direct
+installation, the second request returned HTTP 503 instead of 200.
+A separate run of the same Runtime forwarded both ordinary cases.
+The first failure remains unexplained. Keep this result pending
+until the cause is understood and the comparison passes. These tests cover
+ordinary traffic only. Neither module demonstrated protection.
+
+The following sections describe older measurements.
 
 ## Released Sphinx image
 
@@ -91,7 +167,7 @@ the [Service fixture](#service-fixture). The revised JSON and
 [Airflow projects](../docs/verification/request-compatibility.md#airflow-run-notes)
 have separate [branch checks](../proof/branch-checks.json). Earlier listener
 observations apply only to the versions that ran.
-[Check the release archive and compare the inputs](../proof/README.md#verify-the-released-cli).
+[Check the earlier release archive and compare the inputs](../proof/README.md#reproduce-the-earlier-cli-check).
 
 Eleven sources compiled separately at the time. Ten remain standalone.
 Seven HTTP/3 modules need a semantic producer and remain on hold.
@@ -259,6 +335,11 @@ returns HTTP 200. Keep real users and credentials out of the test.
 If policy requires evidence, add `--evidence "$RECEIPT"` to each install
 with the signed receipt for that executable.
 
+For a project that proposes edits, first check [both action lists](README.md#choose-block-or-sanitize).
+Use `--action sanitize` on **both** installs in steps 3 and 6. Keep
+the same executable for the default Block comparison after step 7.
+For every other project, use the commands as written.
+
 1. Follow [the Linux setup](README.md#try-the-pyjwt-example). For a first build, run `eden patch build "$project"` and `eden patch test "$project"`. Otherwise [retest or rebuild](README.md#rebuild-a-project). Compare the artifact digest and case count to the local results. Check the source and case files with `sha256sum "$project/src/lib.rs" "$project/vectors.json"`.
 2. Run `eden --context sphinx interlay patch-policy get web` and check that the listener is running with no patches. As a baseline, send each recorded request to this test listener and confirm a single origin hit. Use the exact UTF-8 bytes of the decoded JSON string, including CRLF and body bytes. Keep the destination fixed to the test listener.
 3. Run `eden --context sphinx patch install web "$project" --name trial --shadow`. Check that the reported digest matches the build and that the mode is `shadow`. Send each case once. After each request, read `eden --context sphinx interlay patch-policy get web` until one decision appears. Compare that decision, the HTTP status and the origin count with the table below.
@@ -271,8 +352,29 @@ with the signed receipt for that executable.
 | --- | ---: | ---: | ---: | ---: |
 | continue | 200 | 1 | 200 | 1 |
 | refuse | 200 | 1 | 403 | 0 |
+| edit with Sanitize | 200 | 1 unchanged | 200 | 1 corrected |
 
-With the module installed (steps 3, 4 and 6), each request must increase exactly one of `continued` and `refused` by one, with no increase in `errors`. Shadow evaluation is asynchronous. Wait for each decision before continuing. With the patch list empty (steps 2, 5 and 7), check only the response and origin count.
+For an editor, after step 7 repeat the direct install **without** `--action`.
+Confirm the policy reports `block`. Each proposed edit now returns 403 with
+zero deliveries. Remove the module again and repeat the baseline.
+
+Read the counters after each case. Each Continue increases `continued` by
+one and each Refuse increases `refused` by one. Each edit increases
+`proposed_edits` by one. Under Block it also increases `refused` by one.
+Check that other counters stay unchanged and `errors` stays zero.
+Shadow evaluation is asynchronous. Wait for each decision before continuing.
+
+At the origin, compare the method, request target and exact body bytes on
+every delivery, including baselines. For corrections, use offsets in the
+original request bytes. Compare Content-Length with the number of **bytes**
+in the delivered body, including any UTF-8 replacements. Check that each
+X-Test value arrived unchanged and in order. Stop if a length is missing
+from a body request, repeated or incorrect.
+
+For an editor, keep [the receiver fields](../proof/README.md#target-listener-observations)
+with the body digest from the same delivery. Read them at the origin.
+Copying them from the input file would hide a forwarding error. A blocked
+request must have no delivery and no receiver fields.
 
 A timeout, a missing or extra decision while installed, or an unexpected origin count leaves the case unconfirmed. A paced run cannot establish throughput or completeness under load.
 

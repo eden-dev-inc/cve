@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-105948.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/space/S-1/variables HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"name\":\"Garden\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/space/S-1/variables HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"teamLabel\":\"Garden\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/space/S-1/variables HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 12\r\n\r\n{\"teams\":[]}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/space/S-1/variables HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 12\r\n\r\n{\"roles\":[]}",
+    "expected": "refuse"
   }
 ]

@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-71519.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/customers?id_shop=1 HTTP/1.1\r\nHost: atelier.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/customers?id_shop=1&limit=5 HTTP/1.1\r\nHost: atelier.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/customers?id_shop=2 HTTP/1.1\r\nHost: atelier.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/customers?id_shop=3&limit=5 HTTP/1.1\r\nHost: atelier.invalid\r\n\r\n"
   }
 ]

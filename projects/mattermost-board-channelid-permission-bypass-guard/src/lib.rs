@@ -1,177 +1,107 @@
-//! Mattermost Board channelId Permission Bypass Guard.
+//! Distinguish a channelId member from a board title with the same text, including nested JSON objects.
 //!
-//! refuse channelId in board batch writes (CVE-2026-9859 shape)
-//!
-//! CVE-2026-9859: Mattermost fails to enforce PermissionManageBoardRoles
-//! on the channelId field of the batch endpoint (11.7.x-11.7.6).
-//! This module refuses board bodies carrying the channelId member
-//! (marker class; partiality stated). no_std; no allocator, storage, background work or state.
+//! This route checks JSON member names. Confirm the board endpoint and the permissions your application enforces.
 
-use eden_gateway_remediation::message::Availability;
-use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE, RemediationModule};
 use eden_gateway_remediation::http1::Request;
+use eden_gateway_remediation::message::Availability;
+use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE};
 
 pub const STATE_BYTES: u32 = 0;
 pub const DECISIONS: u64 = CONTINUE | REFUSE | NEED_MORE;
 pub const REQUIRED_INPUTS: u64 = 0;
 
-/// Route prefix in scope.
 const ROUTE: &[u8] = b"/api/v4/boards/";
 
-/// The byte primitives this module refuses on that route.
-static NEEDLES: [&[u8]; 1] = [b"\"channelId\""];
+const FIELD: &[u8] = b"channelId";
 
-
-fn find_ignore_case_vol(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if haystack.len() < needle.len() || needle.is_empty() {
-        return None;
+fn skip_space(mut input: &[u8]) -> &[u8] {
+    while let [b' ' | b'\n' | b'\r' | b'\t', rest @ ..] = input {
+        input = rest;
     }
-    let mut i = 0usize;
-    while i + needle.len() <= haystack.len() {
-        let mut j = 0usize;
-        let mut same = true;
-        while j < needle.len() {
-            let h = haystack[i + j];
-            let n = needle[j];
-            if h.to_ascii_lowercase() != n.to_ascii_lowercase() {
-                same = false;
-                break;
-            }
-            j += 1;
-        }
-        if same {
-            return Some(i);
-        }
-        i += 1;
-    }
-    None
+    input
 }
 
-fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if haystack.len() < needle.len() || needle.is_empty() {
-        return None;
+/// Decode one escaped ASCII key character. Other code points cannot match this field.
+fn ascii_escape(digits: &[u8]) -> Option<u8> {
+    let mut n = 0u16;
+    for &c in digits {
+        n = (n << 4) | (c as char).to_digit(16)? as u16;
     }
-    let mut i = 0usize;
-    while i + needle.len() <= haystack.len() {
-        let mut j = 0usize;
-        let mut same = true;
-        while j < needle.len() {
-            if haystack[i + j] != needle[j] {
-                same = false;
-                break;
-            }
-            j += 1;
-        }
-        if same {
-            return Some(i);
-        }
-        i += 1;
-    }
-    None
+    u8::try_from(n).ok().filter(u8::is_ascii)
 }
 
-fn find_ignore_case(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if haystack.len() < needle.len() || needle.is_empty() {
-        return None;
-    }
-    let mut i = 0usize;
-    while i + needle.len() <= haystack.len() {
-        let mut j = 0usize;
-        let mut same = true;
-        while j < needle.len() {
-            if haystack[i + j].to_ascii_lowercase() != needle[j].to_ascii_lowercase() {
-                same = false;
-                break;
+/// Consume a complete quoted token once, keeping escaped delimiters inside the string.
+/// The application still owns full JSON validation.
+fn field_token(mut input: &[u8]) -> Option<(bool, &[u8])> {
+    let mut expected = FIELD.iter();
+    let mut matches = true;
+    loop {
+        let (&byte, rest) = input.split_first()?;
+        input = rest;
+        let decoded = match byte {
+            b'"' => return Some((matches && expected.next().is_none(), input)),
+            b'\\' => {
+                let (&escape, rest) = input.split_first()?;
+                input = rest;
+                if escape == b'u' {
+                    let (digits, tail) = input.split_at_checked(4)?;
+                    input = tail;
+                    ascii_escape(digits)
+                } else {
+                    // None of the single-character JSON escapes occur in FIELD.
+                    None
+                }
             }
-            j += 1;
-        }
-        if same {
-            return Some(i);
-        }
-        i += 1;
-    }
-    None
-}
-
-struct MattermostBoardChannelidPermissionBypassGuard;
-
-impl RemediationModule<Request<'_>> for MattermostBoardChannelidPermissionBypassGuard {
-    fn evaluate(&self, request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision, Failure> {
-        let _ = edits;
-        let _ = match request.header_count() {
-            Availability::Ready(count) => count,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
+            other => Some(other),
         };
-        let message = request.message();
-        let head = message.prefix();
-        let line_end = head.iter().position(|&b| b == b'\r').unwrap_or(head.len());
-        let request_line = &head[..line_end];
-        let path_at = request_line.iter().position(|&b| b == b' ').unwrap_or(request_line.len());
-        let target = &request_line[path_at + 1..];
-        if !target.has_prefix(ROUTE) {
-            return Ok(Decision::Continue);
+        matches &= matches!((expected.next(), decoded), (Some(a), Some(b)) if a.eq_ignore_ascii_case(&b));
+    }
+}
+
+fn restricted_member(mut input: &[u8]) -> bool {
+    while let Some((&byte, rest)) = input.split_first() {
+        input = rest;
+        if byte != b'"' {
+            continue;
         }
-        if !message.is_complete() {
-            return Ok(Decision::NeedMore);
-        }
-        let body_range = match request.body_range() {
-            Availability::Ready(range) => range,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
+        let Some((is_field, tail)) = field_token(input) else {
+            return false;
         };
-        let body = match message.bytes(body_range)? {
-            Availability::Ready(bytes) => bytes,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
-        };
-        if NEEDLES.iter().any(|n| find_ignore_case(body, n).is_some()) {
-            return Ok(Decision::Refuse);
-        }
-        Ok(Decision::Continue)
-    }
-}
-
-pub fn evaluate(request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision, Failure> {
-    MattermostBoardChannelidPermissionBypassGuard.evaluate(request, edits)
-}
-
-/// Compare only borrowed bytes. The native ABI does not supply libc comparison symbols.
-trait LocalByteComparison {
-    fn equal_bytes(&self, other: &[u8]) -> bool;
-    fn has_prefix(&self, prefix: &[u8]) -> bool;
-    fn has_suffix(&self, suffix: &[u8]) -> bool;
-}
-
-impl LocalByteComparison for [u8] {
-    fn equal_bytes(&self, other: &[u8]) -> bool {
-        // Follow the existing byte-prefix port to keep comparisons inside the module.
-        self.len() == other.len()
-            && self.iter().zip(other).all(|(x, y)| core::hint::black_box(*x) == *y)
-    }
-
-    fn has_prefix(&self, prefix: &[u8]) -> bool {
-        self.get(..prefix.len()).is_some_and(|head| head.equal_bytes(prefix))
-    }
-
-    fn has_suffix(&self, suffix: &[u8]) -> bool {
-        self.len().checked_sub(suffix.len()).is_some_and(|i| self[i..].equal_bytes(suffix))
-    }
-}
-
-#[cfg(test)]
-mod byte_comparison_tests {
-    use super::LocalByteComparison;
-
-    #[test]
-    fn matches_standard_slice_operations() {
-        let values: &[&[u8]] = &[b"", b"a", b"A", b"aa", b"ab", b"ba", b"abc", b"\0\xff", b"\xff"];
-        for &left in values {
-            for &right in values {
-                assert_eq!(left.equal_bytes(right), left == right);
-                assert_eq!(left.has_prefix(right), left.starts_with(right));
-                assert_eq!(left.has_suffix(right), left.ends_with(right));
-            }
+        input = tail;
+        if is_field && matches!(skip_space(input), [b':', ..]) {
+            return true;
         }
     }
+    false
+}
+
+/// Inspect only complete requests on the configured HTTP/1 route.
+pub fn evaluate(request: &Request<'_>, _edits: &mut Edits<'_>) -> Result<Decision, Failure> {
+    let target = match request.target()? {
+        Availability::Ready(target) => target,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Err(Failure),
+    };
+    // The isolated ABI has no libc comparison routine.
+    if target.len() < ROUTE.len() || !target.iter().zip(ROUTE).all(|(&a, &b)| core::hint::black_box(a) == b) {
+        return Ok(Decision::Continue);
+    }
+    let message = request.message();
+    if !message.is_complete() {
+        return Ok(Decision::NeedMore);
+    }
+    let range = match request.body_range() {
+        Availability::Ready(range) => range,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Err(Failure),
+    };
+    let body = match message.bytes(range)? {
+        Availability::Ready(bytes) => bytes,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Err(Failure),
+    };
+    if restricted_member(body) {
+        return Ok(Decision::Refuse);
+    }
+    Ok(Decision::Continue)
 }

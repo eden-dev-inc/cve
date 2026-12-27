@@ -2,6 +2,8 @@
 
 A remote attacker can inject operating system commands through the AhsayCBS Replication Receiver. Code execution on the receiver can put the backup server and its data at risk.
 
+**Check the route.** An earlier emulator run refused a synthetic request. [Replay the samples](../../docs/verification/request-compatibility.md#route-samples) and check what your application accepts before enforcement.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-105134/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

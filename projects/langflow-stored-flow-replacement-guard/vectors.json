@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-33017.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v1/build_public_tmp/f1/flow HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 27\r\n\r\n{\"data\":{\"title\":\"Summer\"}}"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/v1/build_public_tmp/f1/flow HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n{\"data\":{\"nodeCount\":0}}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v1/build_public_tmp/f1/flow HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 21\r\n\r\n{\"data\":{\"nodes\":[]}}"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/v1/build_public_tmp/f1/flow HTTP/1.1\r\nHost: gallery.invalid\r\nContent-Type: application/json\r\nContent-Length: 21\r\n\r\n{\"data\":{\"edges\":[]}}"
   }
 ]

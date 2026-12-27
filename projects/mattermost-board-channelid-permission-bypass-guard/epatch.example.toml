@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "mattermost-board-channelid-permission-bypass-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Mattermost Board channelId Permission Bypass Guard"
-summary = "A Mattermost board editor can associate a board with a channel without the necessary permission, bypassing channel access controls."
+summary = "Supplemental check unresolved. Do not deploy. A Mattermost board editor can associate a board with a channel without the necessary permission, bypassing channel access controls."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-9859"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Supplemental check unresolved. Do not deploy. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

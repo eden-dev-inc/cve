@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "tomcat-partial-put-path-guard"
 version = "0.1.0"
 title = "Tomcat Partial PUT Path Guard"
-summary = "When writes are enabled, partial uploads to Apache Tomcat's Default Servlet can expose or alter files and sometimes lead to code execution. The local controls cannot establish coverage on the affected product."
+summary = "Release held. When writes are enabled, partial uploads to Apache Tomcat's Default Servlet can expose or alter files and sometimes lead to code execution. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2025-24813"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Release held. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

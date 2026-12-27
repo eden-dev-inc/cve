@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "primary-addon-for-elementor-stored-xss-guard"
 version = "0.1.0"
 title = "Primary Addon for Elementor Stored XSS Guard"
-summary = "A WordPress contributor can store scripts in the Primary Addon for Elementor Pricing Table widget that run when visitors open the page."
+summary = "Only pass-through cases supplied. Protection remains unverified. A WordPress contributor can store scripts in the Primary Addon for Elementor Pricing Table widget that run when visitors open the page."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2024-5229"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

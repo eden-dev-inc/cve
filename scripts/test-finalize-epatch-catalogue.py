@@ -36,6 +36,58 @@ class SupplementalIntakeTests(unittest.TestCase):
     PYJWT = "CVE-2026-102265"
     HELD = "CVE-2026-0342"
 
+    def test_project_updates_pin_both_the_checkout_and_the_release(self):
+        inventory = load_script("check-epatch-inventory")
+        path = "projects/example"
+        with TemporaryDirectory() as temp, patch.object(inventory, "ROOT", Path(temp)):
+            inventory.git("init", "-q")
+            project = Path(temp) / path
+            project.mkdir(parents=True)
+            example = project / "epatch.example.toml"
+            source = project / "src.rs"
+
+            def snapshot():
+                inventory.git("add", path)
+                inventory.git("-c", "user.name=Fixture", "-c", "user.email=test@example.org",
+                              "commit", "-qm", "fixture", "--no-gpg-sign")
+                return (inventory.git("rev-parse", "HEAD").strip(),
+                        inventory.git("rev-parse", "HEAD:" + path).strip())
+
+            example.write_text("original")
+            source.write_text("same")
+            prior, intake = snapshot()
+            example.write_text("reviewed")
+            release, tree = snapshot()
+            updated = (tree, ("epatch.example.toml",))
+            matches = inventory.current_project_matches
+            self.assertTrue(matches(path, intake, updated))
+            self.assertTrue(matches(path, intake, updated, release))
+            self.assertFalse(matches(path, intake, updated, prior))
+            example.write_text("unreviewed")
+            self.assertFalse(matches(path, intake, updated))
+            other, _ = snapshot()
+            self.assertFalse(matches(path, intake, updated, other))
+            example.write_text("original")
+            (project / "README.md").write_text("example decisions")
+            vectors = project / "vectors.json"
+            vectors.write_text("[]")
+            revision, tree = snapshot()
+            files = inventory.REVIEWED_PROJECTS["CVE-2026-48710"][1]
+            reviewed = (tree, files)
+            self.assertTrue(matches(path, intake, reviewed))
+            self.assertTrue(matches(path, intake, reviewed, revision))
+            self.assertFalse(matches(path, intake, (tree, updated[1])))
+            self.assertFalse(matches(path, intake, reviewed, release))
+            vectors.write_text("[{}]")
+            self.assertFalse(matches(path, intake, reviewed))
+            other, _ = snapshot()
+            self.assertFalse(matches(path, intake, reviewed, other))
+            vectors.write_text("[]")
+            source.write_text("changed")
+            _, changed = snapshot()
+            self.assertFalse(matches(path, intake, reviewed))
+            self.assertFalse(matches(path, intake, (changed, files)))
+
     def test_project_and_sdk_reject_extra_inputs_but_allow_build_outputs(self):
         inventory = load_script("check-epatch-inventory")
         with TemporaryDirectory() as temporary:
@@ -69,6 +121,21 @@ class SupplementalIntakeTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", tool, *args], capture_output=True, text=True)
         self.assertEqual(result.returncode, status, result.stderr)
         return result.stderr if status else json.loads(result.stdout)
+
+    def test_source_manifest_reports_current_project_tree_ids(self):
+        inventory = load_script("check-epatch-inventory")
+        manifest = self.command("--source-manifest", tool=FINALIZER.INVENTORY_CHECK)
+        entries = manifest["supplemental"]["advisories"]
+        with FINALIZER.SUPPLEMENT.open() as handle:
+            self.assertCountEqual([entry["advisory"] for entry in entries],
+                                  [row["advisory"] for row in DictReader(handle)])
+        for entry in entries:
+            with self.subTest(advisory=entry["advisory"]):
+                expected = ""
+                if entry["source"].startswith("projects/"):
+                    project = Path(entry["source"]).parent.parent.as_posix()
+                    expected = inventory.git("rev-parse", "--verify", f"HEAD:{project}").strip()
+                self.assertEqual(entry["project_tree"], expected)
 
     def test_original_batch_and_explicit_planning(self):
         batch = self.command("--all", "--plan")

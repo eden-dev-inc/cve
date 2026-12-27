@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-95814.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/org1/collections HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"name\":\"Garden\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/org1/collections HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 28\r\n\r\n{\"collectionLabel\":\"Garden\"}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/org1/collections HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 18\r\n\r\n{\"collections\":[]}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/org1/collections HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 19\r\n\r\n{\"externalId\":null}",
+    "expected": "refuse"
   }
 ]

@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "dolibarr-usf-sql-filters-guard"
 version = "0.1.0"
 title = "Dolibarr USF SQL Filters Guard"
-summary = "A flaw in Dolibarr REST search filters can expose restricted account data to authenticated callers and put accounts at risk of takeover."
+summary = "Only pass-through cases supplied. Protection remains unverified. A flaw in Dolibarr REST search filters can expose restricted account data to authenticated callers and put accounts at risk of takeover."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-133476"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-110178.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /tools/public/weather HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/json\r\nContent-Length: 16\r\n\r\n{\"title\":\"Wind\"}"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /tools/public/weather HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/json\r\nContent-Length: 22\r\n\r\n{\"title\":\"Wind speed\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /tools/public/weather HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/json\r\nContent-Length: 38\r\n\r\n{\"endpoint\":\"https://station.invalid\"}"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /tools/public/weather HTTP/1.1\r\nHost: atelier.invalid\r\nContent-Type: application/json\r\nContent-Length: 39\r\n\r\n{\"endpoint\":\"https://forecast.invalid\"}"
   }
 ]

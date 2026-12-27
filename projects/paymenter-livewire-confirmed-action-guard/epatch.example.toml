@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "paymenter-livewire-confirmed-action-guard"
 version = "0.1.0"
 title = "Paymenter Livewire Confirmed Action Guard"
-summary = "Affected Paymenter components can let an unauthenticated caller change protected server-side state through a Livewire confirmation action."
+summary = "Only pass-through cases supplied. Protection remains unverified. Affected Paymenter components can let an unauthenticated caller change protected server-side state through a Livewire confirmation action."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-103026"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

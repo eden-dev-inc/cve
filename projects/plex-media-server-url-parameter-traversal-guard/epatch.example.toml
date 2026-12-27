@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "plex-media-server-url-parameter-traversal-guard"
 version = "0.1.0"
 title = "Plex Media Server Url-parameter Traversal Guard"
-summary = "A Plex Media Server session token can allow access to files outside the intended media directory."
+summary = "Only pass-through cases supplied. Protection remains unverified. A Plex Media Server session token can allow access to files outside the intended media directory."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-96651"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

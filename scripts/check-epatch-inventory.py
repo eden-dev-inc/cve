@@ -25,6 +25,14 @@ SOURCE_COMMIT = "62797e6726bdf2deeb73c74a8d9e3abb21c74e27"
 SOURCE_TREE = "7d558b91cba7a98488381b0121bbd44cb5d56766"
 SUPPLEMENT_COMMIT = "1ca70d58d310d7481c0fa3e77b83885fd1e972a3"
 SUPPLEMENT_TREE = "abe17b5da6505d4b43d626a83f88b1ab7c324d50"
+# Preserve the original intake and ledger hashes. Each reviewed update pins
+# the entire project tree and the exact files that differ from intake.
+REVIEWED_PROJECTS = {
+    "CVE-2026-114605": ("1c183b03b61cf880df571387eed1b1109d044aa8", ("epatch.example.toml",)),
+    "CVE-2026-142748": ("2ddbf05d28a4465787464024635866512351c71e", ("epatch.example.toml",)),
+    "CVE-2026-48710": ("8c4d7a43fd48ff1d5905442e08f8ebd832859a8f", ("README.md", "vectors.json")),
+    "CVE-2026-53539": ("e6382f5289ac714e18fc86d2e60f03bb632b43da", ("epatch.example.toml",)),
+}
 ADVISORY = re.compile(r"CVE-[0-9]{4}-[0-9]{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}")
 SEMVER = re.compile(
     r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -165,13 +173,29 @@ def check_release(row, status):
     return errors
 
 
-def reviewed_inputs_match(paths, revision=None):
+def reviewed_inputs_match(paths, revision=None, *, base=None):
     """Compare the worktree or a release commit with the reviewed input tree."""
     if revision is None and git("ls-files", "--others", "--exclude-per-directory=.gitignore",
                                 "-z", "--", *paths):
         return False
-    refs = [SUPPLEMENT_COMMIT] if revision is None else [SUPPLEMENT_COMMIT, revision]
+    refs = [base or SUPPLEMENT_COMMIT]
+    if revision is not None:
+        refs.append(revision)
     return not git("diff", "--no-ext-diff", "--no-textconv", "--name-only", *refs, "--", *paths)
+
+
+def current_project_matches(project, intake, update, revision=None):
+    """Check the reviewed tree and its exact differences from intake."""
+    expected, files = update
+    ref = revision or git("rev-parse", "--verify", "HEAD").strip()
+    actual = git("rev-parse", "--verify", f"{ref}:{project}").strip()
+    if actual != expected:
+        return False
+    changed = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                  "--name-only", intake, actual, "--").splitlines()
+    if tuple(changed) != files:
+        return False
+    return revision is not None or reviewed_inputs_match([project], base=ref)
 
 
 def check_supplement(row):
@@ -198,8 +222,15 @@ def check_supplement(row):
 
     # Changing the ledger status regenerates the unsigned plan and documentation.
     # All build inputs, including the CLI project outside cve/ and its SDK, stay pinned.
-    paths = [f"{adapter}/module.toml", f"{adapter}/epatch/epatch.toml.in", project or source,
+    paths = [f"{adapter}/module.toml", f"{adapter}/epatch/epatch.toml.in",
              "projects/sdk", "projects/.gitignore"]
+    replacement = REVIEWED_PROJECTS.get(advisory)
+    if not replacement:
+        paths.append(project or source)
+
+    def matches(revision=None):
+        return reviewed_inputs_match(paths, revision) and (
+            not replacement or current_project_matches(project, project_tree, replacement, revision))
 
     plan["migration"] = row["qualification_status"]
     expected = (json.dumps(plan, indent=2, sort_keys=True) + "\n").encode()
@@ -207,18 +238,19 @@ def check_supplement(row):
         path = ROOT / name
         if path.resolve() != path or not path.is_file() or sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"{advisory}: changed supplemental input {name}")
-    if not reviewed_inputs_match(paths):
+    if not matches():
         raise ValueError(f"{advisory}: supplemental project or SDK differs from reviewed inputs")
     if row["qualification_status"] in {"qualified", "published"}:
         ref = row["release_source_commit"]
         if (row.get("release_mode") != RUNTIME_MODE or row["package_name"] != module
                 or row["package_version"] != plan["candidate_version"] or row["abi_sdk_sha256"] != SDK_ARCHIVE
-                or git("cat-file", "-t", ref).strip() != "commit" or not reviewed_inputs_match(paths, ref)):
+                or git("cat-file", "-t", ref).strip() != "commit" or not matches(ref)):
             raise ValueError(f"{advisory}: signed Runtime differs from reviewed release inputs")
     return {
         "advisory": advisory, "qualification_status": row["qualification_status"],
         "source_tree": row["pinned_source_tree_sha"], "source": source,
-        "project_tree": project_tree, "source_sha256": plan["source_sha256"],
+        "project_tree": replacement[0] if replacement else project_tree,
+        "source_sha256": plan["source_sha256"],
         "sdk_archive_sha256": SDK_ARCHIVE, "inventory_row_sha256": inventory_row_sha256(row),
     }
 

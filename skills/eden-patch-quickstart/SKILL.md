@@ -4,6 +4,7 @@ description: Build and check one defensive HTTP/1 callback with the Eden CLI and
 ---
 
 [Check your tools](../../projects/README.md#check-your-tools) and record `eden --version` before starting.
+For a catalogue project, [check the branch](../../projects/README.md#check-the-branch) to compare your CLI starter with the checkout SDK.
 
 # Run a local HTTP/1 project
 
@@ -39,5 +40,7 @@ for standalone modules and document remaining host checks.
 Move the previous `patches/patch.bin` outside the project before rebuilding.
 Run `eden patch build ./my-patch` and `eden patch test ./my-patch`. Keep synthetic test data
 free of credentials. A local result confers no deployment or release authority.
+Use [synthetic traffic](../eden-patch-traffic/SKILL.md) to exercise the same
+decisions and edits on repeatable variations before packaging.
 Follow [the contributor guide](../eden-cve-contributor/SKILL.md) for the
 catalogue and [publication review](../eden-patch-publish/SKILL.md) for releases.

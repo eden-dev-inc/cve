@@ -5,7 +5,7 @@ namespace = "org/ORGANIZATION_UUID"
 name = "ibm-websphere-ssrf-guard"
 version = "0.1.0"
 title = "IBM WebSphere SSRF Guard"
-summary = "An unauthenticated caller can make affected WebSphere Application Server deployments send requests to arbitrary destinations."
+summary = "Only pass-through cases supplied. Protection remains unverified. An unauthenticated caller can make affected WebSphere Application Server deployments send requests to arbitrary destinations."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-9667"
@@ -15,7 +15,7 @@ kind = "rust_module"
 protocol = "http"
 runtime_requirement = "sphinx-http1-isolated-v1"
 permissions = []
-limitations = "Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
+limitations = "Only pass-through cases supplied. Protection remains unverified. Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment."
 license = "MIT"
 
 [publisher]

@@ -2,6 +2,8 @@
 
 A crafted WebSocket upgrade can make affected self-hosted Next.js servers proxy traffic to attacker-selected destinations. The local controls cannot establish coverage on the affected product.
 
+**Do not deploy.** This API route checks literal URL schemes. Verify the actual upgrade path and proxy behavior independently. Review the supplemental check before signing or enforcing this module.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-44578/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
@@ -11,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
-Check ordinary traffic using the documented route and a separate health request.
+The [test file](vectors.json) contains 11 cases. 4 expected refusals.
+Compare relative references with explicit URL schemes in API request targets and bodies.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

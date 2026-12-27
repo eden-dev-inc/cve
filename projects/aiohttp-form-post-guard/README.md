@@ -2,6 +2,8 @@
 
 Processing repeated form entries can stall the aiohttp event loop even when the request fits the configured size limit. The local controls cannot establish coverage on the affected product.
 
+**Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-128126/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).

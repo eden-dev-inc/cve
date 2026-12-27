@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126156.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "GET /fortimail_ibe/account?view=profile HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fortimail_ibe/account?view=profile&account_label=summer HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fortimail_ibe/account?view=profile&account=sample HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fortimail_ibe/account?account=sample&view=summary HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
   }
 ]
