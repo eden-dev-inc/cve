@@ -138,11 +138,14 @@ The CLI project lives outside the advisory folder. A change to its code,
 release inputs or test cases needs review before reuse. Keep the original
 migration snapshot and its release journals intact.
 
-Four supplemental projects carry a pass-through warning added after intake.
-Their original ledger pins remain intact. The [inventory checker](../scripts/check-epatch-inventory.py)
-compares each complete project with its reviewed tree in `DECLARATION_TREES`.
-Only `epatch.example.toml` may differ from intake, and its exact bytes are
-pinned. Both the checkout and any release commit must contain that revision.
+The [inventory checker](../scripts/check-epatch-inventory.py) preserves
+the original ledger pins. For each update in `REVIEWED_PROJECTS` it checks
+the complete project tree and exactly which files changed since intake.
+Three projects add a pass-through warning in `epatch.example.toml`.
+The [Starlette project](../projects/starlette-host-header-validation-guard/)
+changes only `README.md` and `vectors.json` from intake. Its example
+declaration matches the original. Both the checkout and any release commit
+must match the reviewed project.
 
 Review the [release requirements](epatch-standard.md), including exact
 source, Runtime, artifact, applicable proof and publisher identities.

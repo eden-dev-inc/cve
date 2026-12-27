@@ -10,5 +10,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-48710.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /public HTTP/1.1\r\nHost: gallery.invalid:8443\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /public HTTP/1.1\r\nHost: [2001:db8::2]:8443\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /public HTTP/1.1\r\nHost: gallery.invalid:\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /public HTTP/1.1\r\nHost: gallery.invalid:blue\r\n\r\n"
   }
 ]

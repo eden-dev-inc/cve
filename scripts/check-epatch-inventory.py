@@ -25,13 +25,13 @@ SOURCE_COMMIT = "62797e6726bdf2deeb73c74a8d9e3abb21c74e27"
 SOURCE_TREE = "7d558b91cba7a98488381b0121bbd44cb5d56766"
 SUPPLEMENT_COMMIT = "1ca70d58d310d7481c0fa3e77b83885fd1e972a3"
 SUPPLEMENT_TREE = "abe17b5da6505d4b43d626a83f88b1ab7c324d50"
-# Keep the original intake and row hashes. Only the inactive example changed
-# in these projects. Pin each complete replacement tree across squash merges.
-DECLARATION_TREES = {
-    "CVE-2026-114605": "1c183b03b61cf880df571387eed1b1109d044aa8",
-    "CVE-2026-142748": "2ddbf05d28a4465787464024635866512351c71e",
-    "CVE-2026-48710": "0748faf235149459b1a54b40e02654a787cc3c09",
-    "CVE-2026-53539": "e6382f5289ac714e18fc86d2e60f03bb632b43da",
+# Preserve the original intake and ledger hashes. Each reviewed update pins
+# the entire project tree and the exact files that differ from intake.
+REVIEWED_PROJECTS = {
+    "CVE-2026-114605": ("1c183b03b61cf880df571387eed1b1109d044aa8", ("epatch.example.toml",)),
+    "CVE-2026-142748": ("2ddbf05d28a4465787464024635866512351c71e", ("epatch.example.toml",)),
+    "CVE-2026-48710": ("8c4d7a43fd48ff1d5905442e08f8ebd832859a8f", ("README.md", "vectors.json")),
+    "CVE-2026-53539": ("e6382f5289ac714e18fc86d2e60f03bb632b43da", ("epatch.example.toml",)),
 }
 ADVISORY = re.compile(r"CVE-[0-9]{4}-[0-9]{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}")
 SEMVER = re.compile(
@@ -184,15 +184,16 @@ def reviewed_inputs_match(paths, revision=None, *, base=None):
     return not git("diff", "--no-ext-diff", "--no-textconv", "--name-only", *refs, "--", *paths)
 
 
-def current_project_matches(project, intake, expected, revision=None):
-    """Check the complete project, including the reviewed declaration change."""
+def current_project_matches(project, intake, update, revision=None):
+    """Check the reviewed tree and its exact differences from intake."""
+    expected, files = update
     ref = revision or git("rev-parse", "--verify", "HEAD").strip()
     actual = git("rev-parse", "--verify", f"{ref}:{project}").strip()
     if actual != expected:
         return False
     changed = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames",
                   "--name-only", intake, actual, "--").splitlines()
-    if changed != ["epatch.example.toml"]:
+    if tuple(changed) != files:
         return False
     return revision is not None or reviewed_inputs_match([project], base=ref)
 
@@ -223,7 +224,7 @@ def check_supplement(row):
     # All build inputs, including the CLI project outside cve/ and its SDK, stay pinned.
     paths = [f"{adapter}/module.toml", f"{adapter}/epatch/epatch.toml.in",
              "projects/sdk", "projects/.gitignore"]
-    replacement = DECLARATION_TREES.get(advisory)
+    replacement = REVIEWED_PROJECTS.get(advisory)
     if not replacement:
         paths.append(project or source)
 

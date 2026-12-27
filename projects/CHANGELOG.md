@@ -20,6 +20,12 @@ the project warning before packaging or deploying. Six more projects
 compare allowed requests with refusals in the HTTP/1 emulator, covering
 origin checks, media preferences and URL handling.
 
+Seven HTTP/1 projects add 28 examples for webhook fields, flow settings,
+file operations, text encoding, virtual domains, board and task references,
+and host ports. Try the [Starlette project](starlette-host-header-validation-guard/)
+to compare valid and invalid ports on the same path. Repeat listener checks
+with the new cases before deployment.
+
 Seven more projects now compare ordinary requests with refusals. The
 [ContextForge](contextforge-public-tool-ownership-guard/) and PrestaShop
 examples cover field changes and a fixed shop selection. The remaining

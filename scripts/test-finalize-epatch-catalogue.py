@@ -36,7 +36,7 @@ class SupplementalIntakeTests(unittest.TestCase):
     PYJWT = "CVE-2026-102265"
     HELD = "CVE-2026-0342"
 
-    def test_declaration_refresh_pins_both_the_checkout_and_the_release(self):
+    def test_project_updates_pin_both_the_checkout_and_the_release(self):
         inventory = load_script("check-epatch-inventory")
         path = "projects/example"
         with TemporaryDirectory() as temp, patch.object(inventory, "ROOT", Path(temp)):
@@ -57,7 +57,8 @@ class SupplementalIntakeTests(unittest.TestCase):
             source.write_text("same")
             prior, intake = snapshot()
             example.write_text("reviewed")
-            release, updated = snapshot()
+            release, tree = snapshot()
+            updated = (tree, ("epatch.example.toml",))
             matches = inventory.current_project_matches
             self.assertTrue(matches(path, intake, updated))
             self.assertTrue(matches(path, intake, updated, release))
@@ -66,9 +67,26 @@ class SupplementalIntakeTests(unittest.TestCase):
             self.assertFalse(matches(path, intake, updated))
             other, _ = snapshot()
             self.assertFalse(matches(path, intake, updated, other))
+            example.write_text("original")
+            (project / "README.md").write_text("example decisions")
+            vectors = project / "vectors.json"
+            vectors.write_text("[]")
+            revision, tree = snapshot()
+            files = inventory.REVIEWED_PROJECTS["CVE-2026-48710"][1]
+            reviewed = (tree, files)
+            self.assertTrue(matches(path, intake, reviewed))
+            self.assertTrue(matches(path, intake, reviewed, revision))
+            self.assertFalse(matches(path, intake, (tree, updated[1])))
+            self.assertFalse(matches(path, intake, reviewed, release))
+            vectors.write_text("[{}]")
+            self.assertFalse(matches(path, intake, reviewed))
+            other, _ = snapshot()
+            self.assertFalse(matches(path, intake, reviewed, other))
+            vectors.write_text("[]")
             source.write_text("changed")
             _, changed = snapshot()
-            self.assertFalse(matches(path, intake, changed))
+            self.assertFalse(matches(path, intake, reviewed))
+            self.assertFalse(matches(path, intake, (changed, files)))
 
     def test_project_and_sdk_reject_extra_inputs_but_allow_build_outputs(self):
         inventory = load_script("check-epatch-inventory")

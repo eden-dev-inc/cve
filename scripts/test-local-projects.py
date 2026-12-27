@@ -41,8 +41,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1082)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 229)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1110)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 243)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
