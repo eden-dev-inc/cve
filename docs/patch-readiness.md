@@ -109,7 +109,8 @@ your listener.
 `local.project_actions` lists choices in the project. Confirm the listener
 permits the action before installation. `local.edit_cases` counts requests
 with proposed corrections. [Log4j](../projects/README.md#choose-block-or-sanitize)
-requires an edit-capable CLI. Its edit proposals passed offline. The earlier
+requires an edit-capable CLI. On the [target image](../projects/PREVIEW.md#signed-files-on-the-target-image),
+the same signed file demonstrated both Block and Sanitize. The earlier
 listener run predates that project. Next.js remains held because the application
 header it needs to change is outside the allowed fields.
 The seven HTTP/3 modules require their own semantic producer and
@@ -126,8 +127,24 @@ on each advisory and `inventory_counts` for the totals in the current selection.
 | [migration](epatch-migration.csv) | 287 | 13 | Original 300, included by `--all` |
 | [supplemental](epatch-supplement.csv) | 5 | 7 | Select each advisory explicitly |
 
-PyJWT remains pending for Registry qualification. You can separately
-[check the signed file on the target listener](../projects/PREVIEW.md#signed-files-on-the-target-image).
+PyJWT remains pending for Registry qualification. The
+[signed file on the target listener](../projects/PREVIEW.md#signed-files-on-the-target-image)
+used a disposable test publisher. For pending local projects, `next_action`
+points to the first unresolved check. Review the other warnings too. Ordinary
+traffic alone cannot demonstrate a refusal or an edit.
+
+For public distribution, [verify the publisher](../skills/eden-patch-publish/SKILL.md#identify-the-publisher-and-software)
+with `eden patch whoami --public`. If it returns HTTP 401, use `eden patch login`
+and select the publishing organization, then check again. Confirm the
+organization, audience and credited author before signing. The offline
+checker never reads a login or contacts the Registry.
+
+For an eligible signed Runtime, retain the exact `release.epatch`, `source.tar`
+and `targets.json` together with the independent key pins and the activation
+receipt for that release. Check the public preview with `eden patch publish --dry-run`
+using the [full upload arguments](../skills/eden-patch-publish/SKILL.md).
+A change to the publisher, disclosure, source commit or targets requires
+a fresh comparison. Keep the ledger pending until qualification is complete.
 The seven HTTP/3 additions retain their individual deployment holds. An
 unlisted source still reports `inventory: null` and `needs_intake` until a
 maintainer reviews its source and adds it to a pinned inventory. The checker

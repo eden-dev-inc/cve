@@ -155,6 +155,30 @@ def describe(row, previous, added):
     }
 
 
+def publication_action(row):
+    """Explain the next review without changing a qualification or authorizing a write."""
+    local = row["local"]
+    if local["status"] in ("withdrawn", "edits"):
+        return local["next_step"]
+    if review := local["supplemental_review"]:
+        follow_up = ("Recheck the application and module." if row["intake"] == "awaiting_qualification"
+                     and not row["guard_hold"] else row["next_action"])
+        return f"Do not publish or deploy. {review} {follow_up}"
+    if row["intake"] != "awaiting_qualification" or row["guard_hold"] or not local["path"]:
+        return row["next_action"]
+    if warning := row["software_review"]:
+        return warning["guidance"]
+    if local["ordinary_refusal_warning"]:
+        return "Review the refused ordinary request with the application owner before release."
+    if local["continuations_only"]:
+        return "Add a reviewed refusal or edit case and replay it on the target listener before release."
+    if local["target_listener"] not in ("both_decisions", "block_and_sanitize"):
+        return "Verify the signed file on the target listener. See projects/PREVIEW.md."
+    return ("Review the application and software target. For public distribution, check the output of "
+            "eden patch whoami --public and qualify the exact signed package, source, targets "
+            "and activation receipt. See docs/epatch-batch-release.md.")
+
+
 def compare_file(path, label, size, sha256):
     """Compare a regular file with the reviewed release without running or extracting it."""
     if not path.is_file():
@@ -225,13 +249,7 @@ def check(args):
             if args.advisory is None or args.advisory == name:
                 rows[name] = describe(row, previous, added)
                 rows[name]["local"] = projects[name]
-                if projects[name]["status"] in ("withdrawn", "edits"):
-                    rows[name]["next_action"] = projects[name]["next_step"]
-                if review := projects[name]["supplemental_review"]:
-                    rows[name]["next_action"] = (
-                        f"Do not publish or deploy. {review} Recheck the application and module. "
-                        + rows[name]["next_action"]
-                    )
+                rows[name]["next_action"] = publication_action(rows[name])
         return {
             "schema": SCHEMA, "ok": True, "base": base,
             "sdk_archive_sha256": SDK["SDK_ARCHIVE"],

@@ -27,7 +27,9 @@ and proposed edits separately from route samples and installed results.
 
 The [readiness report](../docs/patch-readiness.md) flags unresolved
 supplemental checks even when the original project cases pass. Check
-the project warning before packaging or deploying. Six more projects
+the project warning before packaging or deploying. For a pending project,
+`--advisory` now shows the next review, from missing intervention cases to
+the publisher and signed release checks. Six more projects
 compare allowed requests with refusals in the HTTP/1 emulator, covering
 origin checks, media preferences and URL handling.
 

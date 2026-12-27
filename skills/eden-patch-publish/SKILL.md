@@ -35,7 +35,11 @@ edit declaration to get an upload through. Installation chooses the action.
 ## Identify the publisher and software
 
 Run `python3 -B scripts/check-patches.py --advisory "$ADVISORY"` from the
-checkout with the advisory ID in `ADVISORY`. Resolve any
+checkout with the advisory ID in `ADVISORY`. Read `intake`, `next_action`
+and `local.target_listener` together. A listener pass with a disposable
+publisher does not qualify the organization package. If the inputs
+change, repeat the preview and obtain evidence for the exact new release.
+Resolve any
 [software review warning](../../docs/patch-readiness.md#read-the-result)
 before declaring a target. Compare the current issuer record, vendor
 versions and tested application. An emulator pass cannot establish the

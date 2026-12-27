@@ -594,6 +594,29 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(row["profile"], SDK["PROOF"])
         self.assertEqual(row["inventory"], "supplemental")
         self.assertEqual(row["intake"], "awaiting_qualification")
+        self.assertIn("eden patch whoami --public", row["next_action"])
+        self.assertIn("activation receipt", row["next_action"])
+
+    def test_pending_reviews_take_precedence_over_publication_steps(self):
+        action = CHECK["publication_action"]
+        project = dict(status="local", path="projects/example", target_listener="pending",
+                       supplemental_review=None, ordinary_refusal_warning=False, continuations_only=False)
+        row = dict(intake="awaiting_qualification", guard_hold=None, software_review=None,
+                   local=project, next_action="Reconcile the existing upload.")
+        self.assertIn("target listener", action(row))
+        project.update(target_listener="continuations_only", continuations_only=True)
+        self.assertIn("refusal or edit case", action(row))
+        project["ordinary_refusal_warning"] = True
+        self.assertIn("ordinary request", action(row))
+        row["software_review"] = {"guidance": "Confirm the affected product first."}
+        self.assertEqual(action(row), row["software_review"]["guidance"])
+        project["supplemental_review"] = "Install failed."
+        self.assertIn("Do not publish or deploy. Install failed.", action(row))
+        for state in ("held", "reconciliation_required", "runtime_readback_required", "already_published"):
+            current = dict(row, intake=state)
+            self.assertIn("Install failed.", action(current))
+            self.assertIn(row["next_action"], action(current))
+            self.assertEqual(action(dict(current, local=dict(project, supplemental_review=None))), row["next_action"])
 
     def test_invalid_identity_has_no_success_rows(self):
         result = report("--advisory", "../bad", expected=1)
