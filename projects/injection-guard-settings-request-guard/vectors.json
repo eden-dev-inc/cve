@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-127216.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: shop.example\r\nOrigin: https://shop.example\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 41\r\n\r\naction=injection_guard_export&format=json"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: shop.example\r\nOrigin: https://shop.example\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 40\r\n\r\naction=injection_guard_export&format=csv"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: shop.example\r\nOrigin: https://store.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 41\r\n\r\naction=injection_guard_export&format=json"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: shop.example\r\nOrigin: https://studio.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 40\r\n\r\naction=injection_guard_export&format=csv"
   }
 ]

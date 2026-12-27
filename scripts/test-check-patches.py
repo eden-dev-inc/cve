@@ -415,7 +415,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows["CVE-2026-126082"]["software_review"]["code"], "rejected_id")
         self.assertEqual(rows["CVE-2026-88772"]["software_review"]["code"], "protocol_mismatch")
         self.assertIsNone(rows["CVE-2026-102265"]["software_review"])
-        self.assertEqual(result["continuations_only_count"], 198)
+        self.assertEqual(result["continuations_only_count"], 191)
         unresolved = {n for n, row in rows.items() if row["local"]["supplemental_review"]}
         self.assertEqual(unresolved, {"CVE-2024-5223", "CVE-2026-9859", "CVE-2026-44578",
                                       "CVE-2026-119171", "CVE-2026-123668"})
@@ -428,7 +428,8 @@ class ReadinessTests(unittest.TestCase):
                 self.assertEqual(project[field], "unmeasured", name)
             self.assertTrue(rows[name]["next_action"].startswith("Do not publish or deploy."))
             self.assertIn(rows[name]["local"]["supplemental_review"], rows[name]["next_action"])
-        for name in ("CVE-2026-110279", "CVE-2026-49236", "CVE-2026-64849", "CVE-2026-82102",
+        for name in ("CVE-2026-110178", "CVE-2026-111214", "CVE-2026-127216", "CVE-2026-127217",
+                     "CVE-2026-129433", "CVE-2026-71519", "CVE-2026-71531", "CVE-2026-110279", "CVE-2026-49236", "CVE-2026-64849", "CVE-2026-82102",
                      "CVE-2026-88711", "CVE-2026-96455", "CVE-2026-96654", "CVE-2026-96655", "CVE-2026-96656"):
             extended = rows[name]["local"]
             count = 7 if name == "CVE-2026-96455" else 6
@@ -468,14 +469,14 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["target_listener_counts"], dict(expected))
         self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
         self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
-        self.assertEqual(result["service_fixture_counts"], {"passed": 279, "unmeasured": 33})
+        self.assertEqual(result["service_fixture_counts"], {"passed": 272, "unmeasured": 40})
         self.assertEqual(result["sphinx_release_counts"],
-                         {"both_decisions": 81, "continuations_only": 198, "unmeasured": 33})
+                         {"both_decisions": 81, "continuations_only": 191, "unmeasured": 40})
         self.assertEqual(rows["CVE-2026-102265"]["local"]["sphinx_release"], "both_decisions")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["sphinx_release"], "unmeasured")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["service_fixture"], "passed")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["service_fixture"], "unmeasured")
-        self.assertEqual(result["preview_counts"], {"listener": 237, "compile_only": 11, "unmeasured": 64})
+        self.assertEqual(result["preview_counts"], {"listener": 230, "compile_only": 11, "unmeasured": 71})
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 312)
@@ -485,7 +486,7 @@ class ReadinessTests(unittest.TestCase):
             "supplemental": {"held": 7, "awaiting_qualification": 5},
         })
         self.assertEqual(result["local_counts"], {"local": 302, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 1054)
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 1082)
         self.assertEqual(sum(r["local"]["edit_cases"] for r in rows.values()), 3)
         editor = rows["CVE-2021-44228"]["local"]
         self.assertEqual(editor["project_actions"], ["block", "sanitize"])
@@ -494,7 +495,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
         self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
         self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])
-        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 215)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 229)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])

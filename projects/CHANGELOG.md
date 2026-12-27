@@ -20,6 +20,14 @@ the project warning before packaging or deploying. Six more projects
 compare allowed requests with refusals in the HTTP/1 emulator, covering
 origin checks, media preferences and URL handling.
 
+Seven more projects now compare ordinary requests with refusals. The
+[ContextForge](contextforge-public-tool-ownership-guard/) and PrestaShop
+examples cover field changes and a fixed shop selection. The remaining
+examples check exports, external references, interface names and service
+names. These 28 additional inputs retire earlier listener observations
+for the affected projects. Confirm the application rules before enforcing
+the examples.
+
 Five revised HTTP/1 modules add 54 examples while preserving the original
 requests. [WooCommerce](woocommerce-paid-option-surcharge-bypass-guard/)
 and [GetPaid](getpaid-payment-bypass-via-fractional-quantity-guard/) check
