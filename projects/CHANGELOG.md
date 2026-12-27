@@ -24,6 +24,8 @@ which files to hold after an installation error or an unexpected HTTP 503.
 Run `python3 -B scripts/check-patches.py` to see the recorded project
 case totals for this checkout. The summary shows continuations, refusals
 and proposed edits separately from route samples and installed results.
+For projects with synthetic route samples, it also shows how many of those
+requests were tested on the target listener and how many it refused.
 
 The [readiness report](../docs/patch-readiness.md) flags unresolved
 supplemental checks even when the original project cases pass. Check

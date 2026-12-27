@@ -155,6 +155,26 @@ def describe(row, previous, added):
     }
 
 
+def route_listener_overlap(name, local):
+    """Count only identical requests in this module's verified target run."""
+    if not local["route_samples"] or local["target_listener"] in ("pending", "unavailable"):
+        return None
+    # local_projects.verify already checked each project case against every
+    # listener phase. Keep that binding when reading the project cases again.
+    raw = local_projects.read(ROOT / local["path"] / "vectors.json")
+    if local_projects.digest(raw) != local["vectors_sha256"]:
+        raise ValueError(f"{name}: project cases changed during the listener comparison")
+    installed = {case["request"]: case["expected"] for case in json.loads(raw)}
+    matches = []
+    for case in local_projects.route_samples()[name]["vectors"]:
+        decision = installed.get(case["request"])
+        if decision is not None:
+            if decision != case["expected"]:
+                raise ValueError(f"{name}: route sample and listener case disagree on the same request")
+            matches.append(decision)
+    return {"cases": len(matches), "refused": matches.count("refuse")}
+
+
 def publication_action(row):
     """Explain the next review without changing a qualification or authorizing a write."""
     local = row["local"]
@@ -170,6 +190,11 @@ def publication_action(row):
         return warning["guidance"]
     if local["ordinary_refusal_warning"]:
         return "Review the refused ordinary request with the application owner before release."
+    if local["route_samples"]:
+        action = "Check the refused synthetic route samples against the application before release."
+        if local["continuations_only"]:
+            action += " Add a reviewed refusal or edit case and replay it on the target listener."
+        return action
     if local["continuations_only"]:
         return "Add a reviewed refusal or edit case and replay it on the target listener before release."
     if local["target_listener"] not in ("both_decisions", "block_and_sanitize"):
@@ -248,7 +273,8 @@ def check(args):
                 raise ValueError(f"{name}: SDK and ledger status disagree")
             if args.advisory is None or args.advisory == name:
                 rows[name] = describe(row, previous, added)
-                rows[name]["local"] = projects[name]
+                local = projects[name]
+                rows[name]["local"] = dict(local, route_listener_overlap=route_listener_overlap(name, local))
                 rows[name]["next_action"] = publication_action(rows[name])
         return {
             "schema": SCHEMA, "ok": True, "base": base,
@@ -357,6 +383,12 @@ def main():
                 if samples := local["route_samples"]:
                     print(f'The emulator refused {samples["refused"]} of {samples["cases"]} route samples. '
                           'Check what your application accepts before enforcement.')
+                    overlap = local["route_listener_overlap"]
+                    if overlap is None:
+                        print("No matching target listener run for this project.")
+                    else:
+                        print(f'Target listener overlap · {overlap["cases"]} of {samples["cases"]} route samples also tested, '
+                              f'{overlap["refused"]} refused in enforcement.')
                     print(f"python3 -B scripts/measure-projects.py --route-samples --advisory {args.advisory}")
                 print(local["next_step"])
                 print(f'eden patch build {local["path"]}')
@@ -404,6 +436,12 @@ def main():
             if samples:
                 print(f'Separate route samples · {sum(r["refused"] for r in samples)} of '
                       f'{sum(r["cases"] for r in samples)} refused across {len(samples)} projects.')
+                overlaps = [r["local"]["route_listener_overlap"] for r in rows.values()
+                            if r["local"]["route_listener_overlap"] is not None]
+                print(f'Target listener overlap · {sum(r["cases"] for r in overlaps)} of '
+                      f'{sum(r["cases"] for r in samples)} route samples also tested, '
+                      f'{sum(r["refused"] for r in overlaps)} refused in enforcement. '
+                      f'Projects without a matching listener run · {len(samples) - len(overlaps)}.')
             print(f"Sphinx Full {target} listener · " + "  ".join(
                 f"{count} {state}" for state, count in sorted(report["target_listener_counts"].items())))
             print(f"Earlier Sphinx {released} with CLI {historical_cli} · " + "  ".join(

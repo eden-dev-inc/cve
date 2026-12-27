@@ -44,6 +44,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `local.target_listener` | `pending` while awaiting a reviewed target run, `unavailable` for a standalone source, or the [observed decisions](../proof/README.md#target-listener-observations) for that exact image |
 | `local.ordinary_refusal_warning` | A prior check found a [refused ordinary request](verification/request-compatibility.md#ordinary-refusals). A false value only means this warning was not recorded. |
 | `local.route_samples` | The number of [route samples](verification/request-compatibility.md#route-samples) tested separately and how many the emulator refused. A null value means there is no separate comparison for that project. |
+| `local.route_listener_overlap` | Exact route requests also observed for this module on the target listener. `cases` counts each request once and `refused` counts refusals during enforcement. Zero means the checks ran with no matching examples of that kind. A null value means one of the two checks is absent. |
 | `local.branch_cli` | When present, version and module digest from a separate [branch run](../proof/branch-checks.json) |
 | `local.service_fixture` | A completed [isolated Service comparison](../projects/PREVIEW.md#service-fixture) for these cases, or `unmeasured` |
 | `local.sphinx_release` | Observed on the released image with the published CLI. `both_decisions`, `continuations_only` and `refusals_only` describe the tested outcomes. `unmeasured` means no matching release check. |
@@ -132,6 +133,15 @@ PyJWT remains pending for Registry qualification. The
 used a disposable test publisher. For pending local projects, `next_action`
 points to the first unresolved check. Review the other warnings too. Ordinary
 traffic alone cannot demonstrate a refusal or an edit.
+
+For a project with synthetic route samples, compare `local.route_samples`
+with `local.route_listener_overlap`. Run
+`python3 -B scripts/check-patches.py --advisory CVE-2020-11978` for an
+example. A route sample can be refused in the emulator without ever
+reaching a listener. Check whether your application accepts the original
+request in isolation before interpreting the refusal. Keep these samples
+separate from the [ordinary requests](verification/request-compatibility.md#ordinary-refusals)
+and the project's reviewed protection cases.
 
 For public distribution, [verify the publisher](../skills/eden-patch-publish/SKILL.md#identify-the-publisher-and-software)
 with `eden patch whoami --public`. If it returns HTTP 401, use `eden patch login`

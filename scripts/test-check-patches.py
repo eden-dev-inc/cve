@@ -46,6 +46,31 @@ class ReadinessTests(unittest.TestCase):
                                 cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertIn("refused 2 of 7 route samples", result.stdout)
         self.assertIn("--route-samples --advisory CVE-2020-11978", result.stdout)
+        self.assertIn("Check the refused synthetic route samples", result.stdout)
+        self.assertNotIn("eden patch whoami", result.stdout)
+
+    def test_route_overlap_compares_exact_measured_requests_and_decisions(self):
+        compare = CHECK["route_listener_overlap"]
+        local = catalogue_public.local_projects
+        allowed = {"request": "GET /index HTTP/1.1\r\n\r\n", "expected": "continue"}
+        refused = {"request": "POST /index HTTP/1.1\r\n\r\n", "expected": "refuse"}
+        other = dict(allowed, request=allowed["request"].replace("/index", "/other"))
+        raw = json.dumps([allowed, refused]).encode()
+        project = dict(target_listener="pending", route_samples={"cases": 2, "refused": 1},
+                       path="projects/test", vectors_sha256=sha256(raw).hexdigest())
+        self.assertIsNone(compare("example", project))
+        project["target_listener"] = "both_decisions"
+        sample = {"vectors": [other, refused]}
+        with patch.object(local, "read", return_value=raw), patch.object(
+                local, "route_samples", return_value={"example": sample}):
+            self.assertEqual(compare("example", project), {"cases": 1, "refused": 1})
+            sample["vectors"] = [other]
+            self.assertEqual(compare("example", project), {"cases": 0, "refused": 0})
+            sample["vectors"] = [dict(refused, expected="continue")]
+            with self.assertRaisesRegex(ValueError, "disagree"):
+                compare("example", project)
+            with self.assertRaisesRegex(ValueError, "changed during"):
+                compare("example", dict(project, vectors_sha256="0" * 64))
 
     def test_cli_comparison_uses_executable_bytes_without_running_the_file(self):
         data = b"local example"
@@ -496,6 +521,17 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(expected["unavailable"], 10)
         self.assertEqual(expected["pending"], 302 - len(observed))
         self.assertEqual(result["target_listener_counts"], dict(expected))
+        for name, row in rows.items():
+            local = row["local"]
+            overlap = local["route_listener_overlap"]
+            if not local["route_samples"] or name not in observed:
+                self.assertIsNone(overlap, name)
+            else:
+                self.assertLessEqual(overlap["refused"], overlap["cases"], name)
+                self.assertLessEqual(overlap["cases"], local["route_samples"]["cases"], name)
+                self.assertLessEqual(overlap["refused"], local["refusal_cases"], name)
+                if not row["software_review"]:
+                    self.assertIn("synthetic route samples", row["next_action"], name)
         self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
         self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
         self.assertEqual(result["service_fixture_counts"], {"passed": 255, "unmeasured": 57})
@@ -600,12 +636,19 @@ class ReadinessTests(unittest.TestCase):
     def test_pending_reviews_take_precedence_over_publication_steps(self):
         action = CHECK["publication_action"]
         project = dict(status="local", path="projects/example", target_listener="pending",
-                       supplemental_review=None, ordinary_refusal_warning=False, continuations_only=False)
+                       supplemental_review=None, ordinary_refusal_warning=False, continuations_only=False,
+                       route_samples=None)
         row = dict(intake="awaiting_qualification", guard_hold=None, software_review=None,
                    local=project, next_action="Reconcile the existing upload.")
         self.assertIn("target listener", action(row))
         project.update(target_listener="continuations_only", continuations_only=True)
         self.assertIn("refusal or edit case", action(row))
+        project["route_samples"] = {"cases": 4, "refused": 1}
+        self.assertIn("synthetic route samples", action(row))
+        self.assertIn("refusal or edit case", action(row))
+        project.update(target_listener="both_decisions", continuations_only=False)
+        self.assertIn("synthetic route samples", action(row))
+        self.assertNotIn("whoami", action(row))
         project["ordinary_refusal_warning"] = True
         self.assertIn("ordinary request", action(row))
         row["software_review"] = {"guidance": "Confirm the affected product first."}
