@@ -949,17 +949,17 @@
     "CVE-2026-105948": {
       "artifact_bytes": 6632,
       "artifact_sha256": "fd8dc85d9a9c044c695530f108095dbd6ce43703e0e35122c728f7287284b98f",
-      "cases_passed": 3,
-      "decisions_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "cases_passed": 7,
+      "decisions_sha256": "d4ce9aa2142381c8304ec40c46a3eaf6d636365ca8cd150230526ff8ffe9b0c8",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "734f5c54982bb41f5f510a47209dd21295973455c4aee072486061b53e2d433a",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "2aab40a9f17a58ef873e83e6fce4d574f888290ac182586b06d2f6c253763f07"
+      "vectors_sha256": "f01cfb7b141b5165d47df33115b03677d15cba4e20ffcbd8abfccf0314a40c52"
     },
     "CVE-2026-106023": {
       "artifact_bytes": 6224,
@@ -1294,17 +1294,17 @@
     "CVE-2026-114625": {
       "artifact_bytes": 6536,
       "artifact_sha256": "127231acdb13bbd7692837e19ddde86551c2bbbb960ce7f4338f36338eedcff4",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "ce8fdd76ec92692b722ce680ba85b4eb98e832d4286c835975c44d811f1586d4",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "3c933fb0112ca26ecd24aecbb6685711d997491e45f7f8e23c77d751f52d3994"
+      "vectors_sha256": "92958a7f615f0859c75f80dc3168087888a97eab6dfb50f8b96f2d490b1942fc"
     },
     "CVE-2026-114938": {
       "artifact_bytes": 6048,
@@ -1399,17 +1399,17 @@
     "CVE-2026-119302": {
       "artifact_bytes": 6976,
       "artifact_sha256": "cca48de05526f9a9999134fbe79511623331171741656141d188eba7e458bc84",
-      "cases_passed": 3,
-      "decisions_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "cases_passed": 7,
+      "decisions_sha256": "d4ce9aa2142381c8304ec40c46a3eaf6d636365ca8cd150230526ff8ffe9b0c8",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "be24ceb2e48da6039c24e17c9f0725a32d7ec3bdf801d80a5e365a1944903dd6",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "ed6b1b7b11285fd50faa8d6dec009429fbe73d8e750f06756b0e6f510991c837"
+      "vectors_sha256": "8b7b5d2223a8a97fcee4e2f2852c6798e643668114184438cc661a9049bb1089"
     },
     "CVE-2026-119618": {
       "artifact_bytes": 6408,
@@ -1819,47 +1819,47 @@
     "CVE-2026-126155": {
       "artifact_bytes": 6784,
       "artifact_sha256": "e7cbddc345e532b7d36a2f08c46938cae98cf30ce0a2b6b7b510d2560bd8b4d7",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "178b66fd15850c111fa2cf8a00168721a463cc31e36c0bed821f3c8507349b20",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "4a55cca882521b05c930f5f8ae6ceee60c0157af5bedc85e56b35964d6c3e6e3"
+      "vectors_sha256": "c7feb332117d1a37e8375ca311fc88fd61ff1aca8e9843eaf485fa4c67a8114a"
     },
     "CVE-2026-126156": {
       "artifact_bytes": 7120,
       "artifact_sha256": "98a0db5e07bf985a0d37745fc229cb9ef8e06085250c53b632e7d2103037df99",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "be302ec9b2cb0a25bd3cac540699e07df8a3ffd481e8fcd4b505d8360ae7d549",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "f6e4f9399a3875bf4996a9afae56dfce6dae1891ee319bd4b04ee9ae0552d0d9"
+      "vectors_sha256": "285338032be716da15bd1cbb38f5ce35a1257abcac65eb67ec2db429dab02c70"
     },
     "CVE-2026-126157": {
       "artifact_bytes": 6832,
       "artifact_sha256": "18825fcd53c9f05d7b2608c251bb848bd8a71da22576b77dde19d7257d467283",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "536f3b628a2198705584631448c02ea207c667f34ed359b4f601daf460b228d9",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "7a356ad0157c73e632fa346e98acd84c7a4ee49951c6b3444e641cc8a0ed62a4"
+      "vectors_sha256": "ce045ba7b03815d7927aea31968969b09f61fc878a8e93c2c5543ea8631abac5"
     },
     "CVE-2026-126164": {
       "artifact_bytes": 6568,
@@ -2014,17 +2014,17 @@
     "CVE-2026-127213": {
       "artifact_bytes": 7184,
       "artifact_sha256": "7de22b79d326a370b63ef6e1e1ce4aab28a1ef198d4e045e64038e0c1cf4f2c8",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "e48c99d56985fed1ef6130acf9bd055a9a85b556ef80e368943479534eb5e5b0",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "4ddc086b33294c9c19be6e63dbe906f4ccd2dc8edf79e4164be2830478d9767b"
+      "vectors_sha256": "c77a10a313eb3783154cd13f174166ed8489a33099a9c62950551cfa0ee595e4"
     },
     "CVE-2026-127214": {
       "artifact_bytes": 6824,
@@ -2509,17 +2509,17 @@
     "CVE-2026-18053": {
       "artifact_bytes": 8072,
       "artifact_sha256": "1de070f800f784242889e57cb44294f4bafdc7a33069a5df95398cab433d6a6d",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "00d1c30c3583dcb394397f81b599a90178fd224ceb2d7665b74558bff19e55cd",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "3ee0f69b749529f21ae4cdc019eb08ab030901ec34a2ac777d7339624f308741"
+      "vectors_sha256": "dec71519c02977dbc0d6ee450a18996d42d40b353228c707bf3d5c40bf7de117"
     },
     "CVE-2026-18556": {
       "artifact_bytes": 6616,
@@ -4024,17 +4024,17 @@
     "CVE-2026-89037": {
       "artifact_bytes": 7408,
       "artifact_sha256": "f96aca6ca9cefa1cd68b8d9e2b516d4a8691a08a9e3a87a1bdb67c6918b7f3a3",
-      "cases_passed": 2,
-      "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "cases_passed": 6,
+      "decisions_sha256": "7c70b6b1c612fa54ce7b84d65b84c9bf97b6846e1973ac7514eda1323f7bf2cb",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "ad16b44b306a861ba444755610532ee53f7b1f043a1370be91cc81baa1c1f3a4",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "7263b505a04839d67854e7a25b673fa1621b61b801d4382b9d8e9a3136e81b54"
+      "vectors_sha256": "26196cae84eedc017910d2d9bb538b27bc2c87316cb462aef341c1db4f63ca50"
     },
     "CVE-2026-90970": {
       "artifact_bytes": 6440,
@@ -4279,17 +4279,17 @@
     "CVE-2026-95814": {
       "artifact_bytes": 6400,
       "artifact_sha256": "71023a8dcacb04a59af640fcee9753ceeb95a1b16ff733fedf1dda0854e923ca",
-      "cases_passed": 3,
-      "decisions_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "cases_passed": 7,
+      "decisions_sha256": "d4ce9aa2142381c8304ec40c46a3eaf6d636365ca8cd150230526ff8ffe9b0c8",
       "expected_edits": 0,
-      "expected_refusals": 0,
+      "expected_refusals": 2,
       "patch_version": "0.1.0",
       "runtime_status": "isolated_compatible",
       "source_sha256": "994da3c4d64608faad624dbe3db0fc645c215b27946113cc83243f2316bf44bb",
       "supported_actions": [
         "block"
       ],
-      "vectors_sha256": "84ea048ccad84046187a6c13d65e5526095966f1c45895e9bc61bdb18c1aec11"
+      "vectors_sha256": "327f3ce663acf095441bdd286faaccd410ca7a8a329d600fdc825fce949467f9"
     },
     "CVE-2026-9586": {
       "artifact_bytes": 6904,

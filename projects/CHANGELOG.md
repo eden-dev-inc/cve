@@ -20,6 +20,11 @@ the project warning before packaging or deploying. Six more projects
 compare allowed requests with refusals in the HTTP/1 emulator, covering
 origin checks, media preferences and URL handling.
 
+Ten HTTP/1 projects add 40 examples for mail and document selection,
+forms and settings. Check the [portal example](velocloud-orchestrator-operator-escalation-guard/)
+before rollout. Even a disabled operator flag triggers the text rule.
+Repeat listener checks after changing a project's cases.
+
 Seven HTTP/1 projects add 28 examples for webhook fields, flow settings,
 file operations, text encoding, virtual domains, board and task references,
 and host ports. Try the [Starlette project](starlette-host-header-validation-guard/)

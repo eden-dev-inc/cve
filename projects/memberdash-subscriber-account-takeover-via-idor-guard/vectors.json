@@ -6,5 +6,21 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-18053.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 12\r\n\r\nview=profile",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 30\r\n\r\naction=memberdash&view=profile",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 32\r\n\r\naction=memberdash&user_id=sample",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 46\r\n\r\nview=profile&action=memberdash&user_id=example",
+    "expected": "refuse"
   }
 ]
