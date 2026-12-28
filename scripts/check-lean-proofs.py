@@ -4,6 +4,7 @@
 import argparse
 from hashlib import sha256
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import re
@@ -18,7 +19,123 @@ SDK = runpy.run_path(str(ROOT / "scripts/prepare-sdk-catalogue.py"))
 # A review must pin the entire plan (including source and both SDK identities),
 # ordered Lean module digests, and expected axiom reports for each theorem.
 # Local builds, control results and generated plans cannot confer this review.
-REVIEWED = {}
+def http_control(namespace, plan, readiness, decision, theorems):
+    """Pin the ordered sources and require an axiom-free audit for each named theorem."""
+    names = (f"{namespace}.{name}" for name in ("requestReadiness", *theorems))
+    return (plan, {"RequestReadiness": readiness, "Decision": decision},
+            {name: f"'{name}' does not depend on any axioms" for name in names})
+
+
+REVIEWED = {
+    "CVE-2023-2245": http_control(
+        "CVE_2023_2245",
+        "bc6037e03c72275f3145c6b99bb0fa15497d398559fcd8f83e0bf6f98930325e",
+        "91788aec02e7f58314bb0601d0b9ecaf0fb9ed1ce5dda6cb2d68cd9d084461b0",
+        "42369fc656988b836d81cda0f1fbcd08bcb2c7b3d573ec317725c4d7e4b15502",
+        ("consumeAppend", "otherDispatcher", "queryDecision",
+         "emptyQuery", "operationRefused", "laterFields"),
+    ),
+    "CVE-2023-3744": http_control(
+        "CVE_2023_3744",
+        "98fbb81d787e3ff3cb52c32360c367c693d2bc0b19a5ffb8710b754d7d75a601",
+        "6ea9ac5b6590ebe50e7bdf9cd4b90bad77407907b2cd186341763a3517e5ba6e",
+        "5e6fa0e7e0c991abe87df4ac66689a88b8fa1b2e2f5310cc1e740b50f841d075",
+        ("consumeAppend", "otherPath", "boundaryDecision",
+         "operationRefused", "queryIndependent"),
+    ),
+    "CVE-2023-40784": http_control(
+        "CVE_2023_40784",
+        "e554ce9b93c372d840eaa8d042dda8049c13bd2fcd1630d1e50739666aba7836",
+        "a62ccdf6774dacb427eb03fdd2507f8cd4221a7aaab1011aee0040ac0697e40f",
+        "3b0457675eb84d02da8d0142b735e35581fc1ce4d19a0505ecd9a3a67efe0e62",
+        ("consumeAppend", "otherPath", "boundaryDecision",
+         "operationRefused", "queryIndependent"),
+    ),
+    "CVE-2023-4613": http_control(
+        "CVE_2023_4613",
+        "e37a4dd1b3c2f13f0d5c834b6f3253637618ed735821020c0f026ef4a73d0f75",
+        "c852416aff4739fe579c902715d65b028e305c836530d61426e5b4abe69c68c1",
+        "0132fe1fbeec42c8f3fba9bfd5bff7cd840f61fd6dea1fa4e6b0c9e0adeffe4c",
+        ("consumeAppend", "otherPath", "boundaryDecision",
+         "operationRefused", "queryIndependent"),
+    ),
+    "CVE-2023-4614": http_control(
+        "CVE_2023_4614",
+        "564438d015ccb38466043eeb75cf3fcf5933bf11acd71fe2926ad3d6d592adf7",
+        "0dae1e1bb438b80e2ad985bb439f70b1bc433eacf5c08aa20b75eea92470da5c",
+        "81de197e6dfe3547f21e9b171b908a4f59e0de0cab9be692b0df21b7f96a0774",
+        ("consumeAppend", "otherPath", "boundaryDecision",
+         "operationRefused", "queryIndependent"),
+    ),
+    "CVE-2026-160556": http_control(
+        "CVE_2026_160556",
+        "bc1d17c9ba5d6bf5f4de06ff5081884a58e76e9f73ec515525e60649597d51d5",
+        "c30f23eea1f849f8e070e64e7b40de6edd5d7c753c3838f3e2d31f0524a06032",
+        "e808543956e9e863b173df41145fc263a8631b293dec127aa33daade4f8d20ca",
+        ("otherMethod", "otherPath", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2026-160567": http_control(
+        "CVE_2026_160567",
+        "dc5d153788353d8819ba790e2f79e9998160c75f769f5eb5120b7e31c00b9bc9",
+        "793f3c3285a9588f3c9e219b63ffeb17dc42d2c5384161f6e77ab1aac4f21119",
+        "cfdaa22fb3746727de47eb3fa7204dbefc22c1f2b0839498f2b8ba52aa2a2304",
+        ("otherPath", "operationsRefused", "queryIndependent"),
+    ),
+    "CVE-2026-160657": http_control(
+        "CVE_2026_160657",
+        "95a8e2e39112b095f25425b06a1246195872e49648696abbbdb275ab8c48b5d2",
+        "4359d1d7219b5e07f12d05ac1ab226d4579d4d21f6e19d6b06abaa6a7d40fa66",
+        "e4c003c8d5fff4ec76e73fceff4b2c5af4cab73d48a9c79c536c49f5ae200a8f",
+        ("otherMethod", "otherPath", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2026-160675": http_control(
+        "CVE_2026_160675",
+        "f007c7aa61cf753eefe5bad615554f0d0a19d5088ec86cd897558691c47e0dfd",
+        "56250d8a6ab9ee36da2021d16a04e4804fb765dd2b0f848d4d259db335b55327",
+        "de1833f0daa06c817435836728f303d6d3026e7b7caffc0bcdd8219c35b498e0",
+        ("otherMethod", "otherPath", "operationRefused",
+         "queryIndependent"),
+    ),
+}
+
+# Each fixture digest and input signature belongs to one reviewed request model.
+HTTP_CASES = {
+    "CVE-2023-2245": ("517790117debee5c30f0ee23721c2389b35a849ca5546513732a0f4766388721", False),
+    "CVE-2023-3744": ("26a958f9905299d21dd783fe1fc95da77feae4d6e68c27124cfa80c90425ab8b", False),
+    "CVE-2023-40784": ("6cacdaf87ac423c0a06255de9d4310c4de75965710173691cebc6eed14bd89c3", False),
+    "CVE-2023-4613": ("2968ebd0609fdf051ac5afd5dce1011107a8c5cb7b2270f793b0e376f323a2a8", False),
+    "CVE-2023-4614": ("5f77684095ddacecaafcdbcf96d506e8c2cdbdc62fae8881e22a34de258402e9", False),
+    "CVE-2026-160556": ("f544a653fcb5276691992b966c7e8083ab324b8d0d866ba81977836cc78c5e89", True),
+    "CVE-2026-160567": ("1e9b4b0b1b43bac6907c05f4fb336a9c827de38ee5003800eecc0cdfd98ca65b", False),
+    "CVE-2026-160657": ("d50d54e2b54c6ed67451eb40d7a0d69e9cb1c9e590079976bcc5c3bd0ae4fa10", True),
+    "CVE-2026-160675": ("af78f192bd70933dbadb8cc064a1cc9e24f59d09452f8f524a6d60293ef1bf20", True),
+}
+
+
+def model_cases(name, row):
+    """Translate only the method, target and expected decision of pinned HTTP/1 cases."""
+    expected_digest, read_method = HTTP_CASES[name]
+    data = SDK["read_file"](ROOT / "projects" / row["module"] / "vectors.json")
+    if sha256(data).hexdigest() != expected_digest:
+        raise ValueError(f"{name}: changed HTTP/1 cases, review the new inputs")
+    cases = json.loads(data, object_pairs_hook=SDK["unique_fields"])
+    namespace = name.replace("-", "_")
+    lines = ["prelude", "import Decision", f"open {namespace}", ""]
+    for case in cases:
+        method, target, protocol = case["request"].split("\r\n", 1)[0].split(" ")
+        if protocol not in ("HTTP/1.0", "HTTP/1.1"):
+            raise ValueError(f"{name}: expected an HTTP/1 request")
+        args = []
+        for word in ([method, target] if read_method else [target]):
+            # Only decimal byte literals reach Lean. Keep each list literal short.
+            octets = list(word.encode("ascii"))
+            chunks = (str(octets[i:i + 14]) for i in range(0, len(octets), 14))
+            args.append("(.ready (" + (" ++\n    ".join(chunks) or "[]") + "))")
+        outcome = {"continue": "forward", "refuse": "refuse"}[case["expected"]]
+        lines.append(f"example : evaluate {' '.join(args)} = .{outcome} := rfl")
+    return ("\n".join(lines) + "\n").encode(), len(cases)
 
 
 def replay_sources(name, records):
@@ -59,6 +176,8 @@ def source_proofs(records):
         raise ValueError(f"Check Lean registrations for {sorted(found ^ REVIEWED.keys())}")
     for advisory in sorted(found):
         replay_sources(advisory, records)
+        if advisory in HTTP_CASES:
+            model_cases(advisory, records[advisory][0])
     return found
 
 
@@ -117,6 +236,15 @@ def replay(lean_bin, records, advisory, proof_sources):
             if module != "CatalogueProofs":
                 subprocess.run([checker, "--fresh", module], cwd=work, env=env, check=True)
         subprocess.run([checker, "--fresh", "CatalogueProofs"], cwd=work, env=env, check=True)
+        if advisory in HTTP_CASES:
+            examples, count = model_cases(advisory, records[advisory][0])
+            (work / "Examples.lean").write_bytes(examples)
+            subprocess.run(
+                [lean, "-DwarningAsError=true", "-o", "Examples.olean", "Examples.lean"],
+                cwd=work, env=env, check=True,
+            )
+            subprocess.run([checker, "--fresh", "Examples"], cwd=work, env=env, check=True)
+            print(f"Matched {count} recorded HTTP/1 decisions in the Lean model.")
     if proof_sources is not None:
         save_proof_sources(proof_sources, inputs, reports, toolchain)
     print(f"Replayed {len(reports)} Lean theorems with the expected axiom dependencies.")

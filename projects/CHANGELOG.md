@@ -9,6 +9,10 @@ an application. Each pause also interrupts legitimate use. Review the
 [affected operations](../docs/case-studies/README.md#http1-operation-controls-under-review)
 and reproduce the module decisions before considering a deployment.
 
+[Replay the Lean models](../proof/README.md#lean-and-release-review) for
+these nine controls and compare their decisions with the 148 recorded
+HTTP/1 examples. [Review the changes in PR #53](https://github.com/eden-dev-inc/cve/pull/53).
+
 These projects have no installed result or evidence tier. The earlier listener
 receipts remain bound to their original CLI measurements.
 

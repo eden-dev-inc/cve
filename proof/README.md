@@ -339,13 +339,34 @@ or publication approval.
 
 ## Lean and release review
 
-No current SDK source has a reviewed Lean binding. Unsigned source plans
-and control observations confer no tier. Check the current registrations
-without invoking Lean.
+The [nine HTTP/1 operation controls](../docs/case-studies/README.md#http1-operation-controls-under-review)
+have source-bound Lean models. Check the registered project plans, Rust
+digests, proof modules and fixture digests without invoking Lean.
 
 ```sh
 python3 -B scripts/check-lean-proofs.py
 ```
+
+Replay one model from the repository root with the [pinned toolchain](lean-toolchain).
+Set `LEAN_BIN` to the directory containing `lean` and `leanchecker`.
+
+```sh
+python3 -B scripts/check-lean-proofs.py --lean-bin "$LEAN_BIN" --advisory CVE-2026-160657
+```
+
+For this project, expect 16 matching decisions and five theorems with no
+axiom dependencies. Each model covers the callback's read order, incomplete
+and unavailable fields, SDK errors and the decision on ready bytes. The
+decision rules model the documented method, path or raw query comparisons.
+The checker also converts the existing fixture request lines into byte
+lists and asks Lean to check their expected decisions. These temporary
+examples stay out of the portable proof archive.
+
+Across all nine projects, the models cover 148 recorded decisions. The
+proofs apply to the Lean definitions. They do not establish Rust or binary
+equivalence, HTTP parser behavior, or protection on an affected application.
+A signed Tier 3 reproduction is still required for each new advisory.
+The models alone confer no Registry evidence tier.
 
 A new binding requires independent review of the exact candidate digest,
 ordered source modules and theorem axiom reports. Include `RequestReadiness.lean`

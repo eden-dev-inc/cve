@@ -113,6 +113,43 @@ class ReadinessTests(unittest.TestCase):
             self.assertEqual(failed["stage"], "image")
             self.assertIn("release-target.json", failed["next_action"])
 
+    def test_http_control_models_bind_the_reviewed_source_and_cases(self):
+        lean = CHECK["LEAN"]
+        records = SDK["catalogue"]()
+        counts = {
+            "CVE-2023-2245": 18,
+            "CVE-2023-3744": 10,
+            "CVE-2023-40784": 10,
+            "CVE-2023-4613": 10,
+            "CVE-2023-4614": 10,
+            "CVE-2026-160556": 16,
+            "CVE-2026-160567": 42,
+            "CVE-2026-160657": 16,
+            "CVE-2026-160675": 16,
+        }
+        self.assertEqual(lean["source_proofs"](records), counts.keys())
+        self.assertEqual(lean["HTTP_CASES"].keys(), counts.keys())
+        for advisory, count in counts.items():
+            with self.subTest(advisory=advisory):
+                row, source = records[advisory]
+                modules, reports = lean["replay_sources"](advisory, records)
+                self.assertEqual(list(modules), ["RequestReadiness", "Decision", "CatalogueProofs"])
+                theorem = modules["RequestReadiness"].split(b"theorem requestReadiness ", 1)[1]
+                statement = theorem.split(b":=", 1)[0]
+                self.assertIn(f'sourceSHA256 = "{row["source_sha256"]}"'.encode(), statement)
+                self.assertTrue(all(value == f"'{key}' does not depend on any axioms"
+                                    for key, value in reports.items()))
+                examples, observed = lean["model_cases"](advisory, row)
+                self.assertEqual(observed, count)
+                self.assertEqual(examples.count(b"example : evaluate "), count)
+                self.assertIn(b" = .refuse := rfl", examples)
+                self.assertIn(b" = .forward := rfl", examples)
+                with self.assertRaisesRegex(ValueError, "build plan"):
+                    lean["replay_sources"](advisory, {advisory: (row, source + b" ")})
+                with patch.dict(lean["HTTP_CASES"], {advisory: ("0" * 64, False)}):
+                    with self.assertRaisesRegex(ValueError, "changed HTTP/1 cases"):
+                        lean["model_cases"](advisory, row)
+
     def test_source_approval_cannot_be_derived_from_candidate_metadata(self):
         name = "CVE-2026-142748"
         lean = CHECK["LEAN"]
@@ -581,7 +618,7 @@ class ReadinessTests(unittest.TestCase):
                     self.assertIsNone(row["guard_hold"])
                 self.assertEqual(row["guard_source"], sdk[name]["source"])
                 self.assertEqual(row["candidate_version"], sdk[name]["candidate_version"])
-                self.assertFalse(row["evidence"]["lean_source_binding"])
+                self.assertEqual(row["evidence"]["lean_source_binding"], name in CHECK["LEAN"]["REVIEWED"])
                 self.assertFalse(row["evidence"]["reproduction_record_present"])
                 if name not in history:
                     self.assertEqual(row["intake"], "needs_intake")

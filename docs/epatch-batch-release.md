@@ -30,8 +30,9 @@ original intake pin even when a reviewed project update changes the tree.
 Expect `inventory` to be `supplemental` and PyJWT to report
 `awaiting_qualification` with no release group. Stop there while pending.
 These rows support planning and [signed Runtime recovery](#recover-a-signed-runtime-without-lean)
-after independent qualification. The proof batch excludes them. No current
-module has a reviewed Lean binding.
+after independent qualification. The proof batch excludes them. The
+[nine HTTP/1 source models](../proof/README.md#lean-and-release-review)
+do not change intake status or authorize a release.
 
 ## Plan the catalogue
 
