@@ -1,0 +1,66 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /api/rules/ HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /api/rules?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /api/rules/?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /api/rules? HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "HEAD /api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS /api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /review/api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /api/rules/unrelated HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /review?reference=/api/rules HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /api/rules-review HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  }
+]

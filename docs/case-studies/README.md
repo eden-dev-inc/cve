@@ -6,7 +6,7 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-## Current modules (312)
+## Modules in the two release inventories (312)
 
 - [CVE-2014-8361](CVE_2014_8361.md) · [realtek-miniigd-newinternalclient-guard](../../projects/realtek-miniigd-newinternalclient-guard/src/lib.rs)
 - [CVE-2015-5468](CVE_2015_5468.md) · [wp-e-commerce-shop-styling-download-path-guard](../../projects/wp-e-commerce-shop-styling-download-path-guard/src/lib.rs)
@@ -391,3 +391,15 @@ Vendor references describe affected software. Confirm the exact component and fo
 - [CVE-2026-9082](CVE_2026_9082.md) · Drupal core: SQL injection on PostgreSQL sites
 - [CVE-2026-9198](CVE_2026_9198.md) · IBM Langflow OSS: auto-login and code-validation chain
 - [CVE-2026-93546](CVE_2026_93546.md) · Apache mod_dav_fs: namespace overflow
+
+## HTTP/1 operation controls under review
+
+- [CVE-2026-160657 · Papercut-SMTP](CVE_2026_160657.md)
+- [CVE-2026-160675 · magic](CVE_2026_160675.md)
+- [CVE-2026-160556 · omxremote](CVE_2026_160556.md)
+- [CVE-2026-160567 · opencoop](CVE_2026_160567.md)
+- [CVE-2023-3744 · SLiMS](CVE_2023_3744.md)
+- [CVE-2023-40784 · DedeCMS](CVE_2023_40784.md)
+- [CVE-2023-4614 · LG-LED Assistant](CVE_2023_4614.md)
+- [CVE-2023-4613 · LG-LED Assistant](CVE_2023_4613.md)
+- [CVE-2023-2245 · hansunCMS](CVE_2023_2245.md)

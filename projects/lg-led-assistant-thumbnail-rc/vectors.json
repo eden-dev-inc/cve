@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/installation/status HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/installation/status HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/installation/setThumbnailRc HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/installation/setThumbnailRc?view=summary HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/installation/setThumbnailRc/ HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/installation/setThumbnailRc HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/installation/setThumbnailRc/details HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/installation/setThumbnailRc HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/installation/setThumbnailRc-notes HTTP/1.1\r\nHost: lg-led-assistant-thumbnail-rc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

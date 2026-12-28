@@ -1,0 +1,66 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /remove/ HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /remove?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /remove/?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /remove? HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "HEAD /remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS /remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /review/remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /remove/unrelated HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /review?reference=/remove HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /remove-review HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  }
+]

@@ -666,6 +666,11 @@ See [contributing](../CONTRIBUTING.md) to update the source and its independent 
 
 ## Maintain the catalogue
 
+The [additional HTTP/1 controls](../docs/case-studies/README.md#http1-operation-controls-under-review) have local tests only.
+To validate earlier listener results, the checker reconstructs the measured CLI report for both existing inventories.
+The reconstructed bytes must match the original report digest. Additional projects remain pending on that listener.
+
+
 The following steps are for contributors. Customers can run a project as checked in.
 
 1. Follow the [source procedure](../docs/sdk-catalogue.md#update-a-module) for source changes. Check the candidate and the [SDK index](../proof/sdk-catalogue.csv).

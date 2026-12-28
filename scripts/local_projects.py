@@ -27,9 +27,10 @@ PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
-CURRENT_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
+LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
+CURRENT_SHA256 = "2515b9a08ef042874e7ca502f90ee48c0b518a1f50416d49ac990e025554d2b7"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "f08a7d853bca04a6b4f7cd48be656a40bef1761bdad6d5285f84bc829503835b"
+ROUTE_SHA256 = "86651808334a6ea30acc29813d8d8496d8fbff1cad4d6a1dd82d056e0c6402d8"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
 TARGET_SHA256 = "69950acf9e7d5c93a04ef9eb503e6d41e3052b44ef2a3612cb8e3776f3ddc9a4"
@@ -607,6 +608,22 @@ def check_deliveries(name, vectors, events):
     return "both_decisions" if any(case["expected"] == "refuse" for case in vectors) else "continuations_only"
 
 
+def listener_measurements(records, checks, record_sha256):
+    """Match a listener to its complete, exact CLI run before using any observations."""
+    if record_sha256 == CURRENT_SHA256:
+        return checks
+    # The retained listener covered the original and supplemental inventories.
+    # Only an exact reconstruction of that earlier report can carry its results.
+    report = current_results()
+    original = {name: check for name, check in checks.items()
+                if records[name][0].get("migration") is not None}
+    report = dict(report, checks=original)
+    encoded = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+    require(digest(encoded) == record_sha256 == LISTENER_BASE_SHA256,
+            "Listener report must match the selected archive and measured CLI projects")
+    return original
+
+
 def target_results(records, checks):
     """Only independently reviewed observations pinned alongside this exact release count."""
     target = release_target()
@@ -622,10 +639,11 @@ def target_results(records, checks):
             and receipt["schema"] == "eden.catalogue.listener.v1"
             and receipt["archive_sha256"] == target["sphinx"]["sha256"]
             and type(receipt["archive_bytes"]) is int and receipt["archive_bytes"] == target["sphinx"]["size_bytes"]
-            and receipt["cli_sha256"] == target["cli"]["binary_sha256"]
-            and receipt["cli_record_sha256"] == CURRENT_SHA256,
+            and receipt["cli_sha256"] == target["cli"]["binary_sha256"],
             "Listener report must match the selected archive and measured CLI projects")
     results = receipt["advisories"]
+    require(receipt["cli_record_sha256"] in (LISTENER_BASE_SHA256, CURRENT_SHA256),
+            "Listener report must match the selected archive and measured CLI projects")
     require(isinstance(results, dict) and results and results.keys() <= checks.keys(),
             "Listener report needs measured projects only")
     outcomes = {}
@@ -638,6 +656,8 @@ def target_results(records, checks):
         raw_cases = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
         require(digest(raw_cases) == check["vectors_sha256"], f"{name}: listener cases changed")
         outcomes[name] = check_deliveries(name, json.loads(raw_cases), result["events"])
+    measured = listener_measurements(records, checks, receipt["cli_record_sha256"])
+    require(results.keys() <= measured.keys(), "Listener report needs measured projects only")
     return outcomes
 
 

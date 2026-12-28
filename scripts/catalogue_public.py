@@ -53,7 +53,7 @@ ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
 ENCODING_MANIFEST = {"manifest_sha256": ENCODING_PROJECTS, "regular_files": 2434, "sdk_links": 301}
-CURRENT_PROJECTS = "4aaf2a181da12bbb57a087d0c69e014a114def34df7170dc4d7940bb9fe25e14"
+CURRENT_PROJECTS = "3d3040e40de5b82ea47d34415fac252f3b3e39f632d68fcfaaa4c4c1c2da61ba"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -76,8 +76,8 @@ ENCODING_INDEXES = {
     "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
 }
 CURRENT_INDEXES = {
-    "sdk-catalogue.csv": "1a8c31deea95a4003b2f92659ed01498c1726c62e414c430e14cd6573e9bbe22",
-    "local-controls.csv": "a7293a1950fac07a917b569779f51e614175ecee787ad3688d1d6e69c67e4b08",
+    "sdk-catalogue.csv": "d7cbb8402e0a7a84ebfab0500721268dd1c51fbc1f67d682a831048502a1657b",
+    "local-controls.csv": "2b4fcf015cbc84a4b48e94db090219dadf602e4b54661003dc0833486b28113c",
 }
 
 

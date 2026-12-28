@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /ueditor/net/controller.ashx HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?view=standard HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?view=standard&action=catchimage&mode=plain HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?action=catchimage&view=standard HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx-list?action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?other_action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?action=catchimage_summary HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ueditor/net/controller.ashx?label=action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?view=standard HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?view=standard&action=catchimage&mode=plain HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?action=catchimage&view=standard HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx-list?action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?other_action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?action=catchimage_summary HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ueditor/net/controller.ashx?label=action=catchimage HTTP/1.1\r\nHost: hansuncms-catchimage.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

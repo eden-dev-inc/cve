@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### 1.4.0
+
+Nine HTTP/1 projects let operators pause specific requests while they update
+an application. Each pause also interrupts legitimate use. Review the
+[affected operations](../docs/case-studies/README.md#http1-operation-controls-under-review)
+and reproduce the module decisions before considering a deployment.
+
+These projects have no installed result or evidence tier. The earlier listener
+receipts remain bound to their original CLI measurements.
+
 ### 1.3.0
 
 [Review the project kit changes in PR #52](https://github.com/eden-dev-inc/cve/pull/52).

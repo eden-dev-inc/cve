@@ -27,6 +27,20 @@ class LocalProjects(unittest.TestCase):
         cls.project = local.PROJECTS / cls.row["module"]
         cls.control = local.controls(local.CONTROLS)[PYJWT]
 
+    def test_earlier_listener_requires_the_complete_original_cli_run(self):
+        checks = local.current_results()["checks"]
+        original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
+        self.assertEqual(len(original), 302)
+        self.assertEqual(len(checks) - len(original), 9)
+        self.assertIn(PYJWT, original)
+        self.assertNotIn("CVE-2026-160657", original)
+        for altered in (dict(checks, **{PYJWT: dict(checks[PYJWT], cases_passed=1)}),
+                        {name: item for name, item in checks.items() if name != PYJWT}):
+            with self.assertRaisesRegex(ValueError, "Listener report must match"):
+                local.listener_measurements(self.records, altered, local.LISTENER_BASE_SHA256)
+        with self.assertRaisesRegex(ValueError, "Listener report must match"):
+            local.listener_measurements(self.records, checks, "0" * 64)
+
     def test_cli_observations_are_specific_to_the_measured_inputs(self):
         sweep = local.current_results()
         measured = sweep["checks"][PYJWT]
@@ -41,8 +55,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1150)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 263)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1298)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 327)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -326,7 +340,12 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         version, branch = local.branch_results()
         sweep = local.current_results()
-        self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"})
+        pending = {name for name, (row, _) in self.records.items() if row["migration"] is None}
+        self.assertEqual(len(pending), 9)
+        self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"} | pending)
+        for name in pending:
+            self.assertEqual(reports[name]["target_listener"], "pending")
+            self.assertEqual(reports[name]["preview"], "unmeasured")
         self.assertEqual(len(sweep["excluded"]), 10)
         warnings = {n for n, report in reports.items() if report["ordinary_refusal_warning"]}
         self.assertEqual(len(warnings), 9)
@@ -361,7 +380,11 @@ class LocalProjects(unittest.TestCase):
                 self.assertEqual(prior[name]["expected_refusals"], "0")
                 self.assertGreater(item["refusal_cases"], 0)
             else:
-                self.assertEqual(item["preview"], observations[name]["observation"])
+                if name in pending:
+                    self.assertNotIn(name, observations)
+                    self.assertEqual(item["preview"], "unmeasured")
+                else:
+                    self.assertEqual(item["preview"], observations[name]["observation"])
         self.assertEqual(reports["CVE-2026-116606"]["status"], "withdrawn")
         self.assertIsNone(reports["CVE-2026-116606"]["path"])
         self.assertEqual(SDK["SDK_ARCHIVE"], local.ARCHIVE)
