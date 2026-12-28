@@ -28,14 +28,14 @@ CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
 PRIOR_CHECKS = ROOT / "proof/listener-prior-checks.json"
-PRIOR_SHA256 = "f4588479162d5ad4a1bfcd25f779ed6191c6e5acca7a88cbd3cb77895a916f1a"
+PRIOR_SHA256 = "6c6495ca9e11876124b03ced045956ec2fd94db114134f3bb87c111b8a88ccfe"
 LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
-CURRENT_SHA256 = "88ca812fadd4e8b85851ccf82b6ab471b4574b9f1b11034f903ce8087416d5da"
+CURRENT_SHA256 = "4f2deba0a717609139d09b1a9a617f0c0b961f3195af8e0ecd0706bd5bedd1ce"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "a8dfd178b9ec1d7e9f7c2e72b1bc23861a4552a46dbb4d31609e28a934dfdaf2"
+ROUTE_SHA256 = "3cb253bfe718a7a9231f5c2913a5cea43d14128539f0a81016aa136b263c1d1c"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "57df3281ef08498cb71207d83a9b76459ab2ff430f55bc8929834176768e4ba8"
+TARGET_SHA256 = "0ba119c2f7787fcabc13b305cbeee14d4e005befee40b99efe96e7c49905888d"
 # These projects need follow-up after a listener or application check.
 # Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.
@@ -53,7 +53,7 @@ TRAFFIC_REVIEW = {
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
 }
-BRANCH_SHA256 = "a6d00c1055bf7c276012de692997eaf3f4c77570759f56736a017a0033b5795e"
+BRANCH_SHA256 = "68a87e106c2907d473c0368f87c1e613177261d82d7cc18985217dfd7b90cf9a"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"

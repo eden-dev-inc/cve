@@ -1,4 +1,19 @@
 {
+  "CVE-2026-109163": {
+    "artifact_bytes": 5488,
+    "artifact_sha256": "e8dd41030d0b5be9fa18909b62652645e4163756a3ef02b3ffb471e513137410",
+    "cases_passed": 5,
+    "decisions_sha256": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "expected_edits": 0,
+    "expected_refusals": 1,
+    "patch_version": "0.1.0",
+    "runtime_status": "isolated_compatible",
+    "source_sha256": "2638f4a1b588f8f2f868dbfe781a93dc947444be0b407c7e7c13484adcfec5e8",
+    "supported_actions": [
+      "block"
+    ],
+    "vectors_sha256": "71e2cb769dabcd8f8f18e3aca4bea1eedbc61edf06699c79eeb298e856b1a36b"
+  },
   "CVE-2026-111497": {
     "artifact_bytes": 4328,
     "artifact_sha256": "797b9cd10edc082eb3a49f9671ac2660affad0087149a85edb0229762c2b5099",

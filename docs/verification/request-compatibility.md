@@ -37,6 +37,13 @@ proposed refusal with the application owner before enabling enforcement.
 
 ## Ordinary refusals
 
+The CVE-2026-109163 0.1.1 candidate limits the Host field to 64 bytes,
+including any port. A long reporting field no longer causes a refusal
+when Host is short. The CLI examples check both field orders. A valid
+Host can still exceed this policy. Confirm the names and ports your
+application needs in shadow mode before enforcing it. Listener and
+application results for this revision are pending.
+
 The following observations describe the original versions. The 0.1.1
 candidates for CVE-2026-128014 and CVE-2026-111497 refuse all declared
 Brotli uploads. CVE-2026-128131 permits only plain or identity-coded

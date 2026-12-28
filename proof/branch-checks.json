@@ -66,6 +66,19 @@
       "vectors_sha256": "76b247a8a93d80efce73990d5ce45a8d5022b1eb6974f5dd793034d5b70d9630"
     },
     {
+      "advisory": "CVE-2026-109163",
+      "artifact_bytes": 3368,
+      "artifact_sha256": "b322e15f05c3b8814be60ffa3b531c4a8ee2721da1888015b85b2927b6cae182",
+      "cases_passed": 14,
+      "decisions_sha256": "a6a611397c01cae217235071dd9ca47d708b9f12be5d613f5061c4810aeb3377",
+      "expected_refusals": 4,
+      "patch_version": "0.1.1",
+      "sdk_archive_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c",
+      "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
+      "source_sha256": "dd63524ede03171cfbb50ebad3b0b59e5883478d998c56748376250d0a2d645b",
+      "vectors_sha256": "61105c6fcd716b2809e741d2b13e876f033837c034b8509471fdddf896ce877e"
+    },
+    {
       "advisory": "CVE-2026-111497",
       "artifact_bytes": 4344,
       "artifact_sha256": "87078b9e6850316f8fafce5aaea04167c3b47c612baa6aa3d6fd9529baeb047c",

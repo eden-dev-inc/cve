@@ -4,6 +4,11 @@
 
 ### 1.4.0
 
+The [Apache Host guard](../docs/case-studies/CVE_2026_109163.md) 0.1.1
+checks the Host field by name. Long values in reporting fields no longer
+trigger this rule. The 64-byte limit still applies to Host, including its
+port. The new version needs a listener check.
+
 The [Rails Active Storage candidate](../docs/case-studies/CVE_2026_66066.md)
 now pauses selected upload and representation routes at the standard mount.
 Version 0.1.1 replaces a check for an unrelated form. Legitimate uploads

@@ -45,10 +45,10 @@ class LocalProjects(unittest.TestCase):
         checks = local.current_results()["checks"]
         original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
         revisions = {name for name in original if original[name] != checks[name]}
-        self.assertEqual(revisions, {"CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126",
+        self.assertEqual(revisions, {"CVE-2026-109163", "CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126",
                                      "CVE-2026-128130", "CVE-2026-128131", "CVE-2026-66066"})
         observed = local.target_results(self.records, checks)
-        self.assertEqual(len(observed), 265)
+        self.assertEqual(len(observed), 264)
         self.assertFalse(revisions.intersection(observed))
         with patch.object(local, "PRIOR_SHA256", "0" * 64), self.assertRaisesRegex(ValueError, "earlier"):
             local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
@@ -88,8 +88,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1360)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 355)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1369)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 358)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -393,7 +393,7 @@ class LocalProjects(unittest.TestCase):
             "CVE-2024-5223", "CVE-2026-119171", "CVE-2026-123668", "CVE-2026-44578", "CVE-2026-9859",
             "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
             "CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126", "CVE-2026-128130", "CVE-2026-128131",
-            "CVE-2026-66066",
+            "CVE-2026-66066", "CVE-2026-109163",
             "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
         })
         for name, item in reports.items():

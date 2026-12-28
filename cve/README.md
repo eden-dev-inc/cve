@@ -84,7 +84,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-107415](CVE-2026-107415/README.md) | [netscaler-email-otp-request-guard](../projects/netscaler-email-otp-request-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-107656](CVE-2026-107656/README.md) | [fortisandbox-alternate-route-authentication-guard](../projects/fortisandbox-alternate-route-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-107950](CVE-2026-107950/README.md) | [hcl-commerce-storefront-xxe-guard](../projects/hcl-commerce-storefront-xxe-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-109163](CVE-2026-109163/README.md) | [apache-mod-vhost-alias-host-header-guard](../projects/apache-mod-vhost-alias-host-header-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-109163](CVE-2026-109163/README.md) | [apache-mod-vhost-alias-host-header-guard](../projects/apache-mod-vhost-alias-host-header-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-110178](CVE-2026-110178/README.md) | [contextforge-public-tool-ownership-guard](../projects/contextforge-public-tool-ownership-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-110194](CVE-2026-110194/README.md) | [contextforge-tool-url-guard](../projects/contextforge-tool-url-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-110264](CVE-2026-110264/README.md) | [gitlab-regex-compiler-input-guard](../projects/gitlab-regex-compiler-input-guard/src/lib.rs) | 0.1.0 | CLI | pending |
