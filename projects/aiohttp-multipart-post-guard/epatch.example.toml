@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "aiohttp-multipart-post-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "aiohttp Multipart Post Guard"
 summary = "A prior test blocked an ordinary request. Try shadow mode first. Multipart parsing in aiohttp can exceed configured limits or stall the event loop, disrupting service. The local controls cannot establish coverage on the affected product."
 visibility = "tenant_private"

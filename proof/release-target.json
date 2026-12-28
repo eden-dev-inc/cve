@@ -21,7 +21,7 @@
     "source_revision": "f579485eb559d3849ffad80be4dbf9aa26e30157",
     "version": "2.42.3"
   },
-  "listener_sha256": "f54d061642dc1d2bbbe8b61de941471d22ae58f084a3db076384190aec61161f",
+  "listener_sha256": "0df347d0084f0bcf15c24332d6c80694286232bd2f2fc9bf09d8d05394b95c2d",
   "schema": "eden.catalogue.release-target.v1",
   "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
   "sphinx": {

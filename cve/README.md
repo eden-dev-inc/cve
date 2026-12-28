@@ -161,7 +161,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-128124](CVE-2026-128124/README.md) | [aiohttp-host-header-mask-guard](../projects/aiohttp-host-header-mask-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-128125](CVE-2026-128125/README.md) | [aiohttp-cookiejar-resource-exhaustion-guard](../projects/aiohttp-cookiejar-resource-exhaustion-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2026-128126](CVE-2026-128126/README.md) | [aiohttp-form-post-guard](../projects/aiohttp-form-post-guard/src/lib.rs) | 0.1.1 | CLI | pending |
-| [CVE-2026-128127](CVE-2026-128127/README.md) | [aiohttp-multipart-post-guard](../projects/aiohttp-multipart-post-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-128127](CVE-2026-128127/README.md) | [aiohttp-multipart-post-guard](../projects/aiohttp-multipart-post-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-128130](CVE-2026-128130/README.md) | [aiohttp-python-parser-buffer-guard](../projects/aiohttp-python-parser-buffer-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-128131](CVE-2026-128131/README.md) | [aiohttp-concatenated-stream-guard](../projects/aiohttp-concatenated-stream-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-129015](CVE-2026-129015/README.md) | [reviewx-storefront-svg-xxe-guard](../projects/reviewx-storefront-svg-xxe-guard/src/lib.rs) | 0.1.0 | CLI | pending |

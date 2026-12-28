@@ -4,6 +4,11 @@
 
 ### 1.4.0
 
+The [aiohttp multipart form guard](../docs/case-studies/CVE_2026_128127.md)
+0.1.1 applies its size limit to the declared media type. Plain text files
+can pass even if a parameter mentions multipart/form-data. The limit on
+actual multipart forms remains 4096 bytes. A listener check is pending.
+
 The [Apache Host guard](../docs/case-studies/CVE_2026_109163.md) 0.1.1
 checks the Host field by name. Long values in reporting fields no longer
 trigger this rule. The 64-byte limit still applies to Host, including its

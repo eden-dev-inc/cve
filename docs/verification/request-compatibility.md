@@ -37,6 +37,13 @@ proposed refusal with the application owner before enabling enforcement.
 
 ## Ordinary refusals
 
+CVE-2026-128127 version 0.1.1 checks the declared media type before
+applying its multipart form limit. A large plain text upload now passes
+when only a parameter mentions multipart/form-data. A genuine multipart
+form above 4096 bytes still receives a refusal. Include part headers
+and boundaries in the budget. Check your largest ordinary form in
+shadow mode first. The revised module needs a new listener test.
+
 The CVE-2026-109163 0.1.1 candidate limits the Host field to 64 bytes,
 including any port. A long reporting field no longer causes a refusal
 when Host is short. The CLI examples check both field orders. A valid
