@@ -73,5 +73,20 @@
       "block"
     ],
     "vectors_sha256": "8c9ae91f42d4e3422612f04480db41eeadbf2067c13d050df1551118050712da"
+  },
+  "CVE-2026-66066": {
+    "artifact_bytes": 8200,
+    "artifact_sha256": "bb4e1a51579a117089bc5c647adb5d8a928d2d1bc15282df127cfeae8924e009",
+    "cases_passed": 2,
+    "decisions_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "expected_edits": 0,
+    "expected_refusals": 0,
+    "patch_version": "0.1.0",
+    "runtime_status": "isolated_compatible",
+    "source_sha256": "9915953d45c4cc31b77bd3509924defc00bd97ebd1e3c8424fc9ccd480a13fdc",
+    "supported_actions": [
+      "block"
+    ],
+    "vectors_sha256": "bb7ba3871ba37b3ac8e78fe11179004753fa5ec7a0dfd47cd8c645a41b8ece95"
   }
 }

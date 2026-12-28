@@ -256,7 +256,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-63655](CVE-2026-63655/README.md) | [tsparticles-mcp-unbounded-request-body-guard](../projects/tsparticles-mcp-unbounded-request-body-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-6483](CVE-2026-6483/README.md) | [wavlink-wl-wn530h4-internet-cgi-command-guard](../projects/wavlink-wl-wn530h4-internet-cgi-command-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-64849](CVE-2026-64849/README.md) | [mlflow-ssrf-in-webhook-delivery-guard](../projects/mlflow-ssrf-in-webhook-delivery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-66066](CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](../projects/rails-active-storage-libvips-input-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-66066](CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](../projects/rails-active-storage-libvips-input-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2026-67260](CVE-2026-67260/README.md) | [airflow-awaiting-input-kwargs-guard](../projects/airflow-awaiting-input-kwargs-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-67444](CVE-2026-67444/README.md) | [hubleys-upload-content-type-guard](../projects/hubleys-upload-content-type-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-67587](CVE-2026-67587/README.md) | [airflow-task-sdk-callback-guard](../projects/airflow-task-sdk-callback-guard/src/lib.rs) | 0.1.0 | CLI | pending |

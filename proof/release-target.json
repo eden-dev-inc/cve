@@ -1,5 +1,16 @@
 {
   "cli": {
+    "archive_sha256": "419c34ce0b90c6bc9e540d6cac4251d3b6df3e3ca8f95e9514d2cb3dd0881936",
+    "archive_size_bytes": 12543432,
+    "binary_sha256": "ac8eb21feda9d47d76e6fd3684fc73f336f0bb851ba9d9a3f1a487730d9d3e92",
+    "binary_size_bytes": 40317952,
+    "platform": "linux-amd64",
+    "product": "eden-cli",
+    "schema_version": 1,
+    "source_revision": "8ea26393933016538f8b163189c7534b7edfa533",
+    "version": "2.43.0"
+  },
+  "listener_cli": {
     "archive_sha256": "edc77cc5d3b83fe0d2b6cfb99fe7c3c5d9d201f0b7e78b236d56d4d96e33a1ef",
     "archive_size_bytes": 12448668,
     "binary_sha256": "b87556f99885af78d59a978e81fbd38730fdbd69ec632a4325aba96d5a0b79d2",
@@ -10,7 +21,7 @@
     "source_revision": "f579485eb559d3849ffad80be4dbf9aa26e30157",
     "version": "2.42.3"
   },
-  "listener_sha256": "acc8da829a7de176ee1c85bedec4e5244c70f5c0fc4c61fe5a23cc87d031a44b",
+  "listener_sha256": "8f34ffab7debad17fff7a21ac4713589b88c1f8fa6d4c4955d86a920062dac03",
   "schema": "eden.catalogue.release-target.v1",
   "sdk_manifest_sha256": "43d48745abd33d554daa66fe23a09d14897db0ccc60caa041594bb4436aee7ac",
   "sphinx": {

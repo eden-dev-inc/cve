@@ -53,7 +53,7 @@ ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
 ENCODING_MANIFEST = {"manifest_sha256": ENCODING_PROJECTS, "regular_files": 2434, "sdk_links": 301}
-CURRENT_PROJECTS = "8874e80dc225015185e1f5bce0d95fe0646101e47eb4e62c1799ea5b6de2dca2"
+CURRENT_PROJECTS = "f5b3368ca1a5b67fb88aa1a522440810bf0171d481957647acbdccd92972a61d"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -76,8 +76,8 @@ ENCODING_INDEXES = {
     "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
 }
 CURRENT_INDEXES = {
-    "sdk-catalogue.csv": "5bf27c11ffc4190ae4476196e85b5f2c4ee43b81f3db20d7239e4c64d4e7832d",
-    "local-controls.csv": "c011d49c74a92ac3815768d8359e10768ef83ed7150d4e6f1d65a69b72b8e894",
+    "sdk-catalogue.csv": "24968e8383396e8599ea21c53d70b3d02a9003724052af0ea8014cc845a847d1",
+    "local-controls.csv": "e881942b0eea56035f20800bbf4ea35b13872a080cbea127c7401d1e279f3677",
 }
 
 
@@ -327,7 +327,9 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     measured = verify_preview_record(root, ENCODING_MANIFEST)
     target = local_projects.release_target()
     measured.update(sphinx_release_cli=measured["cli"], cli=target["cli"]["version"],
-                    sphinx_target=target["sphinx"]["version"])
+                    sphinx_target=target["sphinx"]["version"],
+                    sphinx_target_cli=target.get("listener_cli", target["cli"])["version"]
+                    if "listener_sha256" in target else None)
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")

@@ -1,140 +1,93 @@
-//! Rails Active Storage libvips Input Guard.
+//! Pause selected default Active Storage routes while administrators update Rails.
 //!
-//! CVE-2026-66066 (actionpack_trav rule, lab fixture delivery shape).
-//!
-//! refuse traversal markers in Action Pack AJAX fields.
-//! no_std; no allocator, storage, background work or state.
+//! This checks canonical HTTP/1 origin-form targets on a dedicated listener.
+//! It cannot inspect image content, signed URLs, jobs or storage traffic.
 
-use eden_gateway_remediation::message::Availability;
-use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE, RemediationModule};
 use eden_gateway_remediation::http1::Request;
+use eden_gateway_remediation::message::Availability;
+use eden_gateway_remediation::module::{CONTINUE, Decision, Edits, Failure, NEED_MORE, REFUSE};
 
+/// Each request is independent.
 pub const STATE_BYTES: u32 = 0;
+/// This module can wait for input or make a final request decision.
 pub const DECISIONS: u64 = CONTINUE | REFUSE | NEED_MORE;
+/// The module reads the method and target. It needs no body or extra headers.
 pub const REQUIRED_INPUTS: u64 = 0;
 
-fn eq_ignore_case(a: &[u8], b: &[u8]) -> bool {
-    a.len() == b.len()
-        && a.iter().zip(b.iter()).all(|(x, y)| x.to_ascii_lowercase() == y.to_ascii_lowercase())
-}
-fn find_ignore_case(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if haystack.len() < needle.len() || needle.is_empty() { return None; }
-    let mut i = 0usize;
-    while i + needle.len() <= haystack.len() {
-        let mut j = 0usize;
-        let mut same = true;
-        while j < needle.len() {
-            if haystack[i + j].to_ascii_lowercase() != needle[j].to_ascii_lowercase() {
-                same = false;
-                break;
-            }
-            j += 1;
+/// Remove an exact literal without allocating or calling an external comparison routine.
+#[inline(never)]
+fn consume<'a>(input: &'a [u8], text: &[u8]) -> Option<&'a [u8]> {
+    if input.len() < text.len() {
+        return None;
+    }
+    let mut i = 0;
+    while i < text.len() {
+        if input[i] != text[i] {
+            return None;
         }
-        if same { return Some(i); }
         i += 1;
     }
-    None
+    Some(&input[i..])
 }
-fn header_value<'a>(hdrs: &'a [u8], name: &[u8]) -> Option<&'a [u8]> {
-    let mut i = 0usize;
-    while i < hdrs.len() {
-        let start = i;
-        while i < hdrs.len() && hdrs[i] != b':' && hdrs[i] != b'\r' { i += 1; }
-        let found = &hdrs[start..i.min(hdrs.len())];
-        if eq_ignore_case(found, name) {
-            if i < hdrs.len() && hdrs[i] == b':' { i += 1; }
-            while i < hdrs.len() && (hdrs[i] == b' ' || hdrs[i] == b'\t') { i += 1; }
-            let vstart = i;
-            while i < hdrs.len() && hdrs[i] != b'\r' { i += 1; }
-            return Some(&hdrs[vstart..i.min(hdrs.len())]);
+
+/// Recognize the creation endpoint, including one optional format extension.
+fn direct_upload(tail: &[u8]) -> bool {
+    match consume(tail, b"direct_uploads") {
+        Some([]) => true,
+        Some([b'.', format @ ..]) => {
+            !format.is_empty() && !format.contains(&b'/') && !format.contains(&b'.')
         }
-        while i + 1 < hdrs.len() && !(hdrs[i] == b'\r' && hdrs[i + 1] == b'\n') { i += 1; }
-        i += 2;
+        _ => false,
     }
-    None
 }
 
-struct RailsActiveStorageLibvipsInputGuard;
+/// Both named and unqualified representation routes end in two identifiers
+/// and a file name. A file name may itself contain a slash.
+fn representation(tail: &[u8]) -> bool {
+    let Some(rest) = consume(tail, b"representations/") else {
+        return false;
+    };
+    let ids = consume(rest, b"redirect/")
+        .or_else(|| consume(rest, b"proxy/"))
+        .unwrap_or(rest);
+    let mut fields = ids.splitn(3, |b| *b == b'/');
+    fields.next().is_some_and(|id| !id.is_empty())
+        && fields.next().is_some_and(|key| !key.is_empty())
+        && fields.next().is_some_and(|name| !name.is_empty() && name[0] != b'/')
+}
 
-impl RemediationModule<Request<'_>> for RailsActiveStorageLibvipsInputGuard {
-    fn evaluate(&self, request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision, Failure> {
-        let _ = edits;
-        let _ = match request.header_count() {
-            Availability::Ready(count) => count,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
-        };
-        let message = request.message();
-        if !message.is_complete() { return Ok(Decision::NeedMore); }
-        let head = message.prefix();
-        let line_end = head.iter().position(|&b| b == b'\r').unwrap_or(head.len());
-        let request_line = &head[..line_end];
-        let method_end = request_line.iter().position(|&b| b == b' ').unwrap_or(request_line.len());
-        let _method = &request_line[..method_end];
-        let target = &request_line[(method_end + 1).min(request_line.len())..];
-        let hdrs = &head[(line_end + 2).min(head.len())..];
-        let body_range = match request.body_range() {
-            Availability::Ready(range) => range,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
-        };
-        let body = match message.bytes(body_range)? {
-            Availability::Ready(bytes) => bytes,
-            Availability::NeedMore => return Ok(Decision::NeedMore),
-            Availability::Unavailable => return Err(Failure),
-        };
-        let _ = body;
-        const ROUTE: &[u8] = b"/wp-admin/admin-ajax.php";
-        if !target.has_prefix(ROUTE) { return Ok(Decision::Continue); }
-        if find_ignore_case(body, b"action=actionpack").is_none() { return Ok(Decision::Continue); }
-        static MARKS: [&[u8]; 4] = [b"../", b"..%2f", b"/etc/", b"file:"];
-        if MARKS.iter().any(|mk| find_ignore_case(target, mk).is_some()
-            || find_ignore_case(body, mk).is_some())
-        { return Ok(Decision::Refuse); }
+/// Match the standard mount point exactly. The application must receive
+/// the same canonical method and path as this listener.
+fn paused(method: &[u8], target: &[u8]) -> bool {
+    let Some(rest) = consume(target, b"/rails/active_storage/") else {
+        return false;
+    };
+    let path = rest.split(|b| *b == b'?').next().unwrap_or_default();
+    let tail = path.strip_suffix(b"/").unwrap_or(path);
+    match method {
+        b"POST" => direct_upload(tail),
+        b"PUT" => consume(tail, b"disk/")
+            .is_some_and(|token| !token.is_empty() && !token.contains(&b'/')),
+        b"GET" | b"HEAD" => representation(tail),
+        _ => false,
+    }
+}
+
+/// Refuse the paused operations without editing or decoding any image bytes.
+pub fn evaluate(request: &Request<'_>, _edits: &mut Edits<'_>) -> Result<Decision, Failure> {
+    let method = match request.method()? {
+        Availability::Ready(value) => value,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Ok(Decision::Refuse),
+    };
+    let target = match request.target()? {
+        Availability::Ready(value) => value,
+        Availability::NeedMore => return Ok(Decision::NeedMore),
+        Availability::Unavailable => return Ok(Decision::Refuse),
+    };
+    if paused(method, target) {
+        Ok(Decision::Refuse)
+    } else {
         Ok(Decision::Continue)
-    }
-}
-
-pub fn evaluate(request: &Request<'_>, edits: &mut Edits<'_>) -> Result<Decision, Failure> {
-    RailsActiveStorageLibvipsInputGuard.evaluate(request, edits)
-}
-
-/// Compare only borrowed bytes. The native ABI does not supply libc comparison symbols.
-trait LocalByteComparison {
-    fn equal_bytes(&self, other: &[u8]) -> bool;
-    fn has_prefix(&self, prefix: &[u8]) -> bool;
-    fn has_suffix(&self, suffix: &[u8]) -> bool;
-}
-
-impl LocalByteComparison for [u8] {
-    fn equal_bytes(&self, other: &[u8]) -> bool {
-        // Follow the existing byte-prefix port to keep comparisons inside the module.
-        self.len() == other.len()
-            && self.iter().zip(other).all(|(x, y)| core::hint::black_box(*x) == *y)
-    }
-
-    fn has_prefix(&self, prefix: &[u8]) -> bool {
-        self.get(..prefix.len()).is_some_and(|head| head.equal_bytes(prefix))
-    }
-
-    fn has_suffix(&self, suffix: &[u8]) -> bool {
-        self.len().checked_sub(suffix.len()).is_some_and(|i| self[i..].equal_bytes(suffix))
-    }
-}
-
-#[cfg(test)]
-mod byte_comparison_tests {
-    use super::LocalByteComparison;
-
-    #[test]
-    fn matches_standard_slice_operations() {
-        let values: &[&[u8]] = &[b"", b"a", b"A", b"aa", b"ab", b"ba", b"abc", b"\0\xff", b"\xff"];
-        for &left in values {
-            for &right in values {
-                assert_eq!(left.equal_bytes(right), left == right);
-                assert_eq!(left.has_prefix(right), left.starts_with(right));
-                assert_eq!(left.has_suffix(right), left.ends_with(right));
-            }
-        }
     }
 }

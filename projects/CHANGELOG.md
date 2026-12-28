@@ -4,6 +4,12 @@
 
 ### 1.4.0
 
+The [Rails Active Storage candidate](../docs/case-studies/CVE_2026_66066.md)
+now pauses selected upload and representation routes at the standard mount.
+Version 0.1.1 replaces a check for an unrelated form. Legitimate uploads
+and previews can be interrupted. Test in shadow mode and apply the
+upstream fix. The replacement still needs an installed check.
+
 Five HTTP/1 policies have new 0.1.1 candidates. The two Brotli
 guards now refuse every declared Brotli upload. The aiohttp compression
 guard only accepts plain or identity-coded requests. The aiohttp form

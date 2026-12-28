@@ -46,9 +46,9 @@ class LocalProjects(unittest.TestCase):
         original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
         revisions = {name for name in original if original[name] != checks[name]}
         self.assertEqual(revisions, {"CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126",
-                                     "CVE-2026-128130", "CVE-2026-128131"})
+                                     "CVE-2026-128130", "CVE-2026-128131", "CVE-2026-66066"})
         observed = local.target_results(self.records, checks)
-        self.assertEqual(len(observed), 266)
+        self.assertEqual(len(observed), 265)
         self.assertFalse(revisions.intersection(observed))
         with patch.object(local, "PRIOR_SHA256", "0" * 64), self.assertRaisesRegex(ValueError, "earlier"):
             local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
@@ -62,6 +62,17 @@ class LocalProjects(unittest.TestCase):
         with patch.object(local, "listener_measurements", return_value=stale), self.assertRaisesRegex(
                 ValueError, "superseded"):
             local.target_results(self.records, checks)
+
+    def test_historical_listener_needs_its_original_installer(self):
+        checks = local.current_results()["checks"]
+        target = local.release_target()
+        self.assertNotEqual(target["listener_cli"]["binary_sha256"], target["cli"]["binary_sha256"])
+        for field in ("binary_sha256", "version"):
+            substituted = dict(target["listener_cli"], **{field: target["cli"][field]})
+            with self.subTest(field=field), patch.object(
+                    local, "release_target", return_value=dict(target, listener_cli=substituted)):
+                with self.assertRaisesRegex(ValueError, "Listener report"):
+                    local.target_results(self.records, checks)
 
     def test_cli_observations_are_specific_to_the_measured_inputs(self):
         sweep = local.current_results()
@@ -77,8 +88,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1332)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 344)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1360)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 355)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -236,6 +247,7 @@ class LocalProjects(unittest.TestCase):
 
     def test_target_receipt_needs_review_and_the_same_image_cli_and_module(self):
         target = local.release_target()
+        target.pop("listener_cli", None)  # This fixture uses the current CLI.
         request = "GET /title HTTP/1.1\r\nHost: example.invalid\r\n\r\n"
         vectors = json.dumps([{"request": request, "expected": "continue"}]).encode()
         artifact = local.digest(b"test module")
@@ -381,6 +393,7 @@ class LocalProjects(unittest.TestCase):
             "CVE-2024-5223", "CVE-2026-119171", "CVE-2026-123668", "CVE-2026-44578", "CVE-2026-9859",
             "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
             "CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126", "CVE-2026-128130", "CVE-2026-128131",
+            "CVE-2026-66066",
             "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
         })
         for name, item in reports.items():

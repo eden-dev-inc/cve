@@ -28,14 +28,14 @@ CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
 PRIOR_CHECKS = ROOT / "proof/listener-prior-checks.json"
-PRIOR_SHA256 = "af9c3a78a97838654a0f73f000225b5299bef28a218c9fd28f5e4ede944dd5f9"
+PRIOR_SHA256 = "f4588479162d5ad4a1bfcd25f779ed6191c6e5acca7a88cbd3cb77895a916f1a"
 LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
-CURRENT_SHA256 = "265f9ad6d5792f777d6b2879fac255b514d10b0a2b3f61251c8ba1863dd7266a"
+CURRENT_SHA256 = "88ca812fadd4e8b85851ccf82b6ab471b4574b9f1b11034f903ce8087416d5da"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "cbdafcd703cc61f6b7ab6d18871474ede16f8d95c5798be9adee7b5d610c6ed5"
+ROUTE_SHA256 = "a8dfd178b9ec1d7e9f7c2e72b1bc23861a4552a46dbb4d31609e28a934dfdaf2"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "e711c0db8cf5e64af26258878ce38464b8b07d7452ead3a668065c2e52c495f5"
+TARGET_SHA256 = "57df3281ef08498cb71207d83a9b76459ab2ff430f55bc8929834176768e4ba8"
 # These projects need follow-up after a listener or application check.
 # Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.
@@ -53,7 +53,7 @@ TRAFFIC_REVIEW = {
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
 }
-BRANCH_SHA256 = "27026d5f32a74178e0b8bb15526fc6d00ad0a1694baeb4eb30cab0b729875c23"
+BRANCH_SHA256 = "a6d00c1055bf7c276012de692997eaf3f4c77570759f56736a017a0033b5795e"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
@@ -631,7 +631,12 @@ def listener_measurements(records, checks, record_sha256):
                 and item["artifact_sha256"] != current["artifact_sha256"],
                 f"{name}: check the earlier and current module identities")
         original[name] = item
-    report = dict(report, checks=original)
+    # Only the recorded installer can be used to reconstruct a prior run.
+    # The report digest below binds its executable, SDK, cases and all decisions.
+    installer = release_target().get("listener_cli")
+    require(isinstance(installer, dict) and installer.keys() >= {"version", "binary_sha256"},
+            "Identify the CLI used for the retained listener run")
+    report = dict(report, checks=original, cli={key: installer[key] for key in ("version", "binary_sha256")})
     encoded = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
     require(digest(encoded) == record_sha256 == LISTENER_BASE_SHA256,
             "Listener report must match the selected archive and measured CLI projects")
@@ -648,12 +653,14 @@ def target_results(records, checks):
     raw = read(TARGET_LISTENER)
     require(digest(raw) == target["listener_sha256"], "Restore the reviewed listener report")
     receipt = json.loads(raw, object_pairs_hook=unique_fields)
+    installer = target.get("listener_cli", target["cli"])
     require(isinstance(receipt, dict) and receipt.keys() == {
                 "schema", "archive_sha256", "archive_bytes", "cli_sha256", "cli_record_sha256", "advisories"}
             and receipt["schema"] == "eden.catalogue.listener.v1"
             and receipt["archive_sha256"] == target["sphinx"]["sha256"]
             and type(receipt["archive_bytes"]) is int and receipt["archive_bytes"] == target["sphinx"]["size_bytes"]
-            and receipt["cli_sha256"] == target["cli"]["binary_sha256"],
+            and isinstance(installer, dict) and receipt["cli_sha256"] == installer.get("binary_sha256")
+            and (receipt["cli_record_sha256"] != CURRENT_SHA256 or installer == target["cli"]),
             "Listener report must match the selected archive and measured CLI projects")
     results = receipt["advisories"]
     require(receipt["cli_record_sha256"] in (LISTENER_BASE_SHA256, CURRENT_SHA256),
@@ -753,6 +760,7 @@ def index(records, reports, *, preview=False):
          if preview else f"CLI check uses [measured CLI results](../proof/{CURRENT_RECORD.name}) for {target['cli']['version']}. "
         "Run the [branch check](README.md#check-the-branch) again after changing tools or source."),
         f"The [target image](../proof/{RELEASE_TARGET.name}) is Full {target['sphinx']['version']} for Linux AMD64. "
+        "See the release target for the installer used in the retained listener checks. "
         "Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.",
         f"The [earlier image](../proof/{SPHINX_RECORD.name}) ran [these projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",

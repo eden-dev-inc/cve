@@ -44,16 +44,24 @@ Keep the original observations private for review. The catalogue reports
 `pending` for every available project without a reviewed observation.
 Earlier runs never fill in gaps, even if the version labels match.
 
-[Reviewed events](listener-current.json) cover 266 signed local files that still match this branch.
-Five revised policies are pending a new listener check. The checker uses
-[five previous CLI measurements](listener-prior-checks.json) to reconstruct
+[Reviewed events](listener-current.json) cover 265 signed local files that still match this branch.
+Six revised policies are pending a new listener check. The checker uses
+[six previous CLI measurements](listener-prior-checks.json) to reconstruct
 the exact original CLI run. It rejects observations on superseded modules.
 The earlier
 [271-project report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json)
 remains available for comparison.
-Of the 266 retained results, 155 show only unchanged traffic. Check the
+Of the 265 retained results, 154 show only unchanged traffic. Check the
 [per-project status](../projects/INDEX.md) and [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image)
-before drawing conclusions about a particular patch. The public record
+before drawing conclusions about a particular patch. The current CLI
+sweep is independent of this installed run. In the release target,
+`cli` identifies the tool for the offline checks and `listener_cli`
+identifies the earlier tool that installed these modules. The installer
+and the image must both match the listener record. When replacing the
+entire run with the current CLI, remove `listener_cli` or set it to the
+same manifest as `cli`.
+
+The public record
 leaves out 11 private controls, 13 held projects and five projects awaiting
 application review. The [unresolved listener checks](../projects/PREVIEW.md#unresolved-listener-checks)
 are also excluded. Ten standalone sources have no local CLI project.

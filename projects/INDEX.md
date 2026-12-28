@@ -3,10 +3,10 @@
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
-Of 311 CLI projects, 174 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
+Of 311 CLI projects, 173 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
 Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
-CLI check uses [measured CLI results](../proof/cli-current.json) for 2.42.3. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
-The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
+CLI check uses [measured CLI results](../proof/cli-current.json) for 2.43.0. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
+The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. See the release target for the installer used in the retained listener checks. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
 The [earlier image](../proof/sphinx-released-0.13.0.json) ran [these projects](../proof/cli-encoding-2.41.1.json) on an isolated HTTP/1 listener.
 See [per-project results](../proof/sphinx-released-0.13.0.csv) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).
 [Earlier CLI results](../proof/local-encoding-2.41.1.csv) and [Service fixture results](../proof/service-encoding-2.41.1.csv) cover only the projects measured in those runs.
@@ -265,7 +265,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-63655](../cve/CVE-2026-63655/README.md) | [tsparticles-mcp-unbounded-request-body-guard](tsparticles-mcp-unbounded-request-body-guard/) | 7 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-6483](../cve/CVE-2026-6483/README.md) | [wavlink-wl-wn530h4-internet-cgi-command-guard](wavlink-wl-wn530h4-internet-cgi-command-guard/) · [Review route samples](../docs/verification/request-compatibility.md#route-samples) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-64849](../cve/CVE-2026-64849/README.md) | [mlflow-ssrf-in-webhook-delivery-guard](mlflow-ssrf-in-webhook-delivery-guard/) | 6 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2026-66066](../cve/CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](rails-active-storage-libvips-input-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
+| [CVE-2026-66066](../cve/CVE-2026-66066/README.md) | [rails-active-storage-libvips-input-guard](rails-active-storage-libvips-input-guard/) | 30 | 11 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-67260](../cve/CVE-2026-67260/README.md) | [airflow-awaiting-input-kwargs-guard](airflow-awaiting-input-kwargs-guard/) | 4 | 1 | passed | both_decisions | both decisions | passed | listener | pending |
 | [CVE-2026-67444](../cve/CVE-2026-67444/README.md) | [hubleys-upload-content-type-guard](hubleys-upload-content-type-guard/) | 5 | 2 | passed | both_decisions | both decisions | passed | unmeasured | pending |
 | [CVE-2026-67587](../cve/CVE-2026-67587/README.md) | [airflow-task-sdk-callback-guard](airflow-task-sdk-callback-guard/) | 4 | 1 | passed | both_decisions | both decisions | passed | listener | pending |
