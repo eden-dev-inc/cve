@@ -256,12 +256,21 @@ def stage_proofs(advisory, ledger, args):
     if not args.lean_bin:
         return {"blocked": True,
                 "missing": ["--lean-bin <pinned Lean toolchain (lean 4.36.0-rc2, leanchecker)"]}
-    command = [sys.executable, PROOFS, "--advisory", advisory,
-               "--lean-bin", args.lean_bin]
-    code, output = run(command)
-    if code:
-        return {"status": "error", "error": f"Lean proof replay refused: {output}"}
-    return {"status": "ok"}
+    command = [sys.executable, PROOFS, "--advisory", advisory, "--lean-bin", args.lean_bin, "--json"]
+    result = subprocess.run(command, capture_output=True)
+    if result.returncode:
+        diagnostic = result.stderr.decode("utf-8", errors="replace").strip()[-2000:]
+        return {"status": "error", "error": f"Lean proof replay refused: {diagnostic}"}
+    try:
+        report = read_json(result.stdout, dict, "Lean replay")
+    except ValueError as error:
+        return {"status": "error", "error": str(error)}
+    if (type(report.get("schema_version")) is not int or report["schema_version"] != 1
+            or report.get("advisory") != advisory
+            or type(report.get("theorem_count")) is not int or report["theorem_count"] < 1):
+        return {"status": "error", "error": "unexpected Lean report identity or proof count"}
+    return {"status": "ok", "report_sha256": sha256(result.stdout).hexdigest(),
+            "theorem_count": report["theorem_count"]}
 
 
 def stage_artifact(advisory, ledger, args):

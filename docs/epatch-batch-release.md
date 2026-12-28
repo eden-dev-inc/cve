@@ -34,6 +34,14 @@ after independent qualification. The proof batch excludes them. The
 [nine HTTP/1 source models](../proof/README.md#lean-and-release-review)
 do not change intake status or authorize a release.
 
+For a reviewed binding, run
+`python3 -B scripts/check-lean-proofs.py --advisory "$ADVISORY" --lean-bin "$LEAN_BIN" --json`.
+After the axiom audit, fresh kernel checks and applicable decision examples pass,
+stdout contains one object with `schema_version` 1, the selected `advisory` and
+a positive integer `theorem_count`. Diagnostics go to stderr. A failed replay
+writes no report. The batch checks the identity and count and records the SHA-256
+of the complete stdout bytes. A proof report alone does not qualify a release.
+
 ## Plan the catalogue
 
 ```sh

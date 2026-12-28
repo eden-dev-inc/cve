@@ -199,6 +199,65 @@ ARCHIVE = b"inert defensive catalogue package stand-in\n"
 ORGANIZATION = "11111111-1111-4111-8111-111111111111"
 
 
+class ProofReportTest(unittest.TestCase):
+    def setUp(self):
+        self.report = {"schema_version": 1, "advisory": ADVISORY, "theorem_count": 2}
+        self.raw = (json.dumps(self.report) + "\n").encode()
+
+    def test_machine_mode_separates_diagnostics_and_requires_a_completed_replay(self):
+        checker = load_script("check-lean-proofs")
+        args = ["check-lean-proofs.py", "--advisory", ADVISORY, "--lean-bin", "unused", "--json"]
+        sdk = {"catalogue": lambda: {}, "verify_index": lambda _: None,
+               "layouts": lambda *_: print("SDK diagnostic")}
+        for fails in (False, True):
+            out, err = StringIO(), StringIO()
+            with (self.subTest(fails=fails), patch("sys.argv", args), patch.dict(checker.SDK, sdk),
+                  patch.object(checker, "source_proofs", return_value={ADVISORY}),
+                  patch.object(checker, "replay", return_value=2) as replay,
+                  redirect_stdout(out), redirect_stderr(err)):
+                if fails:
+                    replay.side_effect = ValueError("inert replay refused")
+                    with self.assertRaises(SystemExit) as exit_code:
+                        checker.main()
+                    self.assertNotEqual(exit_code.exception.code, 0)
+                    self.assertEqual(out.getvalue(), "")
+                else:
+                    checker.main()
+                    self.assertEqual(json.loads(out.getvalue()), self.report)
+                self.assertIn("SDK diagnostic", err.getvalue())
+                self.assertIs(replay.call_args.kwargs["diagnostics"], err)
+
+    def test_report_requires_one_advisory_and_the_toolchain(self):
+        checker = load_script("check-lean-proofs")
+        for extra in ([], ["--advisory", ADVISORY], ["--lean-bin", "unused"]):
+            out = StringIO()
+            with (self.subTest(extra=extra), patch("sys.argv", ["check", "--json", *extra]),
+                  redirect_stdout(out), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error):
+                checker.main()
+            self.assertEqual(error.exception.code, 2)
+            self.assertEqual(out.getvalue(), "")
+
+    def stage(self, output, code=0):
+        result = subprocess.CompletedProcess([], code, stdout=output, stderr=self.raw)
+        with patch.object(FINALIZER.subprocess, "run", return_value=result) as run:
+            record = FINALIZER.stage_proofs(ADVISORY, None, SimpleNamespace(lean_bin="tools"))
+        self.assertIn("--json", run.call_args.args[0])
+        return record
+
+    def test_proofs_hash_exact_stdout_and_require_the_selected_advisory(self):
+        self.assertEqual(self.stage(self.raw), {"status": "ok", "report_sha256": sha256(self.raw).hexdigest(),
+                                                "theorem_count": 2})
+        self.assertEqual(self.stage(self.raw, code=1)["status"], "error")
+        for bad in (b"", b"diagnostic only", b"[]", self.raw * 2, self.raw[:-2],
+                    b'{"theorem_count":2,' + self.raw[1:]):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.stage(bad)["status"], "error")
+        for changed in ({"schema_version": True}, {"schema_version": 2}, {"advisory": OTHER},
+                        {"theorem_count": True}, {"theorem_count": 0}, {"theorem_count": 1.5}):
+            with self.subTest(changed=changed):
+                self.assertEqual(self.stage(json.dumps(self.report | changed).encode())["status"], "error")
+
+
 class SdkProducerTest(unittest.TestCase):
     def setUp(self):
         self.row = {"artifact_sha256": ""}

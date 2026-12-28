@@ -2,6 +2,7 @@
 """Validate reviewed protocol SDK proof inputs and replay them only on request."""
 
 import argparse
+from contextlib import redirect_stdout
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -10,6 +11,7 @@ from pathlib import Path
 import re
 import runpy
 import subprocess
+import sys
 import tarfile
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
@@ -197,7 +199,7 @@ def save_proof_sources(path, inputs, reports, toolchain):
         os.link(pending.name, path)
 
 
-def replay(lean_bin, records, advisory, proof_sources):
+def replay(lean_bin, records, advisory, proof_sources, *, diagnostics=None):
     """Fresh-kernel replay of the checked scope, optionally saving its portable Lean inputs."""
     inputs, reports = replay_sources(advisory, records)
     lean = lean_bin / "lean"
@@ -218,7 +220,7 @@ def replay(lean_bin, records, advisory, proof_sources):
                 break
             subprocess.run(
                 [lean, "-DwarningAsError=true", "-o", f"{module}.olean", f"{module}.lean"],
-                cwd=work, env=env, check=True,
+                cwd=work, env=env, check=True, stdout=diagnostics,
             )
         result = subprocess.run(
             [lean, "-DwarningAsError=true", "-o", "CatalogueProofs.olean", "CatalogueProofs.lean"],
@@ -234,20 +236,24 @@ def replay(lean_bin, records, advisory, proof_sources):
             raise ValueError(f"proof axiom audit differs from expectations:\n{differences}")
         for module in inputs:
             if module != "CatalogueProofs":
-                subprocess.run([checker, "--fresh", module], cwd=work, env=env, check=True)
-        subprocess.run([checker, "--fresh", "CatalogueProofs"], cwd=work, env=env, check=True)
+                subprocess.run([checker, "--fresh", module], cwd=work, env=env, check=True,
+                               stdout=diagnostics)
+        subprocess.run([checker, "--fresh", "CatalogueProofs"], cwd=work, env=env, check=True,
+                       stdout=diagnostics)
         if advisory in HTTP_CASES:
             examples, count = model_cases(advisory, records[advisory][0])
             (work / "Examples.lean").write_bytes(examples)
             subprocess.run(
                 [lean, "-DwarningAsError=true", "-o", "Examples.olean", "Examples.lean"],
-                cwd=work, env=env, check=True,
+                cwd=work, env=env, check=True, stdout=diagnostics,
             )
-            subprocess.run([checker, "--fresh", "Examples"], cwd=work, env=env, check=True)
+            subprocess.run([checker, "--fresh", "Examples"], cwd=work, env=env, check=True,
+                           stdout=diagnostics)
             print(f"Matched {count} recorded HTTP/1 decisions in the Lean model.")
     if proof_sources is not None:
         save_proof_sources(proof_sources, inputs, reports, toolchain)
     print(f"Replayed {len(reports)} Lean theorems with the expected axiom dependencies.")
+    return len(reports)
 
 
 def main():
@@ -255,17 +261,26 @@ def main():
     parser.add_argument("--lean-bin", type=Path, help="directory with pinned lean and leanchecker")
     parser.add_argument("--advisory", help="one advisory with a reviewed source binding")
     parser.add_argument("--proof-sources", type=Path, help="create a new tar of replayed Lean sources")
+    parser.add_argument("--json", action="store_true", help="report a single verified replay on stdout")
     args = parser.parse_args()
+    if args.json and not (args.advisory and args.lean_bin):
+        parser.error("--json requires --advisory and --lean-bin")
     if bool(args.advisory) != bool(args.lean_bin) or (args.proof_sources and not args.advisory):
         parser.error("supply --lean-bin and --advisory together to replay a reviewed proof")
     try:
-        records = SDK["catalogue"]()
-        SDK["verify_index"](records)
-        SDK["layouts"](ROOT, records, SDK["candidate_bytes"], SDK["HTTP3"])
-        checked = source_proofs(records)
-        print(f"{len(checked)} reviewed Lean source bindings for {len(records)} modules.")
-        if args.advisory:
-            replay(args.lean_bin.resolve(), records, args.advisory, args.proof_sources)
+        # Python diagnostics and inherited compiler output must stay out of the report.
+        with redirect_stdout(sys.stderr if args.json else sys.stdout):
+            records = SDK["catalogue"]()
+            SDK["verify_index"](records)
+            SDK["layouts"](ROOT, records, SDK["candidate_bytes"], SDK["HTTP3"])
+            checked = source_proofs(records)
+            print(f"{len(checked)} reviewed Lean source bindings for {len(records)} modules.")
+            if not args.advisory:
+                return
+            count = replay(args.lean_bin.resolve(), records, args.advisory, args.proof_sources,
+                           diagnostics=sys.stderr if args.json else None)
+        if args.json:
+            print(json.dumps({"schema_version": 1, "advisory": args.advisory, "theorem_count": count}))
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
