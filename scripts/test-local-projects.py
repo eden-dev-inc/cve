@@ -982,6 +982,28 @@ class Traffic(unittest.TestCase):
         for error in ("other error", "case 0 expected Continue", "case 11 expected Refuse"):
             self.assertEqual(hint(sizes, error), "")
 
+    def test_blocked_runtime_reports_cli_code_even_when_examples_pass(self):
+        result = {"cases_passed": 1, "runtime": {"status": "blocked", "code": "PATCH_MODULE_INVALID"}}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            (folder / "patches").mkdir()
+            (folder / "patches/patch.bin").write_bytes(b"fixture")
+            for edited in (False, True):
+                with self.assertRaisesRegex(MEASURE["RuntimeCheckError"],
+                                            "PATCH_MODULE_INVALID.*eden patch test PROJECT.*runtime.next_step"):
+                    MEASURE["verify_test"](folder, {}, result, "version", b"", "", 1, edited, "")
+
+    def test_incomplete_runtime_reports_do_not_pass_or_print_untrusted_text(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            (folder / "patches").mkdir()
+            (folder / "patches/patch.bin").write_bytes(b"fixture")
+            for runtime in (None, {}, {"supported_actions": "block"},
+                            {"status": "blocked", "code": "BAD\nUNTRUSTED"}):
+                with self.assertRaisesRegex(MEASURE["RuntimeCheckError"], "eden patch test PROJECT") as raised:
+                    MEASURE["verify_test"](folder, {}, {"runtime": runtime}, "version", b"", "", 1, 0, "")
+                self.assertNotIn("UNTRUSTED", str(raised.exception))
+
     def test_traffic_is_repeatable_and_keeps_the_expected_effect(self):
         similar = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/current "))
         refuse = dict(self.normal, request=self.normal["request"].replace("/titles ", "/titles/retired "),

@@ -47,14 +47,29 @@ def identify(executable, root):
     return {"version": version, "binary_sha256": local.digest(local.read(executable))}
 
 
+class RuntimeCheckError(ValueError):
+    """The CLI could not qualify this local module for an isolated listener."""
+
+
 def verify_test(folder, build, result, version, source, vectors_sha256, count, edited, compiler):
     """Bind each CLI test to the measured build, exact fixtures and local SDK."""
     artifact = local.read(folder / "patches/patch.bin")
-    runtime = result["runtime"]
+    runtime = result.get("runtime")
+    if isinstance(runtime, dict) and runtime.get("status") == "blocked":
+        code = runtime.get("code")
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", code):
+            code = "Runtime blocked"
+        raise RuntimeCheckError(
+            f"{code}. Run eden patch test PROJECT and follow runtime.next_step before packaging."
+        )
+    if not isinstance(runtime, dict) or not isinstance(runtime.get("supported_actions"), list):
+        raise RuntimeCheckError(
+            "Incomplete runtime report. Check eden --version and run eden patch test PROJECT."
+        )
     if not edited and "sanitize" in runtime["supported_actions"]:
         raise ValueError("This module supports Sanitize. Include an exact edit in the project's vectors.json.")
     actions = ["block", "sanitize"] if edited else ["block"]
-    local.require(runtime["status"] == "isolated_compatible" and runtime["profile"] == "http1-sdk-isolated-v1"
+    local.require(runtime.get("status") == "isolated_compatible" and runtime.get("profile") == "http1-sdk-isolated-v1"
                   and runtime["supported_actions"] == actions and result["scope"] == "local_author"
                   and result["target"] == "linux-amd64" and result["rustc_sha256"] == compiler,
                   "Check the runtime profile, supported actions, target and SDK compiler")
@@ -381,6 +396,8 @@ def check_traffic(project, seed, controls=None, json_families=None):
                 result = patch(executable, folder, "test")
                 verify_test(folder, build, result, version, source, local.digest(data), sum(counts.values()),
                             editor, compiler)
+            except RuntimeCheckError as error:
+                raise RuntimeCheckError(f"Traffic check stopped in {label} with seed {seed}. {error}") from error
             except (ValueError, KeyError, subprocess.SubprocessError) as error:
                 hint = ""
                 if json_families and label.startswith("controls"):

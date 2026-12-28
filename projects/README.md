@@ -250,6 +250,13 @@ project’s `vectors.json` before adding extra cases. An editor missing that
 case can fail earlier. A successful result covers only these complete
 requests on the emulator. Check the listener separately.
 
+If `--traffic` stops with a runtime code such as `PATCH_MODULE_INVALID`,
+run `eden patch test "$project"` and check `runtime.status` and
+`runtime.next_step`. The examples can all pass while the CLI reports
+`blocked`. Check the pinned SDK, module size and isolated profile, follow
+the CLI guidance, rebuild and repeat the same seed. Keep the patch out of
+the release queue until the runtime check succeeds.
+
 ### Generate JSON examples
 
 Consider a cart that accepts integer counts and refuses fractional quantities.
