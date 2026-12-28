@@ -59,7 +59,7 @@ cat "$work/one/build-results.csv"
 ```
 
 Omit `--compile` to inspect a project without building. Omit `--advisory`
-to prepare every entry. The producer verifies all 312 entries before selection,
+to prepare every entry. The producer verifies all 321 entries before selection,
 including each source digest, protocol, export and capabilities. The output
 contains an MIT source project, the unchanged Apache-2.0 SDK and an unsigned
 Runtime template. The template sets `license = "MIT"`. The patch `LICENSE`
@@ -71,10 +71,10 @@ x86-64 ELF shared object with the expected export and no dynamic imports.
 
 | Source profile | Build and test boundary |
 | --- | --- |
-| `native-http-proof-v1` | 305 callbacks use `eden_gateway_remediation::http1::Request`. The SDK supplies the `eden_http_proof_remediation_v1` host. |
+| `native-http-proof-v1` | 314 callbacks use `eden_gateway_remediation::http1::Request`. The SDK supplies the `eden_http_proof_remediation_v1` host. |
 | `http3-native-incremental-v1` | Seven semantic adapters use `eden_gateway_remediation::http3` and export `eden_http3_remediation_v1`. An ELF check grants no HTTP/3 execution evidence. Use the matching HTTP/3 producer for qualification. |
 
-The [project index](../projects/INDEX.md) identifies 302 CLI projects.
+The [project index](../projects/INDEX.md) identifies 311 CLI projects.
 Two sources declare capability mask 15. Only [Log4j](../projects/README.md#choose-block-or-sanitize)
 has reviewed plain-text replacements for a compatible listener. Next.js
 requires an application header change that the listener cannot authorize.

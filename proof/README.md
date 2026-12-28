@@ -1,6 +1,6 @@
 # SDK checks and release evidence
 
-The [current CLI sweep](cli-current.json) covers 302 CLI projects and
+The [current CLI sweep](cli-current.json) covers 311 CLI projects and
 identifies the other ten by reason. [Repeat the branch check](../projects/README.md#check-the-branch)
 on clean copies. Compare the actual CLI and SDK digests before comparing
 outputs. The [release target](release-target.json) records the Linux AMD64
@@ -32,7 +32,7 @@ stay with the source, cases and candidate version they measured.
 [Source index](sdk-catalogue.csv) · [Project coverage](../projects/INDEX.md) ·
 [Build instructions](../docs/sdk-catalogue.md) · [Release requirements](../docs/epatch-standard.md)
 
-The source index binds each of 312 advisory IDs to its single current
+The source index binds each of 321 advisory IDs to its single current
 callback, SHA-256, version, profile, capabilities and release intake.
 A blank migration cell means the advisory has no ledger entry.
 
@@ -51,7 +51,7 @@ the exact original CLI run. It rejects observations on superseded modules.
 The earlier
 [271-project report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json)
 remains available for comparison.
-For 155 of them, only unchanged traffic was observed. Check the
+Of the 266 retained results, 155 show only unchanged traffic. Check the
 [per-project status](../projects/INDEX.md) and [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image)
 before drawing conclusions about a particular patch. The public record
 leaves out 11 private controls, 13 held projects and five projects awaiting
@@ -66,7 +66,9 @@ the reviewed files. It cannot establish that a listener was running.
 
 * Use schema `eden.catalogue.listener.v1`. Record `archive_sha256` and
   `archive_bytes` from the original OCI file, `cli_sha256` from the
-  executable and `cli_record_sha256` from [the project measurements](cli-current.json).
+  executable and `cli_record_sha256` from the CLI report for that run.
+  New runs use [the current measurements](cli-current.json). The retained
+  subset still points to [the original CLI report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/cli-current.json).
 * Key `advisories` by the IDs actually measured. Each entry contains the
   installed `artifact_sha256`, integer `worker_errors` and observed `events`.
   Include each case once per stage, in file order. The stages are
@@ -118,7 +120,7 @@ that revision. Use the current tables below for this checkout.
 
 | Input or result | What it binds |
 | --- | --- |
-| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
+| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 311 projects |
 | [Earlier CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the earlier listener comparison |
 | [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
 | [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
