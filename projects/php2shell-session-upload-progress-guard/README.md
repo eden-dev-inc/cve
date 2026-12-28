@@ -2,6 +2,8 @@
 
 PHP applications sharing session files across different serialization settings can misinterpret upload progress data as new session records, potentially allowing code execution. The filter targets uploads that enable progress tracking.
 
+**Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
+
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-115560/README.md) · [Release status](../INDEX.md)
 
 Use this project with the [protocol SDK](../README.md#which-sdk-do-these-modules-use).
@@ -11,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
-Check ordinary requests based on the advisory’s example routes and a separate health request.
+The [test file](vectors.json) contains 4 cases. One expected refusal.
+The module permits the plain file upload and refuses the entire upload when the form sends PHP_SESSION_UPLOAD_PROGRESS. Check whether your users rely on upload progress before enabling this rule.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

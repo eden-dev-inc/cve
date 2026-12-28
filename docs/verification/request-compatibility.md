@@ -35,7 +35,44 @@ application without a patch. If the application accepts it, replay it in
 shadow and confirm that the receiver gets it exactly once. Review any
 proposed refusal with the application owner before enabling enforcement.
 
+## PHP file uploads
+
+The [first upload project](../../projects/phpaftershell-session-upload-progress-guard/README.md)
+for CVE-2026-126714 and the [second upload project](../../projects/php2shell-session-upload-progress-guard/README.md)
+for CVE-2026-115560 have the same effect on these HTTP/1 examples.
+**A form with the progress field loses the whole upload.** Check your
+application in shadow mode. Leave the rule off routes that require that
+field until you have a compatible upload workflow.
+
+From the repository root, follow the [tool setup](../../projects/README.md#check-your-tools)
+and run the two tests on a fresh checkout.
+
+~~~sh
+eden patch build projects/phpaftershell-session-upload-progress-guard
+eden patch test projects/phpaftershell-session-upload-progress-guard
+eden patch build projects/php2shell-session-upload-progress-guard
+eden patch test projects/php2shell-session-upload-progress-guard
+~~~
+
+Each project has four cases. The health request and the text upload pass.
+The last two requests carry the same file and note.
+
+| Form sent to /upload | Body bytes | PHP parsed notes.txt | Emulator decision |
+| --- | ---: | --- | --- |
+| File and note | 217 | Yes | Continue |
+| Same form plus PHP_SESSION_UPLOAD_PROGRESS | 308 | Yes | Refuse |
+
+The receiver check sent each form body directly to PHP CGI 8.3.6 with
+upload progress and session startup disabled. It compared the file name,
+file digest and form values. The emulator ran separately. These checks
+do not exercise session handling, a live listener or an affected release.
+Keep both projects pending until the installed path is checked.
+
 ## Ordinary refusals
+
+For CVE-2026-126714 and CVE-2026-115560, read the separate
+[PHP file upload comparison](#php-file-uploads). Both refusals were
+observed in the emulator. The listener results below cover other projects.
 
 CVE-2026-128127 version 0.1.1 checks the declared media type before
 applying its multipart form limit. A large plain text upload now passes

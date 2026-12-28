@@ -49,14 +49,17 @@ Keep the original observations private for review. The catalogue reports
 `pending` for every available project without a reviewed observation.
 Earlier runs never fill in gaps, even if the version labels match.
 
-[Reviewed events](listener-current.json) cover 263 signed local files that still match this branch.
-Eight revised policies are pending a new listener check. The checker uses
-[eight previous CLI measurements](listener-prior-checks.json) to reconstruct
+[Reviewed events](listener-current.json) cover 261 signed local files that still match this branch.
+Eight revised policies and two PHP projects with more test cases need
+a new listener check. The PHP programs have the same executable digests.
+The checker verifies the original cases as a prefix of the new list and
+checks all new decisions. It uses
+[ten previous CLI measurements](listener-prior-checks.json) to reconstruct
 the exact original CLI run. It rejects observations on superseded modules.
 The earlier
 [271-project report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json)
 remains available for comparison.
-Of the 263 retained results, 154 show only unchanged traffic. Check the
+Of the 261 retained results, 152 show only unchanged traffic. Check the
 [per-project status](../projects/INDEX.md) and [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image)
 before drawing conclusions about a particular patch. The current CLI
 sweep is independent of this installed run. In the release target,

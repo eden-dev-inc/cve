@@ -4,6 +4,11 @@
 
 ### 1.4.0
 
+Both [PHP upload modules](../docs/verification/request-compatibility.md#php-file-uploads)
+now test a multipart file with and without a progress field.
+The emulator refused the whole upload with that field. Review forms
+that use progress bars before deploying. The module binaries are unchanged.
+
 [Compare five aiohttp modules](../docs/verification/request-compatibility.md#compare-ordinary-aiohttp-requests)
 with a local application using the same ordinary requests. The results
 identify two limits that can interrupt valid requests.

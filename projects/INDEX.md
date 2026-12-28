@@ -3,7 +3,7 @@
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
-Of 311 CLI projects, 173 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
+Of 311 CLI projects, 171 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
 Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
 CLI check uses [measured CLI results](../proof/cli-current.json) for 2.43.0. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
 The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. See the release target for the installer used in the retained listener checks. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
@@ -110,7 +110,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-114605](../cve/CVE-2026-114605/README.md) | [dnspython-compression-pointer-chain-guard](dnspython-compression-pointer-chain-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-114625](../cve/CVE-2026-114625/README.md) | [velocloud-orchestrator-operator-escalation-guard](velocloud-orchestrator-operator-escalation-guard/) | 6 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-114938](../cve/CVE-2026-114938/README.md) | [java4shell-base64-tail-guard](java4shell-base64-tail-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
-| [CVE-2026-115560](../cve/CVE-2026-115560/README.md) | [php2shell-session-upload-progress-guard](php2shell-session-upload-progress-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
+| [CVE-2026-115560](../cve/CVE-2026-115560/README.md) | [php2shell-session-upload-progress-guard](php2shell-session-upload-progress-guard/) · [Review ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals) | 4 | 1 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-116241](../cve/CVE-2026-116241/README.md) | [pgadmin-query-export-command-guard](pgadmin-query-export-command-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-116468](../cve/CVE-2026-116468/README.md) | [wildfly-deployment-handler-rbac-bypass-guard](wildfly-deployment-handler-rbac-bypass-guard/) | 3 | 0 | passed | pending | continuations only | passed | listener | pending |
 | [CVE-2026-116606](../cve/CVE-2026-116606/README.md) | [Source](../cve/CVE-2026-116606/http-request-filter/src/lib.rs) · Withdrawn after a bypass. Do not deploy. A replacement needs independent review. | 0 | 0 | unavailable | unavailable | unmeasured | unmeasured | compile only | pending |
@@ -156,7 +156,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-126263](../cve/CVE-2026-126263/README.md) | [fortimail-authenticated-request-sql-guard](fortimail-authenticated-request-sql-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-126613](../cve/CVE-2026-126613/README.md) | [hmailserver-rest-unbounded-json-allocation-guard](hmailserver-rest-unbounded-json-allocation-guard/) | 7 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-126623](../cve/CVE-2026-126623/README.md) | [hmailserver-json-reader-complexity-dos-guard](hmailserver-json-reader-complexity-dos-guard/) | 12 | 4 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2026-126714](../cve/CVE-2026-126714/README.md) | [phpaftershell-session-upload-progress-guard](phpaftershell-session-upload-progress-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
+| [CVE-2026-126714](../cve/CVE-2026-126714/README.md) | [phpaftershell-session-upload-progress-guard](phpaftershell-session-upload-progress-guard/) · [Review ordinary refusals](../docs/verification/request-compatibility.md#ordinary-refusals) | 4 | 1 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-127213](../cve/CVE-2026-127213/README.md) | [learnpress-wishlist-change-via-idor-guard](learnpress-wishlist-change-via-idor-guard/) | 6 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-127214](../cve/CVE-2026-127214/README.md) | [flowise-custom-function-module-subpath-guard](flowise-custom-function-module-subpath-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-127215](../cve/CVE-2026-127215/README.md) | [kanbanz-admin-ajax-access-guard](kanbanz-admin-ajax-access-guard/) | 6 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |

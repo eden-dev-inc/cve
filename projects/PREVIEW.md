@@ -15,7 +15,10 @@ Use the [listener comparison](#run-a-listener-comparison) on the actual image.
 ### Signed files on the target image
 
 The following results describe the [earlier 271-project run](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json).
-The current index keeps 263 unchanged results. The two Brotli guards,
+The current index keeps 261 unchanged results. The two
+[PHP upload projects](../docs/verification/request-compatibility.md#php-file-uploads)
+now include forms with files. The original listener checked neither
+form, so both projects need another installed check. The two Brotli guards,
 four revised aiohttp guards, Rails Active Storage guard and Apache Host
 guard all need fresh installed checks for version 0.1.1.
 

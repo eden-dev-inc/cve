@@ -45,14 +45,25 @@ class LocalProjects(unittest.TestCase):
         checks = local.current_results()["checks"]
         original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
         revisions = {name for name in original if original[name] != checks[name]}
-        self.assertEqual(revisions, {"CVE-2026-109163", "CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126",
+        additions = {"CVE-2026-115560", "CVE-2026-126714"}
+        self.assertTrue(additions <= revisions)
+        self.assertEqual(revisions - additions, {"CVE-2026-109163", "CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126",
                                      "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131", "CVE-2026-66066"})
         observed = local.target_results(self.records, checks)
-        self.assertEqual(len(observed), 263)
+        self.assertEqual(len(observed), 261)
         self.assertFalse(revisions.intersection(observed))
         with patch.object(local, "PRIOR_SHA256", "0" * 64), self.assertRaisesRegex(ValueError, "earlier"):
             local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
-        for name in revisions:
+        for name in additions:
+            self.assertEqual(original[name]["cases_passed"], 2)
+            self.assertEqual(checks[name]["cases_passed"], 4)
+            for key in ("patch_version", "source_sha256", "artifact_sha256", "artifact_bytes"):
+                self.assertEqual(original[name][key], checks[name][key])
+            for field in ("vectors_sha256", "decisions_sha256", "expected_refusals", "cases_passed"):
+                changed = checks | {name: checks[name] | {field: original[name][field]}}
+                with self.subTest(name=name, field=field), self.assertRaisesRegex(ValueError, "remeasure"):
+                    local.listener_measurements(self.records, changed, local.LISTENER_BASE_SHA256)
+        for name in revisions - additions:
             for field in ("patch_version", "source_sha256", "artifact_sha256"):
                 changed = checks | {name: checks[name] | {field: original[name][field]}}
                 with self.subTest(name=name, field=field), self.assertRaisesRegex(ValueError, "identities"):
@@ -62,6 +73,25 @@ class LocalProjects(unittest.TestCase):
         with patch.object(local, "listener_measurements", return_value=stale), self.assertRaisesRegex(
                 ValueError, "superseded"):
             local.target_results(self.records, checks)
+
+    def test_php_forms_only_differ_by_the_progress_field(self):
+        for name in ("CVE-2026-115560", "CVE-2026-126714"):
+            project = local.PROJECTS / self.records[name][0]["module"]
+            vectors = json.loads(local.read(project / "vectors.json"))
+            self.assertEqual([v["expected"] for v in vectors], ["continue", "continue", "continue", "refuse"])
+            parts = []
+            for case, size in zip(vectors[2:], (217, 308)):
+                headers, body = case["request"].split("\r\n\r\n", 1)
+                self.assertIn("Content-Type: multipart/form-data; boundary=EdenDocs\r\n", headers)
+                self.assertEqual(len(body.encode("ascii")), size)
+                self.assertTrue(headers.endswith(f"Content-Length: {size}"))
+                self.assertIn('filename="notes.txt"', body)
+                self.assertIn("\r\n\r\nquarterly report\r\n", body)
+                parts.append((headers.rsplit("\r\n", 1)[0], body))
+            extra = ('--EdenDocs\r\nContent-Disposition: form-data; '
+                     'name="PHP_SESSION_UPLOAD_PROGRESS"\r\n\r\nmonthly\r\n')
+            self.assertNotIn("PHP_SESSION_UPLOAD_PROGRESS", parts[0][1])
+            self.assertEqual(parts[1], (parts[0][0], extra + parts[0][1]))
 
     def test_historical_listener_needs_its_original_installer(self):
         checks = local.current_results()["checks"]
@@ -88,8 +118,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1374)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 359)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1378)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 361)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -382,7 +412,7 @@ class LocalProjects(unittest.TestCase):
             self.assertEqual(reports[name]["preview"], "unmeasured")
         self.assertEqual(len(sweep["excluded"]), 10)
         warnings = {n for n, report in reports.items() if report["ordinary_refusal_warning"]}
-        self.assertEqual(len(warnings), 9)
+        self.assertEqual(len(warnings), 11)
         self.assertIn("CVE-2026-128126", warnings)
         self.assertNotIn(PYJWT, warnings)
         review = local.read(local.ROOT / "docs/verification/request-compatibility.md").decode()

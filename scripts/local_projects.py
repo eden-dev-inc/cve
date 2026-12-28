@@ -28,14 +28,14 @@ CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
 PRIOR_CHECKS = ROOT / "proof/listener-prior-checks.json"
-PRIOR_SHA256 = "25349819a315e9ea1a8fd1db0ff535a97b324e5a9660340b23064c767177337a"
+PRIOR_SHA256 = "f262ff7761d8b8356ebe82f96e1372caf89a66a3f4f6654a0eda1bfcbda24373"
 LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
-CURRENT_SHA256 = "3d35ef99f3e62f61895e5f973cc3225ad8e8975f7865395015259698f7c3944b"
+CURRENT_SHA256 = "0ac159171742d7610fc61946cef14f7d47e6ba50d5095c4e65c90c3458d0fa3c"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "b5663d5e465d1fb9166c72351fa8588a810fc1adffa751c9710c4fae98bc3d9c"
+ROUTE_SHA256 = "b63bd58a43caa327b0682e8d28ed16ea2d042ebe317b21265521e5161927977a"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "f0a401a35ca5af7a25fd0deabccb2e9d4a26c1a4d5a467e2f5f0ee910a1f2ea8"
+TARGET_SHA256 = "0a23fcf6e35b7c5ffb88a6c44f0429d49442c8611328d08543b326cfaf730674"
 # These projects need follow-up after a listener or application check.
 # Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.
@@ -50,6 +50,7 @@ SUPPLEMENTAL_REVIEW = {
     "CVE-2026-123668": "Use only for JSON checkout requests requiring integer counts. Check your route and accepted number formats.",
 }
 TRAFFIC_REVIEW = {
+    "CVE-2026-115560", "CVE-2026-126714",
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
 }
@@ -626,10 +627,20 @@ def listener_measurements(records, checks, record_sha256):
             "Listener report must match its measured projects")
     for name, item in prior.items():
         current = original[name]
-        require(item["patch_version"] != current["patch_version"]
-                and item["source_sha256"] != current["source_sha256"]
-                and item["artifact_sha256"] != current["artifact_sha256"],
-                f"{name}: check the earlier and current module identities")
+        identity = ("patch_version", "source_sha256", "artifact_sha256")
+        if all(item[key] == current[key] for key in identity):
+            # A longer test list cannot inherit the shorter listener run.
+            vectors = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
+            previous = {key: str(value) for key, value in item.items()}
+            extended_cases(name, vectors, previous, current)
+            count, refused, edits = cases(vectors, name)
+            decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
+            expected = dict(item, cases_passed=count, expected_refusals=refused, expected_edits=edits,
+                            vectors_sha256=digest(vectors), decisions_sha256=digest(decisions))
+            require(current == expected, f"{name}: remeasure the appended cases")
+        else:
+            require(all(item[key] != current[key] for key in identity),
+                    f"{name}: check the earlier and current module identities")
         original[name] = item
     # Only the recorded installer can be used to reconstruct a prior run.
     # The report digest below binds its executable, SDK, cases and all decisions.
