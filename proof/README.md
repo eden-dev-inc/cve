@@ -21,6 +21,11 @@ before deciding which normal requests need an application check. Compare
 the returned module, vector and decision digests with the recorded checks.
 The summary excludes these samples from project and listener counts.
 
+The [aiohttp comparison](aiohttp-compatibility.json) records ordinary inputs
+accepted by a local receiver and the results from five modules in isolation.
+[Reproduce both sides](../docs/verification/request-compatibility.md#compare-ordinary-aiohttp-requests).
+The results do not count toward installed evidence or an evidence tier.
+
 [Branch checks](branch-checks.json) record the verified branch CLI used
 for revised modules. For a fresh run, use the latest verified executable
 from your selected CLI branch and the SDK from this checkout. Build and

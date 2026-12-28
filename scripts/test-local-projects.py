@@ -1068,5 +1068,56 @@ class Traffic(unittest.TestCase):
             self.assertEqual(json.loads(data)[0]["expected"], "continue")
 
 
+class AiohttpCompatibility(unittest.TestCase):
+    """Verify the recorded ordinary controls without requiring aiohttp in CI."""
+
+    def setUp(self):
+        self.script = Path(__file__).with_name("check-aiohttp-traffic.py")
+        self.cases = runpy.run_path(str(self.script))["examples"]()
+        raw = local.read(local.ROOT / "proof/aiohttp-compatibility.json")
+        self.record = json.loads(raw, object_pairs_hook=local.unique_fields)
+
+    def test_ordinary_receivers_are_separate_from_installed_evidence(self):
+        self.assertEqual(self.record["schema"], "eden.catalogue.aiohttp-compatibility.v1")
+        self.assertEqual(self.record["script_sha256"], local.digest(self.script.read_bytes()))
+        self.assertIs(self.record["installed"], False)
+        self.assertIsNone(self.record["tier"])
+        self.assertEqual(self.record["request_sha256"],
+                         {key: local.digest(req.encode()) for key, (req, _) in self.cases.items()})
+        self.assertEqual(self.record["parsed_sha256"],
+                         {key: value for key, (_, value) in self.cases.items()})
+        runs = self.record["receivers"]
+        self.assertEqual(len(runs), 4)
+        self.assertEqual({(row["aiohttp"], row["parser"]) for row in runs},
+                         {(version, parser) for version in ("3.14.3", "3.14.4")
+                          for parser in ("aiohttp.http_parser", "aiohttp._http_parser")})
+        self.assertTrue(all(row["matched"] == len(self.cases) == 20 for row in runs))
+
+    def test_ordinary_decisions_match_the_current_module_inputs(self):
+        current = local.current_results()
+        measured = self.record["emulator"]
+        self.assertEqual(measured["cli"], current["cli"])
+        self.assertEqual(measured["sdk_sha256"], current["sdk_archive_sha256"])
+        denied = {"CVE-2026-128124": ["hostname-129"], "CVE-2026-128126": [],
+                  "CVE-2026-128127": ["multipart-4097"], "CVE-2026-128130": [],
+                  "CVE-2026-128131": []}
+        self.assertEqual(measured["checks"].keys(), denied.keys())
+        for name, row in measured["checks"].items():
+            with self.subTest(advisory=name):
+                for key in ("artifact_sha256", "source_sha256", "patch_version", "artifact_bytes",
+                            "runtime_status", "supported_actions"):
+                    self.assertEqual(row[key], current["checks"][name][key])
+                self.assertEqual(row["refused_examples"], denied[name])
+                self.assertEqual(row["expected_refusals"], len(denied[name]))
+                self.assertEqual(row["expected_edits"], 0)
+                self.assertEqual(row["cases_passed"], len(self.cases))
+                vectors = [{"request": req, "expected": "refuse" if key in denied[name] else "continue"}
+                           for key, (req, _) in self.cases.items()]
+                raw = local.sample_bytes({"vectors": vectors})
+                self.assertEqual(row["vectors_sha256"], local.digest(raw))
+                decisions = bytes(k in denied[name] for k in self.cases)
+                self.assertEqual(row["decisions_sha256"], local.digest(decisions))
+
+
 if __name__ == "__main__":
     unittest.main()

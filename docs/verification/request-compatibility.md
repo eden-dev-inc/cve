@@ -59,7 +59,8 @@ requests. These restrictions also affect valid traffic.
 For CVE-2026-128126, try a single long value separately from the field
 count check. CVE-2026-128130 is for listeners that never switch protocols.
 Check ordinary headers and the impact on clients needing WebSockets.
-All five revisions need new listener and application checks.
+All five revisions need new listener checks. The [ordinary comparison](#compare-ordinary-aiohttp-requests)
+covers selected requests on three of them. Check actual application use separately.
 
 These nine projects passed their supplied emulator cases. A separate
 private listener check refused an additional ordinary request for each.
@@ -79,6 +80,58 @@ CVE-2026-109163, CVE-2026-111497, CVE-2026-126251 and CVE-2026-128014,
 the listener also refused an ordinary example. Whether the application
 itself would accept that request still needs verification. Preserve the
 warning in release summaries until the application review is complete.
+
+## Compare ordinary aiohttp requests
+
+All 20 ordinary requests reached the local application handler once and
+returned the expected value on aiohttp 3.14.3 and 3.14.4. Both the Python
+and compiled HTTP parsers gave the same results. Each module then saw the
+same 20 requests separately in the CLI emulator. The two refusals below
+would interrupt requests the application accepted.
+
+| Module | Continued | Refused | What to check before deployment |
+| --- | ---: | ---: | --- |
+| [Host mask](../../projects/aiohttp-host-header-mask-guard/) | 19 | 1 | A 128-byte hostname passed. A valid 129-byte hostname was refused. |
+| [URL-encoded form](../../projects/aiohttp-form-post-guard/) | 20 | 0 | A single field passed even in a 4,097-byte form. Check the field count separately. |
+| [Multipart form](../../projects/aiohttp-multipart-post-guard/) | 19 | 1 | A 4,096-byte form passed. A 4,097-byte form was refused. Plain text mentioning multipart data passed. |
+| [Python parser](../../projects/aiohttp-python-parser-buffer-guard/) | 20 | 0 | A 1,025-byte label passed. This listener must not require protocol upgrades. |
+| [Content coding](../../projects/aiohttp-concatenated-stream-guard/) | 20 | 0 | Plain and identity-coded documents passed. Compressed requests are outside this comparison. |
+
+### Repeat the comparison
+
+Run these commands from the repository root on Linux AMD64. Use a trusted
+checkout and [check your CLI and SDK](../../projects/README.md#check-your-tools).
+The module command uses the CLI identified in this checkout. It copies the
+projects to temporary storage and runs `eden patch build` and `eden patch test`.
+
+```sh
+python3 -B scripts/check-aiohttp-traffic.py modules
+```
+
+For the application side, use a disposable test environment with Python
+3.12 and the aiohttp version under review. Run each command once per
+environment. The [receiver](../../scripts/check-aiohttp-traffic.py) uses a
+private Unix socket. It accepts no external connections and removes the
+socket when it exits.
+
+```sh
+AIOHTTP_NO_EXTENSIONS=1 python3 -I -B scripts/check-aiohttp-traffic.py application
+env -u AIOHTTP_NO_EXTENSIONS python3 -I -B scripts/check-aiohttp-traffic.py application
+```
+
+Compare `request_sha256` across both commands and the module run. The
+[recorded results](../../proof/aiohttp-compatibility.json) include the
+per-request digests, parsed value digests, parser names and module decisions.
+Check `result.parser` before counting both implementations. A pure Python
+installation can use the same parser for both commands. Check the module
+digests before applying these observations to another revision.
+
+The 80 direct deliveries and 100 emulator decisions are separate measurements.
+No request crossed an installed Sphinx listener in this comparison. The
+receiver used the original Host value. A proxy may forward a different
+authority, which can change routing. Verify the actual upstream route and
+normal uploads in shadow mode before enforcing any of these limits. These
+examples do not establish protection or an evidence tier.
 
 ## Airflow run notes
 

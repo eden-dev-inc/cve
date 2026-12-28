@@ -4,6 +4,10 @@
 
 ### 1.4.0
 
+[Compare five aiohttp modules](../docs/verification/request-compatibility.md#compare-ordinary-aiohttp-requests)
+with a local application using the same ordinary requests. The results
+identify two limits that can interrupt valid requests.
+
 The [aiohttp multipart form guard](../docs/case-studies/CVE_2026_128127.md)
 0.1.1 applies its size limit to the declared media type. Plain text files
 can pass even if a parameter mentions multipart/form-data. The limit on
