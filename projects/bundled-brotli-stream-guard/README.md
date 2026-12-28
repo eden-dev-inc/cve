@@ -1,6 +1,6 @@
 # Bundled Brotli Stream Guard
 
-Memory corruption in affected Brotli decoders can cause crashes, disclose data or allow code execution. The filter limits HTTP body size without inspecting the compressed stream.
+This policy refuses all declared Brotli uploads, including valid ones. It covers HTTP/1 request coding only. Upgrade affected Brotli decoders, including bundled copies, to protect other inputs.
 
 **Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
 
@@ -13,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 10 cases. 4 expected refusals.
-Allow 4,096 encoded bytes and refuse 4,097 for Brotli. Check mixed case, lists and repeated headers. A header-like line in plain text or an unrelated coding must continue.
+The [test file](vectors.json) contains 16 cases. 7 expected refusals.
+Check Brotli declarations regardless of size and distinguish a request coding from response preferences.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

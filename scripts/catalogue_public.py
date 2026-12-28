@@ -53,7 +53,7 @@ ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
 ENCODING_MANIFEST = {"manifest_sha256": ENCODING_PROJECTS, "regular_files": 2434, "sdk_links": 301}
-CURRENT_PROJECTS = "3d3040e40de5b82ea47d34415fac252f3b3e39f632d68fcfaaa4c4c1c2da61ba"
+CURRENT_PROJECTS = "8874e80dc225015185e1f5bce0d95fe0646101e47eb4e62c1799ea5b6de2dca2"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -76,8 +76,8 @@ ENCODING_INDEXES = {
     "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
 }
 CURRENT_INDEXES = {
-    "sdk-catalogue.csv": "d7cbb8402e0a7a84ebfab0500721268dd1c51fbc1f67d682a831048502a1657b",
-    "local-controls.csv": "2b4fcf015cbc84a4b48e94db090219dadf602e4b54661003dc0833486b28113c",
+    "sdk-catalogue.csv": "5bf27c11ffc4190ae4476196e85b5f2c4ee43b81f3db20d7239e4c64d4e7832d",
+    "local-controls.csv": "c011d49c74a92ac3815768d8359e10768ef83ed7150d4e6f1d65a69b72b8e894",
 }
 
 
@@ -346,7 +346,7 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
                    local_projects.SPHINX_RECORD.name, local_projects.SPHINX_CHECKS.name,
                    local_projects.SERVICE_CHECKS.name, local_projects.BRANCH_RECORD.name,
                    local_projects.CURRENT_RECORD.name, local_projects.RELEASE_TARGET.name,
-                   local_projects.ROUTE_SAMPLES.name, *PROOF_CSV}
+                   local_projects.ROUTE_SAMPLES.name, local_projects.PRIOR_CHECKS.name, *PROOF_CSV}
     if "listener_sha256" in target:
         proof_files.add(local_projects.TARGET_LISTENER.name)
     if {p.name for p in (root / "proof").iterdir()} != proof_files:

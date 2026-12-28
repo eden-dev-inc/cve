@@ -4,6 +4,15 @@
 
 ### 1.4.0
 
+Five HTTP/1 policies have new 0.1.1 candidates. The two Brotli
+guards now refuse every declared Brotli upload. The aiohttp compression
+guard only accepts plain or identity-coded requests. The aiohttp form
+guard counts URL-encoded fields, and the parser guard rejects protocol
+switches on listeners where they are unnecessary.
+
+[Review the compatibility limits](../docs/verification/request-compatibility.md#ordinary-refusals)
+before trying them. The earlier signed listener checks do not cover these versions.
+
 Nine HTTP/1 projects let operators pause specific requests while they update
 an application. Each pause also interrupts legitimate use. Review the
 [affected operations](../docs/case-studies/README.md#http1-operation-controls-under-review)

@@ -37,6 +37,16 @@ proposed refusal with the application owner before enabling enforcement.
 
 ## Ordinary refusals
 
+The following observations describe the original versions. The 0.1.1
+candidates for CVE-2026-128014 and CVE-2026-111497 refuse all declared
+Brotli uploads. CVE-2026-128131 permits only plain or identity-coded
+requests. These restrictions also affect valid traffic.
+
+For CVE-2026-128126, try a single long value separately from the field
+count check. CVE-2026-128130 is for listeners that never switch protocols.
+Check ordinary headers and the impact on clients needing WebSockets.
+All five revisions need new listener and application checks.
+
 These nine projects passed their supplied emulator cases. A separate
 private listener check refused an additional ordinary request for each.
 Start in shadow mode and review representative traffic before enforcement.

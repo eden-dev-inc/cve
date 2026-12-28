@@ -44,7 +44,13 @@ Keep the original observations private for review. The catalogue reports
 `pending` for every available project without a reviewed observation.
 Earlier runs never fill in gaps, even if the version labels match.
 
-[Reviewed events](listener-current.json) cover 271 signed local files.
+[Reviewed events](listener-current.json) cover 266 signed local files that still match this branch.
+Five revised policies are pending a new listener check. The checker uses
+[five previous CLI measurements](listener-prior-checks.json) to reconstruct
+the exact original CLI run. It rejects observations on superseded modules.
+The earlier
+[271-project report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json)
+remains available for comparison.
 For 155 of them, only unchanged traffic was observed. Check the
 [per-project status](../projects/INDEX.md) and [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image)
 before drawing conclusions about a particular patch. The public record

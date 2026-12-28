@@ -17,6 +17,30 @@
   },
   {
     "request": "GET /info HTTP/1.1\r\nHost: catalogue.invalid\r\nX-Sample-Label: samplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesamplesampl\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports/list HTTP/1.1\r\nHost: portal.example.test\r\nX-Report-Description: SectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionASectionAS\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports/read HTTP/1.1\r\nHost: portal.example.test\r\nX-Upgrade-Note: scheduled\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports/read HTTP/1.1\r\nHost: portal.example.test\r\nUpgrade-Insecure-Requests: 1\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports HTTP/1.1\r\nHost: portal.example.test\r\nContent-Type: text/plain\r\nContent-Length: 27\r\n\r\nUpgrade: warehouse software",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /stream HTTP/1.1\r\nHost: portal.example.test\r\nConnection: Upgrade\r\nUpgrade: example/1\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /data HTTP/1.1\r\nHost: portal.example.test\r\nConnection: Upgrade\r\nuPgRaDe: example/1\r\n\r\n",
     "expected": "refuse"
   }
 ]

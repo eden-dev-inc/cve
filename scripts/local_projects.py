@@ -27,13 +27,15 @@ PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
+PRIOR_CHECKS = ROOT / "proof/listener-prior-checks.json"
+PRIOR_SHA256 = "af9c3a78a97838654a0f73f000225b5299bef28a218c9fd28f5e4ede944dd5f9"
 LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
-CURRENT_SHA256 = "2515b9a08ef042874e7ca502f90ee48c0b518a1f50416d49ac990e025554d2b7"
+CURRENT_SHA256 = "265f9ad6d5792f777d6b2879fac255b514d10b0a2b3f61251c8ba1863dd7266a"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "86651808334a6ea30acc29813d8d8496d8fbff1cad4d6a1dd82d056e0c6402d8"
+ROUTE_SHA256 = "cbdafcd703cc61f6b7ab6d18871474ede16f8d95c5798be9adee7b5d610c6ed5"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "69950acf9e7d5c93a04ef9eb503e6d41e3052b44ef2a3612cb8e3776f3ddc9a4"
+TARGET_SHA256 = "e711c0db8cf5e64af26258878ce38464b8b07d7452ead3a668065c2e52c495f5"
 # These projects need follow-up after a listener or application check.
 # Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.
@@ -51,7 +53,7 @@ TRAFFIC_REVIEW = {
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
 }
-BRANCH_SHA256 = "22173e38631862616c3fab39bacdd09d0b0a403fc8dbbff9488a4594b4024b1e"
+BRANCH_SHA256 = "27026d5f32a74178e0b8bb15526fc6d00ad0a1694baeb4eb30cab0b729875c23"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
@@ -617,6 +619,18 @@ def listener_measurements(records, checks, record_sha256):
     report = current_results()
     original = {name: check for name, check in checks.items()
                 if records[name][0].get("migration") is not None}
+    raw = read(PRIOR_CHECKS)
+    require(digest(raw) == PRIOR_SHA256, "Review earlier listener measurements")
+    prior = json.loads(raw, object_pairs_hook=unique_fields)
+    require(isinstance(prior, dict) and prior.keys() <= original.keys(),
+            "Listener report must match its measured projects")
+    for name, item in prior.items():
+        current = original[name]
+        require(item["patch_version"] != current["patch_version"]
+                and item["source_sha256"] != current["source_sha256"]
+                and item["artifact_sha256"] != current["artifact_sha256"],
+                f"{name}: check the earlier and current module identities")
+        original[name] = item
     report = dict(report, checks=original)
     encoded = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
     require(digest(encoded) == record_sha256 == LISTENER_BASE_SHA256,
@@ -658,6 +672,8 @@ def target_results(records, checks):
         outcomes[name] = check_deliveries(name, json.loads(raw_cases), result["events"])
     measured = listener_measurements(records, checks, receipt["cli_record_sha256"])
     require(results.keys() <= measured.keys(), "Listener report needs measured projects only")
+    require(all(measured[name] == checks[name] for name in results),
+            "Exclude superseded listener results until the revised module has been checked")
     return outcomes
 
 

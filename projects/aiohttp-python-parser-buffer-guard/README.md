@@ -1,6 +1,6 @@
 # aiohttp Python Parser Buffer Guard
 
-Affected aiohttp servers using the pure Python parser can buffer excess data and repeat application operations after a declined protocol upgrade. The local controls cannot establish coverage on the affected product.
+This policy refuses protocol upgrades, including valid WebSocket requests. Use it on listeners that never switch protocols. Affected aiohttp servers using the pure Python parser may repeat work after declining an upgrade.
 
 **Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
 
@@ -13,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 5 cases. One expected refusal.
-Check that a sample header value continues at 1024 bytes and is refused at 1025 bytes on the information page.
+The [test file](vectors.json) contains 11 cases. 2 expected refusals.
+Check that the original long field continues and that a protocol switch is refused on a listener serving only HTTP/1 pages.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

@@ -41,6 +41,28 @@ class LocalProjects(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Listener report must match"):
             local.listener_measurements(self.records, checks, "0" * 64)
 
+    def test_changed_projects_cannot_inherit_an_installed_result(self):
+        checks = local.current_results()["checks"]
+        original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
+        revisions = {name for name in original if original[name] != checks[name]}
+        self.assertEqual(revisions, {"CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126",
+                                     "CVE-2026-128130", "CVE-2026-128131"})
+        observed = local.target_results(self.records, checks)
+        self.assertEqual(len(observed), 266)
+        self.assertFalse(revisions.intersection(observed))
+        with patch.object(local, "PRIOR_SHA256", "0" * 64), self.assertRaisesRegex(ValueError, "earlier"):
+            local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
+        for name in revisions:
+            for field in ("patch_version", "source_sha256", "artifact_sha256"):
+                changed = checks | {name: checks[name] | {field: original[name][field]}}
+                with self.subTest(name=name, field=field), self.assertRaisesRegex(ValueError, "identities"):
+                    local.listener_measurements(self.records, changed, local.LISTENER_BASE_SHA256)
+        stale = dict(original)
+        stale[PYJWT] = dict(original[PYJWT], cases_passed=1)
+        with patch.object(local, "listener_measurements", return_value=stale), self.assertRaisesRegex(
+                ValueError, "superseded"):
+            local.target_results(self.records, checks)
+
     def test_cli_observations_are_specific_to_the_measured_inputs(self):
         sweep = local.current_results()
         measured = sweep["checks"][PYJWT]
@@ -55,8 +77,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1298)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 327)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 1332)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 344)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -358,6 +380,7 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(set(branch), {
             "CVE-2024-5223", "CVE-2026-119171", "CVE-2026-123668", "CVE-2026-44578", "CVE-2026-9859",
             "CVE-2026-126613", "CVE-2026-126623", "CVE-2026-63655",
+            "CVE-2026-111497", "CVE-2026-128014", "CVE-2026-128126", "CVE-2026-128130", "CVE-2026-128131",
             "CVE-2020-11978", "CVE-2022-24288", "CVE-2022-40127", "CVE-2023-22884", "CVE-2026-42252",
         })
         for name, item in reports.items():
@@ -558,13 +581,18 @@ class LocalProjects(unittest.TestCase):
                 tokens = tuple(value.strip() for field in fields for value in field.split(b","))
                 seen.add((tokens, len(body), len(fields)))
                 if not fields:
-                    self.assertTrue(body.startswith(b"Content-Encoding: br\r\n"))
-                refuse = len(body) > 4096 and not limited.isdisjoint(tokens)
+                    if body.startswith(b"Content-Encoding: br\r\n"):
+                        seen.add("body-only")
+                if number == "128131":
+                    refuse = any(token != b"identity" for token in tokens)
+                else:
+                    refuse = b"br" in tokens
                 self.assertEqual(case["expected"], "refuse" if refuse else "continue", name)
             for coding in limited:
                 for size in (4096, 4097):
                     self.assertIn(((coding,), size, 1), seen)
             self.assertIn(((), 4097, 0), seen)
+            self.assertIn("body-only", seen)
             self.assertIn(((b"bravo",), 4097, 1), seen)
             for count in (1, 2):
                 self.assertIn(((b"example", b"br"), 4097, count), seen)

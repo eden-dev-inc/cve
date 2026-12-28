@@ -1,6 +1,6 @@
 # FrankenPHP Brotli Decoder Out-of-bounds Write Guard
 
-Memory corruption in the Brotli decoder bundled with affected static FrankenPHP builds can crash the process, expose data or allow code execution. The filter checks the size of incoming bodies only.
+This policy refuses valid uploads that declare Brotli. Use it only on HTTP/1 routes that can reject those uploads. Affected static FrankenPHP builds may use a vulnerable decoder for other inputs.
 
 **Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
 
@@ -13,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 10 cases. 4 expected refusals.
-Allow 4,096 encoded bytes and refuse 4,097 for Brotli. Check mixed case, lists and repeated headers. A header-like line in plain text or an unrelated coding must continue.
+The [test file](vectors.json) contains 16 cases. 7 expected refusals.
+Check that declared Brotli is refused at all sizes and that unrelated codings and plain bodies continue.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

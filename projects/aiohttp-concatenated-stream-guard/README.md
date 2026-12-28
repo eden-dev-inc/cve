@@ -1,6 +1,6 @@
 # aiohttp Concatenated Stream Guard
 
-Decompressing concatenated streams can stall an aiohttp client or server. The filter limits selected compressed request bodies by size and cannot measure decompression work.
+This policy blocks valid compressed uploads of any size. Use it only on plain HTTP/1 upload routes. It limits exposure to aiohttp request decompression and cannot protect clients processing responses.
 
 **Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
 
@@ -13,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 14 cases. 6 expected refusals.
-Check the 4,096-byte cutoff for Brotli, deflate and gzip. Header-like body text and unrelated codings must continue. The gzip cases test header classification only.
+The [test file](vectors.json) contains 21 cases. 14 expected refusals.
+Check that only identity or absent content coding continues and that response preferences never determine the outcome.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

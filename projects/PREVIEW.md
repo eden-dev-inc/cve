@@ -14,6 +14,11 @@ Use the [listener comparison](#run-a-listener-comparison) on the actual image.
 
 ### Signed files on the target image
 
+The following results describe the [earlier 271-project run](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json).
+The current index keeps 266 unchanged results. Neither Brotli guard
+nor the revised aiohttp guards for request compression, protocol upgrades
+and URL-encoded forms have installed results for version 0.1.1.
+
 We built, tested and packaged 271 projects with the published CLI and
 installed each signed file on an isolated HTTP/1.1 listener. We used
 disposable test publishers and the published Full Linux AMD64 image.
