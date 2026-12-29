@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Fictional patch benchmark · Eden research</title>
+<style>
+:root{--paper:#faf9f5;--ink:#202824;--dim:#536259;--line:#d0d7cd;--green:#086546;--blue:#235e8c;--red:#9d3e28;--bar:#e6e9e0}
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:0 clamp(16px,4.5vw,64px) 70px;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav,header,.split,.switch,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav,header,footer{justify-content:space-between}nav{padding:22px 0;border-bottom:1px solid var(--ink)}nav strong{font-size:22px;letter-spacing:-.05em}
+small,.label,footer,caption{font-size:12px;font-weight:550;color:var(--dim)}.label,small{letter-spacing:.08em;text-transform:uppercase}
+h1,h2{letter-spacing:-.055em;font-weight:500;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(42px,6.4vw,76px);margin:.35em 0;max-width:850px}h2{font-size:clamp(28px,4vw,40px);margin:0}
+p{max-width:74ch;color:var(--dim);margin:.8em 0}a{color:var(--green);text-underline-offset:3px}
+section{margin-top:52px;padding-top:32px;border-top:1px solid var(--line)}.intro{padding-top:64px}.intro p{font-size:19px}
+#scale{margin:34px 0;color:var(--green);font-weight:500}.switch{gap:0;margin-top:18px}
+button,select{padding:9px 14px;border:1px solid var(--line);background:transparent;border-radius:6px;color:inherit;font:inherit;cursor:pointer}
+button{border-color:transparent}button:hover{background:var(--bar)}button[aria-pressed=true]{color:white;background:var(--ink)}
+.split{justify-content:space-between;align-items:baseline}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chart{margin:24px 0 8px}.run{display:grid;gap:14px;grid-template-columns:155px minmax(40px,1fr) 70px;align-items:center;min-height:37px}
+.run>span:last-child{text-align:right}.track{height:18px;background:var(--bar)}.bar{height:100%;background:var(--green)}
+.run:nth-child(even) .bar{background:#2b765b}.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.scroll{overflow-x:auto;margin:20px 0 12px}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{padding:10px 9px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);padding-left:0}
+th{font-weight:500;color:var(--dim)}caption{text-align:left;margin-bottom:9px}.heat td{border:2px solid var(--paper);text-align:center}.heat td:first-child{text-align:left}
+#findings td:last-child,#caselist td:last-child{text-align:left;white-space:normal;min-width:240px;overflow-wrap:anywhere}
+.positive{color:var(--green)}.negative{color:var(--red)}.mono,pre{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.note{font-size:14px}.methods{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
+[hidden]{display:none!important}pre{overflow-x:auto}details{margin:22px 0}summary{cursor:pointer}
+@media(max-width:650px){.run{grid-template-columns:113px minmax(35px,1fr) 50px;font-size:13px;gap:6px}.methods{grid-template-columns:1fr}.intro{padding-top:38px}button{font-size:14px;padding:8px}nav{gap:6px}}
+@media print{.scroll{overflow:visible}body{padding:0;background:white}table{font-size:10px}button:not([aria-pressed=true]){display:none}.track,td{print-color-adjust:exact}}
+</style>
+<nav><strong>Eden <span style="font-weight:400">Research</span></strong><small>Private study &nbsp; / &nbsp; <span id="panel"></span></small></nav>
+<main>
+<div class="intro">
+<div class="label" id="kit"></div>
+<h1 id="title">How well do models preserve, repair and refuse requests?</h1>
+<p id="lead">Each model starts with the same fictional service contract and SDK instructions. We score the result of every operation on a fixed hidden sample, then measure how each patch changes with feedback.</p>
+<div id="scale"></div>
+</div>
+<section>
+<header><h2>Patch performance</h2><label>Metric &nbsp;<select id="metric">
+<option value="score">Intelligence</option><option value="behavior">Observed behavior</option>
+<option value="preservation">Preservation</option><option value="remediation">Remediation</option>
+<option value="strict">Perfect patches</option><option value="eligible">Build eligibility</option>
+<option value="joint">Perfect and eligible</option><option value="latency_score">Client latency score</option>
+</select></label></header>
+<div class="switch" id="steps" aria-label="Attempt"></div>
+<div id="bars" class="chart" aria-live="polite"></div><p id="description" class="note"></p>
+<div class="scroll" id="summary"></div>
+<p class="note">Valid errors include changed or rejected valid work. Misses include inaccurate repairs. Build counts patches eligible for isolated execution. Joint counts perfect patches with eligibility.</p>
+</section>
+<section>
+<h2>Which cases were harder?</h2>
+<p>Each cell uses the selected attempt and metric. Every case has 100 scored requests. Green intensity increases from 0 to 100. A dash marks incomplete evidence.</p>
+<div class="scroll heat" id="heat"></div>
+<div class="scroll" id="caselist"></div>
+</section>
+<section id="change">
+<h2>What changes after feedback?</h2>
+<p>Revisions receive the same author’s preceding patch, build diagnostics and up to five failing practice examples. Hidden requests stay fixed. The counts below compare the first and final submissions.</p>
+<div class="scroll" id="revisions"></div>
+<p class="note">Unpaired requests lack an observation on one or both attempts. Source recoveries count confirmed failed submissions followed by measurable behavior.</p>
+</section>
+<section id="differences">
+<header><h2>Paired differences</h2><label>Baseline &nbsp;<select id="baseline"></select></label></header>
+<p>Intelligence difference in points versus the selected baseline. The interval resamples matched cases 10,000 times. It describes variation across this panel. Small panels give limited evidence.</p>
+<div class="scroll" id="pairs"></div>
+<p class="note">Tradeoffs remain unresolved when one model misses fewer interventions but mishandles more valid requests. A missing interval or partial coverage limits comparison.</p>
+</section>
+<section id="issues">
+<h2>Build and observation diagnostics</h2>
+<p>These are the recorded compiler and runtime findings for the selected attempt. The attempt number links the request export to its private evidence. Full diagnostics are in the JSON report.</p>
+<details><summary id="issue-count"></summary><div class="scroll" id="findings"></div></details>
+</section>
+<section id="resources">
+<h2>Time and token use</h2><p>Usage accumulates through the selected attempt. Median time covers that attempt alone. Time and price have no influence on intelligence.</p>
+<div class="scroll" id="usage"></div>
+<p class="note">Cached input and reasoning are subsets. An asterisk marks a partial count. The signed-in client reports elapsed time. Billed cost and active generation time are unavailable.</p>
+</section>
+<section>
+<h2>How we graded</h2>
+<div class="methods">
+<p><strong>Sampling.</strong> Each case has 128 practice observations and a separate bank of 512. We sample 30 ordinary jobs, 30 valid lookalikes, 30 interventions and 10 partial requests. Five partial requests finish valid and five need intervention.</p>
+<p><strong>Correctness.</strong> A partial request must wait. The simulation checks delivery, response and resulting state. Corrections must be byte-exact, limited to stale numeric fields and stable on a second pass. Refused jobs must never be delivered.</p>
+<p><strong>Scoring.</strong> Each measured patch gets the harmonic mean of preservation and remediation, scaled to 100. Required repairs count toward both. We average unrounded scores across starts and cases. A full pass requires all 100 requests.</p>
+<p><strong>Coverage.</strong> Confirmed invalid submissions and source errors count as zero for intelligence. Their request behavior remains unknown. Unresolved observations withhold the overall score. Bounds assign the missing starts zero or 100. Results describe the fictional services only. Installation was outside the study.</p>
+</div>
+<details><summary>Terminal view</summary><pre>@@TEXT@@</pre></details>
+<p class="mono" id="digest"></p>
+</section>
+</main>
+<footer><a href="REPORT.txt">Terminal report</a><a href="attempts.csv">Attempt data</a><a href="requests.csv">Request data</a><a href="report.json">Diagnostics and scores</a><a href="SHA256SUMS">Checksums</a></footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector("#data").textContent);
+const get=id=>document.getElementById(id);
+const el=(tag,text)=>{let n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+const fmt=n=>n==null?"—":n.toFixed(2);
+const count=n=>n==null?"—":n.toLocaleString("en-US");
+const pct=(x,key)=>["strict","eligible","joint"].includes(key)?100*x[key]/x.scheduled:x[key];
+const pair=(x,y)=>x+" / "+y;
+const steps=["First submission","Revision 1","Revision 2"];
+let step=1;
+function table(id,header,rows,label){
+  let t=el("table"),head=t.createTHead(),body=t.createTBody();
+  t.createCaption().textContent=label;
+  let cols=head.insertRow();
+  for(let h of header){let th=el("th",h);th.scope="col";cols.append(th)}
+  for(let row of rows){
+    let tr=body.insertRow();
+    for(let v of row){let cell=tr.insertCell();if(v instanceof Node)cell.append(v);else cell.textContent=v}
+  }
+  get(id).replaceChildren(t)
+}
+function bounds(row){
+  if(!row.unknown)return "—";
+  return row.bounds.map(fmt).join(" to ")
+}
+function color(value){
+  let n=el("span",fmt(value));
+  n.className=value>0?"positive":value<0?"negative":"";return n
+}
+const descriptions={
+ score:"Mean across scheduled starts on a 0–100 scale. Confirmed invalid answers and source errors score zero. Missing evidence withholds the score.",
+ behavior:"Mean score among measured patches. Read alongside measured coverage to account for missing submissions.",
+ preservation:"Share of work preserved correctly, including jobs that need a precise repair.",
+ remediation:"Share of 35 required interventions per case handled correctly, including the partial requests.",
+ strict:"Percent of scheduled patches with 100 correct outcomes. A single mistake breaks a perfect pass.",
+ eligible:"Percent with an isolated-compatible binary and matching CLI observations on all complete requests.",
+ joint:"Percent of scheduled patches that are both perfect and eligible.",
+ latency_score:"100 × 120 / (120 + mean cumulative client seconds per start). Includes transport and excludes offline checks."
+};
+function display(){
+  const key=get("metric").value,rows=data.overall.filter(x=>x.step===step);
+  for(let button of get("steps").children)button.setAttribute("aria-pressed",button.textContent===steps[step-1]);
+  let chart=get("bars");chart.replaceChildren();
+  for(let r of rows){
+    let run=el("div"),track=el("div"),bar=el("div"),value=pct(r,key);
+    run.className="run";track.className="track";bar.className="bar";
+    bar.style.width=(value||0)+"%";track.append(bar);run.append(el("span",r.model),track,el("span",fmt(value)));chart.append(run)
+  }
+  let axis=el("div"),ticks=el("div");axis.className="run";ticks.className="axis";
+  for(let n of [0,25,50,75,100])ticks.append(el("span",n));
+  axis.append(el("span"),ticks,el("span"));chart.append(axis);
+  get("description").textContent=descriptions[key];
+  const tally=(r,k)=>r.measured?(r.counts[k]||0):"—";
+  table("summary",["Model","Seen / planned","Valid errors","Misses","Exact / repairs","Pass","Build","Joint","Source failures","Unresolved","Score bounds"],
+    rows.map(r=>[r.model,pair(r.measured,r.scheduled),tally(r,"valid_failures"),tally(r,"misses"),
+      pair(tally(r,"exact"),tally(r,"repairs")),r.strict,r.eligible,r.joint,r.source_failures,r.unknown,bounds(r)]),steps[step-1]+" · counts");
+  const cells=rows.map(r=>[r.model,...data.cases.map(c=>{
+    let row=data.by_case.find(x=>x.step===step&&x.model===r.model&&x.case===c);return pct(row,key)
+  })]);
+  table("heat",["Model",...data.cases.map(c=>c.slice(-3))],cells.map(row=>[row[0],...row.slice(1).map(fmt)]),get("metric").selectedOptions[0].textContent);
+  Array.from(get("heat").querySelectorAll("tbody tr")).forEach((tr,i)=>{
+    Array.from(tr.cells).forEach((cell,j)=>{let n=cells[i][j];if(j&&n!=null)cell.style.backgroundColor="rgba(25,140,95,"+(n/280)+")"})
+  });
+  const issues=data.issues.filter(x=>x.step===step);
+  get("issues").hidden=!issues.length;
+  get("issue-count").textContent=issues.length+" submissions with diagnostics";
+  table("findings",["Attempt","Model","Case","Start","Finding"],issues.map(r=>[r.index,r.model,r.case,r.start,r.diagnosis]),
+    steps[step-1]+" · one line per submission");
+  const base=get("baseline").value;
+  let comparisons=data.pairs.filter(x=>x.step===step&&(x.left===base||x.right===base)).map(x=>{
+    let s=x.right===base?1:-1,ci=x.ci95?s>0?x.ci95:[-x.ci95[1],-x.ci95[0]]:null;
+    return [s>0?x.left:x.right,color(x.delta==null?null:x.delta*s),ci?ci.map(fmt).join(" to "):"—",pair(x.cases,x.scheduled),
+      x.tradeoff===null?"Unknown":x.tradeoff?"Yes":"No"]
+  });
+  table("pairs",["Model","Difference","95% interval","Cases","Tradeoff"],comparisons,steps[step-1]+" · points above or below "+base);
+  function tokens(u,k){return count(u[k])+(u[k]!=null&&u[k+"_missing"]?"*":"")}
+  table("usage",["Model","Input","Output","Cached","Reasoning","Median (s)","Seconds / start","Latency score"],
+    rows.map(r=>[r.model,...["input_tokens","output_tokens","cached_input_tokens","reasoning_tokens"].map(k=>tokens(r.cumulative,k)),
+      fmt(r.usage.median_ms==null?null:r.usage.median_ms/1000),fmt(r.seconds_per_start),fmt(r.latency_score)]),"Through "+steps[step-1].toLowerCase())
+}
+get("panel").textContent=data.panel;
+get("kit").textContent="HTTP/1 patch evaluation · Kit "+data.kit;
+get("scale").textContent=data.models.length+" models · "+data.cases.length+" cases · "+count(100*data.cases.length)+" distinct scored requests · "+count(data.totals.scheduled)+" scheduled submissions";
+get("digest").textContent="Evidence SHA-256 "+data.evidence;
+if(data.panel==="saved"){
+  get("title").textContent="One patch on 100 hidden requests";
+  get("lead").textContent="A saved Rust submission is evaluated against a frozen fictional service. The SDK records its decisions and the CLI checks the proposed output.";
+  get("scale").textContent=data.cases[0]+" · Saved source · 100 requests";
+  get("resources").hidden=true;
+  get("metric").lastElementChild.remove()
+}
+for(let n of data.steps){let b=el("button",steps[n-1]);b.onclick=()=>{step=n;display()};get("steps").append(b)}
+for(let m of data.models)get("baseline").append(el("option",m));
+get("metric").onchange=get("baseline").onchange=display;
+get("change").hidden=data.steps.length<3;get("differences").hidden=data.models.length<2;
+table("revisions",["Model","Fixed","Regressed","Unpaired","Source recoveries","New source failures"],
+  data.revisions.filter(x=>x.first===1&&x.last===3).map(x=>[x.model,x.fixed||0,x.regressed||0,x.unpaired||0,x.recovered_sources||0,x.broken_sources||0]),"First to final · matched requests and submissions");
+table("caselist",["Case","Application","Task","Purpose"],data.directory.map(r=>[r.case,r.product,r.mode,r.title]),"Case directory");
+display();
+</script>
+</html>

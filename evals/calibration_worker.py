@@ -13,9 +13,9 @@ from bench import require
 from service_outcomes import pin
 
 
-def prepare(eden, archive):
+def prepare(eden, archive, *, synthetic=False):
     require(os.geteuid() != 0, "use an unprivileged builder")
-    author_tools.prepare(eden, archive)
+    author_tools.prepare(eden, archive, synthetic=synthetic)
     compiler = Path.home() / ".rustup/toolchains" / author_tools.TOOLCHAIN / "bin/rustc"
     require(b.digest(b.read(compiler, 1024 * 1024)) == sdk.RUSTC, "wrong SDK compiler")
     # Exercise the observer before consuming any sessions.
@@ -99,10 +99,15 @@ def vectors_for(rows, observed):
             for row, call in zip(rows, observed, strict=True) if call["full"] in ("continue", "refuse")]
 
 
-def binary(source, rows, observed, tools, previous=None, *, all_vectors=False):
+def binary(source, rows, observed, tools, previous=None, *, all_vectors=False, synthetic=False):
     """The CLI checks SDK parity on complete inputs. Observer agreement is never the answer key."""
     eden, archive = tools
-    vectors = vectors_for(rows, observed)
+    if synthetic:
+        vectors = observed  # Full requests with exact observed offers, verified by the CLI.
+        version = "2.42.3"
+    else:
+        vectors = vectors_for(rows, observed)
+        version = "2.41.1"
     if previous is None and not all_vectors:
         vectors = vectors[:1]  # Only one practice vector is needed for isolated compatibility.
     with tempfile.TemporaryDirectory() as tmp:
@@ -130,7 +135,7 @@ def binary(source, rows, observed, tools, previous=None, *, all_vectors=False):
             test, error = invoke(eden, project, "test")
             if not test:
                 return dict(info, status="unconfirmed", diagnostic=error)
-            require(test["operation"] == "patch_test" and test["cli_version"] == "2.41.1" and
+            require(test["operation"] == "patch_test" and test["cli_version"] == version and
                     test["artifact_sha256"] == digest and test["source_sha256"] == b.digest(source.encode())
                     and test["vectors_sha256"] == pin(batch) and test["cases_passed"] == len(batch),
                     "CLI replay identity mismatch")

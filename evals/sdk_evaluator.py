@@ -118,7 +118,7 @@ def worker(mounts, command, data=b"", *, compilation=None):
         return out.read()
 
 
-def compile_source(root, source, sdk):
+def compile_source(root, source, sdk, *, synthetic=False):
     compiler = Path.home()/".rustup/toolchains"/author_tools.TOOLCHAIN
     require(b.digest(b.read(compiler/"bin/rustc", 1024 * 1024)) == RUSTC, "wrong SDK compiler")
     for name, data in b.sdk_files(sdk, b.HTTP_013).items():
@@ -144,6 +144,9 @@ def compile_source(root, source, sdk):
                     "candidate.rs"], compilation="candidate.rs")
     if result is None:
         return False
+    # Only the trusted observer gets this flag. Never change candidate compilation.
+    if synthetic:
+        flags.extend(["--cfg", "synthetic"])
     worker(mounts, flags + api + ["--extern", "candidate=libcandidate.rlib", "observe.rs"],
            compilation="observe.rs")
     return True

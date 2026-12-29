@@ -12,6 +12,8 @@ For [service outcome grading](SERVICE_OUTCOMES.md), import reviewed offline base
 
 For a [signed-in calibration](CALIBRATION.md), run fresh ChatGPT sessions against two fictional business services. Compare first attempts and revisions privately, outside the registered advisory study.
 
+[Compare synthetic defects](SYNTHETIC.md) for an isolated challenge with selective refusal, exact edits and mixed decisions.
+
 ## Evaluate an existing patch
 
 After [one-time setup](EVALUATE.md#one-time-operator-setup), run a saved submission from this directory. Use a new private output directory for each trial.
