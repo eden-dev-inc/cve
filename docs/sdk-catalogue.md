@@ -106,8 +106,9 @@ and publication holds in force.
 
 Use the `source` path in [sdk-catalogue.csv](../proof/sdk-catalogue.csv).
 Edit that one source. The file `http-request-filter/module.toml` declares
-the advisory, title, module, version, source profile, capabilities and optional
-scope notice. Keep the plain summary in the advisory README. The index and
+the advisory, title, module, version, source profile and capabilities. It
+also accepts an optional scope notice and [model attribution](../projects/README.md#model-attribution).
+Keep the plain summary in the advisory README. The index and
 unsigned manifests are derived files. Review any changes before replacing them.
 
 ```sh

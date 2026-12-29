@@ -19,7 +19,9 @@ import sys
 import tempfile
 import tomllib
 
-from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name, reviewed_editor, runtime_readme
+from catalogue_layouts import (
+    GUARD_HOLDS, current_source, eligibility, project_name, read_module, reviewed_editor, runtime_readme,
+)
 from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -349,7 +351,7 @@ The private release example is inactive. Review all publisher and coverage field
         "patch.toml": PROFILE,
         "Cargo.toml": cargo.encode(),
         "rust-toolchain.toml": read(PROJECTS / "sdk/rust-toolchain.toml"),
-        "README.md": runtime_readme(about, notice),
+        "README.md": runtime_readme(about, notice, models=read_module(adapter).get("generation_models")),
         "LICENSE": notice,
         "epatch.example.toml": example.encode(),
     }

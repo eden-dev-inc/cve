@@ -8,6 +8,10 @@ description: Choose a Registry publication path, check signed release inputs and
 
 # Prepare a Registry release
 
+Preserve optional [model attribution](../../projects/README.md#model-attribution).
+Check both archive READMEs against the reviewed patch before signing.
+Omission is valid. Publishing alone adds no model. Never change signed bytes.
+
 For [local tests](../eden-patch-quickstart/SKILL.md) and directory installs,
 skip Registry setup. Publishing is a separate decision. Stop on a withdrawn
 module, unresolved hold or unverified publisher. Review the exact source,

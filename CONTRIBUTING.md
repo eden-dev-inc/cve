@@ -17,7 +17,9 @@ Keep incomplete work in a draft until Sphinx can install the release.
    Confirm version availability and release authorization separately.
 2. Use the [advisory template](docs/case-studies/TEMPLATE.md). Place the source
    metadata in `cve/<ID>/http-request-filter/module.toml`. Keep a clear
-   one-paragraph summary in the advisory README.
+   one-paragraph summary in the advisory README. Record optional
+   [model attribution](projects/README.md#model-attribution) in `module.toml`
+   before regenerating the advisory and package documentation.
 3. For an eligible HTTP/1 module use `projects/<module>/src/lib.rs` and the
    [current local project layout](projects/README.md#maintain-the-catalogue).
    For a standalone module use `cve/<ID>/http-request-filter/src/lib.rs`.

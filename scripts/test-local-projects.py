@@ -808,6 +808,48 @@ class LocalProjects(unittest.TestCase):
                 self.assertEqual(tomllib.loads((folder / "Cargo.toml").read_text())["package"]["license"], "MIT")
                 self.assertEqual(tomllib.loads((folder / "epatch.example.toml").read_text())["license"], "MIT")
 
+    def test_generation_models_reach_both_readmes_without_changing_the_module(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            adapter = root / "cve" / PYJWT / "http-request-filter"
+            adapter.mkdir(parents=True)
+            shutil.copy(local.ROOT / "PATCH-LICENSE", root)
+            shutil.copy(local.ROOT / adapter.parent.relative_to(root) / "README.md", adapter.parent)
+            module = adapter / "module.toml"
+            original = (local.ROOT / module.relative_to(root)).read_text()
+            module.write_text(original + 'generation_models = ["example/model-a", "model-b:2"]\n')
+            path = root / self.row["source"]
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.source)
+            row, source = SDK["candidate"](adapter, self.row["migration"], root)
+            self.assertEqual((row, source), (self.row, self.source))
+            args = root, {PYJWT: (row, source)}, SDK["candidate_bytes"], SDK["HTTP3"]
+            SDK["layouts"](*args, write=True)
+            self.assertEqual(SDK["layouts"](*args), 0)
+            sdk = {key: local.read(local.PROJECTS / "sdk" / key)
+                   for key in ("examples/authored-http1/Cargo.toml", "rust-toolchain.toml")}
+            with patch.dict(SDK["materialize"].__globals__, ROOT=root):
+                native = SDK["materialize"](root / "native", row, source, sdk)
+            with patch.object(local, "ROOT", root):
+                local.verify_project(self.project, row, source, self.control, root / "render")
+            project = root / "render" / self.project.name
+            section = "## Models used to write this patch\n\nReported by the author.\n\n- `example/model-a`\n- `model-b:2`"
+            for folder in (adapter.parent, project, native):
+                self.assertEqual((folder / "README.md").read_text().count(section), 1)
+            for folder in (project, native):
+                self.assertTrue((folder / "README.md").read_bytes().endswith(local.read(root / "PATCH-LICENSE")))
+            self.assertEqual((project / "README.md").read_text().replace("\n\n" + section, ""),
+                             (self.project / "README.md").read_text())
+
+    def test_generation_models_reject_ambiguous_or_unsafe_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = Path(directory).resolve()
+            for value in ('"model"', '[]', '[""]', '[true]', '["one", "one"]', '[" wrong "]',
+                          '["a/`link`"]', '["https://example.org/id"]', '["../name"]', '["' + "x" * 161 + '"]'):
+                (adapter / "module.toml").write_text("generation_models = " + value)
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, "generation_models"):
+                    local.read_module(adapter)
+
     def test_runtime_readme_limit_counts_bytes_including_the_notice(self):
         notice = (local.ROOT / "PATCH-LICENSE").read_bytes()
         remaining = 128 * 1024 - len(local.runtime_readme("", notice))

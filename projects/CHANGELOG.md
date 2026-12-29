@@ -4,6 +4,10 @@
 
 ### 1.4.0
 
+Authoring skills now record known public model IDs when they write patch
+code, unless the author opts out. The optional [model list](README.md#model-attribution)
+appears in the advisory and the README shipped in both archives.
+
 Both [PHP upload modules](../docs/verification/request-compatibility.md#php-file-uploads)
 now test a multipart file with and without a progress field.
 The emulator refused the whole upload with that field. Review forms

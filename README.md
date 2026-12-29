@@ -78,6 +78,8 @@ for available publication paths and receipt checks.
 ## Browse the catalogue
 
 - [CVE patch bundles](cve/README.md) — every advisory in the catalogue.
+- [Model attribution](projects/README.md#model-attribution) — where to find
+  the models an author reports using to write a patch.
 - [Case study catalogue](docs/case-studies/README.md) — vendor references,
   affected components and coverage limits, including 68 advisory-only entries.
 

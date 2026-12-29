@@ -45,12 +45,34 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
-def runtime_readme(body, notice):
+def read_module(adapter):
+    """Read the module declaration and validate optional public model IDs."""
+    metadata = tomllib.loads(read(adapter / "module.toml"))
+    if "generation_models" in metadata:
+        models = metadata["generation_models"]
+        part = r"[A-Za-z0-9][A-Za-z0-9_.+-]*"
+        if (not isinstance(models, list) or not models
+                or any(not isinstance(item, str) or len(item) > 160
+                       or not re.fullmatch(rf"{part}(?:/{part})*(?::{part})?", item) for item in models)
+                or len(set(models)) != len(models)):
+            raise ValueError("generation_models must be a nonempty list of unique public model IDs")
+    return metadata
+
+
+def model_section(models):
+    """Keep self-reported authorship separate from verification and licensing."""
+    if not models:
+        return ""
+    entries = "\n".join(f"- `{model}`" for model in models)
+    return f"\n\n## Models used to write this patch\n\nReported by the author.\n\n{entries}"
+
+
+def runtime_readme(body, notice, *, models=()):
     """Carry the full patch notice in the Runtime README, whose LICENSE is only an identifier."""
     preface = ("\n\n## Patch license\n\n"
                "The following license covers the Eden-authored patch code. "
                "The SDK and third-party components retain their own terms and notices.\n\n")
-    data = (body.rstrip("\n") + preface).encode("utf-8") + notice
+    data = (body.rstrip("\n") + model_section(models) + preface).encode("utf-8") + notice
     if len(data) > 128 * 1024:
         raise ValueError("Runtime README.md with the patch notice exceeds 128 KiB")
     return data
@@ -203,7 +225,7 @@ def package_readme(row, state, action):
     return ("\n".join(lines) + "\n").encode()
 
 
-def advisory_page(row, title, summary, state, action):
+def advisory_page(row, title, summary, state, action, *, models=()):
     name = row["advisory"]
     source = row["source"]
     links = [f"[Source](../../{source})"]
@@ -216,7 +238,7 @@ def advisory_page(row, title, summary, state, action):
     if row["notice"] and state != "withdrawn":
         lines += [row["notice"]]
     lines += [action, STATUS[row["migration"]]]
-    return ("\n".join(lines) + "\n").encode()
+    return ("\n".join(lines) + model_section(models) + "\n").encode()
 
 
 def adapter_page(adapter, row, title, http3, state, action, source_path, supplemental):
@@ -304,14 +326,16 @@ def layouts(root: Path, records, candidate_bytes, http3_profile, *, write=False)
         adapter = root / "cve" / name / "http-request-filter"
         try:
             summary = description(adapter)
-            title = tomllib.loads(read(adapter / "module.toml"))["title"]
+            module = read_module(adapter)
+            title = module["title"]
             http3 = row["profile"] == http3_profile
             state, action = eligibility(row)
             source_path = current_source(row, state)
             if row["source"] != str(source_path) or read(root / source_path).encode() != source:
                 raise ValueError("source differs from the checked module")
             expected = {
-                adapter.parent / "README.md": advisory_page(row, title, summary, state, action),
+                adapter.parent / "README.md": advisory_page(row, title, summary, state, action,
+                                                           models=module.get("generation_models")),
                 adapter / "epatch/README.md": package_readme(row, state, action),
                 adapter / "epatch/candidate.json": candidate_bytes(row),
                 adapter / "epatch/epatch.toml.in": authoring(row, title, summary, http3),
