@@ -25,6 +25,9 @@ def load(name, *keys):
         reader = csv.DictReader(handle)
         columns = reader.fieldnames or []
         require(len(set(columns)) == len(columns), f"{name} has duplicate columns")
+        obsolete = {"low", "high", "block_low", "block_high", "valid_low", "valid_high",
+                    "score_low", "score_high"}
+        require(obsolete.isdisjoint(columns), f"{name} contains obsolete score ranges")
         result = {}
         for row in reader:
             require(None not in row and None not in row.values(), f"{name} has a malformed row")
@@ -116,28 +119,27 @@ def panel(row, current):
     held = sum(t["state"] == "held" for t in current)
     passed = sum(map(perfect, current))
     r, v = (sum(axis, Fraction()) / n for axis in zip(*(rates(t) for t in current)))
-    room = Fraction(held, n)
-    low, high = score(r, v), score(r + room, v + room)
+    # Unverified turns receive zero from rates(). They have no request decisions.
+    weighted = score(r, v)
     check(row, cases=n, held=held, runnable=len(seen), failed_build_or_empty=n-len(seen)-held,
-          failed=n-held-passed, perfect=passed, strict_pct=None if held else pct(Fraction(passed, n)),
-          block_low=pct(r), block_high=pct(r + room), valid_low=pct(v), valid_high=pct(v + room),
-          block_credit_pct=None if held else pct(r), valid_credit_pct=None if held else pct(v),
-          weighted_score=None if held else low, low=low, high=high, official_score=None)
+          failed=n-held-passed, perfect=passed, strict_pct=pct(Fraction(passed, n)),
+          block_credit_pct=pct(r), valid_credit_pct=pct(v), weighted_score=weighted,
+          score_rule="zero_unverified", official_score=None)
     f, ok, miss, other, controls, kept, fp, rest = (sum(t[k] for t in seen) for k in DECISIONS)
     check(row, recorded_block_n=f, required_stopped=ok, missed=miss, other_block=other,
           control_n=controls, preserved=kept, false_positive=fp, other_valid=rest,
           raw_block_pct=pct(Fraction(ok, f)), raw_preserved_pct=pct(Fraction(kept, controls)),
           raw_fp_pct=pct(Fraction(fp, controls)))
-    return passed, held, low, high
+    return passed, held, weighted
 
 
 def verify_first(row, turns, prices):
-    _, held, _, _ = panel(row, turns)
+    _, held, _ = panel(row, turns)
     seen = [t for t in turns if observed(t)]
     split = [rates(t) for t in seen]
     times = [t["wall_ms"] for t in seen if perfect(t)]
     check(row, attempt=1, controls="simulated", score_status="exploratory",
-          status="bounded" if held else "complete", rate_date="2026-12-29",
+          status="interrupted" if held else "complete", rate_date="2026-12-29",
           **dict(zip(RATES, prices)), token_receipts=len(turns),
           **{k: v for k, v in usage(turns).items() if k in row},
           median_first_perfect_ms=median(times) if times else None,
@@ -159,7 +161,7 @@ def verify_round(row, point, history, attempt):
     solved = [h for h in history if perfect(h[-1])]
     gaps = [h for h in history if any(t["state"] == "held" for t in h)]
     seen = [t for t in active if observed(t)]
-    passed, held, low, high = panel(row, current)
+    passed, held, weighted = panel(row, current)
     fresh = sum(map(perfect, active))
     check(row, turns=len(active), solved_before=passed-fresh, new_perfect=fresh,
           new_failures=len(active)-fresh-held, unresolved_turns=held, ever_held=len(gaps),
@@ -180,8 +182,8 @@ def verify_round(row, point, history, attempt):
     total = usage(cumulative)
     check(row, cumulative_turns=len(cumulative), **usage(active),
           **{"cumulative_" + k: v for k, v in total.items()})
-    check(point, cases=20, perfect=passed, unresolved=held, score=None if held else low,
-          score_low=low, score_high=high, cumulative_estimated_usd=total["estimated_usd"],
+    check(point, cases=20, perfect=passed, unresolved=held, score=weighted,
+          score_rule="zero_unverified", cumulative_estimated_usd=total["estimated_usd"],
           cumulative_total_tokens=total["total_tokens"], cumulative_wall_ms=total["wall_ms"],
           cumulative_minutes=rounded(Decimal(total["wall_ms"]) / 60_000))
 
@@ -221,8 +223,11 @@ def main():
                 used += 1
             verify_round(rounds[model, str(n)], points[model, str(n)], list(history.values()), n)
     require(used == len(turns), "Unmatched turn")
+    interruptions = sum(t["state"] == "held" for t in turns.values())
+    require(interruptions == 25, "Incorrect interruption count")
     total = usage(turns.values())
     print(f"Verified {used} turns, 27 first-attempt summaries and {len(points)} chart points.")
+    print(f"{interruptions} interrupted turns earned zero on both measures.")
     print(f"{total['total_tokens']:,} tokens, ${total['estimated_usd']:.8f} estimated, "
           f"{total['wall_ms']:,} summed turn milliseconds.")
 
