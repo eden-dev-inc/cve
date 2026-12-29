@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.3.1
+
+[Review the model credit instructions in PR #54](https://github.com/eden-dev-inc/cve/pull/54).
+
+Authors and agents can follow the [model credit guide](../docs/model-credits.md)
+to record public model IDs in a patch README and check them before signing.
+
 ### 1.3.0
 
 [Review the project kit changes in PR #52](https://github.com/eden-dev-inc/cve/pull/52).

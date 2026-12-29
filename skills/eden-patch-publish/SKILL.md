@@ -8,6 +8,11 @@ description: Choose a Registry publication path, check signed release inputs and
 
 # Prepare a Registry release
 
+Check [model credits](../../docs/model-credits.md) against the signed README.
+If you wrote code, include your harness-confirmed public model ID once before
+signing, preserve prior credits and honor opt-outs. Never add yourself for
+publication or review alone.
+
 For [local tests](../eden-patch-quickstart/SKILL.md) and directory installs,
 skip Registry setup. Publishing is a separate decision. Stop on a withdrawn
 module, unresolved hold or unverified publisher. Review the exact source,

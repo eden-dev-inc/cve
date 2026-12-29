@@ -6,6 +6,9 @@ You can [check a project or the whole branch](projects/README.md#check-the-branc
 with your installed CLI. Read the case study and [release status](docs/patch-readiness.md) before
 using a module. A published version needs its own Registry receipt.
 
+See [model credits](docs/model-credits.md) to record which models helped
+write a patch or find a released version by its author-reported model ID.
+
 ## Test a patch from your checkout
 
 [Check your CLI and Sphinx image](projects/README.md#check-your-tools) first. The checkout includes the [protocol SDK](projects/sdk/).

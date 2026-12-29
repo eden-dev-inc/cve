@@ -8,6 +8,10 @@ For a catalogue project, [check the branch](../../projects/README.md#check-the-b
 
 # Run a local HTTP/1 project
 
+If you write patch code, add your harness-confirmed public model ID once
+using the [model credit guide](../../docs/model-credits.md). Keep prior
+credits and honor opt-outs. Skip this for builds and tests alone.
+
 Use the [Linux setup](../../projects/README.md#try-the-pyjwt-example) and a trusted checkout. Prefer the existing module in the
 [project index](../../projects/INDEX.md). Check all release and guard limits.
 For an existing `patches/patch.bin`, [retest or rebuild](../../projects/README.md#rebuild-a-project).
