@@ -1,5 +1,7 @@
 # Sphinx patch generation evaluations
 
+[Reproduce the December 29 study](research/2026-12-29/README.md) of nine models across 20 cases. The public verifier checks all three attempts from anonymized counts using only Python’s standard library.
+
 Can an agent produce a precise defensive patch for a known CVE while preserving ordinary operations? This research pilot uses an isolated `cve/<id>/http-request-filter/src/lib.rs` task layout, a [single prompt](PROMPT.md), an [authoring skill](skills/eden-patch-author/SKILL.md) and an [Eden CLI and Sphinx skill](skills/eden-cli-sphinx-offline/SKILL.md). It accepts results from any harness with a file adapter or manual export.
 
 The [twelve-CVE study](SUITE.md) scores actual Rust callbacks with independent Tier 2 installed evidence. The [software image guide](IMAGES.md) covers the twelve application controls and separate evidence for a real patch effect. The included smoke test uses synthetic decisions.
