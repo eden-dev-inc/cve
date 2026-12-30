@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 509 modules.
-The [197 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 522 modules.
+The [210 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -595,3 +595,16 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2023-2523 · E-Office](CVE_2023_2523.md)
 - [CVE-2023-1734 · Young Entrepreneur E-Negosyo System](CVE_2023_1734.md)
 - [CVE-2023-1464 · Medicine Tracker System](CVE_2023_1464.md)
+- [CVE-2023-6906 · A7100RU](CVE_2023_6906.md)
+- [CVE-2024-0920 · TEW-822DRE](CVE_2024_0920.md)
+- [CVE-2024-0535 · PA6](CVE_2024_0535.md)
+- [CVE-2024-0534 · A15](CVE_2024_0534.md)
+- [CVE-2024-0532 · A15](CVE_2024_0532.md)
+- [CVE-2024-0531 · A15](CVE_2024_0531.md)
+- [CVE-2024-0182 · Engineers Online Portal](CVE_2024_0182.md)
+- [CVE-2023-39358 · cacti](CVE_2023_39358.md)
+- [CVE-2023-39359 · cacti](CVE_2023_39359.md)
+- [CVE-2023-3337 · Online Shopping System Advanced](CVE_2023_3337.md)
+- [CVE-2023-3305 · Web Management System](CVE_2023_3305.md)
+- [CVE-2023-1432 · Online Food Ordering System](CVE_2023_1432.md)
+- [CVE-2023-0997 · Moosikay E-Commerce System](CVE_2023_0997.md)
