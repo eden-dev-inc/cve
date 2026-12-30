@@ -1,0 +1,78 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/sms/send HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/sms/send?view=summary HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /admin/sms/send/ HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /admin/sms/send/?locale=en HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/admin/sms/send HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/admin/sms/send HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/sms/send/details HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/sms/send-guide HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/site/mobileLogin HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/site/mobileLogin?view=summary HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /admin/site/mobileLogin/ HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /admin/site/mobileLogin/?locale=en HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/admin/site/mobileLogin HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/admin/site/mobileLogin HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/site/mobileLogin/details HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/site/mobileLogin-guide HTTP/1.1\r\nHost: hotgo-mobile-access-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

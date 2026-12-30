@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /wp-json/payu/v1/generate-user-token HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/generate-user-token/?view=standard HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/generate-user-token-preview HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/generate-user-token/details-page HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/generate-user-token HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/generate-user-token/?view=standard HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/generate-user-token-preview HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/generate-user-token/details-page HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/generate-user-token?mode=normal HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/get-shipping-cost HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/get-shipping-cost/?view=standard HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/get-shipping-cost-preview HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/get-shipping-cost/details-page HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/get-shipping-cost HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/get-shipping-cost/?view=standard HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/get-shipping-cost-preview HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/payu/v1/get-shipping-cost/details-page HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/payu/v1/get-shipping-cost?mode=normal HTTP/1.1\r\nHost: payu-commercepro-token-and-shipping-actions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

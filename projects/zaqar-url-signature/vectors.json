@@ -1,0 +1,30 @@
+[
+  {
+    "request": "GET /queues HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /queues-preview HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\nAccept: text/plain\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /queues HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\nURL-Signature-Note: example\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /queues HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\nX-Note: URL-Signature\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /queues HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\nURL-Signature: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /queues HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\nX-Note: demo\r\nurl-signature: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /queues-preview HTTP/1.1\r\nHost: zaqar-url-signature.example.invalid\r\nURL-SIGNATURE: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /AudioCodes_files/BackupStatus.php HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /AudioCodes_files/BackupStatus.php HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /AudioCodes_files/ajaxBackupUploadFile.php HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /AudioCodes_files/ajaxBackupUploadFile.php?view=summary HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /AudioCodes_files/ajaxBackupUploadFile.php/ HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /AudioCodes_files/ajaxBackupUploadFile.php HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /AudioCodes_files/ajaxBackupUploadFile.php/details HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/AudioCodes_files/ajaxBackupUploadFile.php HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /AudioCodes_files/ajaxBackupUploadFile.php-notes HTTP/1.1\r\nHost: audiocodes-backup-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

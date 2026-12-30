@@ -1,0 +1,70 @@
+[
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /extensions-preview HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nAccept: text/plain\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Forwarded-Host-Note: registry.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Note: X-Forwarded-Host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Forwarded-Host: registry.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Note: demo\r\nx-forwarded-host: registry.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions-preview HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-FORWARDED-HOST: registry.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Forwarded-Proto-Note: https\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Note: X-Forwarded-Proto\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Forwarded-Proto: https\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Note: demo\r\nx-forwarded-proto: https\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions-preview HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-FORWARDED-PROTO: https\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Forwarded-Prefix-Note: /extensions\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Note: X-Forwarded-Prefix\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Forwarded-Prefix: /extensions\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-Note: demo\r\nx-forwarded-prefix: /extensions\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions-preview HTTP/1.1\r\nHost: openvsx-forwarded-base.example.invalid\r\nX-FORWARDED-PREFIX: /extensions\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

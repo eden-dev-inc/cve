@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /customnode/list HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /customnode/install HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /customnode/install?view=summary HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /customnode/install/ HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /customnode/install HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /customnode/install/details HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/customnode/install HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /customnode/install-notes HTTP/1.1\r\nHost: comfyui-manager-node-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

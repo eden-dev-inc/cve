@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wawp-public.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?example=/wp-json/wawp/v1/signup/12 HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/12 HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/24?view=signup HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/12/ HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/12?mode=preview HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json-summary HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wawp/v1/signup/12 HTTP/1.1\r\nHost: wawp-public.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/12/summary HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/12/extra HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wawp/v1/signup/demo-signup HTTP/1.1\r\nHost: wawp-public.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

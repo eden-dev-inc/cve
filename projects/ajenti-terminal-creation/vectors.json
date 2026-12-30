@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /api/terminal/create HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/terminal/create/?view=standard HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/terminal/create-preview HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/terminal/create/details-page HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/terminal/create HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/terminal/create/?view=standard HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/terminal/create-preview HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/terminal/create/details-page HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/terminal/create?mode=normal HTTP/1.1\r\nHost: ajenti-terminal-creation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

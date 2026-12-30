@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/formgent/responses/attachments HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/formgent/responses/attachments/?view=standard HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/formgent/responses/attachments-preview HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/formgent/responses/attachments/details-page HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/formgent/responses/attachments HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/formgent/responses/attachments/?view=standard HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/formgent/responses/attachments-preview HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/formgent/responses/attachments/details-page HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/formgent/responses/attachments?mode=normal HTTP/1.1\r\nHost: formgent-response-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

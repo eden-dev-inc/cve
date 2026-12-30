@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /index.php/core/ajax/share.php HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php/core/ajax/share.php/?view=standard HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php/core/ajax/share.php-preview HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php/core/ajax/share.php/details-page HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /index.php/core/ajax/share.php HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /index.php/core/ajax/share.php/?view=standard HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /index.php/core/ajax/share.php-preview HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /index.php/core/ajax/share.php/details-page HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php/core/ajax/share.php?mode=normal HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php/core/ajax/share.php HTTP/1.1\r\nHost: owncloud-legacy-share-reads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

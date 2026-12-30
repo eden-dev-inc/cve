@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /op=command HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /op=command?view=summary HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /op=command/ HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /op=command HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /op=command/details HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/op=command HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /op=command-notes HTTP/1.1\r\nHost: mini-mouse-command.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
