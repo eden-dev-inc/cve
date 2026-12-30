@@ -1,0 +1,26 @@
+[
+  {
+    "request": "POST /invoices.php HTTP/1.1\r\nHost: anuko-invoices-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /invoices.php/?view=standard HTTP/1.1\r\nHost: anuko-invoices-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /invoices.php-preview HTTP/1.1\r\nHost: anuko-invoices-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /invoices.php/notes HTTP/1.1\r\nHost: anuko-invoices-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/invoices.php HTTP/1.1\r\nHost: anuko-invoices-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /invoices.php HTTP/1.1\r\nHost: anuko-invoices-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

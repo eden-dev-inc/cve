@@ -1,0 +1,26 @@
+[
+  {
+    "request": "POST /api/v1/snapshots HTTP/1.1\r\nHost: srs-callback-snapshot-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/snapshots/?view=standard HTTP/1.1\r\nHost: srs-callback-snapshot-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/snapshots-preview HTTP/1.1\r\nHost: srs-callback-snapshot-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/snapshots/notes HTTP/1.1\r\nHost: srs-callback-snapshot-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/v1/snapshots HTTP/1.1\r\nHost: srs-callback-snapshot-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/snapshots HTTP/1.1\r\nHost: srs-callback-snapshot-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

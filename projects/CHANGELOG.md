@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.13.0
+
+
+Added 19 HTTP/1 request controls with version and route limits. Review each application note before use. The selected operations also pause for legitimate users.
+
 ### 1.12.0
 
 

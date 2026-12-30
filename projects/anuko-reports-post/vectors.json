@@ -1,0 +1,26 @@
+[
+  {
+    "request": "POST /reports.php HTTP/1.1\r\nHost: anuko-reports-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports.php/?view=standard HTTP/1.1\r\nHost: anuko-reports-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports.php-preview HTTP/1.1\r\nHost: anuko-reports-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports.php/notes HTTP/1.1\r\nHost: anuko-reports-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/reports.php HTTP/1.1\r\nHost: anuko-reports-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports.php HTTP/1.1\r\nHost: anuko-reports-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

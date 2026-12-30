@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /api/upload.php HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/upload.php/?view=standard HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/upload.php-preview HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/upload.php/notes HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/api/upload.php HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/upload.php HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/upload.php/?view=standard HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/upload.php-preview HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/upload.php/notes HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/upload.php HTTP/1.1\r\nHost: groupoffice-api-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

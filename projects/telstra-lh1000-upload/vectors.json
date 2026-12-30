@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.cgi HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.cgi HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fake_upload.cgi HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fake_upload.cgi?view=summary HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fake_upload.cgi/ HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /fake_upload.cgi HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fake_upload.cgi/details HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/fake_upload.cgi HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fake_upload.cgi-notes HTTP/1.1\r\nHost: telstra-lh1000-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
