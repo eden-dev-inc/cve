@@ -40,9 +40,9 @@ for standalone modules and document remaining host checks.
 If you write or materially revise the callback, automatically add your
 harness-confirmed public model ID once under **Models used to write this patch**
 in the project's `README.md`. Preserve earlier entries. For catalogue projects
-use `generation_models` in `module.toml` and regenerate instead. Follow
-[model attribution](../../projects/README.md#model-attribution). Skip this
-for review, tests or docs alone, an opt-out, or a private or unknown ID.
+use `generation_models` in `module.toml` and [regenerate both READMEs](../../projects/README.md#model-attribution).
+Follow the [model credit guide](../../docs/model-credits.md). Skip this for
+review, builds, tests or docs alone, an opt-out, or a private or unknown ID.
 Never guess or copy example IDs.
 
 Move the previous `patches/patch.bin` outside the project before rebuilding.

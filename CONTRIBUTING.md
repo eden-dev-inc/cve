@@ -5,6 +5,9 @@ Fork the repository and use a branch for one focused change. Review the
 Keep one maintained implementation per advisory. Preserve attribution and
 all active scope restrictions.
 
+When a model writes patch code, follow the [optional model credit guide](docs/model-credits.md).
+Keep existing credits and respect the author’s choice to omit attribution.
+
 Include a [repeatable verification record](docs/tier-3-verification-record.md)
 for each Tier 3 release. The [PyJWT example](docs/verify-pyjwt.md) shows how
 to distinguish a signed lab comparison from an installed Sphinx result.

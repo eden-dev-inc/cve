@@ -8,9 +8,13 @@ description: Choose a Registry publication path, check signed release inputs and
 
 # Prepare a Registry release
 
-Preserve optional [model attribution](../../projects/README.md#model-attribution).
-Check both archive READMEs against the reviewed patch before signing.
-Omission is valid. Publishing alone adds no model. Never change signed bytes.
+Preserve optional [model credits](../../docs/model-credits.md). If you wrote
+or materially revised patch code, include your harness-confirmed public
+model ID once before signing. Keep prior credits and honor opt-outs.
+Skip private or unknown IDs and work limited to review or publication.
+For [catalogue projects](../../projects/README.md#model-attribution), check
+both archive READMEs against `generation_models` in `module.toml` before
+signing. Verify the signed README matches. Never change signed bytes.
 
 For [local tests](../eden-patch-quickstart/SKILL.md) and directory installs,
 skip Registry setup. Publishing is a separate decision. Stop on a withdrawn

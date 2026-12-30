@@ -13,11 +13,12 @@ Record the patch version from the manifest. Verify the entire archive
 and manifest digests. Carry the approved archive, compiler and build tools
 into a trusted Linux x86-64 GNU environment.
 
-When you write or materially revise a catalogue module, automatically append
-your harness-confirmed public model ID once to `generation_models` in
-`module.toml`. Preserve previous IDs and [regenerate the documentation](../../projects/README.md#model-attribution).
-Skip this for an opt-out or an unknown or private ID. Never guess.
-Building, checking or replaying an existing patch alone adds no entry.
+Preserve existing [model credits](../../docs/model-credits.md). When you write
+or materially revise patch code, include your harness-confirmed public model
+ID once unless the author opts out. For catalogue modules, append it to
+`generation_models` in `module.toml` and [regenerate both READMEs](../../projects/README.md#model-attribution).
+Skip private or unknown IDs. Building, testing, replaying or checking a
+signature alone adds no credit.
 
 ## Check the catalogue
 

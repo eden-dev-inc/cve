@@ -1,4 +1,7 @@
 # Sphinx patch evaluations
+## Unreleased · 0.21.1
+
+[Check the December 29 patch study](research/2026-12-29/README.md) from 389 anonymous turns. The 27 chart points give interrupted attempts zero credit for their case. The tables retain the interruptions and measured usage. [#55](https://github.com/eden-dev-inc/cve/pull/55)
 
 ## Unreleased · 0.21.0
 
