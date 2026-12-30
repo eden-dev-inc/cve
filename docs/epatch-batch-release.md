@@ -41,7 +41,7 @@ Expect `inventory` to be `supplemental` and PyJWT to report
 `awaiting_qualification` with no release group. Stop there while pending.
 These rows support planning and [signed Runtime recovery](#recover-a-signed-runtime-without-lean)
 after independent qualification. The proof batch excludes them. The
-[17 HTTP/1 source models](../proof/README.md#lean-and-release-review)
+[35 HTTP/1 source models](../proof/README.md#lean-and-release-review)
 do not change intake status or authorize a release.
 
 For a reviewed binding, run

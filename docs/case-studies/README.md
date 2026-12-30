@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 329 modules.
-The [17 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 347 modules.
+The [35 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -415,3 +415,21 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2026-161571 · Manage My Damn Life](CVE_2026_161571.md)
 - [CVE-2026-161356 · TimeTracker](CVE_2026_161356.md)
 - [CVE-2026-160873 · PCLink](CVE_2026_160873.md)
+- [CVE-2026-162435 · Pangolin](CVE_2026_162435.md)
+- [CVE-2026-161355 · Tunarr](CVE_2026_161355.md)
+- [CVE-2026-161281 · ArangoDB](CVE_2026_161281.md)
+- [CVE-2026-161268 · ArangoDB](CVE_2026_161268.md)
+- [CVE-2026-161262 · ArangoDB](CVE_2026_161262.md)
+- [CVE-2026-160967 · TestLink](CVE_2026_160967.md)
+- [CVE-2026-105159 · LangBot](CVE_2026_105159.md)
+- [CVE-2026-162547 · Krayin CRM](CVE_2026_162547.md)
+- [CVE-2026-162530 · FeatBit](CVE_2026_162530.md)
+- [CVE-2026-162531 · OpenGRC](CVE_2026_162531.md)
+- [CVE-2026-162532 · rustguac](CVE_2026_162532.md)
+- [CVE-2026-162534 · PiFlow](CVE_2026_162534.md)
+- [CVE-2026-162535 · PiFlow](CVE_2026_162535.md)
+- [CVE-2026-162161 · RAGFlow](CVE_2026_162161.md)
+- [CVE-2026-161360 · 2FAuth](CVE_2026_161360.md)
+- [CVE-2026-161185 · Nginx UI](CVE_2026_161185.md)
+- [CVE-2026-161188 · Nginx UI](CVE_2026_161188.md)
+- [CVE-2026-160840 · FS PBX](CVE_2026_160840.md)
