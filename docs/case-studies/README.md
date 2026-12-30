@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 321 modules.
-The [nine new HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 329 modules.
+The [17 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -407,3 +407,11 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2023-4614 · LG-LED Assistant](CVE_2023_4614.md)
 - [CVE-2023-4613 · LG-LED Assistant](CVE_2023_4613.md)
 - [CVE-2023-2245 · hansunCMS](CVE_2023_2245.md)
+- [CVE-2026-82030 · Invoice Ninja](CVE_2026_82030.md)
+- [CVE-2026-162574 · Craftplan](CVE_2026_162574.md)
+- [CVE-2026-162051 · NocoBase](CVE_2026_162051.md)
+- [CVE-2026-162058 · Nebulynk](CVE_2026_162058.md)
+- [CVE-2026-162065 · jiuwenswarm](CVE_2026_162065.md)
+- [CVE-2026-161571 · Manage My Damn Life](CVE_2026_161571.md)
+- [CVE-2026-161356 · TimeTracker](CVE_2026_161356.md)
+- [CVE-2026-160873 · PCLink](CVE_2026_160873.md)

@@ -29,6 +29,7 @@ SUPPLEMENT_TREE = "abe17b5da6505d4b43d626a83f88b1ab7c324d50"
 SUPPLEMENT_SNAPSHOTS = (
     (SUPPLEMENT_COMMIT, SUPPLEMENT_TREE),
     ("a09c068d971dbbf1557d2921401807f8d20472f0", "e10abe8b6f5dc12ebe3ecd3fc186228e944d4e18"),
+    ("8dc3764ec1f1f7110ada67a1d0b3c19b936aa2bd", "8bbdc465d71adc71ca26f3759fbe978be4a1dd61"),
 )
 # Preserve the original intake and ledger hashes. Each reviewed update pins
 # the entire project tree and the exact files that differ from intake.
