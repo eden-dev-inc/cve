@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /shoutedit.php HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /shoutedit.php/?view=standard HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /shoutedit.php-preview HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /shoutedit.php/details-page HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /shoutedit.php HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /shoutedit.php/?view=standard HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /shoutedit.php-preview HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /shoutedit.php/details-page HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /shoutedit.php?mode=normal HTTP/1.1\r\nHost: xbtitfm-shout-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

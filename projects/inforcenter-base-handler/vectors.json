@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Base/Status.ashx HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Base/Status.ashx HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Base/BaseHandler.ashx HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Base/BaseHandler.ashx?view=summary HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Base/BaseHandler.ashx/ HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Base/BaseHandler.ashx HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Base/BaseHandler.ashx/details HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/Base/BaseHandler.ashx HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Base/BaseHandler.ashx-notes HTTP/1.1\r\nHost: inforcenter-base-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

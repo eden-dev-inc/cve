@@ -1,0 +1,86 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/v1/rpc/find_apikey_by_value/?view=summary HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/v1/rpc/find_apikey_by_value/neighbor/notes HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/v1/rpc/find_apikey_by_value/?view=summary HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/v1/rpc/find_apikey_by_value/neighbor/notes HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /rest/v1/rpc/find_apikey_by_value/?view=summary HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /rest/v1/rpc/find_apikey_by_value/neighbor/notes HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /rest/v1/rpc/find_apikey_by_value/?view=summary HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /rest/v1/rpc/find_apikey_by_value/neighbor/notes HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /rest/v1/rpc/find_apikey_by_value/?view=summary HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /rest/v1/rpc/find_apikey_by_value/neighbor/notes HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/v1/rpc/find_apikey_by_value?locale=en HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/v1/rpc/find_apikey_by_value/ HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/rest/v1/rpc/find_apikey_by_value HTTP/1.1\r\nHost: capgo-key-lookup-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

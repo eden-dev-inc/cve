@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /private/role_bindings HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /private/role_bindings/?view=standard HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /private/role_bindings-preview HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /private/role_bindings/details-page HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /private/role_bindings?mode=normal HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /private/role_bindings HTTP/1.1\r\nHost: capgo-role-binding-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

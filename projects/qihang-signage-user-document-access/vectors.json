@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /xml/User/User.xml HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xml/User/User.xml/?view=standard HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xml/User/User.xml-preview HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xml/User/User.xml/details-page HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /xml/User/User.xml HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /xml/User/User.xml/?view=standard HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /xml/User/User.xml-preview HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /xml/User/User.xml/details-page HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xml/User/User.xml?mode=normal HTTP/1.1\r\nHost: qihang-signage-user-document-access.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

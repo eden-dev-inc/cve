@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/posts HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wp/v2/posts HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/aal_ajax_unit_loading HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/aal_ajax_unit_loading?view=summary HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/aal_ajax_unit_loading/ HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wp/v2/aal_ajax_unit_loading HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/aal_ajax_unit_loading/details HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/wp/v2/aal_ajax_unit_loading HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/aal_ajax_unit_loading-notes HTTP/1.1\r\nHost: auto-amazon-links-unit-loading.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

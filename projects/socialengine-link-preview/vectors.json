@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /core/link/preview HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /core/link/preview/?view=standard HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /core/link/preview-preview HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /core/link/preview/details-page HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /core/link/preview HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /core/link/preview/?view=standard HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /core/link/preview-preview HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /core/link/preview/details-page HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /core/link/preview?mode=normal HTTP/1.1\r\nHost: socialengine-link-preview.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

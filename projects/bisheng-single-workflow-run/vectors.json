@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /api/v1/workflow/run_once HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/workflow/run_once/?view=standard HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/workflow/run_once-preview HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/workflow/run_once/details-page HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/workflow/run_once?mode=normal HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/workflow/run_once HTTP/1.1\r\nHost: bisheng-single-workflow-run.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/WPNakama/v1/boards HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/WPNakama/v1/boards/?view=standard HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/WPNakama/v1/boards-preview HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/WPNakama/v1/boards/details-page HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/WPNakama/v1/boards HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/WPNakama/v1/boards/?view=standard HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/WPNakama/v1/boards-preview HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/WPNakama/v1/boards/details-page HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/WPNakama/v1/boards?mode=normal HTTP/1.1\r\nHost: wpnakama-board.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

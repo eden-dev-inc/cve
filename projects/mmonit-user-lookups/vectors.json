@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /api/1/admin/users/list HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/1/admin/users/list/?view=standard HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/1/admin/users/list-preview HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/1/admin/users/list/details-page HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/1/admin/users/list HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/1/admin/users/list/?view=standard HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/1/admin/users/list-preview HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/1/admin/users/list/details-page HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/1/admin/users/list?mode=normal HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/1/admin/users/get HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/1/admin/users/get/?view=standard HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/1/admin/users/get-preview HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/1/admin/users/get/details-page HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/1/admin/users/get HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/1/admin/users/get/?view=standard HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/1/admin/users/get-preview HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/1/admin/users/get/details-page HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/1/admin/users/get?mode=normal HTTP/1.1\r\nHost: mmonit-user-lookups.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

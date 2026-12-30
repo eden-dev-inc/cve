@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /DeviceList.do HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /DeviceList.do HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /OperateStatistic.do HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /OperateStatistic.do?view=summary HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /OperateStatistic.do/ HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /OperateStatistic.do HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /OperateStatistic.do/details HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/OperateStatistic.do HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /OperateStatistic.do-notes HTTP/1.1\r\nHost: streamax-operate-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET /build/logs/17 HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /build/logs/17/?view=standard HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /build/logs/17-preview/summary HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /build/logs/17/details-page HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /build/logs/17 HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /build/logs/17/?view=standard HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /build/logs/17-preview/summary HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /build/logs/17/details-page HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /build/logs/17?mode=normal HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /build/logs/17 HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /build/logs/alpha HTTP/1.1\r\nHost: capgo-build-stream-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

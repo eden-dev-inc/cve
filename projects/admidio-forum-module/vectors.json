@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /modules/forum.php HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/forum.php/?view=standard HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/forum.php-preview HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modules/forum.php/details-page HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /modules/forum.php HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /modules/forum.php/?view=standard HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /modules/forum.php-preview HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /modules/forum.php/details-page HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modules/forum.php?mode=normal HTTP/1.1\r\nHost: admidio-forum-module.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /github-app/setup HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /github-app/setup/?view=standard HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /github-app/setup-preview HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /github-app/setup/details-page HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /github-app/setup HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /github-app/setup/?view=standard HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /github-app/setup-preview HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /github-app/setup/details-page HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /github-app/setup?mode=normal HTTP/1.1\r\nHost: atlantis-github-setup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

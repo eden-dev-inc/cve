@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports/twig-content/allowlist HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports/twig-content/allowlist/?view=summary HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports/twig-content/allowlist/neighbor/notes HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports/twig-content/allowlist?locale=en HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports/twig-content/allowlist/ HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/reports/twig-content/allowlist HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/reports/twig-content/allowlist HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports/twig-content/allowlist HTTP/1.1\r\nHost: grav-twig-allowlist-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

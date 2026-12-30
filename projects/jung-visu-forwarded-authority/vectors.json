@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nAccept: */*\r\nX-Forwarded-Host: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nX-Forwarded-Host-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nX-Example: X-Forwarded-Host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-forwarded-host: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nContent-Length: 0\r\nx-forwarded-host-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nContent-Length: 0\r\nX-Example: x-forwarded-host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nAccept: */*\r\nX-FORWARDED-HOST: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nX-FORWARDED-HOST-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: jung-visu-forwarded-authority.example.invalid\r\nX-Example: X-FORWARDED-HOST\r\n\r\n",
+    "expected": "continue"
+  }
+]

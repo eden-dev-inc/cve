@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /wp-json/epm/v1/admin/login HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/epm/v1/admin/login/?view=standard HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/epm/v1/admin/login-preview HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/epm/v1/admin/login/details-page HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /wp-json/epm/v1/admin/login HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-json/epm/v1/admin/login/?view=standard HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-json/epm/v1/admin/login-preview HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /wp-json/epm/v1/admin/login/details-page HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/epm/v1/admin/login?mode=normal HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/epm/v1/admin/login HTTP/1.1\r\nHost: eazy-plugin-manager-admin-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

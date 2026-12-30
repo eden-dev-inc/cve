@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/common/download HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/common/download/?view=standard HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/common/download-preview HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/common/download/details-page HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/common/download HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/common/download/?view=standard HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/common/download-preview HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/common/download/details-page HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/common/download?mode=normal HTTP/1.1\r\nHost: apprain-common-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

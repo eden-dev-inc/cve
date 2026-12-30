@@ -1,0 +1,90 @@
+[
+  {
+    "request": "GET /rss/forum.php HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rss/forum.php/?view=standard HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rss/forum.php-preview HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rss/forum.php/details-page HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /rss/forum.php HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rss/forum.php/?view=standard HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rss/forum.php-preview HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /rss/forum.php/details-page HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rss/forum.php?mode=normal HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rss/forum.php HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rss/announcements.php HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rss/announcements.php/?view=standard HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rss/announcements.php-preview HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rss/announcements.php/details-page HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /rss/announcements.php HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rss/announcements.php/?view=standard HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rss/announcements.php-preview HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /rss/announcements.php/details-page HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rss/announcements.php?mode=normal HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rss/announcements.php HTTP/1.1\r\nHost: admidio-forum-announcement-feeds.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

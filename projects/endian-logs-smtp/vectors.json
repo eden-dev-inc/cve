@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/status.cgi HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/status.cgi HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/logs_smtp.cgi HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/logs_smtp.cgi?view=summary HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/logs_smtp.cgi/ HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/logs_smtp.cgi HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/logs_smtp.cgi/details HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/cgi-bin/logs_smtp.cgi HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/logs_smtp.cgi-notes HTTP/1.1\r\nHost: endian-logs-smtp.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

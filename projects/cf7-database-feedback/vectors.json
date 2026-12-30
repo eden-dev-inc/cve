@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /wp-json/contact-form-7/v1/contact-forms/17/feedback HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/contact-form-7/v1/contact-forms/17/feedback/?view=standard HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/contact-form-7/v1/contact-forms/17/feedback-preview HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/contact-form-7/v1/contact-forms/17/feedback/details-page HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/contact-form-7/v1/contact-forms/17/feedback HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/contact-form-7/v1/contact-forms/17/feedback/?view=standard HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/contact-form-7/v1/contact-forms/17/feedback-preview HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/contact-form-7/v1/contact-forms/17/feedback/details-page HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/contact-form-7/v1/contact-forms/17/feedback?mode=normal HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/contact-form-7/v1/contact-forms/alpha/feedback HTTP/1.1\r\nHost: cf7-database-feedback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

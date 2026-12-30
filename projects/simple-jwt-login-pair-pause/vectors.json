@@ -1,0 +1,162 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/simple-jwt-login/v1/auth/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/simple-jwt-login/v1/auth/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/simple-jwt-login/v1/auth/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/simple-jwt-login/v1/auth/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-json/simple-jwt-login/v1/auth/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-json/simple-jwt-login/v1/auth/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/simple-jwt-login/v1/auth/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/simple-jwt-login/v1/auth/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /wp-json/simple-jwt-login/v1/auth/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /wp-json/simple-jwt-login/v1/auth/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/simple-jwt-login/v1/auth?locale=en HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/simple-jwt-login/v1/auth/ HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/wp-json/simple-jwt-login/v1/auth HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /autologin/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /autologin/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /autologin/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /autologin/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /autologin/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /autologin/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /autologin/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /autologin/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /autologin/?view=summary HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /autologin/neighbor/notes HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /autologin?locale=en HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /autologin/ HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/autologin HTTP/1.1\r\nHost: simple-jwt-login-pair-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /opennds_preauth HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /opennds_preauth/?view=standard HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /opennds_preauth-preview HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /opennds_preauth/details-page HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /opennds_preauth HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /opennds_preauth/?view=standard HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /opennds_preauth-preview HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /opennds_preauth/details-page HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /opennds_preauth?mode=normal HTTP/1.1\r\nHost: opennds-preauthentication.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

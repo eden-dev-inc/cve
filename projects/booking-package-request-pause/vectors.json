@@ -1,0 +1,86 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/booking-package/v1/request/?view=summary HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/booking-package/v1/request/neighbor/notes HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/booking-package/v1/request/?view=summary HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/booking-package/v1/request/neighbor/notes HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-json/booking-package/v1/request/?view=summary HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-json/booking-package/v1/request/neighbor/notes HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/booking-package/v1/request/?view=summary HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/booking-package/v1/request/neighbor/notes HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /wp-json/booking-package/v1/request/?view=summary HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /wp-json/booking-package/v1/request/neighbor/notes HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/booking-package/v1/request?locale=en HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/booking-package/v1/request/ HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/wp-json/booking-package/v1/request HTTP/1.1\r\nHost: booking-package-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

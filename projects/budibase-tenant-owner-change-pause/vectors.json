@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/global/users/tenant/owner HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/global/users/tenant/owner/?view=summary HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/global/users/tenant/owner/neighbor/notes HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/global/users/tenant/owner?locale=en HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/global/users/tenant/owner/ HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /reference/api/global/users/tenant/owner HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /help?resource=/api/global/users/tenant/owner HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/global/users/tenant/owner HTTP/1.1\r\nHost: budibase-tenant-owner-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

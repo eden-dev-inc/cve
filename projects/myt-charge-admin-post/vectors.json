@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /charge/list HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /charge/admin HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /charge/admin?view=summary HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /charge/admin/ HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /charge/admin HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /charge/admin/details HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/charge/admin HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /charge/admin-notes HTTP/1.1\r\nHost: myt-charge-admin-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

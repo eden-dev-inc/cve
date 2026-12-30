@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.php HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.php HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store_javascript_cache.php HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store_javascript_cache.php?view=summary HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store_javascript_cache.php/ HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /store_javascript_cache.php HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store_javascript_cache.php/details HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/store_javascript_cache.php HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store_javascript_cache.php-notes HTTP/1.1\r\nHost: berqwp-javascript-cache-store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

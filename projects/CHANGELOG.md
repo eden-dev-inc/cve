@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.12.0
+
+
+Added 204 HTTP/1 controls. Each example explains its scope and the legitimate operations it stops.
+
 ### 1.11.0
 
 

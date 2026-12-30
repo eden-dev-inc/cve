@@ -1,0 +1,62 @@
+[
+  {
+    "request": "GET /database_backup HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /database_backup/?limit=5 HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /database_backup-info HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /database_backup/example HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /database_backup HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /database_backup/?limit=5 HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /database_backup-info HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /database_backup/example HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /database_backup HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /database_backup/?limit=5 HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /database_backup-info HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /database_backup/example HTTP/1.1\r\nHost: astpp-database-backup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

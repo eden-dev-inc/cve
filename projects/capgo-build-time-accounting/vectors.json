@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /rest/v1/rpc/record_build_time HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/v1/rpc/record_build_time/?view=standard HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/v1/rpc/record_build_time-preview HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rest/v1/rpc/record_build_time/details-page HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rest/v1/rpc/record_build_time?mode=normal HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/v1/rpc/record_build_time HTTP/1.1\r\nHost: capgo-build-time-accounting.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /crawl HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /crawl/?view=standard HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /crawl-preview HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /crawl/details-page HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /crawl?mode=normal HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /crawl HTTP/1.1\r\nHost: gpt-crawler-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

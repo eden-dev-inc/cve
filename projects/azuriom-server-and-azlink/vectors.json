@@ -1,0 +1,158 @@
+[
+  {
+    "request": "GET /admin/servers/create HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/servers/create/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/servers/create-preview HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/servers/create/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/servers/create HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/servers/create/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/servers/create-preview HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/servers/create/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/servers/create?mode=normal HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/password HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/password/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/password-preview HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/azlink/password/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/azlink/password HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/azlink/password/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/azlink/password-preview HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/azlink/password/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/azlink/password?mode=normal HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/email HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/email/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/email-preview HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/azlink/email/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/azlink/email HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/azlink/email/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/azlink/email-preview HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/azlink/email/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/azlink/email?mode=normal HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/user/17 HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/user/17/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/user/17-preview/summary HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/azlink/user/17/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/azlink/user/17 HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/azlink/user/17/?view=standard HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/azlink/user/17-preview/summary HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/azlink/user/17/details-page HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/azlink/user/17?mode=normal HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/azlink/user/alpha HTTP/1.1\r\nHost: azuriom-server-and-azlink.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

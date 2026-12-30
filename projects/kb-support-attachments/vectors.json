@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/uploads/news HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-content/uploads/news HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/uploads/kbs HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/kbs?view=summary HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/kbs/ HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/uploads/kbs HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/kbs/details HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /?section=/wp-content/uploads/kbs HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/uploads/kbs-notes HTTP/1.1\r\nHost: kb-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

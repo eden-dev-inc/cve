@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /cgi-bin-igd/netcore_set.cgi HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin-igd/netcore_set.cgi/?view=standard HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin-igd/netcore_set.cgi-preview HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin-igd/netcore_set.cgi/details-page HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin-igd/netcore_set.cgi HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin-igd/netcore_set.cgi/?view=standard HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin-igd/netcore_set.cgi-preview HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin-igd/netcore_set.cgi/details-page HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin-igd/netcore_set.cgi?mode=normal HTTP/1.1\r\nHost: wf2220-configuration-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

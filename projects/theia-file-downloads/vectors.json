@@ -1,0 +1,70 @@
+[
+  {
+    "request": "GET /file HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /file/?view=standard HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /summary-page HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /file HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /file/?view=standard HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /summary-page HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /files HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /files/?view=standard HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /files HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /files/?view=standard HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /files HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /files/?view=standard HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /summary-page HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT / HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /file HTTP/1.1\r\nHost: theia-file-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

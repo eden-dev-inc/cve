@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /WinplusPortal/ws/sWinplus.svc/json/getstatus HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /WinplusPortal/ws/sWinplus.svc/json/uploadfile HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /WinplusPortal/ws/sWinplus.svc/json/uploadfile?view=summary HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /WinplusPortal/ws/sWinplus.svc/json/uploadfile/ HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /WinplusPortal/ws/sWinplus.svc/json/uploadfile HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /WinplusPortal/ws/sWinplus.svc/json/uploadfile/details HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/WinplusPortal/ws/sWinplus.svc/json/uploadfile HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /WinplusPortal/ws/sWinplus.svc/json/uploadfile-notes HTTP/1.1\r\nHost: winplus-file-upload-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

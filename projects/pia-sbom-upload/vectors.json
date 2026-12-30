@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /v1/upload/sbom HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/upload/sbom/?view=standard HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/upload/sbom-preview HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/upload/sbom/details-page HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/upload/sbom?mode=normal HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /v1/upload/sbom HTTP/1.1\r\nHost: pia-sbom-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /ocsreports/?function=tele_activate HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/?view=standard&function=tele_activate&page=1 HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/?page=1&function=tele_activate HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/ HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/?function=tele_activate_summary HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/?view=standard HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/-preview?function=tele_activate HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/?function=tele_activate HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/?view=standard&function=tele_activate&page=1 HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/?page=1&function=tele_activate HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/ HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/?function=tele_activate_summary HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/?view=standard HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/-preview?function=tele_activate HTTP/1.1\r\nHost: ocsreports-deployment-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

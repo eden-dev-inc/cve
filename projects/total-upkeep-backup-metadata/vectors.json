@@ -1,0 +1,70 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.php HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.php HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /env-info.php HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /env-info.php?view=summary HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /env-info.php/ HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /env-info.php HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /env-info.php/details HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/env-info.php HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /env-info.php-notes HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /restore-info.json HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /restore-info.json?view=summary HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /restore-info.json/ HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /restore-info.json HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /restore-info.json/details HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/restore-info.json HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /restore-info.json-notes HTTP/1.1\r\nHost: total-upkeep-backup-metadata.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

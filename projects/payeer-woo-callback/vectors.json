@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wc-api/status HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wc-api/status HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wc-api/bp-payeer-gateway-callback HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wc-api/bp-payeer-gateway-callback?view=summary HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wc-api/bp-payeer-gateway-callback/ HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wc-api/bp-payeer-gateway-callback HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wc-api/bp-payeer-gateway-callback/details HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wc-api/bp-payeer-gateway-callback HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wc-api/bp-payeer-gateway-callback-notes HTTP/1.1\r\nHost: payeer-woo-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

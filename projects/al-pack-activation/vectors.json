@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/presslearn/v1/activate HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/presslearn/v1/activate/?view=standard HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/presslearn/v1/activate-preview HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/presslearn/v1/activate/details-page HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/presslearn/v1/activate HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/presslearn/v1/activate/?view=standard HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/presslearn/v1/activate-preview HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/presslearn/v1/activate/details-page HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/presslearn/v1/activate?mode=normal HTTP/1.1\r\nHost: al-pack-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

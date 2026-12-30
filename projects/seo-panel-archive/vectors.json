@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports.php HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports.php HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /archive.php HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /archive.php?view=summary HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /archive.php/ HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /archive.php HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /archive.php/details HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/archive.php HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /archive.php-notes HTTP/1.1\r\nHost: seo-panel-archive.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/api/user/add HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/api/user/add/?view=summary HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/api/user/add/neighbor/notes HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/api/user/add?locale=en HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/api/user/add/ HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/admin/api/user/add HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/admin/api/user/add HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/api/user/add HTTP/1.1\r\nHost: phpmyfaq-admin-user-add-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

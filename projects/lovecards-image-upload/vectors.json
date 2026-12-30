@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/upload/status HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/upload/status HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/upload/image HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/upload/image?view=summary HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/upload/image/ HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/upload/image HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/upload/image/details HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/upload/image HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/upload/image-notes HTTP/1.1\r\nHost: lovecards-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
