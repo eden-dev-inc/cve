@@ -170,11 +170,11 @@ class SupplementalIntakeTests(unittest.TestCase):
         added_commits = {c for c, _ in inventory.SUPPLEMENT_SNAPSHOTS[1:]}
         with FINALIZER.SUPPLEMENT.open() as handle:
             added = [row["advisory"] for row in DictReader(handle) if row["pinned_source_commit"] in added_commits]
-        self.assertEqual(len(added), 35)
+        self.assertEqual(len(added), 88)
         args = [item for advisory in added for item in ("--advisory", advisory)]
         plan = self.command("--plan", *args)
         self.assertEqual(plan["groups"], [])
-        self.assertEqual(plan["counts"], {"awaiting_qualification": 35})
+        self.assertEqual(plan["counts"], {"awaiting_qualification": 88})
         self.assertCountEqual(plan["advisories"], added)
         for row in plan["advisories"].values():
             self.assertEqual(row["inventory"], "supplemental")
@@ -212,7 +212,7 @@ class SupplementalIntakeTests(unittest.TestCase):
     def test_supplemental_pins_and_holds(self):
         with FINALIZER.SUPPLEMENT.open() as handle:
             rows = list(DictReader(handle))
-        self.assertEqual(len(rows), 47)
+        self.assertEqual(len(rows), 100)
         first, second = load_script("check-epatch-inventory").SUPPLEMENT_SNAPSHOTS[:2]
         with TemporaryDirectory() as temporary:
             test_file = Path(temporary) / "supplement.csv"
