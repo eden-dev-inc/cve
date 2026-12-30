@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 466 modules.
-The [154 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 509 modules.
+The [197 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -552,3 +552,46 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2024-12264 · PayU CommercePro Plugin](CVE_2024_12264.md)
 - [CVE-2024-21575 · ComfyUI-Impact-Pack](CVE_2024_21575.md)
 - [CVE-2024-21574 · ComfyUI-Manager](CVE_2024_21574.md)
+- [CVE-2023-6418 · Voovi Social Networking Script](CVE_2023_6418.md)
+- [CVE-2023-6415 · Voovi Social Networking Script](CVE_2023_6415.md)
+- [CVE-2023-6414 · Voovi Social Networking Script](CVE_2023_6414.md)
+- [CVE-2023-6413 · Voovi Social Networking Script](CVE_2023_6413.md)
+- [CVE-2023-6412 · Voovi Social Networking Script](CVE_2023_6412.md)
+- [CVE-2023-46787 · Online Matrimonial Project](CVE_2023_46787.md)
+- [CVE-2023-46785 · Online Matrimonial Project](CVE_2023_46785.md)
+- [CVE-2023-46677 · Online Job Portal](CVE_2023_46677.md)
+- [CVE-2023-45347 · Online Food Ordering System](CVE_2023_45347.md)
+- [CVE-2023-45338 · Online Food Ordering System](CVE_2023_45338.md)
+- [CVE-2023-45343 · Online Food Ordering System](CVE_2023_45343.md)
+- [CVE-2023-45341 · Online Food Ordering System](CVE_2023_45341.md)
+- [CVE-2023-45342 · Online Food Ordering System](CVE_2023_45342.md)
+- [CVE-2023-45340 · Online Food Ordering System](CVE_2023_45340.md)
+- [CVE-2023-45334 · Online Food Ordering System](CVE_2023_45334.md)
+- [CVE-2023-45325 · Online Food Ordering System](CVE_2023_45325.md)
+- [CVE-2023-45323 · Online Food Ordering System](CVE_2023_45323.md)
+- [CVE-2023-45015 · Online Bus Booking System](CVE_2023_45015.md)
+- [CVE-2023-3991 · FreshTomato](CVE_2023_3991.md)
+- [CVE-2023-44163 · Online Movie Ticket Booking System](CVE_2023_44163.md)
+- [CVE-2023-43739 · Online Book Store Project](CVE_2023_43739.md)
+- [CVE-2023-5185 · Gym Management System Project](CVE_2023_5185.md)
+- [CVE-2023-3767 · Webserver](CVE_2023_3767.md)
+- [CVE-2023-2660 · Online Computer and Laptop Store](CVE_2023_2660.md)
+- [CVE-2023-2094 · Vehicle Service Management System](CVE_2023_2094.md)
+- [CVE-2024-1009 · Employee Management System](CVE_2024_1009.md)
+- [CVE-2024-0306 · Dynamic Lab Management System](CVE_2024_0306.md)
+- [CVE-2024-0264 · Clinic Queuing System](CVE_2024_0264.md)
+- [CVE-2023-45121 · Online Examination System](CVE_2023_45121.md)
+- [CVE-2023-45120 · Online Examination System](CVE_2023_45120.md)
+- [CVE-2023-45117 · Online Examination System](CVE_2023_45117.md)
+- [CVE-2023-45115 · Online Examination System](CVE_2023_45115.md)
+- [CVE-2023-6652 · Matrimonial Site](CVE_2023_6652.md)
+- [CVE-2023-6651 · Matrimonial Site](CVE_2023_6651.md)
+- [CVE-2023-6648 · Nipah Virus Testing Management System](CVE_2023_6648.md)
+- [CVE-2023-44480 · Leave Management System Project](CVE_2023_44480.md)
+- [CVE-2023-5804 · Nipah Virus Testing Management System](CVE_2023_5804.md)
+- [CVE-2023-5780 · OA 2017](CVE_2023_5780.md)
+- [CVE-2023-43014 · Asset Management System](CVE_2023_43014.md)
+- [CVE-2023-4180 · Free Hospital Management System for Small Practices](CVE_2023_4180.md)
+- [CVE-2023-2523 · E-Office](CVE_2023_2523.md)
+- [CVE-2023-1734 · Young Entrepreneur E-Negosyo System](CVE_2023_1734.md)
+- [CVE-2023-1464 · Medicine Tracker System](CVE_2023_1464.md)

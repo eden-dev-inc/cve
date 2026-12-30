@@ -1280,7 +1280,7 @@ REVIEWED = {
     ),
     "CVE-2023-1464": http_control(
         "CVE_2023_1464",
-        "e59710a55f7f33ef5e9c02c9928ee4983fbd81c635da108d357eff23fd32beaf",
+        "635cbf5549df9f51ac02738bbbddedba0bc528241321fdcf03e6eeaf38bd5601",
         "cb87dab7d31e9a8e7b0d19cc215b240b2fb7cc3cf3a7aa87878b88980ee971bc",
         "faa2b723c753d172a4bca2451a5c963ec66c3d94e4d31f9fe18ddda91c18db12",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1289,7 +1289,7 @@ REVIEWED = {
     ),
     "CVE-2023-1734": http_control(
         "CVE_2023_1734",
-        "dfddfa1d637f572c282766f0a83c68a313457eadf8e094224af57413dabbb8e1",
+        "58c579348183192fccf5f58b0d2518b77a787d07171392846cb9651cef98aa5f",
         "b21a7e2d1cf3ad03c5a37a5cb4107a901e303a9c15e98c106dc21f904f2fee2a",
         "7e92ad47d7758e15c5ad0c60dcf4eeff1c84c9207bd5f46ea65e2b056f906e6f",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1298,7 +1298,7 @@ REVIEWED = {
     ),
     "CVE-2023-2094": http_control(
         "CVE_2023_2094",
-        "641da0ea9f5b67a992f778f7c6cb54ad7a975dc2c7690bf06ea05b9725f7a28f",
+        "f3c164ca17239b59d29fabb447f6db8531dc76621c4a85ea144618641839c838",
         "4d39651cb1d388a90bced473fa1572735c36e6f56ba9808383a533536eed4b20",
         "f00f5b2e4d3a790e9e268127b94b4c16f028fb430ea5de69ae5e7a2e677b6a6b",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1306,7 +1306,7 @@ REVIEWED = {
     ),
     "CVE-2023-2523": http_control(
         "CVE_2023_2523",
-        "41547e7a10520eb69632149a6ea233926c3e68a05d115837b2b26f14b16b4ed8",
+        "f5a59a2cc1437b439da022eb4b121825b344e23317cb63d15816914400b858ae",
         "c65c9e242de98c4f7fcc0fc5d5e10ebd9e235c7597f6d4f25387fd4063d0d78e",
         "06fd4022b74dc8bdb62637d3d786eec5589ce49c48e7dfb17853be22cf332e45",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1315,7 +1315,7 @@ REVIEWED = {
     ),
     "CVE-2023-2660": http_control(
         "CVE_2023_2660",
-        "acbf1a5a55e7c405fb34f15fe1065aa9130687b53f13a1c6ae5eb038d7318b02",
+        "7a777be945fbfba281124266b52f10c9bcd3abbde7f64291b484165df0443e15",
         "ee0d0c91a02b965e5078fb2fd8cbb368d01dec043a5ea6a1b922e5676cfd1a7e",
         "ab597c18ecb76c61a7fbe352fec574579bb59af704b9fbc70f2fd02c267f96df",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1323,7 +1323,7 @@ REVIEWED = {
     ),
     "CVE-2023-3767": http_control(
         "CVE_2023_3767",
-        "034077648a1b8be6a8ad0ac1b32651da841d40f66447caba83c2b58a366fa7d3",
+        "7569d6ac3d3686ed913b99e0878212d77d91c39087d370d3e8e2c1adc2c803bb",
         "c8ea1eb45e0083fb04db871829221f43ffa1ca8370a10fc85cad6d24e6683176",
         "2895c4ae6b5953a2475122c2eea976d8cd73fd4abc6f1ff84b05882175608d1b",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1332,7 +1332,7 @@ REVIEWED = {
     ),
     "CVE-2023-3991": http_control(
         "CVE_2023_3991",
-        "941b6c2d79a979df62d3a3878a6be5c8da6fe5e2901f92bc6f14d6beaf83cade",
+        "8ca1484850e1014b5f00c64b29c09623697b7fe3f30b8714d9385917a937fb78",
         "34efefe846da00600f8597a59e156f52b5d329431eac302e97387bb5544d16d7",
         "4c112736c251d1c56a43a1087caabc1701abbd4029b1b5a9c22322d565e5f204",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1340,7 +1340,7 @@ REVIEWED = {
     ),
     "CVE-2023-4180": http_control(
         "CVE_2023_4180",
-        "c4c238a24ae2205c70d2d297b3d90abed5d05bc552e62b9d1b1351fe1cde837d",
+        "5ceb6f197add2febdb54b1665121bb519bcdb647410fd59ab12c6ef71419900c",
         "5838055cb8553eaddcc4766aeda28b8654ae51d7107b1b925f9da87185b7f16e",
         "c2c052eb0cd25b65cd7fbd46030e14b3fdfc9b9134bcabf3e285aaa4447cd39f",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1348,7 +1348,7 @@ REVIEWED = {
     ),
     "CVE-2023-43014": http_control(
         "CVE_2023_43014",
-        "4f701ff8b586663c577d95893a7ab4693dfe8d4587fffae29e9b93ce57f22d6b",
+        "75dbfb90dacb9fd8ec92193d092b9270029b7fd9ed6a8b0a0dae2313dab7b7f7",
         "d0734747fc3c9068b5638c47983023187c7698bd0c76a7b1ff9964c406d9d4cc",
         "35e9bea33616ba1a12023648ee3cae7f179ac3822ed76c1f664b053c250e51a0",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1356,7 +1356,7 @@ REVIEWED = {
     ),
     "CVE-2023-43739": http_control(
         "CVE_2023_43739",
-        "31f2e529c2417e62afb59671a3ebc744c41618e2a498a9759c90429c7bea8b9c",
+        "7bc777a3960420e82929948a41d1e45a760a56ad6cff096ca6e047a2d38fd7ba",
         "c5e9a5ec935cbf5683c2f26528e8ec89fd5dbf180cdb20484434532f9082ad82",
         "058963f9dedbef207bb2b61abd5c3a74a95336aad66d55385f6c34476e14d171",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1364,7 +1364,7 @@ REVIEWED = {
     ),
     "CVE-2023-44163": http_control(
         "CVE_2023_44163",
-        "189d7953acc3a7b5510648a2f563964c84edd0bc45f8b8e7caa8666492ee8f7f",
+        "f2a10bc4e81b807d0f6ce893ad1bec925eb0cd00b58f31f67c26f8d2233937c4",
         "4a1c64f6cdbf1b4fdc0edf8e2dfc02cbd4eca2f090b305035f75d79390808915",
         "d7283c79048c154622db13ff807c99c71eaa52b404ec17740a7d18b09a692078",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1372,7 +1372,7 @@ REVIEWED = {
     ),
     "CVE-2023-44480": http_control(
         "CVE_2023_44480",
-        "1fe25a2d132fdee06176e0aba1b141b4c8fc320a983549fc9bd7dfa5b7db4448",
+        "9b4fe6d3885de1b0f79918cdc05ef9c59cefc34074399f3f5a4b20427004774f",
         "9fc1a57bb41c79f4ec02c08b6db21b73ef7559c490d411e22b994f8097509dc2",
         "792bb199f9aba40de6422cb373ccbb89aa66268388b511f72a5e7f23434627a8",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1380,7 +1380,7 @@ REVIEWED = {
     ),
     "CVE-2023-45015": http_control(
         "CVE_2023_45015",
-        "91e1ed9c04679427b8660528cb993b7dbace07d69fadf1370dcdb3acd35035ce",
+        "988f33cff9b4089790c469cab935aedf67f58031986a9a503d08b8a15f2ea4ef",
         "f3fb79263c3016ce41dd291d6a571b8a3b730f9255088e25593bfd5c74924548",
         "5dd0378d7eef92f0ed1dc8e4db0423c5e9a4907bcc2861f913e8dc73576c66bc",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1388,7 +1388,7 @@ REVIEWED = {
     ),
     "CVE-2023-45115": http_control(
         "CVE_2023_45115",
-        "32468495da3d3786d9fbaf2515238582ad49c0707e3f7837575fb9f9bdb2f3ca",
+        "b3312a7cc0105882e26c42e9e05001e96124a7df4ef46236f96daadcedf15fd5",
         "4755b3e3b0cdbd245fb2675080e46db286b40124dd87098cf1cb14da5af24b88",
         "16d4423c9efd9fab0abb6d8f0cee5a007017984621c8031f5f9136431e192746",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1397,7 +1397,7 @@ REVIEWED = {
     ),
     "CVE-2023-45117": http_control(
         "CVE_2023_45117",
-        "cebdbe963efe54c32a71b81613b1716e8911713a8e12b85349fb536a61aade60",
+        "13a9c1a9ba4d92feb499646fa91f76cb09f0e6a38cc61fca71987832e150d6e0",
         "e098dee1621f5c806779c97445d3d8e1560cb6dd915a0a1aeac56310b90464b2",
         "c4c9dd2cc61f83cbf7af9778316f904f9f7c2b7f0df37003070e89b2da3ffcfa",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1406,7 +1406,7 @@ REVIEWED = {
     ),
     "CVE-2023-45120": http_control(
         "CVE_2023_45120",
-        "61912c88807d5955b8673ae0a87b678abcd06a35e5887fb53d3803bc05eeddd8",
+        "9a8cd3977c02193c52c250c77e79906d3bc259b2ea115868099292ddac71c9d9",
         "87e81d736415941cfa5fb57c7f1235c2e893fe038ca881bd847475b57540b8eb",
         "d811605a1a092b02abb8de2e031bb71b1ba9f1c34cb51cbcec0dd37da455d21b",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1415,7 +1415,7 @@ REVIEWED = {
     ),
     "CVE-2023-45121": http_control(
         "CVE_2023_45121",
-        "cdd9c5e5f4da8a9e37a3da7959333c827922c89994ae161b094b8862e11be6ce",
+        "8c91d968f31cba9258ce036b5d94eaf6a7f97f8b196a3377d249de28b9422a3c",
         "31e27a72f21363de24b0f93aaa77799b76e53496e0a1009a07f8d7bf7244f8cc",
         "01af7affdf2c6b5433b8834c19ed4620740c356a65e473ac95f2bf75526ab880",
         ("consumeAppend", "otherPath", "boundaryDecision", "queryDecision", "otherQuery",
@@ -1424,7 +1424,7 @@ REVIEWED = {
     ),
     "CVE-2023-45323": http_control(
         "CVE_2023_45323",
-        "fd4770a65dc145aaa62c8144ef8ed645695a1f674466fddd8bd2b6f4383eee6e",
+        "e00eeccfe8dc1bb5a392f9677140120c0789e7876e8227e608fe0ccabedf856b",
         "9c927da5511efdef9e6d96c7c71c3d23a30d593260937a721512085ce3a67907",
         "67515e042f6fcc102e89701cb171c6bd92a7cf363dba41288a1812bc92e2c2df",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1432,7 +1432,7 @@ REVIEWED = {
     ),
     "CVE-2023-45325": http_control(
         "CVE_2023_45325",
-        "955e465f3301ccddb97f331c4c590fc0e74fdf384b9270b5fcf9dfc6f57c9b6c",
+        "159a7afca816aac7744cccbfc7c509b8b017d02494c27b8268c6ecdfc0796e6e",
         "daa655851be29710b4a1fa723528148cd34ba6aa5a47fb374fc628225432f197",
         "6bf299a663cea02fc77ca29639a91156e9948b046cc43954bab9abed5f600012",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1440,7 +1440,7 @@ REVIEWED = {
     ),
     "CVE-2023-45334": http_control(
         "CVE_2023_45334",
-        "14d907c78d75cc0610fa06af82ab76bb4870db1fc66446716eafb6de31747e08",
+        "55e7494f1d1b5b456a629a65b411f8326ca497bcb2c557d03a2cc87a8e61b2df",
         "6a283a759e6d983007b9463622745f578f8a402f49e294dcbeb06556bd49ef6b",
         "8e690b15c7eed975ff7b699bfa0122a9df90822a9f555e484ee738b1a7188225",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1448,7 +1448,7 @@ REVIEWED = {
     ),
     "CVE-2023-45338": http_control(
         "CVE_2023_45338",
-        "91ce6830fb6a55e60f73837cced5d95819a412e39a44ceb36be8c33ebf10cc19",
+        "4246d71ab20fc7cdb023d980613a44cbc1e508b7c7cad5ced10f476daaa7489d",
         "e5b6f8757449c211974cf6ac74ac10d225040393fa32004c092c8e65803442ef",
         "7d87b0dbe63147f78be96a03b2a2de52901b6b1073ed95b79d775c0ff768ba26",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1456,7 +1456,7 @@ REVIEWED = {
     ),
     "CVE-2023-45340": http_control(
         "CVE_2023_45340",
-        "67f9d2f71edff698b8891cc1306232e5028365339c2831a5db4cf84a898aaae0",
+        "d9d40c2bc18d80b7aece00614d70f4a0c528a01aef4199fe578159bb5d0968fd",
         "55614a143bb9d2e64e90b0a992d105bc242f5f50f6af7981ec77f5a9c3704b7d",
         "067c7bed7d4676e04cdfb4273cd4fd98fe08dc6200f5a3fe13b6a0330a250c5f",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1464,7 +1464,7 @@ REVIEWED = {
     ),
     "CVE-2023-45341": http_control(
         "CVE_2023_45341",
-        "4696994d21fc6b97364af023cb63919cbee5dc5ebb1f976a1772724ff464112a",
+        "cf51f8a18fa34699c75521641ad49c8edffe8c3d4409141f5142cab72280d9a0",
         "fb06f81c0a2c387c61918936511b9ab5605dac7f39338142656504fd9414554a",
         "85b5787b164becf1b4259ff6f5abcda2174dd3bbef8569c726d44b76c85f49bd",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1472,7 +1472,7 @@ REVIEWED = {
     ),
     "CVE-2023-45342": http_control(
         "CVE_2023_45342",
-        "67f537223553e3a18636a0f1fd55dadfdc3b24082d89d4a114bf300876da380a",
+        "a54e93f32bb417b471cfc5348daa1987f96ce836867d9ef2ed73b819c5428ac7",
         "255862d6d46d703af3631eb57fe145eea52f0f906df6a82a56abea2bae98a22b",
         "0824044aea32855751c56c8da226ede0660e3570304764bf52b03d7e4dc7491e",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1480,7 +1480,7 @@ REVIEWED = {
     ),
     "CVE-2023-45343": http_control(
         "CVE_2023_45343",
-        "505597c60db8757c388affe62c0f7a5d51ade311f4c0f6e8e8d2ad0ae4968675",
+        "5ae37f169ad5e602b6429ba15efa8d44729768d32384620254107a0a6a2954ae",
         "67ffa349c753d18f6434320f5f86b156c98c78c1e59f22518a8460c9c63cd210",
         "32178aab912e8815f5f61cf933466e137bbffa6b3f135eaadf776f15f45fd0b7",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1488,7 +1488,7 @@ REVIEWED = {
     ),
     "CVE-2023-45347": http_control(
         "CVE_2023_45347",
-        "f5621b86dcd79d4a1a8e552ea82f4a298590b1ecd4734cac9341949b6b47d218",
+        "344888d462c9a3b352e1aeec331af0434918d172b4e60d3b9bf9d4cae7c8026b",
         "9c840783f9bedaa17e8bf4d1ff395251c36156f31b5472a19a738c551fcbac70",
         "67c0e56c75f198e79c293352a4adc3011e4ca64ffe1529149cd38573660325f1",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1496,7 +1496,7 @@ REVIEWED = {
     ),
     "CVE-2023-46677": http_control(
         "CVE_2023_46677",
-        "e5fcf6ebb71fa25e8d1231c6091a1eb5897914320e4a888278e7f199d779f407",
+        "69c2f65219bd2642212b590b570309dcb1dc857495a5547377ea2f93756c2cf0",
         "73a6dfcba6ce5d952fafab3bfb59b5af5754898ecb62355f6dd967381301dda4",
         "8fec7bc6f403ee51cc43f9c5d5f29efcf373544e6d64673a1e7ebf166d875528",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1504,7 +1504,7 @@ REVIEWED = {
     ),
     "CVE-2023-46785": http_control(
         "CVE_2023_46785",
-        "18bdd44c17979557ec788e7b5321f971c38348e3e3c58e52dd6de2565d334194",
+        "3e6234ce60744d89a305e28758fe5d8d1b522ad1c6773c4e0b9158641b556b35",
         "5b12749dd26166bf26522ef6a6ee357f6fd02ab000fdccab9a5c4efab23b95b1",
         "fd53c4ba0f29d3b53833bd1dbba2c04e1fcc2e836f1e9b8962d6a50913b3dd4c",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1512,7 +1512,7 @@ REVIEWED = {
     ),
     "CVE-2023-46787": http_control(
         "CVE_2023_46787",
-        "b1aed4874e569eadde0b3885d5beb891bb3466fa4561908fb7255ac7fbc4d031",
+        "9a0e9c105f33dd9d8157b04a8f4239725dba370b023b8a4caf4386b4464a60d9",
         "61be17f0bb80f191658e31bff370ff63602499d42ce226ee96c80d5b1f5d2ba0",
         "5f47c7526a2942d0ab6837326e1eb1c240482109689ae9658b61821bfa780345",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1520,7 +1520,7 @@ REVIEWED = {
     ),
     "CVE-2023-5185": http_control(
         "CVE_2023_5185",
-        "397abed1122f65b2d71b0b5259ab208c0287a41ce2a8edd7d85203a45e510ea5",
+        "342a1622867ebd4042b6f6a0584028722b80574a47db5fd1fac57474ae5ec07b",
         "6365cf9bdc652202a060c3385b12211cf8368cb55856f0ca6fd2857152b8e6ba",
         "ce82d46feb88fd85d2b8227b3f9990963851193fc6c2cbdbb400350ca2493d2b",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1528,7 +1528,7 @@ REVIEWED = {
     ),
     "CVE-2023-5780": http_control(
         "CVE_2023_5780",
-        "9046c286e7ccee68973ca8b7435dceb2a8765c506ef60e34d58141802ca71163",
+        "38acd426eac6cd608c92bfda672db56e249778014007d3d7cd7946efe4219db9",
         "4ee9dae58ccd28271602d4da5d6a2e2f5be05e18b611d8b5602ecab0b46f0280",
         "6eded77371d0b5344e4e90f349106dc5395db245d9dcd10ec723c7ad5867da4b",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1536,7 +1536,7 @@ REVIEWED = {
     ),
     "CVE-2023-5804": http_control(
         "CVE_2023_5804",
-        "c74aac25c8a12e5c395adb8210fcc06299e79051947ad967c3c8608265eb5c25",
+        "5b355b5bebfd4ae44a7f05964004ffdcee9bb5cb593724a98ad41ae9ff6057e4",
         "42955bc11b1a9a1bfce13b1b195b44c40c715709a1aaf0b84f99aab2270b73be",
         "56e31ef7a4d58a751ffeba6ad65cc9a9e86e4c30bf7e5e7c0dd7f871717fd19d",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1544,7 +1544,7 @@ REVIEWED = {
     ),
     "CVE-2023-6412": http_control(
         "CVE_2023_6412",
-        "9bfa5ae351408aba800e7f5e6dfab5badef14799c7b73398fe2d7a4e22846475",
+        "6319fb457b6b87761bcd41a381f3b9f9287c9ccdd058b4d32908f5290c44d407",
         "de700553fabf10a4c801284ea551f9c2c2bf17e57e71bc22807867bd773caaee",
         "90d5996f14eb2336eec2610855293eef287a93056145ffa84bb2f7b949a8de03",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1552,7 +1552,7 @@ REVIEWED = {
     ),
     "CVE-2023-6413": http_control(
         "CVE_2023_6413",
-        "e79a66c68d19f1be61aca3e26770902209f144cd3e5b8f24b0586e652a553996",
+        "4200d0027e57ab00d6873b0ea1b58b075db200ece4f0b0ffdbfa0e8fbb89e691",
         "4541cf6407d962e0717a88b3f5f643e4a680be5ff068b207daf94f51a6898ff2",
         "fb756ba629fdd87167de12e9eef4818f126813b13a186d6b05330b6470a51f76",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1560,7 +1560,7 @@ REVIEWED = {
     ),
     "CVE-2023-6414": http_control(
         "CVE_2023_6414",
-        "0b2e4d5f14af7283ebedc324eb08b2fa095b7f7b91db48fa46849cfa1bd8a989",
+        "685db1d7bff978d03b27c6941cf3c4930eb48d39832b708692ed6954f50a959f",
         "8da401c7c851e3ee370b703be0a38ac3ab6a1ee822ff30d6102c9d0a4ad40678",
         "3d3c4faf899768ed88c60e6ecc0146cd880441e9337338f458f1538a1ab9320c",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1568,7 +1568,7 @@ REVIEWED = {
     ),
     "CVE-2023-6415": http_control(
         "CVE_2023_6415",
-        "4f19731d52b275364834d5ab33a8baa273a1217253d6c436dc15b678149345e7",
+        "d55e020f66224acb345031085b24a289734cded3a9b89f38606448bcd204c600",
         "d96270a62f1bc24e00f12d0cfc6e44068dfe2146085088c7d68b9863fc8b954d",
         "106ec60bbd1bd5f39bed4f5091a7aca87320512e3720924bde78e5fb1dcaa22f",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1576,7 +1576,7 @@ REVIEWED = {
     ),
     "CVE-2023-6418": http_control(
         "CVE_2023_6418",
-        "02f22f0877feae2532f089cec16bba8f5db467b67382a984208cff599064dbf6",
+        "a749317e11ff5334437b214f7423534ac11bea0ba077bfac540a5121808589e6",
         "2356141a17a3e26fbb68f552db1e9dfb027f72ddd06b334ebd07f5d726c284d0",
         "dfb82bd7104427dedcbd0803d2507c1e964ae7aefadd0730e22cd1118abca236",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1584,7 +1584,7 @@ REVIEWED = {
     ),
     "CVE-2023-6648": http_control(
         "CVE_2023_6648",
-        "dfa828a0bf8d2bc972b9e4e437c92ecdacba799425bf63304611fdc511203bff",
+        "5f0092a5b2320b80861dee4c814fbee147a8348b4be6f22e3be9ecec8bae2229",
         "b842a3262212f958b0fde07e25415b3e31e147303fb51c5421a2976cfca510ce",
         "1477faac44177a88bdc528a434c424df0d41cd057145f2c9fc5b36a989bec77d",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1592,7 +1592,7 @@ REVIEWED = {
     ),
     "CVE-2023-6651": http_control(
         "CVE_2023_6651",
-        "8952861423d212c23494fa212b726fc57ce563fca55020eade2a7fb74b148893",
+        "f6eb50310877f8f7abd6a938a74db3b5717b0d8ac945fa61fe97b4e1b91be664",
         "08a764a5f4f86697df88c89b594b4ddba55fd053d7d0b985a24b71de614bb27b",
         "43b12dab716ece79950e41f35bed7626762d60745734ec18bb6c81ece5323e57",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1600,7 +1600,7 @@ REVIEWED = {
     ),
     "CVE-2023-6652": http_control(
         "CVE_2023_6652",
-        "5826c461cebb955bcef168d3c7bf9fa42953c5f7c48fc449ade7ca70f7830757",
+        "af4110130ec8502f3cc7c1bb25fe7d39639e7dd6d67117f9213e418c372570db",
         "b6b3d98de82b05e335fef62e6b5cd8f490227cde64eb378dfb6a7e124a948e94",
         "f8ef96395a8d9b6d67f8ccc15a11d035ab8038828f2905f5ecb6ae0389dcaf9c",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1608,7 +1608,7 @@ REVIEWED = {
     ),
     "CVE-2024-0264": http_control(
         "CVE_2024_0264",
-        "c483f97d3d6fb264421cf4ca02b81bcd38a41901897acc3c7b141c5535baad1f",
+        "5e51b3425771626c9c350e6bba9fe8148baf748640354fdd6459fb8c941d4946",
         "9f10b4806e0a48947c39e89c0bc362d7c21c37d3ddd105dbaaacd1d15a7dfcef",
         "b5c682198df58cebc7596558bc0980e6dfdc41a4bc78cfccc75477ababdc35ba",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1616,7 +1616,7 @@ REVIEWED = {
     ),
     "CVE-2024-0306": http_control(
         "CVE_2024_0306",
-        "6c0e1282af8d5e3e9a73041a0bfa84915b4b3bfcbb19a3ae1d59c4596f33a877",
+        "d61c2bea23ac9287fba91b9af2640a2e76541c69c1feaece55bdf2facff14c6c",
         "9e09453d039ec36bb2c24e8992260d41086f2bf697aa55ab8353a4ee4c9c1a57",
         "fb82b05fcbd1979a1c756db74ec43a31bea2a91b77a1048ac446511f05713f51",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -1624,7 +1624,7 @@ REVIEWED = {
     ),
     "CVE-2024-1009": http_control(
         "CVE_2024_1009",
-        "cc279d31b4643a962080ca0d7343590aede9f1a6af7c823d2c94ec8a09be78fe",
+        "f2b5e798921ea90d8ab4d8bc4f123a55511ac45eb2bba8d6eaca95e1670cb40f",
         "1ff728e6f84f69c954b33369f96567ca96fff11c25972858796dc4df9e9ca96f",
         "fe98fe64b3db437499d0eaac49f843564d99fcbe0323a6549d62cc9966923200",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",

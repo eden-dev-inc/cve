@@ -35,21 +35,21 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2022-4933](CVE-2022-4933/README.md) | [dolibarr-supplier-price-interface](../projects/dolibarr-supplier-price-interface/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2022-4957](CVE-2022-4957/README.md) | [librespeed-result-statistics](../projects/librespeed-result-statistics/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-1165](CVE-2023-1165/README.md) | [crmeb-java-system-order-list](../projects/crmeb-java-system-order-list/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-1464](CVE-2023-1464/README.md) | [medicine-tracker-root-user-save](../projects/medicine-tracker-root-user-save/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1464](CVE-2023-1464/README.md) | [medicine-tracker-root-user-save](../projects/medicine-tracker-root-user-save/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-1483](CVE-2023-1483/README.md) | [teacms-all-articles](../projects/teacms-all-articles/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-1484](CVE-2023-1484/README.md) | [xzjie-cms-uploads](../projects/xzjie-cms-uploads/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-1608](CVE-2023-1608/README.md) | [crmeb-java-product-list](../projects/crmeb-java-product-list/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-1609](CVE-2023-1609/README.md) | [crmeb-java-product-save](../projects/crmeb-java-product-save/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-1734](CVE-2023-1734/README.md) | [young-entrepreneur-product-add](../projects/young-entrepreneur-product-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-2094](CVE-2023-2094/README.md) | [vehicle-service-mechanic](../projects/vehicle-service-mechanic/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1734](CVE-2023-1734/README.md) | [young-entrepreneur-product-add](../projects/young-entrepreneur-product-add/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-2094](CVE-2023-2094/README.md) | [vehicle-service-mechanic](../projects/vehicle-service-mechanic/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2245](CVE-2023-2245/README.md) | [hansuncms-catchimage](../projects/hansuncms-catchimage/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-22884](CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](../projects/airflow-mysql-provider-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2023-22894](CVE-2023-22894/README.md) | [strapi-admin-query-filter-guard](../projects/strapi-admin-query-filter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2299](CVE-2023-2299/README.md) | [vcita-booking-rest-auth](../projects/vcita-booking-rest-auth/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2303](CVE-2023-2303/README.md) | [vcita-contact-form-callback](../projects/vcita-contact-form-callback/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2405](CVE-2023-2405/README.md) | [vcita-crm-callback](../projects/vcita-crm-callback/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-2523](CVE-2023-2523/README.md) | [weaver-eoffice-mobile-upload](../projects/weaver-eoffice-mobile-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-2660](CVE-2023-2660/README.md) | [laptop-store-category-view](../projects/laptop-store-category-view/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-2523](CVE-2023-2523/README.md) | [weaver-eoffice-mobile-upload](../projects/weaver-eoffice-mobile-upload/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-2660](CVE-2023-2660/README.md) | [laptop-store-category-view](../projects/laptop-store-category-view/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2681](CVE-2023-2681/README.md) | [jorani-leave-validation](../projects/jorani-leave-validation/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-27524](CVE-2023-27524/README.md) | [superset-session-forgery-guard](../projects/superset-session-forgery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2862](CVE-2023-2862/README.md) | [siteserver-stl-search](../projects/siteserver-stl-search/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -57,48 +57,48 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-34468](CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](../projects/apache-nifi-h2-connection-url-code-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3683](CVE-2023-3683/README.md) | [articart-item-search](../projects/articart-item-search/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3744](CVE-2023-3744/README.md) | [slims-image-scrape](../projects/slims-image-scrape/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-3767](CVE-2023-3767/README.md) | [easyphp-settings-views](../projects/easyphp-settings-views/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-3767](CVE-2023-3767/README.md) | [easyphp-settings-views](../projects/easyphp-settings-views/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3852](CVE-2023-3852/README.md) | [openrapid-rapidcms-upload](../projects/openrapid-rapidcms-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3875](CVE-2023-3875/README.md) | [campcodes-salon-feedback-deletion](../projects/campcodes-salon-feedback-deletion/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-39780](CVE-2023-39780/README.md) | [asus-rt-ax55-command-injection-via-start-apply-guard](../projects/asus-rt-ax55-command-injection-via-start-apply-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-3991](CVE-2023-3991/README.md) | [freshtomato-iperf-run](../projects/freshtomato-iperf-run/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-3991](CVE-2023-3991/README.md) | [freshtomato-iperf-run](../projects/freshtomato-iperf-run/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-40784](CVE-2023-40784/README.md) | [dedecms-module-make](../projects/dedecms-module-make/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-41314](CVE-2023-41314/README.md) | [doris-snapshot-and-logs](../projects/doris-snapshot-and-logs/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4173](CVE-2023-4173/README.md) | [moostore-index-search](../projects/moostore-index-search/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-4180](CVE-2023-4180/README.md) | [small-practices-login](../projects/small-practices-login/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4180](CVE-2023-4180/README.md) | [small-practices-login](../projects/small-practices-login/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4220](CVE-2023-4220/README.md) | [chamilo-big-upload](../projects/chamilo-big-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4223](CVE-2023-4223/README.md) | [chamilo-document-ajax](../projects/chamilo-document-ajax/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4224](CVE-2023-4224/README.md) | [chamilo-dropbox-ajax](../projects/chamilo-dropbox-ajax/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4225](CVE-2023-4225/README.md) | [chamilo-exercise-ajax](../projects/chamilo-exercise-ajax/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4226](CVE-2023-4226/README.md) | [chamilo-work-ajax](../projects/chamilo-work-ajax/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-43014](CVE-2023-43014/README.md) | [asset-management-user](../projects/asset-management-user/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-43014](CVE-2023-43014/README.md) | [asset-management-user](../projects/asset-management-user/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-43713](CVE-2023-43713/README.md) | [oscommerce-menu-add](../projects/oscommerce-menu-add/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-43739](CVE-2023-43739/README.md) | [book-store-project-cart](../projects/book-store-project-cart/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-44163](CVE-2023-44163/README.md) | [movie-ticket-search](../projects/movie-ticket-search/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-43739](CVE-2023-43739/README.md) | [book-store-project-cart](../projects/book-store-project-cart/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-44163](CVE-2023-44163/README.md) | [movie-ticket-search](../projects/movie-ticket-search/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4446](CVE-2023-4446/README.md) | [rapidcms-category-view](../projects/rapidcms-category-view/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4447](CVE-2023-4447/README.md) | [rapidcms-article-chat](../projects/rapidcms-article-chat/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-44480](CVE-2023-44480/README.md) | [projectworlds-leave-settings](../projects/projectworlds-leave-settings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45015](CVE-2023-45015/README.md) | [projectworlds-bus-info](../projects/projectworlds-bus-info/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45115](CVE-2023-45115/README.md) | [projectworlds-exam-question-add](../projects/projectworlds-exam-question-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45117](CVE-2023-45117/README.md) | [projectworlds-exam-quiz-removal](../projects/projectworlds-exam-quiz-removal/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45120](CVE-2023-45120/README.md) | [projectworlds-exam-quiz-updates](../projects/projectworlds-exam-quiz-updates/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45121](CVE-2023-45121/README.md) | [projectworlds-exam-quiz-add](../projects/projectworlds-exam-quiz-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45323](CVE-2023-45323/README.md) | [projectworlds-food-item-add](../projects/projectworlds-food-item-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45325](CVE-2023-45325/README.md) | [projectworlds-food-user-add](../projects/projectworlds-food-user-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45334](CVE-2023-45334/README.md) | [projectworlds-food-order-edit](../projects/projectworlds-food-order-edit/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45338](CVE-2023-45338/README.md) | [projectworlds-food-add-ticket](../projects/projectworlds-food-add-ticket/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45340](CVE-2023-45340/README.md) | [projectworlds-food-details](../projects/projectworlds-food-details/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45341](CVE-2023-45341/README.md) | [projectworlds-food-menu-router](../projects/projectworlds-food-menu-router/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45342](CVE-2023-45342/README.md) | [projectworlds-food-registration](../projects/projectworlds-food-registration/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45343](CVE-2023-45343/README.md) | [projectworlds-food-ticket-message](../projects/projectworlds-food-ticket-message/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-45347](CVE-2023-45347/README.md) | [projectworlds-food-user-router](../projects/projectworlds-food-user-router/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-44480](CVE-2023-44480/README.md) | [projectworlds-leave-settings](../projects/projectworlds-leave-settings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45015](CVE-2023-45015/README.md) | [projectworlds-bus-info](../projects/projectworlds-bus-info/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45115](CVE-2023-45115/README.md) | [projectworlds-exam-question-add](../projects/projectworlds-exam-question-add/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45117](CVE-2023-45117/README.md) | [projectworlds-exam-quiz-removal](../projects/projectworlds-exam-quiz-removal/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45120](CVE-2023-45120/README.md) | [projectworlds-exam-quiz-updates](../projects/projectworlds-exam-quiz-updates/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45121](CVE-2023-45121/README.md) | [projectworlds-exam-quiz-add](../projects/projectworlds-exam-quiz-add/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45323](CVE-2023-45323/README.md) | [projectworlds-food-item-add](../projects/projectworlds-food-item-add/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45325](CVE-2023-45325/README.md) | [projectworlds-food-user-add](../projects/projectworlds-food-user-add/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45334](CVE-2023-45334/README.md) | [projectworlds-food-order-edit](../projects/projectworlds-food-order-edit/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45338](CVE-2023-45338/README.md) | [projectworlds-food-add-ticket](../projects/projectworlds-food-add-ticket/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45340](CVE-2023-45340/README.md) | [projectworlds-food-details](../projects/projectworlds-food-details/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45341](CVE-2023-45341/README.md) | [projectworlds-food-menu-router](../projects/projectworlds-food-menu-router/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45342](CVE-2023-45342/README.md) | [projectworlds-food-registration](../projects/projectworlds-food-registration/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45343](CVE-2023-45343/README.md) | [projectworlds-food-ticket-message](../projects/projectworlds-food-ticket-message/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-45347](CVE-2023-45347/README.md) | [projectworlds-food-user-router](../projects/projectworlds-food-user-router/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4613](CVE-2023-4613/README.md) | [lg-led-assistant-settings-upload](../projects/lg-led-assistant-settings-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4614](CVE-2023-4614/README.md) | [lg-led-assistant-thumbnail-rc](../projects/lg-led-assistant-thumbnail-rc/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4615](CVE-2023-4615/README.md) | [lg-led-assistant-update-file](../projects/lg-led-assistant-update-file/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4616](CVE-2023-4616/README.md) | [lg-led-assistant-thumbnail](../projects/lg-led-assistant-thumbnail/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-46677](CVE-2023-46677/README.md) | [projectworlds-job-portal-signup](../projects/projectworlds-job-portal-signup/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-46785](CVE-2023-46785/README.md) | [projectworlds-matrimonial-partner-preferences](../projects/projectworlds-matrimonial-partner-preferences/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-46787](CVE-2023-46787/README.md) | [projectworlds-matrimonial-auth](../projects/projectworlds-matrimonial-auth/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-46677](CVE-2023-46677/README.md) | [projectworlds-job-portal-signup](../projects/projectworlds-job-portal-signup/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-46785](CVE-2023-46785/README.md) | [projectworlds-matrimonial-partner-preferences](../projects/projectworlds-matrimonial-partner-preferences/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-46787](CVE-2023-46787/README.md) | [projectworlds-matrimonial-auth](../projects/projectworlds-matrimonial-auth/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4707](CVE-2023-4707/README.md) | [clcknshop-collection-page](../projects/clcknshop-collection-page/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4712](CVE-2023-4712/README.md) | [xintian-smart-table-roles](../projects/xintian-smart-table-roles/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4743](CVE-2023-4743/README.md) | [dreamer-ueditor-config](../projects/dreamer-ueditor-config/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -112,31 +112,31 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-5033](CVE-2023-5033/README.md) | [rapidcms-category-edit](../projects/rapidcms-category-edit/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-5054](CVE-2023-5054/README.md) | [super-store-finder-mail](../projects/super-store-finder-mail/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-5118](CVE-2023-5118/README.md) | [kofax-capture-annotation-post](../projects/kofax-capture-annotation-post/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-5185](CVE-2023-5185/README.md) | [gym-management-profile-script](../projects/gym-management-profile-script/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5185](CVE-2023-5185/README.md) | [gym-management-profile-script](../projects/gym-management-profile-script/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-5258](CVE-2023-5258/README.md) | [rapidcms-addgood](../projects/rapidcms-addgood/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-5262](CVE-2023-5262/README.md) | [rapidcms-icon-upload](../projects/rapidcms-icon-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-54335](CVE-2023-54335/README.md) | [extplorer-login-bypass-and-php-upload-guard](../projects/extplorer-login-bypass-and-php-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-5780](CVE-2023-5780/README.md) | [tongda-flow-print-delete](../projects/tongda-flow-print-delete/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-5804](CVE-2023-5804/README.md) | [nipah-testing-login](../projects/nipah-testing-login/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5780](CVE-2023-5780/README.md) | [tongda-flow-print-delete](../projects/tongda-flow-print-delete/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-5804](CVE-2023-5804/README.md) | [nipah-testing-login](../projects/nipah-testing-login/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6307](CVE-2023-6307/README.md) | [jimureport-image-download](../projects/jimureport-image-download/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-6412](CVE-2023-6412/README.md) | [voovi-photo](../projects/voovi-photo/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-6413](CVE-2023-6413/README.md) | [voovi-photos](../projects/voovi-photos/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-6414](CVE-2023-6414/README.md) | [voovi-perfil](../projects/voovi-perfil/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-6415](CVE-2023-6415/README.md) | [voovi-signin](../projects/voovi-signin/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-6418](CVE-2023-6418/README.md) | [voovi-video-page](../projects/voovi-video-page/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-6412](CVE-2023-6412/README.md) | [voovi-photo](../projects/voovi-photo/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6413](CVE-2023-6413/README.md) | [voovi-photos](../projects/voovi-photos/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6414](CVE-2023-6414/README.md) | [voovi-perfil](../projects/voovi-perfil/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6415](CVE-2023-6415/README.md) | [voovi-signin](../projects/voovi-signin/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6418](CVE-2023-6418/README.md) | [voovi-video-page](../projects/voovi-video-page/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6553](CVE-2023-6553/README.md) | [backup-migration-heart](../projects/backup-migration-heart/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-6648](CVE-2023-6648/README.md) | [nipah-testing-recovery](../projects/nipah-testing-recovery/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-6651](CVE-2023-6651/README.md) | [codeprojects-matrimonial-auth](../projects/codeprojects-matrimonial-auth/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-6652](CVE-2023-6652/README.md) | [matrimonial-site-registration](../projects/matrimonial-site-registration/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-6648](CVE-2023-6648/README.md) | [nipah-testing-recovery](../projects/nipah-testing-recovery/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6651](CVE-2023-6651/README.md) | [codeprojects-matrimonial-auth](../projects/codeprojects-matrimonial-auth/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6652](CVE-2023-6652/README.md) | [matrimonial-site-registration](../projects/matrimonial-site-registration/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6902](CVE-2023-6902/README.md) | [stupid-simple-file-upload](../projects/stupid-simple-file-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6903](CVE-2023-6903/README.md) | [ns-asg-single-login-submit](../projects/ns-asg-single-login-submit/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-7091](CVE-2023-7091/README.md) | [dreamer-cms-file-upload](../projects/dreamer-cms-file-upload/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2024-0264](CVE-2024-0264/README.md) | [clinic-queuing-login-registration](../projects/clinic-queuing-login-registration/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0306](CVE-2024-0306/README.md) | [kashipara-dynamic-lab-admin-login](../projects/kashipara-dynamic-lab-admin-login/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-0264](CVE-2024-0264/README.md) | [clinic-queuing-login-registration](../projects/clinic-queuing-login-registration/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0306](CVE-2024-0306/README.md) | [kashipara-dynamic-lab-admin-login](../projects/kashipara-dynamic-lab-admin-login/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-0405](CVE-2024-0405/README.md) | [burst-rest-analytics-comparison](../projects/burst-rest-analytics-comparison/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-0545](CVE-2024-0545/README.md) | [rise-manager-signin](../projects/rise-manager-signin/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-1005](CVE-2024-1005/README.md) | [noderp-runtime-log-tree](../projects/noderp-runtime-log-tree/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2024-1009](CVE-2024-1009/README.md) | [sourcecodester-employee-management-admin-login](../projects/sourcecodester-employee-management-admin-login/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-1009](CVE-2024-1009/README.md) | [sourcecodester-employee-management-admin-login](../projects/sourcecodester-employee-management-admin-login/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-12264](CVE-2024-12264/README.md) | [payu-commercepro-token-and-shipping-actions](../projects/payu-commercepro-token-and-shipping-actions/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-21574](CVE-2024-21574/README.md) | [comfyui-manager-node-install](../projects/comfyui-manager-node-install/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-21575](CVE-2024-21575/README.md) | [comfyui-impact-pack-temp-upload](../projects/comfyui-impact-pack-temp-upload/src/lib.rs) | 0.1.0 | CLI | pending |

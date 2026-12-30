@@ -271,6 +271,49 @@ class ReadinessTests(unittest.TestCase):
             "CVE-2026-93483": 10,
             "CVE-2026-97404": 7,
             "CVE-2026-97637": 12,
+            "CVE-2023-1464": 11,
+            "CVE-2023-1734": 11,
+            "CVE-2023-2094": 10,
+            "CVE-2023-2523": 18,
+            "CVE-2023-2660": 10,
+            "CVE-2023-3767": 11,
+            "CVE-2023-3991": 10,
+            "CVE-2023-4180": 14,
+            "CVE-2023-43014": 10,
+            "CVE-2023-43739": 10,
+            "CVE-2023-44163": 10,
+            "CVE-2023-44480": 10,
+            "CVE-2023-45015": 10,
+            "CVE-2023-45115": 15,
+            "CVE-2023-45117": 15,
+            "CVE-2023-45120": 15,
+            "CVE-2023-45121": 15,
+            "CVE-2023-45323": 10,
+            "CVE-2023-45325": 10,
+            "CVE-2023-45334": 10,
+            "CVE-2023-45338": 10,
+            "CVE-2023-45340": 10,
+            "CVE-2023-45341": 10,
+            "CVE-2023-45342": 10,
+            "CVE-2023-45343": 10,
+            "CVE-2023-45347": 10,
+            "CVE-2023-46677": 10,
+            "CVE-2023-46785": 10,
+            "CVE-2023-46787": 10,
+            "CVE-2023-5185": 10,
+            "CVE-2023-5780": 10,
+            "CVE-2023-5804": 10,
+            "CVE-2023-6412": 10,
+            "CVE-2023-6413": 10,
+            "CVE-2023-6414": 10,
+            "CVE-2023-6415": 10,
+            "CVE-2023-6418": 10,
+            "CVE-2023-6648": 10,
+            "CVE-2023-6651": 10,
+            "CVE-2023-6652": 10,
+            "CVE-2024-0264": 14,
+            "CVE-2024-0306": 14,
+            "CVE-2024-1009": 14,
         }
         self.assertEqual(lean["source_proofs"](records), counts.keys())
         self.assertEqual(set(lean["HEADER_CASES"]), {
@@ -419,7 +462,7 @@ class ReadinessTests(unittest.TestCase):
     def test_preview_record_binds_the_tools_projects_and_measurements(self):
         current = catalogue_public.check_project_paths(ROOT)
         self.assertEqual(current["manifest_sha256"], catalogue_public.CURRENT_PROJECTS)
-        self.assertEqual((current["regular_files"], current["sdk_links"]), (3674, 456))
+        self.assertEqual((current["regular_files"], current["sdk_links"]), (4018, 499))
         manifest = catalogue_public.ENCODING_MANIFEST
         self.assertEqual((manifest["regular_files"], manifest["sdk_links"]), (2434, 301))
         with TemporaryDirectory() as tmp:
@@ -654,7 +697,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
-        self.assertEqual(result["cli_counts"], {"passed": 456, "unavailable": 10})
+        self.assertEqual(result["cli_counts"], {"passed": 499, "unavailable": 10})
         self.assertEqual(result["software_review_counts"], {
             "missing_product": 8, "scope_review": 5, "rejected_id": 1, "protocol_mismatch": 1,
         })
@@ -738,7 +781,7 @@ class ReadinessTests(unittest.TestCase):
             self.assertEqual(project["target_listener"], status, name)
             expected[status] += 1
         self.assertEqual(expected["unavailable"], 10)
-        self.assertEqual(expected["pending"], 456 - len(observed))
+        self.assertEqual(expected["pending"], 499 - len(observed))
         self.assertEqual(result["target_listener_counts"], dict(expected))
         for name, row in rows.items():
             local = row["local"]
@@ -753,14 +796,14 @@ class ReadinessTests(unittest.TestCase):
                     self.assertIn("synthetic route samples", row["next_action"], name)
         self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
         self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
-        self.assertEqual(result["service_fixture_counts"], {"passed": 245, "unmeasured": 221})
+        self.assertEqual(result["service_fixture_counts"], {"passed": 245, "unmeasured": 264})
         self.assertEqual(result["sphinx_release_counts"],
-                         {"both_decisions": 74, "continuations_only": 171, "unmeasured": 221})
+                         {"both_decisions": 74, "continuations_only": 171, "unmeasured": 264})
         self.assertEqual(rows["CVE-2026-102265"]["local"]["sphinx_release"], "both_decisions")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["sphinx_release"], "unmeasured")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["service_fixture"], "passed")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["service_fixture"], "unmeasured")
-        self.assertEqual(result["preview_counts"], {"listener": 210, "compile_only": 11, "unmeasured": 245})
+        self.assertEqual(result["preview_counts"], {"listener": 210, "compile_only": 11, "unmeasured": 288})
         for name in ("CVE-2026-115560", "CVE-2026-126714"):
             upload = rows[name]["local"]
             self.assertEqual((upload["cases"], upload["refusal_cases"]), (4, 1))
@@ -770,14 +813,14 @@ class ReadinessTests(unittest.TestCase):
                 self.assertEqual(upload[key], "unmeasured")
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
-        self.assertEqual(len(rows), 466)
-        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 446})
+        self.assertEqual(len(rows), 509)
+        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 489})
         self.assertEqual(result["inventory_counts"], {
             "migration": {"held": 13, "awaiting_qualification": 287},
-            "supplemental": {"held": 7, "awaiting_qualification": 159},
+            "supplemental": {"held": 7, "awaiting_qualification": 202},
         })
-        self.assertEqual(result["local_counts"], {"local": 456, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 3039)
+        self.assertEqual(result["local_counts"], {"local": 499, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 3516)
         self.assertEqual(sum(r["local"]["edit_cases"] for r in rows.values()), 3)
         editor = rows["CVE-2021-44228"]["local"]
         self.assertEqual(editor["project_actions"], ["block", "sanitize"])
@@ -786,7 +829,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
         self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
         self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])
-        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 1030)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 1220)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])
