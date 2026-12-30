@@ -1,0 +1,58 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /status/health HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /assets/help.css HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /storage/assets/logo.svg HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /storage/assets/logo.svg?style=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /storage/imports HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /storage/imports/ HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /storage/imports?view=short HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /storage/imports HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /storage/imports HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /storage/imports-help HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /docs/storage/imports HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /guide?label=/storage/imports HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /storage/imports/overview HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  }
+]

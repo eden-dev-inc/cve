@@ -1,0 +1,58 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /status/health HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /assets/help.css HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/site_navigation HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/site_navigation?style=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/debug HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/debug/ HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/debug?view=short HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /api/debug HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/debug HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/debug-help HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /docs/api/debug HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /guide?label=/api/debug HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /api/debug/overview HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  }
+]

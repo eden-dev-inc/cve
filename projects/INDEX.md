@@ -1,9 +1,9 @@
-# Local project index · 1.5.0
+# Local project index · 1.6.0
 
 Use the linked project or source with the [protocol SDK](README.md#which-sdk-do-these-modules-use).
 Each advisory has one current source. The SDK archive and manifest digests must both match.
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
-Of 319 CLI projects, 171 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
+Of 337 CLI projects, 171 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
 Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
 CLI check uses [measured CLI results](../proof/cli-current.json) for 2.44.0. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
 The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. See the release target for the installer used in the retained listener checks. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
@@ -85,6 +85,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-104935](../cve/CVE-2026-104935/README.md) | [ivanti-connect-secure-certificate-guard](ivanti-connect-secure-certificate-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-105133](../cve/CVE-2026-105133/README.md) | [ahsaycbs-api-password-check-guard](ahsaycbs-api-password-check-guard/) | 4 | 1 | passed | both_decisions | both decisions | passed | unmeasured | pending |
 | [CVE-2026-105134](../cve/CVE-2026-105134/README.md) | [ahsaycbs-replication-receiver-command-guard](ahsaycbs-replication-receiver-command-guard/) · [Review route samples](../docs/verification/request-compatibility.md#route-samples) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
+| [CVE-2026-105159](../cve/CVE-2026-105159/README.md) | [langbot-media-cache-pause](langbot-media-cache-pause/) | 14 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
 | [CVE-2026-105948](../cve/CVE-2026-105948/README.md) | [octopus-server-rbac-bypass-guard](octopus-server-rbac-bypass-guard/) | 7 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-106023](../cve/CVE-2026-106023/README.md) | [apache-mod-md-request-guard](apache-mod-md-request-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2026-106042](../cve/CVE-2026-106042/README.md) | [xtraction-connector-redirect-guard](xtraction-connector-redirect-guard/) | 4 | 1 | passed | both_decisions | both decisions | passed | unmeasured | pending |
@@ -200,12 +201,29 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-160567](../cve/CVE-2026-160567/README.md) | [opencoop-messaging-guard](opencoop-messaging-guard/) | 42 | 27 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-160657](../cve/CVE-2026-160657/README.md) | [papercut-rule-updates-guard](papercut-rule-updates-guard/) | 16 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-160675](../cve/CVE-2026-160675/README.md) | [magic-password-changes-guard](magic-password-changes-guard/) | 16 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-160840](../cve/CVE-2026-160840/README.md) | [fspbx-bulk-domain-removal-pause](fspbx-bulk-domain-removal-pause/) | 13 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
 | [CVE-2026-160873](../cve/CVE-2026-160873/README.md) | [pclink-pairing-approval-pause](pclink-pairing-approval-pause/) | 14 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-160967](../cve/CVE-2026-160967/README.md) | [testlink-database-installer-isolation](testlink-database-installer-isolation/) | 12 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-161185](../cve/CVE-2026-161185/README.md) | [nginx-ui-manual-health-test-pause](nginx-ui-manual-health-test-pause/) | 16 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-161188](../cve/CVE-2026-161188/README.md) | [nginx-ui-debug-isolation](nginx-ui-debug-isolation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-161262](../cve/CVE-2026-161262/README.md) | [arangodb-aardvark-ui-pause](arangodb-aardvark-ui-pause/) | 17 | 8 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-161268](../cve/CVE-2026-161268/README.md) | [arangodb-foxx-management-pause](arangodb-foxx-management-pause/) | 17 | 8 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-161281](../cve/CVE-2026-161281/README.md) | [arangodb-task-registration-pause](arangodb-task-registration-pause/) | 16 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-161355](../cve/CVE-2026-161355/README.md) | [tunarr-media-source-edits-pause](tunarr-media-source-edits-pause/) | 11 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
 | [CVE-2026-161356](../cve/CVE-2026-161356/README.md) | [timetracker-form-login-pause](timetracker-form-login-pause/) | 11 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-161360](../cve/CVE-2026-161360/README.md) | [twofauth-refresh-pause](twofauth-refresh-pause/) | 13 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
 | [CVE-2026-161571](../cve/CVE-2026-161571/README.md) | [mmdl-password-recovery-pause](mmdl-password-recovery-pause/) | 12 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162051](../cve/CVE-2026-162051/README.md) | [nocobase-ai-task-write-pause](nocobase-ai-task-write-pause/) | 21 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162058](../cve/CVE-2026-162058/README.md) | [nebulynk-direct-login-pause](nebulynk-direct-login-pause/) | 11 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162065](../cve/CVE-2026-162065/README.md) | [jiuwenbox-sandbox-isolation](jiuwenbox-sandbox-isolation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-162161](../cve/CVE-2026-162161/README.md) | [ragflow-system-variables-pause](ragflow-system-variables-pause/) | 14 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162435](../cve/CVE-2026-162435/README.md) | [pangolin-segment-guard](pangolin-segment-guard/) | 17 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162530](../cve/CVE-2026-162530/README.md) | [featbit-access-token-writes-pause](featbit-access-token-writes-pause/) | 12 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162531](../cve/CVE-2026-162531/README.md) | [opengrc-api-isolation](opengrc-api-isolation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162532](../cve/CVE-2026-162532/README.md) | [rustguac-direct-role-change-pause](rustguac-direct-role-change-pause/) | 11 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162534](../cve/CVE-2026-162534/README.md) | [piflow-skill-package-pause](piflow-skill-package-pause/) | 13 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162535](../cve/CVE-2026-162535/README.md) | [piflow-workspace-download-pause](piflow-workspace-download-pause/) | 14 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162547](../cve/CVE-2026-162547/README.md) | [krayin-private-import-storage](krayin-private-import-storage/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
 | [CVE-2026-162574](../cve/CVE-2026-162574/README.md) | [craftplan-password-registration-pause](craftplan-password-registration-pause/) | 13 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-18053](../cve/CVE-2026-18053/README.md) | [memberdash-subscriber-account-takeover-via-idor-guard](memberdash-subscriber-account-takeover-via-idor-guard/) | 6 | 2 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-18556](../cve/CVE-2026-18556/README.md) | [n-central-admin-authentication-guard](n-central-admin-authentication-guard/) | 3 | 1 | passed | both_decisions | both decisions | passed | listener | pending |

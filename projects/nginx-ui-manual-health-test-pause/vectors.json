@@ -1,0 +1,66 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /status/health HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /assets/help.css HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/site_navigation HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/site_navigation?style=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/site_navigation/test_health_check/42 HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/site_navigation/test_health_check/42/ HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/site_navigation/test_health_check/42?view=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/site_navigation/test_health_check-help HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /docs/api/site_navigation/test_health_check/42 HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /guide?label=/api/site_navigation/test_health_check HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /api/site_navigation/test_health_check/42 HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/site_navigation/test_health_check/42/overview HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/site_navigation/test_health_check HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /api/site_navigation/test_health_check/ HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /api/site_navigation/test_health_check/blue HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  }
+]

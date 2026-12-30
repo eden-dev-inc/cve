@@ -1,0 +1,54 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /status/health HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /assets/help.css HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /dag/skill HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /dag/skill?style=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /dag/skill/uploadPackage HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /dag/skill/uploadPackage/ HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /dag/skill/uploadPackage?view=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /dag/skill/uploadPackage-help HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /docs/dag/skill/uploadPackage HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /guide?label=/dag/skill/uploadPackage HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /dag/skill/uploadPackage HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /dag/skill/uploadPackage/overview HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  }
+]

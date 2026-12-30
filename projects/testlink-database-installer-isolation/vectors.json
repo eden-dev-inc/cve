@@ -1,0 +1,50 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /status/health HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /assets/help.css HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /index.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /index.php?style=short HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /install/installNewDB.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /install/installNewDB.php/ HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /install/installNewDB.php?style=compact HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /install/installNewDB.php HTTP/1.1\r\nHost: sample.invalid\r\nContent-Length: 0\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /install/installNewDB.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /manual/install/installNewDB.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /guide?label=/install/installNewDB.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  }
+]

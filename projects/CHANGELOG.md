@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.6.0
+
+Eighteen HTTP/1 examples show how to pause selected routes on systems
+including ArangoDB, TestLink and PiFlow. Read the case study first. It
+identifies which ordinary operations will also stop and what to check before
+use. CLI examples cover local decisions. Application checks remain open.
+
 ### 1.5.0
 
 Eight additional HTTP/1 examples cover temporary restrictions on sign-in,

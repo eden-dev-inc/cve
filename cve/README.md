@@ -76,6 +76,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-104935](CVE-2026-104935/README.md) | [ivanti-connect-secure-certificate-guard](../projects/ivanti-connect-secure-certificate-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-105133](CVE-2026-105133/README.md) | [ahsaycbs-api-password-check-guard](../projects/ahsaycbs-api-password-check-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-105134](CVE-2026-105134/README.md) | [ahsaycbs-replication-receiver-command-guard](../projects/ahsaycbs-replication-receiver-command-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-105159](CVE-2026-105159/README.md) | [langbot-media-cache-pause](../projects/langbot-media-cache-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-105948](CVE-2026-105948/README.md) | [octopus-server-rbac-bypass-guard](../projects/octopus-server-rbac-bypass-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-106023](CVE-2026-106023/README.md) | [apache-mod-md-request-guard](../projects/apache-mod-md-request-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-106042](CVE-2026-106042/README.md) | [xtraction-connector-redirect-guard](../projects/xtraction-connector-redirect-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -191,12 +192,29 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-160567](CVE-2026-160567/README.md) | [opencoop-messaging-guard](../projects/opencoop-messaging-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-160657](CVE-2026-160657/README.md) | [papercut-rule-updates-guard](../projects/papercut-rule-updates-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-160675](CVE-2026-160675/README.md) | [magic-password-changes-guard](../projects/magic-password-changes-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-160840](CVE-2026-160840/README.md) | [fspbx-bulk-domain-removal-pause](../projects/fspbx-bulk-domain-removal-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-160873](CVE-2026-160873/README.md) | [pclink-pairing-approval-pause](../projects/pclink-pairing-approval-pause/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-160967](CVE-2026-160967/README.md) | [testlink-database-installer-isolation](../projects/testlink-database-installer-isolation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161185](CVE-2026-161185/README.md) | [nginx-ui-manual-health-test-pause](../projects/nginx-ui-manual-health-test-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161188](CVE-2026-161188/README.md) | [nginx-ui-debug-isolation](../projects/nginx-ui-debug-isolation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161262](CVE-2026-161262/README.md) | [arangodb-aardvark-ui-pause](../projects/arangodb-aardvark-ui-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161268](CVE-2026-161268/README.md) | [arangodb-foxx-management-pause](../projects/arangodb-foxx-management-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161281](CVE-2026-161281/README.md) | [arangodb-task-registration-pause](../projects/arangodb-task-registration-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161355](CVE-2026-161355/README.md) | [tunarr-media-source-edits-pause](../projects/tunarr-media-source-edits-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-161356](CVE-2026-161356/README.md) | [timetracker-form-login-pause](../projects/timetracker-form-login-pause/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-161360](CVE-2026-161360/README.md) | [twofauth-refresh-pause](../projects/twofauth-refresh-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-161571](CVE-2026-161571/README.md) | [mmdl-password-recovery-pause](../projects/mmdl-password-recovery-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162051](CVE-2026-162051/README.md) | [nocobase-ai-task-write-pause](../projects/nocobase-ai-task-write-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162058](CVE-2026-162058/README.md) | [nebulynk-direct-login-pause](../projects/nebulynk-direct-login-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162065](CVE-2026-162065/README.md) | [jiuwenbox-sandbox-isolation](../projects/jiuwenbox-sandbox-isolation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-162161](CVE-2026-162161/README.md) | [ragflow-system-variables-pause](../projects/ragflow-system-variables-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162435](CVE-2026-162435/README.md) | [pangolin-segment-guard](../projects/pangolin-segment-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162530](CVE-2026-162530/README.md) | [featbit-access-token-writes-pause](../projects/featbit-access-token-writes-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162531](CVE-2026-162531/README.md) | [opengrc-api-isolation](../projects/opengrc-api-isolation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162532](CVE-2026-162532/README.md) | [rustguac-direct-role-change-pause](../projects/rustguac-direct-role-change-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162534](CVE-2026-162534/README.md) | [piflow-skill-package-pause](../projects/piflow-skill-package-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162535](CVE-2026-162535/README.md) | [piflow-workspace-download-pause](../projects/piflow-workspace-download-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162547](CVE-2026-162547/README.md) | [krayin-private-import-storage](../projects/krayin-private-import-storage/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-162574](CVE-2026-162574/README.md) | [craftplan-password-registration-pause](../projects/craftplan-password-registration-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18053](CVE-2026-18053/README.md) | [memberdash-subscriber-account-takeover-via-idor-guard](../projects/memberdash-subscriber-account-takeover-via-idor-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18556](CVE-2026-18556/README.md) | [n-central-admin-authentication-guard](../projects/n-central-admin-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
