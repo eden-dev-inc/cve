@@ -32,7 +32,7 @@ class LocalProjects(unittest.TestCase):
         checks = local.current_results()["checks"]
         original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256, self.installed)
         self.assertEqual(len(original), 302)
-        self.assertEqual(len(checks) - len(original), 591)
+        self.assertEqual(len(checks) - len(original), 610)
         self.assertIn(PYJWT, original)
         self.assertNotIn("CVE-2026-160657", original)
         for altered in (dict(checks, **{PYJWT: dict(checks[PYJWT], cases_passed=1)}),
@@ -133,8 +133,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 8213)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 3314)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 8427)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 3400)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -571,8 +571,13 @@ class LocalProjects(unittest.TestCase):
             "CVE-2026-82282", "CVE-2026-82284", "CVE-2026-82286", "CVE-2026-82288",
             "CVE-2026-8234", "CVE-2026-82657", "CVE-2026-8335", "CVE-2026-85590",
             "CVE-2026-85613", "CVE-2026-85700", "CVE-2026-8679", "CVE-2026-9816",
+            "CVE-2023-2520", "CVE-2023-25573", "CVE-2023-32306", "CVE-2023-32308",
+            "CVE-2023-3349", "CVE-2023-34105", "CVE-2023-34446", "CVE-2023-37477",
+            "CVE-2023-37544", "CVE-2023-37895", "CVE-2023-39349", "CVE-2023-40017",
+            "CVE-2023-43478", "CVE-2023-43740", "CVE-2023-45672", "CVE-2023-46730",
+            "CVE-2023-7109", "CVE-2023-7209", "CVE-2024-23831",
         }
-        self.assertEqual(len(pending), 591)
+        self.assertEqual(len(pending), 610)
         self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"} | pending)
         for name in pending:
             self.assertEqual(self.records[name][0]["migration"], "pending")

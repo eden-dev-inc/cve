@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 903 modules.
-The [591 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 922 modules.
+The [610 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -989,3 +989,22 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2024-2782 · Fluent Forms – Customizable Contact Forms, Survey, Quiz, & Conversational Form Builder](CVE_2024_2782.md)
 - [CVE-2024-4336 · Adive Framework](CVE_2024_4336.md)
 - [CVE-2024-4337 · Adive Framework](CVE_2024_4337.md)
+- [CVE-2023-37895 · Apache Jackrabbit Webapp and Apache Jackrabbit Standalone](CVE_2023_37895.md)
+- [CVE-2024-23831 · LedgerSMB](CVE_2024_23831.md)
+- [CVE-2023-7209 · Router](CVE_2023_7209.md)
+- [CVE-2023-7109 · Library Management System](CVE_2023_7109.md)
+- [CVE-2023-37544 · Apache Pulsar WebSocket Proxy](CVE_2023_37544.md)
+- [CVE-2023-46730 · groupoffice](CVE_2023_46730.md)
+- [CVE-2023-45672 · frigate](CVE_2023_45672.md)
+- [CVE-2023-34446 · iTop](CVE_2023_34446.md)
+- [CVE-2023-3349 · IBERMATICA RPS 2019](CVE_2023_3349.md)
+- [CVE-2023-43740 · Online Book Store Project](CVE_2023_43740.md)
+- [CVE-2023-43478 · Smart Modem Gen 2 (Arcadyan LH1000)](CVE_2023_43478.md)
+- [CVE-2023-40017 · geonode](CVE_2023_40017.md)
+- [CVE-2023-39349 · sentry](CVE_2023_39349.md)
+- [CVE-2023-37477 · 1Panel](CVE_2023_37477.md)
+- [CVE-2023-34105 · srs](CVE_2023_34105.md)
+- [CVE-2023-32308 · timetracker](CVE_2023_32308.md)
+- [CVE-2023-32306 · timetracker](CVE_2023_32306.md)
+- [CVE-2023-2520 · Prime](CVE_2023_2520.md)
+- [CVE-2023-25573 · metersphere](CVE_2023_25573.md)
