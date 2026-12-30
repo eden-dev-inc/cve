@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /password-recovery.php HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /password-recovery.php/?view=standard HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /password-recovery.php-preview HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /password-recovery.php/notes HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/password-recovery.php HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /password-recovery.php HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /password-recovery.php/?view=standard HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /password-recovery.php-preview HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /password-recovery.php/notes HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/password-recovery.php HTTP/1.1\r\nHost: nipah-testing-recovery.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

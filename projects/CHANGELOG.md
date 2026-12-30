@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 1.9.0
+
+Added 43 HTTP/1 request controls for individual software releases. The version
+label on each control applies to that exact release. Read its case study before
+deployment to see which legitimate requests would also stop.
+
 ### 1.8.0
 
 Added 66 HTTP/1 controls for Critical advisories with examples for checking which requests

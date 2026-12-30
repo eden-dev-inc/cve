@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /photo.php HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /photo.php/?view=standard HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /photo.php-preview HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /photo.php/notes HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/photo.php HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /photo.php HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /photo.php/?view=standard HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /photo.php-preview HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /photo.php/notes HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/photo.php HTTP/1.1\r\nHost: voovi-photo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

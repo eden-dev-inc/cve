@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /auth/auth.php HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /auth/auth.php/?view=standard HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /auth/auth.php-preview HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /auth/auth.php/notes HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/auth/auth.php HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /auth/auth.php HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /auth/auth.php/?view=standard HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /auth/auth.php-preview HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /auth/auth.php/notes HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/auth/auth.php HTTP/1.1\r\nHost: codeprojects-matrimonial-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

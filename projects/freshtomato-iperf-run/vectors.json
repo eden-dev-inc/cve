@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.cgi HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.cgi HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /iperfrun.cgi HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /iperfrun.cgi?view=summary HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /iperfrun.cgi/ HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /iperfrun.cgi HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /iperfrun.cgi/details HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/iperfrun.cgi HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /iperfrun.cgi-notes HTTP/1.1\r\nHost: freshtomato-iperf-run.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

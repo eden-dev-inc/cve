@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /routers/add-users.php HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /routers/add-users.php/?view=standard HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /routers/add-users.php-preview HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /routers/add-users.php/notes HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/routers/add-users.php HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /routers/add-users.php HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /routers/add-users.php/?view=standard HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /routers/add-users.php-preview HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /routers/add-users.php/notes HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/routers/add-users.php HTTP/1.1\r\nHost: projectworlds-food-user-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

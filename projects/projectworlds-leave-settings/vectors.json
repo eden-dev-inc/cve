@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/setleaves.php HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/setleaves.php/?view=standard HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/setleaves.php-preview HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/setleaves.php/notes HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/setleaves.php HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/setleaves.php HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/setleaves.php/?view=standard HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/setleaves.php-preview HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/setleaves.php/notes HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/setleaves.php HTTP/1.1\r\nHost: projectworlds-leave-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

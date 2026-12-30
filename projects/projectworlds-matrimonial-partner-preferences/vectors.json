@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /partner_preference.php HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /partner_preference.php/?view=standard HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /partner_preference.php-preview HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /partner_preference.php/notes HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/partner_preference.php HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /partner_preference.php HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /partner_preference.php/?view=standard HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /partner_preference.php-preview HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /partner_preference.php/notes HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/partner_preference.php HTTP/1.1\r\nHost: projectworlds-matrimonial-partner-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

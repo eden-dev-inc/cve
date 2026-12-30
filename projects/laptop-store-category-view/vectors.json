@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /view_categories.php HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /view_categories.php/?view=standard HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /view_categories.php-preview HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /view_categories.php/notes HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/view_categories.php HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /view_categories.php HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /view_categories.php/?view=standard HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /view_categories.php-preview HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /view_categories.php/notes HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/view_categories.php HTTP/1.1\r\nHost: laptop-store-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

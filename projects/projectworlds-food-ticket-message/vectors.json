@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /routers/ticket-message.php HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /routers/ticket-message.php/?view=standard HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /routers/ticket-message.php-preview HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /routers/ticket-message.php/notes HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/routers/ticket-message.php HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /routers/ticket-message.php HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /routers/ticket-message.php/?view=standard HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /routers/ticket-message.php-preview HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /routers/ticket-message.php/notes HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/routers/ticket-message.php HTTP/1.1\r\nHost: projectworlds-food-ticket-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]
