@@ -1,14 +1,14 @@
 {
   "cli": {
-    "archive_sha256": "419c34ce0b90c6bc9e540d6cac4251d3b6df3e3ca8f95e9514d2cb3dd0881936",
-    "archive_size_bytes": 12543432,
-    "binary_sha256": "ac8eb21feda9d47d76e6fd3684fc73f336f0bb851ba9d9a3f1a487730d9d3e92",
-    "binary_size_bytes": 40317952,
+    "archive_sha256": "3856a6188f882d36894c94966df25d150ac1609143ccb73d715c9db43ff61802",
+    "archive_size_bytes": 12574514,
+    "binary_sha256": "f54d6fcc807eeb2d33be8b953f19ad57ce6a819130d87515037c60f93c9318d6",
+    "binary_size_bytes": 40433680,
     "platform": "linux-amd64",
     "product": "eden-cli",
     "schema_version": 1,
-    "source_revision": "8ea26393933016538f8b163189c7534b7edfa533",
-    "version": "2.43.0"
+    "source_revision": "9bdd96f350b77580fbcc639bc137c091791d169f",
+    "version": "2.44.0"
   },
   "listener_cli": {
     "archive_sha256": "edc77cc5d3b83fe0d2b6cfb99fe7c3c5d9d201f0b7e78b236d56d4d96e33a1ef",

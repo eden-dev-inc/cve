@@ -47,7 +47,7 @@ ROUTED_CHECKS = "local-routed-2.41.1.csv"
 ROUTED_SERVICE = "service-checks-2.41.1.csv"
 RELEASE_RECORD = local_projects.RELEASE_RECORD.name
 AIOHTTP_RECORD = "aiohttp-compatibility.json"
-AIOHTTP_SHA256 = "610273b22e017d4312fbee682e753048c4bf8af0020825e9937c81fe5c73c3bb"
+AIOHTTP_SHA256 = "cad1d2fd18a47591b1c61b698b60577d4b77936b9592ab707b1bc8e20d219a43"
 # Each manifest stays pinned to its own revision. See proof/README.md.
 LISTENER_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
 CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"

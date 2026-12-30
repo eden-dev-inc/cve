@@ -32,12 +32,12 @@ CURRENT_RECORD = ROOT / "proof/cli-current.json"
 PRIOR_CHECKS = ROOT / "proof/listener-prior-checks.json"
 PRIOR_SHA256 = "f262ff7761d8b8356ebe82f96e1372caf89a66a3f4f6654a0eda1bfcbda24373"
 LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
-CURRENT_SHA256 = "0ac159171742d7610fc61946cef14f7d47e6ba50d5095c4e65c90c3458d0fa3c"
+CURRENT_SHA256 = "a2a60781ab471f54f63601c26d4efdb4862c56852d8aeb915921a2b1bb1b2640"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "b63bd58a43caa327b0682e8d28ed16ea2d042ebe317b21265521e5161927977a"
+ROUTE_SHA256 = "0d9a440dda2072805bb0c1ed88c0d8ff04390e76dbd3d11b9a62a3ebb66cccd5"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "0a23fcf6e35b7c5ffb88a6c44f0429d49442c8611328d08543b326cfaf730674"
+TARGET_SHA256 = "28aca63fc04cb6bc7bc13050d73c525682bb57ef38e9204c9854aaf595ae6e11"
 # These projects need follow-up after a listener or application check.
 # Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.

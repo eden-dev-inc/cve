@@ -4,6 +4,12 @@
 
 ### 1.4.0
 
+The [current CLI check](README.md#check-the-branch) covers 311 projects and
+1,378 cases with Eden CLI 2.44.0. All module bytes and decisions matched
+the previous run. The [208 route examples](../docs/verification/request-compatibility.md#route-samples)
+also matched. Ten other projects have compile checks only. The retained
+listener results still use the CLI recorded for that run.
+
 Authoring skills now record known public model IDs when they write patch
 code, unless the author opts out. The optional [model list](README.md#model-attribution)
 appears in the advisory and the README shipped in both archives.

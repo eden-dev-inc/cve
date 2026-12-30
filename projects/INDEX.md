@@ -5,7 +5,7 @@ Each advisory has one current source. The SDK archive and manifest digests must 
 The Cases column shows the total number of examples. The Refusals column shows how many should be rejected.
 Of 311 CLI projects, 171 check continued traffic only. They need separate tests of the proposed protection. Edit counts describe proposals in the emulator.
 Projects without EDIT can continue or refuse requests. Only a reviewed correction can offer [Sanitize](README.md#choose-block-or-sanitize).
-CLI check uses [measured CLI results](../proof/cli-current.json) for 2.43.0. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
+CLI check uses [measured CLI results](../proof/cli-current.json) for 2.44.0. Run the [branch check](README.md#check-the-branch) again after changing tools or source.
 The [target image](../proof/release-target.json) is Full 0.13.1 for Linux AMD64. See the release target for the installer used in the retained listener checks. Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.
 The [earlier image](../proof/sphinx-released-0.13.0.json) ran [these projects](../proof/cli-encoding-2.41.1.json) on an isolated HTTP/1 listener.
 See [per-project results](../proof/sphinx-released-0.13.0.csv) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).

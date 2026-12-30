@@ -4668,8 +4668,8 @@
     }
   },
   "cli": {
-    "binary_sha256": "ac8eb21feda9d47d76e6fd3684fc73f336f0bb851ba9d9a3f1a487730d9d3e92",
-    "version": "2.43.0"
+    "binary_sha256": "f54d6fcc807eeb2d33be8b953f19ad57ce6a819130d87515037c60f93c9318d6",
+    "version": "2.44.0"
   },
   "excluded": {
     "CVE-2025-29927": "edits",
