@@ -1,5 +1,7 @@
 # Sphinx patch generation evaluations
 
+[Compare nine models across 34 HTTP cases](research/2026-12-30/README.md). The December 30 study covers 703 turns. Reproduce the scores, estimated cost, tokens and time with Python’s standard library. The inventory lists OpenSSH separately.
+
 [Reproduce the December 29 study](research/2026-12-29/README.md) of nine models across 20 cases. The public verifier checks all three attempts from anonymized counts using only Python’s standard library.
 
 Can an agent produce a precise defensive patch for a known CVE while preserving ordinary operations? This research pilot uses an isolated `cve/<id>/http-request-filter/src/lib.rs` task layout, a [single prompt](PROMPT.md), an [authoring skill](skills/eden-patch-author/SKILL.md) and an [Eden CLI and Sphinx skill](skills/eden-cli-sphinx-offline/SKILL.md). It accepts results from any harness with a file adapter or manual export.
