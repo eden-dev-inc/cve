@@ -32,7 +32,7 @@ class LocalProjects(unittest.TestCase):
         checks = local.current_results()["checks"]
         original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256, self.installed)
         self.assertEqual(len(original), 302)
-        self.assertEqual(len(checks) - len(original), 387)
+        self.assertEqual(len(checks) - len(original), 591)
         self.assertIn(PYJWT, original)
         self.assertNotIn("CVE-2026-160657", original)
         for altered in (dict(checks, **{PYJWT: dict(checks[PYJWT], cases_passed=1)}),
@@ -133,8 +133,8 @@ class LocalProjects(unittest.TestCase):
                              ("decisions_sha256", "")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refresh"):
                 local.verify_measurement(self.row, result, vectors, {**measured, field: value})
-        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 5631)
-        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 2158)
+        self.assertEqual(sum(x["cases_passed"] for x in sweep["checks"].values()), 8213)
+        self.assertEqual(sum(x["expected_refusals"] for x in sweep["checks"].values()), 3314)
         self.assertEqual(sum(x["expected_edits"] for x in sweep["checks"].values()), 3)
 
     def test_appended_cases_require_the_original_prefix_and_fresh_measurements(self):
@@ -520,8 +520,59 @@ class LocalProjects(unittest.TestCase):
             "CVE-2026-92566", "CVE-2026-92783", "CVE-2026-93755", "CVE-2026-93852",
             "CVE-2026-93854", "CVE-2026-93860", "CVE-2026-95615", "CVE-2026-95670",
             "CVE-2026-95810",
+            "CVE-2015-10145", "CVE-2015-20121", "CVE-2018-25248", "CVE-2018-25393",
+            "CVE-2018-25409", "CVE-2018-25410", "CVE-2018-25413", "CVE-2018-25414",
+            "CVE-2018-25415", "CVE-2018-25416", "CVE-2018-25417", "CVE-2018-25418",
+            "CVE-2018-25419", "CVE-2018-25420", "CVE-2019-25258", "CVE-2019-25506",
+            "CVE-2019-25671", "CVE-2019-25676", "CVE-2019-25684", "CVE-2019-25699",
+            "CVE-2019-25703", "CVE-2019-25713", "CVE-2020-36848", "CVE-2020-36896",
+            "CVE-2020-36909", "CVE-2020-36968", "CVE-2020-36969", "CVE-2020-37104",
+            "CVE-2020-37214", "CVE-2021-47747", "CVE-2021-47872", "CVE-2021-47897",
+            "CVE-2021-47938", "CVE-2021-47942", "CVE-2021-47954", "CVE-2022-4985",
+            "CVE-2022-50939", "CVE-2023-49573", "CVE-2023-49574", "CVE-2023-53902",
+            "CVE-2024-12025", "CVE-2024-12315", "CVE-2024-13567", "CVE-2024-13568",
+            "CVE-2024-13600", "CVE-2024-13604", "CVE-2024-13606", "CVE-2024-13611",
+            "CVE-2024-2782", "CVE-2024-4336", "CVE-2024-4337", "CVE-2024-58275",
+            "CVE-2024-58309", "CVE-2024-58312", "CVE-2025-11046", "CVE-2025-11451",
+            "CVE-2025-11504", "CVE-2025-11517", "CVE-2025-11653", "CVE-2025-11890",
+            "CVE-2025-12399", "CVE-2025-12633", "CVE-2025-12980", "CVE-2025-14977",
+            "CVE-2025-15503", "CVE-2025-1565", "CVE-2025-2219", "CVE-2025-34331",
+            "CVE-2025-34334", "CVE-2025-34335", "CVE-2025-3758", "CVE-2025-3759",
+            "CVE-2025-37736", "CVE-2025-3774", "CVE-2025-40677", "CVE-2025-41032",
+            "CVE-2025-41033", "CVE-2025-41035", "CVE-2025-41347", "CVE-2025-41348",
+            "CVE-2025-6772", "CVE-2025-69240", "CVE-2025-7443", "CVE-2025-7641",
+            "CVE-2025-7664", "CVE-2025-7875", "CVE-2026-0692", "CVE-2026-0807",
+            "CVE-2026-12609", "CVE-2026-1273", "CVE-2026-12736", "CVE-2026-12800",
+            "CVE-2026-1320", "CVE-2026-13425", "CVE-2026-13468", "CVE-2026-13756",
+            "CVE-2026-14262", "CVE-2026-14328", "CVE-2026-14946", "CVE-2026-14949",
+            "CVE-2026-14952", "CVE-2026-15162", "CVE-2026-15291", "CVE-2026-15335",
+            "CVE-2026-1648", "CVE-2026-18353", "CVE-2026-18359", "CVE-2026-2262",
+            "CVE-2026-2495", "CVE-2026-26234", "CVE-2026-28377", "CVE-2026-2992",
+            "CVE-2026-3025", "CVE-2026-30778", "CVE-2026-34790", "CVE-2026-34791",
+            "CVE-2026-34792", "CVE-2026-34793", "CVE-2026-34794", "CVE-2026-34795",
+            "CVE-2026-34796", "CVE-2026-34797", "CVE-2026-35672", "CVE-2026-35675",
+            "CVE-2026-35676", "CVE-2026-3599", "CVE-2026-3818", "CVE-2026-38820",
+            "CVE-2026-40040", "CVE-2026-4020", "CVE-2026-40452", "CVE-2026-40865",
+            "CVE-2026-41461", "CVE-2026-4220", "CVE-2026-4226", "CVE-2026-4227",
+            "CVE-2026-4232", "CVE-2026-4955", "CVE-2026-5217", "CVE-2026-5261",
+            "CVE-2026-54415", "CVE-2026-5464", "CVE-2026-56216", "CVE-2026-56222",
+            "CVE-2026-56226", "CVE-2026-56230", "CVE-2026-56238", "CVE-2026-56245",
+            "CVE-2026-56246", "CVE-2026-56249", "CVE-2026-56280", "CVE-2026-56287",
+            "CVE-2026-56303", "CVE-2026-56320", "CVE-2026-56323", "CVE-2026-5780",
+            "CVE-2026-5781", "CVE-2026-57821", "CVE-2026-57996", "CVE-2026-60009",
+            "CVE-2026-61891", "CVE-2026-6227", "CVE-2026-63307", "CVE-2026-69091",
+            "CVE-2026-69093", "CVE-2026-71445", "CVE-2026-72582", "CVE-2026-72591",
+            "CVE-2026-72825", "CVE-2026-72856", "CVE-2026-7288", "CVE-2026-7289",
+            "CVE-2026-73160", "CVE-2026-7459", "CVE-2026-75105", "CVE-2026-7534",
+            "CVE-2026-76175", "CVE-2026-76176", "CVE-2026-76177", "CVE-2026-7675",
+            "CVE-2026-7694", "CVE-2026-7695", "CVE-2026-7698", "CVE-2026-7727",
+            "CVE-2026-78369", "CVE-2026-78551", "CVE-2026-80183", "CVE-2026-80195",
+            "CVE-2026-81729", "CVE-2026-82262", "CVE-2026-82278", "CVE-2026-82279",
+            "CVE-2026-82282", "CVE-2026-82284", "CVE-2026-82286", "CVE-2026-82288",
+            "CVE-2026-8234", "CVE-2026-82657", "CVE-2026-8335", "CVE-2026-85590",
+            "CVE-2026-85613", "CVE-2026-85700", "CVE-2026-8679", "CVE-2026-9816",
         }
-        self.assertEqual(len(pending), 387)
+        self.assertEqual(len(pending), 591)
         self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"} | pending)
         for name in pending:
             self.assertEqual(self.records[name][0]["migration"], "pending")

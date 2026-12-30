@@ -165,7 +165,7 @@ eden_gateway_remediation = { package = "eden-epatch-sdk", path = "../.." }
         indexed = {row["source"] for row, _ in self.records.values()}
         projects = {p.relative_to(ROOT).as_posix() for p in (ROOT / "projects").glob("*/src/lib.rs")}
         standalone = {p.relative_to(ROOT).as_posix() for p in (ROOT / "cve").rglob("*.rs")}
-        self.assertEqual((len(indexed), len(projects), len(standalone)), (699, 689, 10))
+        self.assertEqual((len(indexed), len(projects), len(standalone)), (903, 893, 10))
         self.assertEqual(projects | standalone, indexed)
 
     def test_missing_or_aliased_callback_is_not_a_source(self):
