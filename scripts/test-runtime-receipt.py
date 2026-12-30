@@ -204,7 +204,8 @@ class RuntimeTest(RuntimeFixture):
                 writer = csv.DictWriter(out, list(self.row))
                 writer.writeheader()
                 writer.writerow(self.row | {"qualification_status": status, "qualification_note": "test"})
-            errors, _ = INVENTORY.check_inventory(path, {ADVISORY: self.row["pinned_source_tree_sha"]})
+            sources = {ADVISORY: (INVENTORY.SOURCE_COMMIT, self.row["pinned_source_tree_sha"])}
+            errors, _ = INVENTORY.check_inventory(path, sources)
             self.assertEqual(bool(errors), status != "qualified")
 
     def test_supplement_cannot_reuse_a_migration_release(self):
@@ -215,7 +216,8 @@ class RuntimeTest(RuntimeFixture):
             writer.writeheader()
             writer.writerow(published)
         owners = {}
-        errors, _ = INVENTORY.check_inventory(path, {ADVISORY: self.row["pinned_source_tree_sha"]}, owners=owners)
+        sources = {ADVISORY: (INVENTORY.SOURCE_COMMIT, self.row["pinned_source_tree_sha"])}
+        errors, _ = INVENTORY.check_inventory(path, sources, owners=owners)
         self.assertEqual(errors, [])
         with INVENTORY.SUPPLEMENT.open() as stream:
             extra = next(r for r in csv.DictReader(stream) if r["advisory"] == "CVE-2026-102265")
@@ -226,8 +228,8 @@ class RuntimeTest(RuntimeFixture):
             writer.writeheader()
             writer.writerow(extra)
         with patch.object(INVENTORY, "check_supplement") as check:
-            errors, _ = INVENTORY.check_inventory(path, {extra["advisory"]: extra["pinned_source_tree_sha"]},
-                                                  owners=owners, supplement=[])
+            additions = {extra["advisory"]: (INVENTORY.SUPPLEMENT_COMMIT, extra["pinned_source_tree_sha"])}
+            errors, _ = INVENTORY.check_inventory(path, additions, owners=owners, supplement=[])
         self.assertEqual(len(errors), 2)
         self.assertTrue(all("already recorded for " + ADVISORY in message for message in errors))
         check.assert_not_called()

@@ -26,10 +26,11 @@ class LocalProjects(unittest.TestCase):
         cls.row, cls.source = cls.records[PYJWT]
         cls.project = local.PROJECTS / cls.row["module"]
         cls.control = local.controls(local.CONTROLS)[PYJWT]
+        cls.installed = json.loads(local.read(local.TARGET_LISTENER))["advisories"]
 
     def test_earlier_listener_requires_the_complete_original_cli_run(self):
         checks = local.current_results()["checks"]
-        original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
+        original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256, self.installed)
         self.assertEqual(len(original), 302)
         self.assertEqual(len(checks) - len(original), 9)
         self.assertIn(PYJWT, original)
@@ -37,13 +38,27 @@ class LocalProjects(unittest.TestCase):
         for altered in (dict(checks, **{PYJWT: dict(checks[PYJWT], cases_passed=1)}),
                         {name: item for name, item in checks.items() if name != PYJWT}):
             with self.assertRaisesRegex(ValueError, "Listener report must match"):
-                local.listener_measurements(self.records, altered, local.LISTENER_BASE_SHA256)
+                local.listener_measurements(self.records, altered, local.LISTENER_BASE_SHA256, self.installed)
         with self.assertRaisesRegex(ValueError, "Listener report must match"):
-            local.listener_measurements(self.records, checks, "0" * 64)
+            local.listener_measurements(self.records, checks, "0" * 64, self.installed)
+
+    def test_intake_does_not_extend_the_historical_measurements(self):
+        checks = local.current_results()["checks"]
+        addition = "CVE-2026-160657"
+        row, source = self.records[addition]
+        self.assertEqual(row["migration"], "pending")
+        old = self.records | {addition: (dict(row, migration=None), source)}
+        expected = local.listener_measurements(old, checks, local.LISTENER_BASE_SHA256, self.installed)
+        actual = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256, self.installed)
+        self.assertEqual(actual, expected)
+        self.assertNotIn(addition, actual)
+        with self.assertRaisesRegex(ValueError, "Listener report must match"):
+            local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256,
+                                        self.installed | {addition: {}})
 
     def test_changed_projects_cannot_inherit_an_installed_result(self):
         checks = local.current_results()["checks"]
-        original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
+        original = local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256, self.installed)
         revisions = {name for name in original if original[name] != checks[name]}
         additions = {"CVE-2026-115560", "CVE-2026-126714"}
         self.assertTrue(additions <= revisions)
@@ -53,7 +68,7 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(len(observed), 261)
         self.assertFalse(revisions.intersection(observed))
         with patch.object(local, "PRIOR_SHA256", "0" * 64), self.assertRaisesRegex(ValueError, "earlier"):
-            local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256)
+            local.listener_measurements(self.records, checks, local.LISTENER_BASE_SHA256, self.installed)
         for name in additions:
             self.assertEqual(original[name]["cases_passed"], 2)
             self.assertEqual(checks[name]["cases_passed"], 4)
@@ -62,12 +77,12 @@ class LocalProjects(unittest.TestCase):
             for field in ("vectors_sha256", "decisions_sha256", "expected_refusals", "cases_passed"):
                 changed = checks | {name: checks[name] | {field: original[name][field]}}
                 with self.subTest(name=name, field=field), self.assertRaisesRegex(ValueError, "remeasure"):
-                    local.listener_measurements(self.records, changed, local.LISTENER_BASE_SHA256)
+                    local.listener_measurements(self.records, changed, local.LISTENER_BASE_SHA256, self.installed)
         for name in revisions - additions:
             for field in ("patch_version", "source_sha256", "artifact_sha256"):
                 changed = checks | {name: checks[name] | {field: original[name][field]}}
                 with self.subTest(name=name, field=field), self.assertRaisesRegex(ValueError, "identities"):
-                    local.listener_measurements(self.records, changed, local.LISTENER_BASE_SHA256)
+                    local.listener_measurements(self.records, changed, local.LISTENER_BASE_SHA256, self.installed)
         stale = dict(original)
         stale[PYJWT] = dict(original[PYJWT], cases_passed=1)
         with patch.object(local, "listener_measurements", return_value=stale), self.assertRaisesRegex(
@@ -404,10 +419,14 @@ class LocalProjects(unittest.TestCase):
         self.assertEqual(sum(checks[n]["source_sha256"] != prior[n]["source_sha256"] for n in changed), 12)
         version, branch = local.branch_results()
         sweep = local.current_results()
-        pending = {name for name, (row, _) in self.records.items() if row["migration"] is None}
+        pending = {
+            "CVE-2023-2245", "CVE-2023-3744", "CVE-2023-40784", "CVE-2023-4613", "CVE-2023-4614",
+            "CVE-2026-160556", "CVE-2026-160567", "CVE-2026-160657", "CVE-2026-160675",
+        }
         self.assertEqual(len(pending), 9)
         self.assertEqual(set(sweep["checks"]), set(checks) | {"CVE-2021-44228"} | pending)
         for name in pending:
+            self.assertEqual(self.records[name][0]["migration"], "pending")
             self.assertEqual(reports[name]["target_listener"], "pending")
             self.assertEqual(reports[name]["preview"], "unmeasured")
         self.assertEqual(len(sweep["excluded"]), 10)

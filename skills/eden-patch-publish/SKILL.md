@@ -196,6 +196,8 @@ ledger batch. Reconcile an interrupted upload before retrying.
 
 `--all` selects the original migration inventory. For `inventory: supplemental`
 run `python3 -B scripts/finalize-epatch-catalogue.py --advisory <ID> --plan`.
+Use `python3 -B scripts/check-epatch-inventory.py --source-manifest` to
+match the advisory's own `source_commit`, project tree, module and SDK.
 Stop on `held`, `awaiting_qualification` or `needs_intake`. Only an independently
 qualified signed Runtime can use [offline receipt recovery](../../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean).
 Preserve the original journal and update only the matching inventory after review.

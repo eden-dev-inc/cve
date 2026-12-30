@@ -127,15 +127,58 @@ class SupplementalIntakeTests(unittest.TestCase):
         manifest = self.command("--source-manifest", tool=FINALIZER.INVENTORY_CHECK)
         entries = manifest["supplemental"]["advisories"]
         with FINALIZER.SUPPLEMENT.open() as handle:
-            self.assertCountEqual([entry["advisory"] for entry in entries],
-                                  [row["advisory"] for row in DictReader(handle)])
+            pins = {row["advisory"]: row["pinned_source_commit"] for row in DictReader(handle)}
+        self.assertCountEqual([entry["advisory"] for entry in entries], pins)
+        self.assertEqual(manifest["supplemental"]["snapshots"],
+                         [{"commit": c, "tree": t} for c, t in inventory.SUPPLEMENT_SNAPSHOTS])
         for entry in entries:
             with self.subTest(advisory=entry["advisory"]):
+                self.assertEqual(entry["source_commit"], pins[entry["advisory"]])
                 expected = ""
                 if entry["source"].startswith("projects/"):
                     project = Path(entry["source"]).parent.parent.as_posix()
                     expected = inventory.git("rev-parse", "--verify", f"HEAD:{project}").strip()
                 self.assertEqual(entry["project_tree"], expected)
+
+    def test_shallow_checkout_can_list_all_intake_commits(self):
+        inventory = load_script("check-epatch-inventory")
+        expected = [inventory.SOURCE_COMMIT, *(c for c, _ in inventory.SUPPLEMENT_SNAPSHOTS)]
+        for arg, commits in (("--source-commits", expected), ("--source-commit", expected[:1]),
+                             ("--supplemental-commit", expected[1:2])):
+            with self.subTest(arg=arg):
+                raw = subprocess.check_output([sys.executable, "-B", FINALIZER.INVENTORY_CHECK, arg], text=True)
+                self.assertEqual(raw.splitlines(), commits)
+
+    def test_additions_keep_their_first_reviewed_source(self):
+        inventory = load_script("check-epatch-inventory")
+        first, second = inventory.SUPPLEMENT_SNAPSHOTS[:2]
+        with patch.object(inventory, "SUPPLEMENT_SNAPSHOTS", (first, second)):
+            early = {"original": "base", "prior": "early"}
+            later = {"original": "updated", "prior": "later", "new": "fresh"}
+            with patch.object(inventory, "source_directories", side_effect=[early, later]):
+                self.assertEqual(inventory.supplemental_sources({"original"}), {
+                    "prior": (first[0], "early"), "new": (second[0], "fresh")})
+            del later["prior"]
+            with patch.object(inventory, "source_directories", side_effect=[early, later]):
+                with self.assertRaisesRegex(ValueError, "reviewed advisory missing"):
+                    inventory.supplemental_sources({"original"})
+        with self.assertRaisesRegex(ValueError, "root tree mismatch"):
+            inventory.source_directories(second[0], first[1])
+
+    def test_new_projects_are_for_explicit_planning_only(self):
+        inventory = load_script("check-epatch-inventory")
+        commit = inventory.SUPPLEMENT_SNAPSHOTS[1][0]
+        with FINALIZER.SUPPLEMENT.open() as handle:
+            added = [row["advisory"] for row in DictReader(handle) if row["pinned_source_commit"] == commit]
+        self.assertEqual(len(added), 9)
+        args = [item for advisory in added for item in ("--advisory", advisory)]
+        plan = self.command("--plan", *args)
+        self.assertEqual(plan["groups"], [])
+        self.assertEqual(plan["counts"], {"awaiting_qualification": 9})
+        self.assertCountEqual(plan["advisories"], added)
+        for row in plan["advisories"].values():
+            self.assertEqual(row["inventory"], "supplemental")
+            self.assertEqual(row["missing_inputs"], ["release.epatch", "source.tar", "targets.json"])
 
     def test_original_batch_and_explicit_planning(self):
         batch = self.command("--all", "--plan")
@@ -158,7 +201,7 @@ class SupplementalIntakeTests(unittest.TestCase):
     def test_receipt_requires_qualification_before_reading_private_inputs(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for name in (self.PYJWT, self.HELD, "CVE-2099-9999"):
+            for name in (self.PYJWT, self.HELD, "CVE-2026-160657", "CVE-2099-9999"):
                 message = self.command("--advisory", name, "--reconcile-runtime", VERSION,
                                        "--signed-inputs", root, "--receipt-trust", root / "absent.json",
                                        "--registry-metadata-dir", root, "--report", root / "report.json", status=1)
@@ -169,10 +212,14 @@ class SupplementalIntakeTests(unittest.TestCase):
     def test_supplemental_pins_and_holds(self):
         with FINALIZER.SUPPLEMENT.open() as handle:
             rows = list(DictReader(handle))
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 21)
+        first, second = load_script("check-epatch-inventory").SUPPLEMENT_SNAPSHOTS[:2]
         with TemporaryDirectory() as temporary:
             test_file = Path(temporary) / "supplement.csv"
             for name, change, reason in (
+                (self.PYJWT, {"pinned_source_commit": second[0]}, "identity mismatch"),
+                ("CVE-2026-160657", {"pinned_source_commit": first[0]}, "identity mismatch"),
+                ("CVE-2026-160657", {"pinned_project_tree_sha": "1" * 40}, "pin mismatch"),
                 (self.PYJWT, {"pinned_project_tree_sha": "1" * 40}, "pin mismatch"),
                 (self.PYJWT, {"pinned_module_sha256": "1" * 64}, "pin mismatch"),
                 (self.PYJWT, {"pinned_sdk_sha256": "1" * 64}, "pin mismatch"),

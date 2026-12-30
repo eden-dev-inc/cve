@@ -23,16 +23,16 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2022-24288](CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](../projects/airflow-example-dag-param-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2022-25486](CVE-2022-25486/README.md) | [cuppacms-url-parameter-guard](../projects/cuppacms-url-parameter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2022-40127](CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](../projects/airflow-run-id-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
-| [CVE-2023-2245](CVE-2023-2245/README.md) | [hansuncms-catchimage](../projects/hansuncms-catchimage/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-2245](CVE-2023-2245/README.md) | [hansuncms-catchimage](../projects/hansuncms-catchimage/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-22884](CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](../projects/airflow-mysql-provider-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2023-22894](CVE-2023-22894/README.md) | [strapi-admin-query-filter-guard](../projects/strapi-admin-query-filter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-27524](CVE-2023-27524/README.md) | [superset-session-forgery-guard](../projects/superset-session-forgery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-34468](CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](../projects/apache-nifi-h2-connection-url-code-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-3744](CVE-2023-3744/README.md) | [slims-image-scrape](../projects/slims-image-scrape/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-3744](CVE-2023-3744/README.md) | [slims-image-scrape](../projects/slims-image-scrape/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-39780](CVE-2023-39780/README.md) | [asus-rt-ax55-command-injection-via-start-apply-guard](../projects/asus-rt-ax55-command-injection-via-start-apply-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-40784](CVE-2023-40784/README.md) | [dedecms-module-make](../projects/dedecms-module-make/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-4613](CVE-2023-4613/README.md) | [lg-led-assistant-settings-upload](../projects/lg-led-assistant-settings-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2023-4614](CVE-2023-4614/README.md) | [lg-led-assistant-thumbnail-rc](../projects/lg-led-assistant-thumbnail-rc/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-40784](CVE-2023-40784/README.md) | [dedecms-module-make](../projects/dedecms-module-make/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-4613](CVE-2023-4613/README.md) | [lg-led-assistant-settings-upload](../projects/lg-led-assistant-settings-upload/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-4614](CVE-2023-4614/README.md) | [lg-led-assistant-thumbnail-rc](../projects/lg-led-assistant-thumbnail-rc/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-49606](CVE-2023-49606/README.md) | [tinyproxy-connection-header-guard](../projects/tinyproxy-connection-header-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-54335](CVE-2023-54335/README.md) | [extplorer-login-bypass-and-php-upload-guard](../projects/extplorer-login-bypass-and-php-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-23897](CVE-2024-23897/README.md) | [jenkins-cli-file-read-guard](../projects/jenkins-cli-file-read-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -187,10 +187,10 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-138785](CVE-2026-138785/README.md) | [apache-mod-http2-request-burst-guard](../cve/CVE-2026-138785/http-request-filter/src/lib.rs) | 0.1.0 | HTTP/3 · Hold | blocked |
 | [CVE-2026-142748](CVE-2026-142748/README.md) | [nemesiis-breakout-path-guard](../projects/nemesiis-breakout-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-15733](CVE-2026-15733/README.md) | [wgdashboard-os-command-injection-guard](../projects/wgdashboard-os-command-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-160556](CVE-2026-160556/README.md) | [omxremote-media-removal-guard](../projects/omxremote-media-removal-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-160567](CVE-2026-160567/README.md) | [opencoop-messaging-guard](../projects/opencoop-messaging-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-160657](CVE-2026-160657/README.md) | [papercut-rule-updates-guard](../projects/papercut-rule-updates-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-160675](CVE-2026-160675/README.md) | [magic-password-changes-guard](../projects/magic-password-changes-guard/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-160556](CVE-2026-160556/README.md) | [omxremote-media-removal-guard](../projects/omxremote-media-removal-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-160567](CVE-2026-160567/README.md) | [opencoop-messaging-guard](../projects/opencoop-messaging-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-160657](CVE-2026-160657/README.md) | [papercut-rule-updates-guard](../projects/papercut-rule-updates-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-160675](CVE-2026-160675/README.md) | [magic-password-changes-guard](../projects/magic-password-changes-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18053](CVE-2026-18053/README.md) | [memberdash-subscriber-account-takeover-via-idor-guard](../projects/memberdash-subscriber-account-takeover-via-idor-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18556](CVE-2026-18556/README.md) | [n-central-admin-authentication-guard](../projects/n-central-admin-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18963](CVE-2026-18963/README.md) | [keycloak-reset-credentials-guard](../projects/keycloak-reset-credentials-guard/src/lib.rs) | 0.1.0 | CLI | pending |

@@ -120,15 +120,20 @@ The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.
 
 ## Release intake
 
-The [source catalogue](../cve/README.md) lists 321 entries. Nine source drafts still need separate release intake. Read `inventory`
+The [source catalogue](../cve/README.md) lists 321 entries. Read `inventory`
 on each advisory and `inventory_counts` for the totals in the current selection.
 
 | Inventory | Pending qualification | Held | Selection |
 | --- | ---: | ---: | --- |
 | [migration](epatch-migration.csv) | 287 | 13 | Original 300, included by `--all` |
-| [supplemental](epatch-supplement.csv) | 5 | 7 | Select each advisory explicitly |
+| [supplemental](epatch-supplement.csv) | 14 | 7 | Select each advisory explicitly |
 
-The [nine new projects](case-studies/README.md#http1-operation-controls-under-review) are outside both inventories. They can interrupt legitimate requests. Their local CLI measurements confer no listener result, proof or publishing approval.
+The [nine new projects](case-studies/README.md#http1-operation-controls-under-review) are pending in the supplemental inventory.
+Each control can interrupt legitimate requests. Check the application route
+and ordinary traffic before testing a signed file on the target listener.
+CVE-2023-40784 uses supplementary product and version data. The primary record
+for CVE-2023-2245 leaves the vendor unspecified. Confirm both targets before
+qualification.
 
 PyJWT remains pending for Registry qualification. The
 [signed file on the target listener](../projects/PREVIEW.md#signed-files-on-the-target-image)

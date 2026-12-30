@@ -613,15 +613,16 @@ def check_deliveries(name, vectors, events):
     return "both_decisions" if any(case["expected"] == "refuse" for case in vectors) else "continuations_only"
 
 
-def listener_measurements(records, checks, record_sha256):
+def listener_measurements(records, checks, record_sha256, installed):
     """Match a listener to its complete, exact CLI run before using any observations."""
     if record_sha256 == CURRENT_SHA256:
         return checks
-    # The retained listener covered the original and supplemental inventories.
-    # Only an exact reconstruction of that earlier report can carry its results.
+    # Recover the CLI cohort from the historical checks and the pinned
+    # listener observations. Intake of later projects must never extend it.
     report = current_results()
-    original = {name: check for name, check in checks.items()
-                if records[name][0].get("migration") is not None}
+    measured = check_rows(LOCAL_CHECKS).keys() | installed.keys()
+    require(measured <= checks.keys(), "Listener report must match its measured projects")
+    original = {name: checks[name] for name in measured}
     raw = read(PRIOR_CHECKS)
     require(digest(raw) == PRIOR_SHA256, "Review earlier listener measurements")
     prior = json.loads(raw, object_pairs_hook=unique_fields)
@@ -690,7 +691,7 @@ def target_results(records, checks):
         raw_cases = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
         require(digest(raw_cases) == check["vectors_sha256"], f"{name}: listener cases changed")
         outcomes[name] = check_deliveries(name, json.loads(raw_cases), result["events"])
-    measured = listener_measurements(records, checks, receipt["cli_record_sha256"])
+    measured = listener_measurements(records, checks, receipt["cli_record_sha256"], results)
     require(results.keys() <= measured.keys(), "Listener report needs measured projects only")
     require(all(measured[name] == checks[name] for name in results),
             "Exclude superseded listener results until the revised module has been checked")

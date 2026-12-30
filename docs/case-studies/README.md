@@ -6,7 +6,11 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-## Modules in the two release inventories (312)
+The [release inventories](../patch-readiness.md#release-intake) cover 321 modules.
+The [nine new HTTP/1 controls](#http1-operation-controls-under-review) are
+listed separately below and await qualification in the supplemental inventory.
+
+## Earlier inventory entries (312)
 
 - [CVE-2014-8361](CVE_2014_8361.md) · [realtek-miniigd-newinternalclient-guard](../../projects/realtek-miniigd-newinternalclient-guard/src/lib.rs)
 - [CVE-2015-5468](CVE_2015_5468.md) · [wp-e-commerce-shop-styling-download-path-guard](../../projects/wp-e-commerce-shop-styling-download-path-guard/src/lib.rs)

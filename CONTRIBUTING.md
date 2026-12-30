@@ -60,14 +60,14 @@ for new releases. Keep immutable published bytes and their distributed terms int
 
 From a full checkout, use Python 3.11+ and Git. Choose your PR target
 in place of `origin/main` when stacking a change. The ledger validator
-reads two immutable Git trees. In a shallow clone fetch both snapshots
+reads immutable Git trees. In a shallow clone fetch all intake snapshots
 before running the offline checks. Include the comparison base and any
 `release_source_commit` listed for a qualified or published supplemental
 entry. CI uses a full checkout so earlier release commits stay available.
 
 ```sh
-for pin in --source-commit --supplemental-commit; do
-  commit=$(python3 -B scripts/check-epatch-inventory.py "$pin") || exit 1
+pins=$(python3 -B scripts/check-epatch-inventory.py --source-commits) || exit 1
+for commit in $pins; do
   git fetch --no-tags --depth=1 origin "$commit" || exit 1
 done
 ```

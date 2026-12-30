@@ -589,10 +589,10 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
         self.assertEqual(len(rows), 321)
-        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 292, "needs_intake": 9})
+        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 301})
         self.assertEqual(result["inventory_counts"], {
             "migration": {"held": 13, "awaiting_qualification": 287},
-            "supplemental": {"held": 7, "awaiting_qualification": 5},
+            "supplemental": {"held": 7, "awaiting_qualification": 14},
         })
         self.assertEqual(result["local_counts"], {"local": 311, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
         self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 1378)

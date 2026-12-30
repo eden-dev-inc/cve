@@ -23,6 +23,16 @@ python3 -B scripts/finalize-epatch-catalogue.py --advisory CVE-2026-102265 --pla
 
 To inspect the reviewed inputs, run
 `python3 -B scripts/check-epatch-inventory.py --source-manifest`.
+Read `source_commit` on the individual advisory in
+`supplemental.advisories` to find its first reviewed source. The top-level
+`supplemental.source_commit` and `--supplemental-commit` still identify the
+first addition. Keep each commit in `supplemental.snapshots` available in
+your checkout. The checker reads Git objects locally.
+
+For example, inspect a new entry with
+`python3 -B scripts/finalize-epatch-catalogue.py --plan --advisory CVE-2026-160657`.
+A pending entry lists the required files and produces no release group.
+
 For each supplemental entry, `project_tree` is the Git tree ID of the reviewed
 CLI project, or an empty string for a standalone source. The CSV keeps the
 original intake pin even when a reviewed project update changes the tree.

@@ -4,6 +4,11 @@
 
 ### 1.4.0
 
+You can now [plan a release](../docs/epatch-batch-release.md) for any of
+the nine new HTTP/1 projects by advisory ID. Each entry records the
+reviewed source commit. All nine await qualification. The original batch
+and existing release records are unchanged.
+
 The [current CLI check](README.md#check-the-branch) covers 311 projects and
 1,378 cases with Eden CLI 2.44.0. All module bytes and decisions matched
 the previous run. The [208 route examples](../docs/verification/request-compatibility.md#route-samples)
