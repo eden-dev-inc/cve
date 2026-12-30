@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 1.10.0
+
+Added 13 HTTP/1 controls for specific application routes and components.
+Check the product version, routing and component conditions in each case study.
+The selected operations also pause for legitimate users.
+
 ### 1.9.0
 
 Added 43 HTTP/1 request controls for individual software releases. The version

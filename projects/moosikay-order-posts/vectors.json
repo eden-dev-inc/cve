@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Moosikay/products.php HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Moosikay/order.php HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Moosikay/order.php?view=summary HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Moosikay/order.php/ HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Moosikay/order.php HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Moosikay/order.php/details HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/Moosikay/order.php HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Moosikay/order.php-notes HTTP/1.1\r\nHost: moosikay-order-posts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /graphs_new.php HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /graphs_new.php HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /graphs.php HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /graphs.php?view=summary HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /graphs.php/ HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /graphs.php HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /graphs.php/details HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/graphs.php HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /graphs.php-notes HTTP/1.1\r\nHost: cacti-graphs-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
