@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /?example=/v2/leases/12 HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/leases/12 HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v2/leases/24?view=changes HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v2/leases/12/ HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /v2/leases/12 HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT / HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/leases/12?mode=preview HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v2-summary HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE / HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /v2/leases/12?mode=preview HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /v2/leases/12/ HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /v2-summary HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/leases/12 HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/leases/12/summary HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/leases HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/leases/12/extra HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/leases/demo-changes HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

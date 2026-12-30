@@ -1,0 +1,98 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v2/setting/adserversetting/?view=summary HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v2/setting/adserversetting/neighbor/notes HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v2/setting/adserversetting/?view=summary HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v2/setting/adserversetting/neighbor/notes HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/v2/setting/adserversetting/?view=summary HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/v2/setting/adserversetting/neighbor/notes HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /api/v2/setting/adserversetting/?view=summary HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /api/v2/setting/adserversetting/neighbor/notes HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v2/setting/adserversetting/?view=summary HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v2/setting/adserversetting/neighbor/notes HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v2/setting/adserversetting?locale=en HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v2/setting/adserversetting/ HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v2/setting/adserversetting HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v2/setting/adserversetting/?view=summary HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v2/setting/adserversetting/neighbor/notes HTTP/1.1\r\nHost: biostar-directory-settings-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

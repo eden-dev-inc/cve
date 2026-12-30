@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/demo/mount/main HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/demo/mount/main/intro HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/station/demo/mount/main HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/station/demo/mount/main/?view=demo HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/station/demo/mount/main/intro?format=demo HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/station/demo/mount/main/intro/ HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/station/demo/mount/main/intro HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/station/demo/mount/main HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/demo/mount/main/intro-preview HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/station/demo/mount/ HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/demo/mount/other/main/intro HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/api/station/demo/mount/main/intro HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/station/a/mount/b HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

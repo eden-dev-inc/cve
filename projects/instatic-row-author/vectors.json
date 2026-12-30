@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/api/cms/data/rows/12 HTTP/1.1\r\nHost: instatic-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/12?example=/admin/api/cms/data/rows/12/author HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/12/author HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/24/author?view=authors HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/12/author/ HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/api/cms/data/rows/12/author HTTP/1.1\r\nHost: instatic-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/12/author/summary HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/12/author-summary HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/12/extra/author HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /admin/api/cms/data/rows/demo-authors/author HTTP/1.1\r\nHost: instatic-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

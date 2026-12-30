@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /live HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /live?example=/live/visitors/12 HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /live/visitors/12 HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /live/visitors/24?view=visitors HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /live/visitors/12/ HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /live/visitors/12 HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /live/visitors/12/summary HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /live/visitors HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /live/visitors/12/extra HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /live/visitors/demo-visitors HTTP/1.1\r\nHost: openpanel-visitor.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

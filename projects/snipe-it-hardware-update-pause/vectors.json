@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v1/hardware/sample HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/v1/hardware/sample/?view=summary HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/v1/hardware/sample/neighbor/notes HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v1/hardware/42 HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/v1/hardware/sample?locale=en HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/v1/hardware/sample/ HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /reference/api/v1/hardware/sample HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /help?resource=/api/v1/hardware/sample HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/hardware/sample HTTP/1.1\r\nHost: snipe-it-hardware-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

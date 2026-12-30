@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/user/api-keys/sample HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/user/api-keys/sample?view=summary HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v1/user/api-keys/sample/ HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/v1/user/api-keys/sample/?locale=en HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/v1/user/api-keys/sample HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/v1/user/api-keys/sample HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/user/api-keys/sample/details HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/user/api-keys/42 HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/user/api-keys HTTP/1.1\r\nHost: doracms-key-change-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v1/users HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v1/users/ordinary HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /help?topic=/api/v1/users/item HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/v1/users/demo HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/v1/users/demo/?view=sample HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/v1/users/demo/history HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/users/demo HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

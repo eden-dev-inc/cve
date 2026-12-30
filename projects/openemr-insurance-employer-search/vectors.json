@@ -1,0 +1,78 @@
+[
+  {
+    "request": "GET /api/patient/12 HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12?example=/api/patient/12/insurance HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/insurance HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/patient/24/insurance?view=search HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/patient/12/insurance/ HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/patient/12/insurance HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/patient/12/insurance HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/insurance/summary HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/insurance-summary HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/extra/insurance HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/employer HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/patient/24/employer?view=search HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/patient/12/employer/ HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/patient/12/employer HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/patient/12/employer HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/employer/summary HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/employer-summary HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/12/extra/employer HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/patient/demo-search/insurance HTTP/1.1\r\nHost: openemr-insurance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

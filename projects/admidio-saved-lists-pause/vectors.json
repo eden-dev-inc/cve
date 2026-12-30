@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /help HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status?view=short HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mylist.php HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mylist.php/ HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mylist.php?view=default HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mylist.php/?page=1 HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mylist.php/help HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mylist.php-help HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /mylist.php HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mylist.php HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?name=example HTTP/1.1\r\nHost: admidio-saved-lists-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

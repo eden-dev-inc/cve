@@ -1,0 +1,34 @@
+[
+  {
+    "request": "POST / HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/api-keys-summary HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=/api/admin/api-keys HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/api-keys HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/api-keys?view=demo HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/api-keys/ HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/api-keys/archive HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/api-keys HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

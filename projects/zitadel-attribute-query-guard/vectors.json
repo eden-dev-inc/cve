@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /saml/v2 HTTP/1.1\r\nHost: zitadel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /saml/v2/attributes HTTP/1.1\r\nHost: zitadel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=/saml/v2/attribute HTTP/1.1\r\nHost: zitadel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /saml/v2/attribute HTTP/1.1\r\nHost: zitadel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /saml/v2/attribute?view=demo HTTP/1.1\r\nHost: zitadel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /saml/v2/attribute/ HTTP/1.1\r\nHost: zitadel.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /saml/v2/attribute/summary HTTP/1.1\r\nHost: zitadel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

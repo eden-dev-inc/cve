@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/multivendorx/v1/stores-summary HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/wp-json/multivendorx/v1/stores HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/multivendorx/v1/stores HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/multivendorx/v1/stores?view=demo HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/multivendorx/v1/stores/ HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/multivendorx/v1/stores/archive HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/multivendorx/v1/stores HTTP/1.1\r\nHost: market.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /WP-JSON/MULTIVENDORX/V1/STORES HTTP/1.1\r\nHost: market.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

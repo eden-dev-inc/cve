@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/index.php HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/index.php?/Base/StaffGroup/InsertSubmit HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/index.php?/Base/StaffGroup/InsertSubmit&view=demo HTTP/1.1\r\nHost: support.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/index.php?/base/staffgroup/insertsubmit/ HTTP/1.1\r\nHost: support.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/index.php?/Base/StaffGroup/InsertSubmit/&page=1 HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/index.php?/Base/StaffGroup/InsertSubmitHistory HTTP/1.1\r\nHost: support.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/index.php?/help/overview HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/admin/index.php?/Base/StaffGroup/InsertSubmit HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

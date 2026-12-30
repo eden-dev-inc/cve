@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /help HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status?view=short HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stacks/27/env/raw HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stacks/27/env/raw/ HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stacks/27/env/raw?view=default HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stacks/27/env/raw/?page=1 HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stacks/27/env/raw/help HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stacks HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stacks/example/env/raw HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stacks/blue/green/env/raw HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stacks/27/env/raw-help HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/stacks/27/env/raw HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/stacks/27/env/raw HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?name=example HTTP/1.1\r\nHost: dockhand-stack-editor-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /fhir/Person HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fhir/Person?example=/fhir/Person/12 HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fhir/Person/12 HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fhir/Person/24?view=people HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fhir/Person/12/ HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /fhir/Person/12 HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /fhir/Person/12 HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fhir/Person/12/summary HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fhir/Person/12/extra HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fhir/Person/demo-people HTTP/1.1\r\nHost: openemr-fhir.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

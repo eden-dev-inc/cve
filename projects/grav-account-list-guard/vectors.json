@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/flex-objects/user-accounts-summary HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/api/v1/flex-objects/user-accounts HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/flex-objects/user-accounts HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/flex-objects/user-accounts?view=demo HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/flex-objects/user-accounts/ HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/flex-objects/user-accounts/archive HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/flex-objects/user-accounts HTTP/1.1\r\nHost: publishing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v1/flex-objects/user-accounts HTTP/1.1\r\nHost: publishing.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

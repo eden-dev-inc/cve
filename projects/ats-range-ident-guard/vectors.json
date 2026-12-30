@@ -1,0 +1,30 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: edge.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nAccept: text/plain\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nX-Crr-Ident-Note: demo\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nX-Label: X-Crr-Ident\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nX-Crr-Ident: demo\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nx-crr-ident: demo\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nAccept: */*\r\nX-CRR-IDENT: sample\r\n\r\n",
+    "expected": "refuse"
+  }
+]

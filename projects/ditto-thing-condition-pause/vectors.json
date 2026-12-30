@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nX-Note: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\ncondition: sample\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: example.invalid\r\ncondition: sample\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nCONDITION:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nX-Note: test\r\ncondition: sample\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\ncondition: sample\r\ncondition: sample\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\ncondition-Info: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: condition\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=condition HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nlive-channel-condition: test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: example.invalid\r\nlive-channel-condition: test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nLIVE-CHANNEL-CONDITION:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nX-Note: test\r\nlive-channel-condition: test\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nlive-channel-condition: test\r\nlive-channel-condition: test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nlive-channel-condition-Info: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: live-channel-condition\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=live-channel-condition HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

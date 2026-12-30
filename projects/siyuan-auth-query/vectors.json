@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /check-auth HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /check-auth/ HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /check-auth-help?lang=en HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/check-auth HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /check-auth?to=welcome HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /check-auth/?lang=en HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /check-auth?view=normal HTTP/1.1\r\nHost: siyuan-auth-query.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

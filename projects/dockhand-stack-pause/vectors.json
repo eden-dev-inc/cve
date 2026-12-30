@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stacks HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/stacks?view=summary HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/stacks/ HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/stacks/notes HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/stacks HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/stacks HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stacks/details HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stacks-guide HTTP/1.1\r\nHost: dockhand-stack-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

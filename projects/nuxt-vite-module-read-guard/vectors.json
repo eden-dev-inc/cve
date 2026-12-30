@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /__nuxt_vite_node__/module/docs/example HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /__nuxt_vite_node__/module/ordinary HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /__nuxt_vite_node__/module/docs/example HTTP/1.1\r\nHost: development.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /__nuxt_vite_node__/module-summary HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/__nuxt_vite_node__/module HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /__nuxt_vite_node__/module HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /__nuxt_vite_node__/module?view=demo HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /__nuxt_vite_node__/module/ HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /__nuxt_vite_node__/module/archive HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /__nuxt_vite_node__/module/docs/sample HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /about HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /__nuxt_vite_node__/module HTTP/1.1\r\nHost: development.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /__nuxt_vite_node__/module HTTP/1.1\r\nHost: development.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

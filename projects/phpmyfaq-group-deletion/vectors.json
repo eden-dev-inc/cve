@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /admin/group HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/group?example=/admin/group/confirm HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/group/confirm HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/group/confirm?view=groups HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/group/confirm/ HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/group/confirm HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/group/confirm/summary HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/group/confirm-summary HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/group/delete HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/group/delete?view=groups HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/group/delete/ HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/group/delete HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/group/delete/summary HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/group/delete-summary HTTP/1.1\r\nHost: phpmyfaq-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

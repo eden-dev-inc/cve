@@ -1,0 +1,118 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/licenses/show HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/admin/licenses/show/?view=summary HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/admin/licenses/show/neighbor/notes HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/admin/licenses/show HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/admin/licenses/show/?view=summary HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/admin/licenses/show/neighbor/notes HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/licenses/show?locale=en HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/admin/licenses/show/ HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/api/admin/licenses/show HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/api/admin/licenses/show HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/licenses/show HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/licenses/store HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/licenses/store/?view=summary HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/licenses/store/neighbor/notes HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/licenses/store?locale=en HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/licenses/store/ HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/api/admin/licenses/store HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/api/admin/licenses/store HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/licenses/store HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/licenses/remove HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/licenses/remove/?view=summary HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/licenses/remove/neighbor/notes HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/licenses/remove?locale=en HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/licenses/remove/ HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/api/admin/licenses/remove HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/api/admin/licenses/remove HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/licenses/remove HTTP/1.1\r\nHost: laradashboard-license-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

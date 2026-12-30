@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.11.0
+
+
+Added 177 HTTP/1 request controls for High severity advisories. The examples cover
+which requests continue and which operations pause. Check the application notes
+for the affected releases, ordinary traffic impact and deployment requirements.
+
 ### 1.10.0
 
 Added 13 HTTP/1 controls for specific application routes and components.

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/retrieveFileStream HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/retrieveFileStream?view=summary HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rest/retrieveFileStream/ HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /rest/retrieveFileStream/?locale=en HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/rest/retrieveFileStream HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/rest/retrieveFileStream HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/retrieveFileStream/details HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/retrieveFileStream-guide HTTP/1.1\r\nHost: risesoft-stream-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

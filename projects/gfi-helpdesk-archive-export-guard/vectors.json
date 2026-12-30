@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/index.php HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/index.php?/archiver/Manager/ExportAll HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/index.php?/archiver/Manager/ExportAll&view=demo HTTP/1.1\r\nHost: support.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/index.php?/archiver/manager/exportall/ HTTP/1.1\r\nHost: support.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/index.php?/archiver/Manager/ExportAll/&page=1 HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/index.php?/archiver/Manager/ExportAllHistory HTTP/1.1\r\nHost: support.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/index.php?/help/overview HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/admin/index.php?/archiver/Manager/ExportAll HTTP/1.1\r\nHost: support.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

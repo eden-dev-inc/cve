@@ -1,0 +1,86 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/next_cart/v1/migration/?view=summary HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/next_cart/v1/migration/neighbor/notes HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/next_cart/v1/migration/?view=summary HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/next_cart/v1/migration/neighbor/notes HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-json/next_cart/v1/migration/?view=summary HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-json/next_cart/v1/migration/neighbor/notes HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/next_cart/v1/migration/?view=summary HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/next_cart/v1/migration/neighbor/notes HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /wp-json/next_cart/v1/migration/?view=summary HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /wp-json/next_cart/v1/migration/neighbor/notes HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/next_cart/v1/migration?locale=en HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/next_cart/v1/migration/ HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/wp-json/next_cart/v1/migration HTTP/1.1\r\nHost: nextcart-store-migration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
