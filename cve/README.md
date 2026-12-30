@@ -191,6 +191,13 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-160567](CVE-2026-160567/README.md) | [opencoop-messaging-guard](../projects/opencoop-messaging-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-160657](CVE-2026-160657/README.md) | [papercut-rule-updates-guard](../projects/papercut-rule-updates-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-160675](CVE-2026-160675/README.md) | [magic-password-changes-guard](../projects/magic-password-changes-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-160873](CVE-2026-160873/README.md) | [pclink-pairing-approval-pause](../projects/pclink-pairing-approval-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161356](CVE-2026-161356/README.md) | [timetracker-form-login-pause](../projects/timetracker-form-login-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-161571](CVE-2026-161571/README.md) | [mmdl-password-recovery-pause](../projects/mmdl-password-recovery-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162051](CVE-2026-162051/README.md) | [nocobase-ai-task-write-pause](../projects/nocobase-ai-task-write-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162058](CVE-2026-162058/README.md) | [nebulynk-direct-login-pause](../projects/nebulynk-direct-login-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162065](CVE-2026-162065/README.md) | [jiuwenbox-sandbox-isolation](../projects/jiuwenbox-sandbox-isolation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162574](CVE-2026-162574/README.md) | [craftplan-password-registration-pause](../projects/craftplan-password-registration-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-18053](CVE-2026-18053/README.md) | [memberdash-subscriber-account-takeover-via-idor-guard](../projects/memberdash-subscriber-account-takeover-via-idor-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18556](CVE-2026-18556/README.md) | [n-central-admin-authentication-guard](../projects/n-central-admin-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-18963](CVE-2026-18963/README.md) | [keycloak-reset-credentials-guard](../projects/keycloak-reset-credentials-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -279,6 +286,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-77690](CVE-2026-77690/README.md) | [zoho-manageengine-key-manager-plus-command-guard](../projects/zoho-manageengine-key-manager-plus-command-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-8037](CVE-2026-8037/README.md) | [progress-loadmaster-api-command-guard](../projects/progress-loadmaster-api-command-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-8181](CVE-2026-8181/README.md) | [burst-statistics-privileged-request-guard](../projects/burst-statistics-privileged-request-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-82030](CVE-2026-82030/README.md) | [invoice-ninja-oauth-pause](../projects/invoice-ninja-oauth-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2026-82078](CVE-2026-82078/README.md) | [papercut-database-driver-guard](../projects/papercut-database-driver-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-82102](CVE-2026-82102/README.md) | [datastage-connector-url-guard](../projects/datastage-connector-url-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-82329](CVE-2026-82329/README.md) | [artifactory-administrative-access-guard](../projects/artifactory-administrative-access-guard/src/lib.rs) | 0.1.0 | CLI | pending |

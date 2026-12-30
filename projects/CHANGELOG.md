@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.5.0
+
+Eight additional HTTP/1 examples cover temporary restrictions on sign-in,
+registration, AI task writes, sandbox management, password changes and pairing.
+Each case study explains which legitimate operations also stop and how to run
+the CLI examples. Installation and application checks remain open.
+
 ### 1.4.0
 
 You can now [plan a release](../docs/epatch-batch-release.md) for any of
