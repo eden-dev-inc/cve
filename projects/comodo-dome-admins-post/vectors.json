@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /korugan/admins HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /korugan/admins/?view=standard HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /korugan/admins-preview HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /korugan/admins/details-page HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /korugan/admins?mode=normal HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /korugan/admins HTTP/1.1\r\nHost: comodo-dome-admins-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

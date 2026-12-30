@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/status.cgi HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/status.cgi HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/incoming.cgi HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/incoming.cgi?view=summary HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/incoming.cgi/ HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/incoming.cgi HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/incoming.cgi/details HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/cgi-bin/incoming.cgi HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/incoming.cgi-notes HTTP/1.1\r\nHost: endian-incoming.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

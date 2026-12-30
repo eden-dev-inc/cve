@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/user/files/transaction HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/user/files/transaction/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/user/files/transaction?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/user/files/transaction HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/user/files/transaction/summary HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/api/user/files/transaction HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/user/files/transaction-guide HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/user/files/transaction/?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/user/files HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

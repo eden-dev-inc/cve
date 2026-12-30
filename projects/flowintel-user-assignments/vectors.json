@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /my_assignment/user HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /my_assignment/user/?view=standard HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /my_assignment/user-preview HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /my_assignment/user/details-page HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /my_assignment/user HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /my_assignment/user/?view=standard HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /my_assignment/user-preview HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /my_assignment/user/details-page HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /my_assignment/user?mode=normal HTTP/1.1\r\nHost: flowintel-user-assignments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

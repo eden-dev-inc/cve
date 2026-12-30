@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /api/v4/user/search HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/user/search/?view=standard HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/user/search-preview HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/user/search/details-page HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v4/user/search HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/user/search/?view=standard HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/user/search-preview HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v4/user/search/details-page HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/user/search?mode=normal HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/user/search HTTP/1.1\r\nHost: cloudreve-user-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

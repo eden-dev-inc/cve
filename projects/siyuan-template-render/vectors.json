@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /api/template/render HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/template/render/?view=standard HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/template/render-preview HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/template/render/details-page HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/template/render?mode=normal HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/template/render HTTP/1.1\r\nHost: siyuan-template-render.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

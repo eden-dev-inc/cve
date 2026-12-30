@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Attachment/fromImageUrl HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Attachment/fromImageUrl/?view=summary HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Attachment/fromImageUrl/neighbor/notes HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Attachment/fromImageUrl?locale=en HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Attachment/fromImageUrl/ HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/Attachment/fromImageUrl HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/Attachment/fromImageUrl HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Attachment/fromImageUrl HTTP/1.1\r\nHost: espocrm-image-import-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

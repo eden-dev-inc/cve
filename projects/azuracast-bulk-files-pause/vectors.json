@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/sample/files/bulk HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/station/sample/files/bulk?view=summary HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/station/sample/files/bulk/ HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/station/sample/files/bulk/?locale=en HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/station/sample/files/bulk HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/station/sample/files/bulk HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/sample/files/bulk/details HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/42/files/bulk HTTP/1.1\r\nHost: azuracast-bulk-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

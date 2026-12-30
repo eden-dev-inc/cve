@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dev/file/download HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /dev/file/download?view=summary HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /dev/file/download/ HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /dev/file/download/?locale=en HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/dev/file/download HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/dev/file/download HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dev/file/download/details HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dev/file/download-guide HTTP/1.1\r\nHost: snowy-file-download-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

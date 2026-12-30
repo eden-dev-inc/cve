@@ -1,0 +1,114 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cart?view=summary HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /cart/ HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /cart/?locale=en HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/cart HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/cart HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/details HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart-guide HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/sample HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cart/sample?view=summary HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /cart/sample/ HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /cart/sample/?locale=en HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/cart/sample HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/cart/sample HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/sample/details HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/42 HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart-list HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/item/history HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/notes/summary?view=plain HTTP/1.1\r\nHost: waynboot-cart-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /cart HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /cart/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /cart/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /cart/details/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /cart/sample HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /cart/sample/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  }
+]

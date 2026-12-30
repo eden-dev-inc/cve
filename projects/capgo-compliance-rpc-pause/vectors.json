@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /functions/v1/private/validate_password_compliance HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /functions/v1/private/validate_password_compliance/?view=standard HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /functions/v1/private/validate_password_compliance-preview HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /functions/v1/private/validate_password_compliance/details-page HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /functions/v1/private/validate_password_compliance?mode=normal HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /functions/v1/private/validate_password_compliance HTTP/1.1\r\nHost: capgo-compliance-rpc-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

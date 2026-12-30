@@ -1,0 +1,12 @@
+[package]
+name = "custom-contact-form-rest-guard"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+exclude = ["sdk"]
+
+[dependencies]
+eden_gateway_remediation = { package = "eden-epatch-sdk", path = "sdk" }

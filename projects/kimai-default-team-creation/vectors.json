@@ -1,0 +1,90 @@
+[
+  {
+    "request": "POST /api/customers/17/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/customers/17/team/?view=standard HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/customers/17/team-preview HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/customers/17/team/details-page HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/customers/17/team?mode=normal HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/customers/17/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/customers/alpha/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/projects/17/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/projects/17/team/?view=standard HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/projects/17/team-preview HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/projects/17/team/details-page HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/projects/17/team?mode=normal HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/projects/17/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/projects/alpha/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/activities/17/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/activities/17/team/?view=standard HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/activities/17/team-preview HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/activities/17/team/details-page HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/activities/17/team?mode=normal HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/activities/17/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/activities/alpha/team HTTP/1.1\r\nHost: kimai-default-team-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

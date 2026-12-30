@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: instatic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /_instatic/hole/ HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /_instatic/hole/demo HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /_instatic/hole/demo/ HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /_instatic/hole/demo?view=demo HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /_instatic/hole/sample/other HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /_instatic/hole/demo/history HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /_instatic/hole/demo HTTP/1.1\r\nHost: instatic.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /help?topic=/_instatic/hole/demo HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /_instatic/hole/x HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /_instatic/hole-summary/demo HTTP/1.1\r\nHost: instatic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /share/v1/common/file/upload HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /share/v1/common/file/upload?view=summary HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /share/v1/common/file/upload/ HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /share/v1/common/file/upload/?locale=en HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/share/v1/common/file/upload HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/share/v1/common/file/upload HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /share/v1/common/file/upload/details HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /share/v1/common/file/upload-guide HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /static-file/sample HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /static-file/sample?view=summary HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /static-file/sample/ HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /static-file/sample/?locale=en HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/static-file/sample HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/static-file/sample HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /static-file/sample/details HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /static-file/42 HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /static-file HTTP/1.1\r\nHost: pandawiki-shared-files-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

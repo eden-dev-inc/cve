@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /users/sample HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /users/sample/?view=summary HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /users/sample/neighbor/notes HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /users/42 HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /users/sample?locale=en HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /users/sample/ HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /reference/users/sample HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /help?resource=/users/sample HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/sample HTTP/1.1\r\nHost: snipe-it-user-changes-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

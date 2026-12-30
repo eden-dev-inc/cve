@@ -1,0 +1,162 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /proxy/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /proxy/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /proxy/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /proxy/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /proxy/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /proxy/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /proxy/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /proxy/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /proxy/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /proxy/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /proxy?locale=en HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /proxy/ HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/proxy HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /embed/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /embed/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /embed/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /embed/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /embed/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /embed/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /embed/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /embed/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /embed/?view=summary HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /embed/neighbor/notes HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /embed?locale=en HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /embed/ HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/embed HTTP/1.1\r\nHost: stoatchat-proxy-embed-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

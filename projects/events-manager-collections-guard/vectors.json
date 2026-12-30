@@ -1,0 +1,62 @@
+[
+  {
+    "request": "GET /wp-json/events-manager/v1/bookings HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/bookings?view=demo HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/bookings/ HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/bookings-info HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/bookings/archive HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/events-summary HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/wp-json/events-manager/v1/events HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/events HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/events?view=demo HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/events/ HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/events/archive HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/events HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /WP-JSON/EVENTS-MANAGER/V1/EVENTS HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /WP-JSON/EVENTS-MANAGER/V1/BOOKINGS HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

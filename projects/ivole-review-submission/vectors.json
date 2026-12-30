@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ivole/v1/status HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ivole/v1/review HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ivole/v1/review?view=summary HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ivole/v1/review/ HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ivole/v1/review HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ivole/v1/review/details HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/ivole/v1/review HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ivole/v1/review-notes HTTP/1.1\r\nHost: ivole-review-submission.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

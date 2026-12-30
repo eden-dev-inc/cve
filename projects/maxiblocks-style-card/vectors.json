@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/maxi-blocks/v1.0/style-card HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/maxi-blocks/v1.0/style-card/?view=standard HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/maxi-blocks/v1.0/style-card-preview HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/maxi-blocks/v1.0/style-card/details-page HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/maxi-blocks/v1.0/style-card HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/maxi-blocks/v1.0/style-card/?view=standard HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/maxi-blocks/v1.0/style-card-preview HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/maxi-blocks/v1.0/style-card/details-page HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/maxi-blocks/v1.0/style-card?mode=normal HTTP/1.1\r\nHost: maxiblocks-style-card.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

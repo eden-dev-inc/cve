@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/searches-summary HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/api/v1/searches HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/searches HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/searches?view=demo HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/searches/ HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v1/searches/archive HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v1/searches HTTP/1.1\r\nHost: ragflow.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v1/searches HTTP/1.1\r\nHost: ragflow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

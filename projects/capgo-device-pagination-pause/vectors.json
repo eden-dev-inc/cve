@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /private/devices HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /private/devices/?view=standard HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /private/devices-preview HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /private/devices/details-page HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /private/devices HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /private/devices/?view=standard HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /private/devices-preview HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /private/devices/details-page HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /private/devices?mode=normal HTTP/1.1\r\nHost: capgo-device-pagination-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

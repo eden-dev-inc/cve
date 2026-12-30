@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/status/ HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/status/ HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/ca/certificate HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ca/certificate?view=summary HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ca/certificate/ HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/ca/certificate HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ca/certificate/details HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage/ca/certificate HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/ca/certificate-notes HTTP/1.1\r\nHost: endian-ca-certificate.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

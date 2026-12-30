@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /account/request/asset_model/sample HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /account/request/asset_model/sample/?view=summary HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /account/request/asset_model/sample/neighbor/notes HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /account/request/asset_model/42 HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /account/request/asset_model/sample?locale=en HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /account/request/asset_model/sample/ HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/account/request/asset_model/sample HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/account/request/asset_model/sample HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /account/request/asset_model/sample HTTP/1.1\r\nHost: snipe-it-model-request-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

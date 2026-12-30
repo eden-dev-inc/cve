@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /objects/item/diff HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /objects/item/diff/?view=standard HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /objects/item/diff-preview HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /objects/item/diff/details-page HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /objects/item/diff HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /objects/item/diff/?view=standard HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /objects/item/diff-preview HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /objects/item/diff/details-page HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /objects/item/diff?mode=normal HTTP/1.1\r\nHost: ail-item-diff-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

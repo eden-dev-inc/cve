@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hardware/requested HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hardware/requested/?view=summary HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hardware/requested/neighbor/notes HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /hardware/requested HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /hardware/requested/?view=summary HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /hardware/requested/neighbor/notes HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hardware/requested?locale=en HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hardware/requested/ HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/hardware/requested HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/hardware/requested HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /hardware/requested HTTP/1.1\r\nHost: snipe-it-requested-hardware-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

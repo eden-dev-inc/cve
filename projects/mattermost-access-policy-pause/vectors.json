@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/v4/access_control_policies HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/v4/access_control_policies/?view=summary HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/v4/access_control_policies/neighbor/notes HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/v4/access_control_policies?locale=en HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/v4/access_control_policies/ HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /reference/api/v4/access_control_policies HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /help?resource=/api/v4/access_control_policies HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies HTTP/1.1\r\nHost: mattermost-access-policy-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

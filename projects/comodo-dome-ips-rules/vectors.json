@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /manage/ips/rules HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ips/rules/?view=standard HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ips/rules-preview HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/ips/rules/details-page HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/ips/rules HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/ips/rules/?view=standard HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/ips/rules-preview HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/ips/rules/details-page HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/ips/rules?mode=normal HTTP/1.1\r\nHost: comodo-dome-ips-rules.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /help HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status?view=short HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modules/profile/profile_new.php HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/profile/profile_new.php/ HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/profile/profile_new.php?view=default HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/profile/profile_new.php/?page=1 HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/profile/profile_new.php/help HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modules/profile/profile_new.php-help HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /modules/profile/profile_new.php HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /modules/profile/profile_new.php HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?name=example HTTP/1.1\r\nHost: admidio-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /register/step2 HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /register/step2?view=summary HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /register/step2/ HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /register/step2/?locale=en HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/register/step2 HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/register/step2 HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /register/step2/details HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /register/step2-guide HTTP/1.1\r\nHost: sourcehut-registration-step-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

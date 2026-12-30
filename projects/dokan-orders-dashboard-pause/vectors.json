@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /dashboard/orders HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /dashboard/orders/?view=standard HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /dashboard/orders-preview HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dashboard/orders/details-page HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /dashboard/orders HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /dashboard/orders/?view=standard HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /dashboard/orders-preview HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /dashboard/orders/details-page HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dashboard/orders?mode=normal HTTP/1.1\r\nHost: dokan-orders-dashboard-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

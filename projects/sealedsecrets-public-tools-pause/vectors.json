@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/verify HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/verify/?view=summary HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/verify/neighbor/notes HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/verify?locale=en HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/verify/ HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/v1/verify HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/v1/verify HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v1/verify HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/rotate HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/rotate/?view=summary HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/rotate/neighbor/notes HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/rotate?locale=en HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/rotate/ HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/v1/rotate HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/v1/rotate HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v1/rotate HTTP/1.1\r\nHost: sealedsecrets-public-tools-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
