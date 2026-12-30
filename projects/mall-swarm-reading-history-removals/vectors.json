@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /member/readHistory/delete HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/readHistory/delete/?view=standard HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/readHistory/delete-preview HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/readHistory/delete/details-page HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /member/readHistory/delete HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /member/readHistory/delete/?view=standard HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /member/readHistory/delete-preview HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /member/readHistory/delete/details-page HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/readHistory/delete?mode=normal HTTP/1.1\r\nHost: mall-swarm-reading-history-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

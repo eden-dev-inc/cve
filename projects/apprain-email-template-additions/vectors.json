@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/information/manage/emailtemplate/add HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/information/manage/emailtemplate/add/?view=standard HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/information/manage/emailtemplate/add-preview HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/information/manage/emailtemplate/add/details-page HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/information/manage/emailtemplate/add HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/information/manage/emailtemplate/add/?view=standard HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/information/manage/emailtemplate/add-preview HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/information/manage/emailtemplate/add/details-page HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/information/manage/emailtemplate/add?mode=normal HTTP/1.1\r\nHost: apprain-email-template-additions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

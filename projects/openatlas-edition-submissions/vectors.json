@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /insert/edition HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /insert/edition/?view=standard HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /insert/edition-preview HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /insert/edition/details-page HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /insert/edition?mode=normal HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /insert/edition HTTP/1.1\r\nHost: openatlas-edition-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

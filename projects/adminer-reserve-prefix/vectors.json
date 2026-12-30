@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET /adminer.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminer.php HTTP/1.1\r\nHost: example.invalid\r\nX-Example: X-Forwarded-Prefix\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminer.php HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Prefix-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminer.php HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Prefix: /db\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminer.php HTTP/1.1\r\nHost: example.invalid\r\nx-forwarded-prefix: /db\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminer.php HTTP/1.1\r\nHost: example.invalid\r\nAccept: */*\r\nX-FORWARDED-PREFIX: /db\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Prefix: /db\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nAccept: */*\r\n\r\n",
+    "expected": "continue"
+  }
+]

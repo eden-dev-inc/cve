@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET /users/account HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/plain\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nAccept: application/json\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For-Example: notes\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: X-Forwarded-For\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For: 192.0.2.24\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nx-forwarded-for: 192.0.2.24\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/plain\r\nX-FORWARDED-FOR: 192.0.2.24\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/account HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For: 192.0.2.24\r\n\r\n",
+    "expected": "refuse"
+  }
+]

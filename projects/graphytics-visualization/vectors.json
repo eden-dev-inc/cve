@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dashboard HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /dashboard HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /visualization HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /visualization?view=summary HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /visualization/ HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /visualization HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /visualization/details HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/visualization HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /visualization-notes HTTP/1.1\r\nHost: graphytics-visualization.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

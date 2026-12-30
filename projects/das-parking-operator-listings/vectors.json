@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /Operator/FindAll HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Operator/FindAll/?view=standard HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Operator/FindAll-preview HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Operator/FindAll/details-page HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Operator/FindAll HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Operator/FindAll/?view=standard HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Operator/FindAll-preview HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Operator/FindAll/details-page HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Operator/FindAll?mode=normal HTTP/1.1\r\nHost: das-parking-operator-listings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

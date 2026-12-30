@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /insert/event HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /insert/event/?view=standard HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /insert/event-preview HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /insert/event/details-page HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /insert/event?mode=normal HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /insert/event HTTP/1.1\r\nHost: openatlas-event-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /article/app/post HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /article/app/post/?view=standard HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /article/app/post-preview HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /article/app/post/details-page HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /article/app/post HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /article/app/post/?view=standard HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /article/app/post-preview HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /article/app/post/details-page HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /article/app/post?mode=normal HTTP/1.1\r\nHost: paicoding-article-app-submissions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

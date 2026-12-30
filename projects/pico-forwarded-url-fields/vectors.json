@@ -1,0 +1,86 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/plain\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nAccept: application/json\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Host-Example: notes\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: X-Forwarded-Host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Host: edge.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nx-forwarded-host: edge.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/plain\r\nX-FORWARDED-HOST: edge.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Host: edge.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Proto-Example: notes\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: X-Forwarded-Proto\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Proto: https\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nx-forwarded-proto: https\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/plain\r\nX-FORWARDED-PROTO: https\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Proto: https\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Port-Example: notes\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: X-Forwarded-Port\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Port: 443\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nx-forwarded-port: 443\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/plain\r\nX-FORWARDED-PORT: 443\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-Port: 443\r\n\r\n",
+    "expected": "refuse"
+  }
+]

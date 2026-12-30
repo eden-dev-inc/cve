@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.15.0
+
+
+Added 239 HTTP/1 request controls for Medium severity advisories. The examples show which operations pause, including normal use, and which requests continue. Check each deployment scope before use.
+
 ### 1.14.0
 
 

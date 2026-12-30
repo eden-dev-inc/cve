@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /vendor_dashboard/product/delete HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vendor_dashboard/product/delete/?view=standard HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vendor_dashboard/product/delete-preview HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vendor_dashboard/product/delete/details-page HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /vendor_dashboard/product/delete HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /vendor_dashboard/product/delete/?view=standard HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /vendor_dashboard/product/delete-preview HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /vendor_dashboard/product/delete/details-page HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vendor_dashboard/product/delete?mode=normal HTTP/1.1\r\nHost: wc-vendors-product-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

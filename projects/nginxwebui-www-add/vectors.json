@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /adminPage/www/addOver HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminPage/www/addOver/?view=standard HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminPage/www/addOver-preview HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminPage/www/addOver/notes HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/adminPage/www/addOver HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adminPage/www/addOver HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adminPage/www/addOver/?view=standard HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adminPage/www/addOver-preview HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adminPage/www/addOver/notes HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/adminPage/www/addOver HTTP/1.1\r\nHost: nginxwebui-www-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /login.php?view=main HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /login.php?redirect_label=summary HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /login.php?label=redirect HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /login.php HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /login.php?redirect HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php?redirect= HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php?redirect=dashboard HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php/?view=main&redirect=dashboard HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php?redirect=dashboard&redirect=overview HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php-help?redirect=dashboard HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php?view=main HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php?redirect_label=summary HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php?label=redirect HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php?redirect HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php?redirect= HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php?redirect=dashboard HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php/?view=main&redirect=dashboard HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php?redirect=dashboard&redirect=overview HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php-help?redirect=dashboard HTTP/1.1\r\nHost: testa-login-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

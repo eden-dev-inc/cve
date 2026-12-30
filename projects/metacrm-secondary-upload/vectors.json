@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /common/jsp/status.jsp HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /common/jsp/status.jsp HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /common/jsp/upload2.jsp HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /common/jsp/upload2.jsp?view=summary HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /common/jsp/upload2.jsp/ HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /common/jsp/upload2.jsp HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /common/jsp/upload2.jsp/details HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/common/jsp/upload2.jsp HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /common/jsp/upload2.jsp-notes HTTP/1.1\r\nHost: metacrm-secondary-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

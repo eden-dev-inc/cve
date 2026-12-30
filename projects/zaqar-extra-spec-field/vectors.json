@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Example: EXTRA-SPEC\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nEXTRA-SPEC-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nEXTRA-SPEC: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nextra-spec: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nAccept: */*\r\nEXTRA-SPEC: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: example.invalid\r\nEXTRA-SPEC: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nAccept: */*\r\n\r\n",
+    "expected": "continue"
+  }
+]

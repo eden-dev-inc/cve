@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nX-Example: CF-Connecting-IP\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nCF-Connecting-IP-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nCF-Connecting-IP: 192.0.2.9\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\ncf-connecting-ip: 192.0.2.9\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nAccept: */*\r\nCF-CONNECTING-IP: 192.0.2.9\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nCF-Connecting-IP: 192.0.2.9\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nAccept: */*\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nX-Forwarded-For: 192.0.2.48\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nx-forwarded-for: 192.0.2.48\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nX-FORWARDED-FOR: 192.0.2.48\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comments HTTP/1.1\r\nHost: oopspam-source-fields.example.invalid\r\nX-Forwarded-For-Notes: test\r\n\r\n",
+    "expected": "continue"
+  }
+]

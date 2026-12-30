@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dev-api/common/list HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /dev-api/common/list HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dev-api/common/download HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /dev-api/common/download?view=summary HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /dev-api/common/download/ HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /dev-api/common/download HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /dev-api/common/download/details HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/dev-api/common/download HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dev-api/common/download-notes HTTP/1.1\r\nHost: chestnutcms-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

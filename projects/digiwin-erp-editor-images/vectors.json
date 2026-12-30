@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Api/TinyMce/UploadStatus.ashx HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Api/TinyMce/UploadStatus.ashx HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Api/TinyMce/UploadAjaxAPI.ashx HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Api/TinyMce/UploadAjaxAPI.ashx?view=summary HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Api/TinyMce/UploadAjaxAPI.ashx/ HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Api/TinyMce/UploadAjaxAPI.ashx HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Api/TinyMce/UploadAjaxAPI.ashx/details HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/Api/TinyMce/UploadAjaxAPI.ashx HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Api/TinyMce/UploadAjaxAPI.ashx-notes HTTP/1.1\r\nHost: digiwin-erp-editor-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

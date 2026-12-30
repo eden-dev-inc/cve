@@ -1,0 +1,146 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-Container-Host: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Container-Host-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-Container-Host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-container-host: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nx-container-host-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nX-Example: x-container-host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-CONTAINER-HOST: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-CONTAINER-HOST-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-CONTAINER-HOST\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-Container-Device: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Container-Device-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-Container-Device\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-container-device: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nx-container-device-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nX-Example: x-container-device\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-CONTAINER-DEVICE: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-CONTAINER-DEVICE-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-CONTAINER-DEVICE\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-Delete-At-Host: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Delete-At-Host-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-Delete-At-Host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-delete-at-host: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nx-delete-at-host-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nX-Example: x-delete-at-host\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-DELETE-AT-HOST: direct.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-DELETE-AT-HOST-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-DELETE-AT-HOST\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-Delete-At-Device: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Delete-At-Device-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-Delete-At-Device\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-delete-at-device: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nx-delete-at-device-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nContent-Length: 0\r\nX-Example: x-delete-at-device\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nAccept: */*\r\nX-DELETE-AT-DEVICE: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-DELETE-AT-DEVICE-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: swift-reserve-update-fields.example.invalid\r\nX-Example: X-DELETE-AT-DEVICE\r\n\r\n",
+    "expected": "continue"
+  }
+]

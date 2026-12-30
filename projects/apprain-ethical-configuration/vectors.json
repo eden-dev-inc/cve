@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/admin/config/ethical HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/admin/config/ethical/?view=standard HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/admin/config/ethical-preview HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/admin/config/ethical/details-page HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/admin/config/ethical HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/admin/config/ethical/?view=standard HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/admin/config/ethical-preview HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/admin/config/ethical/details-page HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/admin/config/ethical?mode=normal HTTP/1.1\r\nHost: apprain-ethical-configuration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /dashboard HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /dashboard HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /explore HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /explore?view=summary HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /explore/ HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /explore HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /explore/details HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/explore HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /explore-notes HTTP/1.1\r\nHost: superset-datasource-explore.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

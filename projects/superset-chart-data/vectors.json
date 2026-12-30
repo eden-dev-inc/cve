@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /chart/list HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /chart/list HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /chart/data HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /chart/data?view=summary HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /chart/data/ HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /chart/data HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /chart/data/details HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/chart/data HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /chart/data-notes HTTP/1.1\r\nHost: superset-chart-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

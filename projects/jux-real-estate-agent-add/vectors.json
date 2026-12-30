@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions/realestate/index.php/agents/agent-register/list HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /extensions/realestate/index.php/agents/agent-register/list HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions/realestate/index.php/agents/agent-register/addagent HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /extensions/realestate/index.php/agents/agent-register/addagent?view=summary HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /extensions/realestate/index.php/agents/agent-register/addagent/ HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /extensions/realestate/index.php/agents/agent-register/addagent HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /extensions/realestate/index.php/agents/agent-register/addagent/details HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/extensions/realestate/index.php/agents/agent-register/addagent HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /extensions/realestate/index.php/agents/agent-register/addagent-notes HTTP/1.1\r\nHost: jux-real-estate-agent-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

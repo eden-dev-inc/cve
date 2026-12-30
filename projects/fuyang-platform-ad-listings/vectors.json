@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /ad/queryAll HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ad/queryAll/?view=standard HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ad/queryAll-preview HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ad/queryAll/details-page HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ad/queryAll HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ad/queryAll/?view=standard HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ad/queryAll-preview HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ad/queryAll/details-page HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ad/queryAll?mode=normal HTTP/1.1\r\nHost: fuyang-platform-ad-listings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

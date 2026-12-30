@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mall/user/profile HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mall/user/profile HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mall/user/uploadUserHeadImage HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mall/user/uploadUserHeadImage?view=summary HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mall/user/uploadUserHeadImage/ HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mall/user/uploadUserHeadImage HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mall/user/uploadUserHeadImage/details HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/mall/user/uploadUserHeadImage HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mall/user/uploadUserHeadImage-notes HTTP/1.1\r\nHost: uzy-mall-user-images.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

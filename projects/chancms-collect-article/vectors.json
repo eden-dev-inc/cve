@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /collect/status HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /collect/status HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /collect/getArticle HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /collect/getArticle?view=summary HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /collect/getArticle/ HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /collect/getArticle HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /collect/getArticle/details HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/collect/getArticle HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /collect/getArticle-notes HTTP/1.1\r\nHost: chancms-collect-article.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /listoverlayimages.cgi HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /listoverlayimages.cgi HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /uploadoverlayimage.cgi HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /uploadoverlayimage.cgi?view=summary HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /uploadoverlayimage.cgi/ HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /uploadoverlayimage.cgi HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /uploadoverlayimage.cgi/details HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/uploadoverlayimage.cgi HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /uploadoverlayimage.cgi-notes HTTP/1.1\r\nHost: axis-overlay-image-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/acf/v3 HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/acf/v3 HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/acf/v3/posts/21 HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/acf/v3/posts/21?view=summary HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/acf/v3/posts/21/ HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/acf/v3/posts/21 HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/acf/v3/posts/21/details HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/acf/v3/posts/21 HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/acf/v3/beta/beta HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/acf/v3/21 HTTP/1.1\r\nHost: acf-rest-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

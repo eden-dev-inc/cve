@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /api/v4/users/me/teams HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/users/me/teams/?view=standard HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/users/me/teams-preview HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/users/me/teams/notes HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/api/v4/users/me/teams HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/users/me/teams HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/users/me/teams/?view=standard HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/users/me/teams-preview HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/users/me/teams/notes HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/v4/users/me/teams HTTP/1.1\r\nHost: mattermost-current-user-teams.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

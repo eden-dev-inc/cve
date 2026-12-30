@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /mod/ajax.php?action=sections/list/list HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mod/ajax.php?display=standard&action=sections/list/list&offset=1 HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mod/ajax.php?section=main&action=sections/list/list HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mod/ajax.php HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mod/ajax.php?action=sections/list/list_summary HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mod/ajax.php?view=standard HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mod/ajax.php-preview?action=sections/list/list HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mod/ajax.php?action=sections/list/list HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mod/ajax.php?display=standard&action=sections/list/list&offset=1 HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mod/ajax.php?section=main&action=sections/list/list HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mod/ajax.php HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mod/ajax.php?action=sections/list/list_summary HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mod/ajax.php?view=standard HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mod/ajax.php-preview?action=sections/list/list HTTP/1.1\r\nHost: solidserver-ipam-section-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

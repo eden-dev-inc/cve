@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /web_config/json/name/web HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /web_config/json/name/web/?view=standard HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /web_config/json/name/web-preview HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /web_config/json/name/web/details-page HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /web_config/json/name/web HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /web_config/json/name/web/?view=standard HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /web_config/json/name/web-preview HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /web_config/json/name/web/details-page HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /web_config/json/name/web?mode=normal HTTP/1.1\r\nHost: thrivex-blog-web-configuration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

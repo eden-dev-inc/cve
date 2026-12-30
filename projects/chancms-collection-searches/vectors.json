@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /cms/collect/search HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cms/collect/search/?view=standard HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cms/collect/search-preview HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cms/collect/search/details-page HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cms/collect/search HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cms/collect/search/?view=standard HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cms/collect/search-preview HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cms/collect/search/details-page HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cms/collect/search?mode=normal HTTP/1.1\r\nHost: chancms-collection-searches.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

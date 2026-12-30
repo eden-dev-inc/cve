@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /system/authentication/users/edit HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/authentication/users/edit/?view=standard HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/authentication/users/edit-preview HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/authentication/users/edit/details-page HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /system/authentication/users/edit HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /system/authentication/users/edit/?view=standard HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /system/authentication/users/edit-preview HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /system/authentication/users/edit/details-page HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/authentication/users/edit?mode=normal HTTP/1.1\r\nHost: graylog-web-user-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

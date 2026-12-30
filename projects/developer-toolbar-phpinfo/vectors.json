@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /toolbar.php HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /toolbar.php HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /phpinfo.php HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /phpinfo.php?view=summary HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /phpinfo.php/ HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /phpinfo.php HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /phpinfo.php/details HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/phpinfo.php HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /phpinfo.php-notes HTTP/1.1\r\nHost: developer-toolbar-phpinfo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

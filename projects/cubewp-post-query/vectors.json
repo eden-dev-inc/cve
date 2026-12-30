@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cubewp-posts/v1/status HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cubewp-posts/v1/status HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cubewp-posts/v1/query-new HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cubewp-posts/v1/query-new?view=summary HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cubewp-posts/v1/query-new/ HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cubewp-posts/v1/query-new HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cubewp-posts/v1/query-new/details HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/cubewp-posts/v1/query-new HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cubewp-posts/v1/query-new-notes HTTP/1.1\r\nHost: cubewp-post-query.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

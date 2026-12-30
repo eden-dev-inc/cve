@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /api/metrics/snapshot HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/metrics/snapshot/?view=standard HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/metrics/snapshot-preview HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/metrics/snapshot/details-page HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/metrics/snapshot HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/metrics/snapshot/?view=standard HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/metrics/snapshot-preview HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/metrics/snapshot/details-page HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/metrics/snapshot?mode=normal HTTP/1.1\r\nHost: kibana-metrics-snapshots.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

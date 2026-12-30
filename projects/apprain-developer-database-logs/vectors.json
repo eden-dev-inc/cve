@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/developer/debug-log/db HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/developer/debug-log/db/?view=standard HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/developer/debug-log/db-preview HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/developer/debug-log/db/details-page HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/developer/debug-log/db HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/developer/debug-log/db/?view=standard HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/developer/debug-log/db-preview HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/developer/debug-log/db/details-page HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/developer/debug-log/db?mode=normal HTTP/1.1\r\nHost: apprain-developer-database-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

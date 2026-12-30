@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/file_manager/export HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/file_manager/export/?view=standard HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/file_manager/export-preview HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/file_manager/export/notes HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/file_manager/export HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/file_manager/export HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/file_manager/export/?view=standard HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/file_manager/export-preview HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/file_manager/export/notes HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/file_manager/export HTTP/1.1\r\nHost: beikeshop-file-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

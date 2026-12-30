@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /wp-json/breeze/v1/clear-all-cache HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/breeze/v1/clear-all-cache/?view=standard HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/breeze/v1/clear-all-cache-preview HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/breeze/v1/clear-all-cache/details-page HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/breeze/v1/clear-all-cache?mode=normal HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/breeze/v1/clear-all-cache HTTP/1.1\r\nHost: breeze-cache-clearing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

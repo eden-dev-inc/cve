@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /insert/place HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /insert/place/?view=standard HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /insert/place-preview HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /insert/place/details-page HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /insert/place?mode=normal HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /insert/place HTTP/1.1\r\nHost: openatlas-place-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

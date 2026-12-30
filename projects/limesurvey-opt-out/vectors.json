@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /surveys HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /surveys HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /optout HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /optout?view=summary HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /optout/ HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /optout HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /optout/details HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/optout HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /optout-notes HTTP/1.1\r\nHost: limesurvey-opt-out.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

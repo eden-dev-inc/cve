@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /surveys HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /surveys HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /optin HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /optin?view=summary HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /optin/ HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /optin HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /optin/details HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/optin HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /optin-notes HTTP/1.1\r\nHost: limesurvey-opt-in.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
