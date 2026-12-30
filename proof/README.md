@@ -1,6 +1,6 @@
 # SDK checks and release evidence
 
-The [current CLI sweep](cli-current.json) covers 912 CLI projects and
+The [current CLI sweep](cli-current.json) covers 1212 CLI projects and
 identifies the other ten by reason. [Repeat the branch check](../projects/README.md#check-the-branch)
 on clean copies. Compare the actual CLI and SDK digests before comparing
 outputs. The [release target](release-target.json) records the Linux AMD64
@@ -37,7 +37,7 @@ stay with the source, cases and candidate version they measured.
 [Source index](sdk-catalogue.csv) · [Project coverage](../projects/INDEX.md) ·
 [Build instructions](../docs/sdk-catalogue.md) · [Release requirements](../docs/epatch-standard.md)
 
-The source index binds each of 922 advisory IDs to its single current
+The source index binds each of 1222 advisory IDs to its single current
 callback, SHA-256, version, profile, capabilities and release intake.
 A blank migration cell means the advisory has no ledger entry.
 
@@ -136,7 +136,7 @@ that revision. Use the current tables below for this checkout.
 
 | Input or result | What it binds |
 | --- | --- |
-| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 912 projects |
+| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 1212 projects |
 | [Earlier CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the earlier listener comparison |
 | [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
 | [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
@@ -363,7 +363,7 @@ or publication approval.
 
 ## Lean and release review
 
-The [610 HTTP/1 operation controls](../docs/case-studies/README.md#http1-operation-controls-under-review)
+The [910 HTTP/1 operation controls](../docs/case-studies/README.md#http1-operation-controls-under-review)
 have source-bound Lean models. Check the registered project plans, Rust
 digests, proof modules and fixture digests without invoking Lean.
 
@@ -392,7 +392,7 @@ examples include requests with identical request lines and different
 expected decisions. Lean checks each one against the corresponding model.
 The temporary examples stay out of the portable proof archive.
 
-Across all 610 projects, the models cover 7197 recorded decisions. The
+Across all 910 projects, the models cover 10691 recorded decisions. The
 proofs apply to the Lean definitions. They do not establish Rust or binary
 equivalence, HTTP parser behavior, or protection on an affected application.
 A signed Tier 3 reproduction is still required for each new advisory.
