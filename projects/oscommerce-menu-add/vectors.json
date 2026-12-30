@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/admin-menu/list HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/admin-menu/list HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/admin-menu/add-submit HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/admin-menu/add-submit?view=summary HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/admin-menu/add-submit/ HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/admin-menu/add-submit HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/admin-menu/add-submit/details HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/admin-menu/add-submit HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/admin-menu/add-submit-notes HTTP/1.1\r\nHost: oscommerce-menu-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

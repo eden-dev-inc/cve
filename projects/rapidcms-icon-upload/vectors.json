@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/config/index.php HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/config/index.php HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/config/uploadicon.php HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/config/uploadicon.php?view=summary HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/config/uploadicon.php/ HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/config/uploadicon.php HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/config/uploadicon.php/details HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/config/uploadicon.php HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/config/uploadicon.php-notes HTTP/1.1\r\nHost: rapidcms-icon-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

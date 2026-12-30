@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /functions/data-reset-post.php HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /functions/data-reset-post.php/?view=standard HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /functions/data-reset-post.php-preview HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /functions/data-reset-post.php/notes HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/functions/data-reset-post.php HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /functions/data-reset-post.php HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /functions/data-reset-post.php/?view=standard HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /functions/data-reset-post.php-preview HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /functions/data-reset-post.php/notes HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/functions/data-reset-post.php HTTP/1.1\r\nHost: coming-soon-data-reset.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

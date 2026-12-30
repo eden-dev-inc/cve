@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /games.php HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /games.php HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /game.php HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /game.php?view=summary HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /game.php/ HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /game.php HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /game.php/details HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/game.php HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /game.php-notes HTTP/1.1\r\nHost: flashgames-game-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

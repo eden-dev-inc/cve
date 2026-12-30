@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /items/search HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /items/search/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /items/search?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /items/search HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /items/search/summary HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/items/search HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /items/search HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /items/search/ HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /items-guide/search HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /items-guide/search HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /items-guide/search HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /help?topic=articart-item-search HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=articart-item-search HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

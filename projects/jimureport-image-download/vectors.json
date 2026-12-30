@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /download/image HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /download/image/?view=standard HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /download/image-preview HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /download/image/notes HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/download/image HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /download/image HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /download/image/?view=standard HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /download/image-preview HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /download/image/notes HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/download/image HTTP/1.1\r\nHost: jimureport-image-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

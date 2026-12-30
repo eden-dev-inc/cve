@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/ueditorConfig HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/ueditorConfig?action=list HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/ueditorConfig?action=config HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /upload/ueditorConfig/?view=summary&action=config HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /upload/ueditorConfig?action=config&sort=recent HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /upload/ueditorConfig?section=config HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/ueditorConfig?action=config_list HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/ueditorConfig.html?action=config HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload/ueditorConfig?action=config HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload/ueditorConfig?action=list HTTP/1.1\r\nHost: dreamer-ueditor-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

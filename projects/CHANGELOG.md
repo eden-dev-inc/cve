@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.7.0
+
+Added 53 HTTP/1 projects with examples for checking which requests
+continue and which operations pause. Each case study describes the affected
+versions, required routing and the impact on legitimate users. Local CLI
+results do not establish protection on an installed application.
+
 ### 1.6.0
 
 Eighteen HTTP/1 examples show how to pause selected routes on systems

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /wp-json/vcita-wordpress/v1/actions/auth HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/vcita-wordpress/v1/actions/auth/?view=standard HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/vcita-wordpress/v1/actions/auth-preview HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/vcita-wordpress/v1/actions/auth/notes HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/wp-json/vcita-wordpress/v1/actions/auth HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/vcita-wordpress/v1/actions/auth HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/vcita-wordpress/v1/actions/auth/?view=standard HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/vcita-wordpress/v1/actions/auth-preview HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/vcita-wordpress/v1/actions/auth/notes HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/wp-json/vcita-wordpress/v1/actions/auth HTTP/1.1\r\nHost: vcita-booking-rest-auth.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

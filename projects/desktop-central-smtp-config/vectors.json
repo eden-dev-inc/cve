@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /smtpConfig.do HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /smtpConfig.do/?view=standard HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /smtpConfig.do-preview HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /smtpConfig.do/notes HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/smtpConfig.do HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /smtpConfig.do HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /smtpConfig.do/?view=standard HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /smtpConfig.do-preview HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /smtpConfig.do/notes HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/smtpConfig.do HTTP/1.1\r\nHost: desktop-central-smtp-config.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

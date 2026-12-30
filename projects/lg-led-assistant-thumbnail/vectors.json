@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/status HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/status HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/thumbnail HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/thumbnail?view=summary HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/thumbnail/ HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/thumbnail HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/thumbnail/details HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/thumbnail HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/thumbnail-notes HTTP/1.1\r\nHost: lg-led-assistant-thumbnail.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

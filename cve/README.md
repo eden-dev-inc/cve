@@ -6,15 +6,18 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 
 | Advisory | Source | Version | Use | Release intake |
 | --- | --- | --- | --- | --- |
+| [CVE-2008-10003](CVE-2008-10003/README.md) | [flashgames-game-page](../projects/flashgames-game-page/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2014-8361](CVE-2014-8361/README.md) | [realtek-miniigd-newinternalclient-guard](../projects/realtek-miniigd-newinternalclient-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2015-5468](CVE-2015-5468/README.md) | [wp-e-commerce-shop-styling-download-path-guard](../projects/wp-e-commerce-shop-styling-download-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2016-10972](CVE-2016-10972/README.md) | [wordpress-newspaper-theme-options-guard](../projects/wordpress-newspaper-theme-options-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2017-5689](CVE-2017-5689/README.md) | [intel-amt-digest-authentication-guard](../projects/intel-amt-digest-authentication-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2017-7921](CVE-2017-7921/README.md) | [hikvision-securityserver-access-guard](../projects/hikvision-securityserver-access-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2019-25139](CVE-2019-25139/README.md) | [coming-soon-data-reset](../projects/coming-soon-data-reset/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2019-7256](CVE-2019-7256/README.md) | [linear-emerge-e3-command-injection-guard](../projects/linear-emerge-e3-command-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2020-11978](CVE-2020-11978/README.md) | [airflow-example-dag-trigger-guard](../projects/airflow-example-dag-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2020-11981](CVE-2020-11981/README.md) | [airflow-celery-queue-guard](../projects/airflow-celery-queue-guard/src/lib.rs) | 0.1.0 | CLI | blocked |
 | [CVE-2020-13927](CVE-2020-13927/README.md) | [airflow-experimental-api-guard](../projects/airflow-experimental-api-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2020-36706](CVE-2020-36706/README.md) | [simplepress-forum-file-upload](../projects/simplepress-forum-file-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2020-36847](CVE-2020-36847/README.md) | [simple-file-list-executable-rename-guard](../projects/simple-file-list-executable-rename-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2021-22204](CVE-2021-22204/README.md) | [exiftool-djvu-input-guard](../projects/exiftool-djvu-input-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2021-38540](CVE-2021-38540/README.md) | [airflow-variable-import-guard](../projects/airflow-variable-import-guard/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -23,18 +26,68 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2022-24288](CVE-2022-24288/README.md) | [airflow-example-dag-param-guard](../projects/airflow-example-dag-param-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2022-25486](CVE-2022-25486/README.md) | [cuppacms-url-parameter-guard](../projects/cuppacms-url-parameter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2022-40127](CVE-2022-40127/README.md) | [airflow-run-id-trigger-guard](../projects/airflow-run-id-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
+| [CVE-2022-4933](CVE-2022-4933/README.md) | [dolibarr-supplier-price-interface](../projects/dolibarr-supplier-price-interface/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2022-4957](CVE-2022-4957/README.md) | [librespeed-result-statistics](../projects/librespeed-result-statistics/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1165](CVE-2023-1165/README.md) | [crmeb-java-system-order-list](../projects/crmeb-java-system-order-list/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1483](CVE-2023-1483/README.md) | [teacms-all-articles](../projects/teacms-all-articles/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1484](CVE-2023-1484/README.md) | [xzjie-cms-uploads](../projects/xzjie-cms-uploads/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1608](CVE-2023-1608/README.md) | [crmeb-java-product-list](../projects/crmeb-java-product-list/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-1609](CVE-2023-1609/README.md) | [crmeb-java-product-save](../projects/crmeb-java-product-save/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-2245](CVE-2023-2245/README.md) | [hansuncms-catchimage](../projects/hansuncms-catchimage/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-22884](CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](../projects/airflow-mysql-provider-trigger-guard/src/lib.rs) | 0.1.1 | CLI | pending |
 | [CVE-2023-22894](CVE-2023-22894/README.md) | [strapi-admin-query-filter-guard](../projects/strapi-admin-query-filter-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-2299](CVE-2023-2299/README.md) | [vcita-booking-rest-auth](../projects/vcita-booking-rest-auth/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-2303](CVE-2023-2303/README.md) | [vcita-contact-form-callback](../projects/vcita-contact-form-callback/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-2405](CVE-2023-2405/README.md) | [vcita-crm-callback](../projects/vcita-crm-callback/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-2681](CVE-2023-2681/README.md) | [jorani-leave-validation](../projects/jorani-leave-validation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-27524](CVE-2023-27524/README.md) | [superset-session-forgery-guard](../projects/superset-session-forgery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-2862](CVE-2023-2862/README.md) | [siteserver-stl-search](../projects/siteserver-stl-search/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-3029](CVE-2023-3029/README.md) | [pythagorean-note-deletion](../projects/pythagorean-note-deletion/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-34468](CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](../projects/apache-nifi-h2-connection-url-code-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-3683](CVE-2023-3683/README.md) | [articart-item-search](../projects/articart-item-search/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-3744](CVE-2023-3744/README.md) | [slims-image-scrape](../projects/slims-image-scrape/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-3852](CVE-2023-3852/README.md) | [openrapid-rapidcms-upload](../projects/openrapid-rapidcms-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-3875](CVE-2023-3875/README.md) | [campcodes-salon-feedback-deletion](../projects/campcodes-salon-feedback-deletion/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-39780](CVE-2023-39780/README.md) | [asus-rt-ax55-command-injection-via-start-apply-guard](../projects/asus-rt-ax55-command-injection-via-start-apply-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-40784](CVE-2023-40784/README.md) | [dedecms-module-make](../projects/dedecms-module-make/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-41314](CVE-2023-41314/README.md) | [doris-snapshot-and-logs](../projects/doris-snapshot-and-logs/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4173](CVE-2023-4173/README.md) | [moostore-index-search](../projects/moostore-index-search/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4220](CVE-2023-4220/README.md) | [chamilo-big-upload](../projects/chamilo-big-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4223](CVE-2023-4223/README.md) | [chamilo-document-ajax](../projects/chamilo-document-ajax/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4224](CVE-2023-4224/README.md) | [chamilo-dropbox-ajax](../projects/chamilo-dropbox-ajax/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4225](CVE-2023-4225/README.md) | [chamilo-exercise-ajax](../projects/chamilo-exercise-ajax/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4226](CVE-2023-4226/README.md) | [chamilo-work-ajax](../projects/chamilo-work-ajax/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-43713](CVE-2023-43713/README.md) | [oscommerce-menu-add](../projects/oscommerce-menu-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4446](CVE-2023-4446/README.md) | [rapidcms-category-view](../projects/rapidcms-category-view/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4447](CVE-2023-4447/README.md) | [rapidcms-article-chat](../projects/rapidcms-article-chat/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-4613](CVE-2023-4613/README.md) | [lg-led-assistant-settings-upload](../projects/lg-led-assistant-settings-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4614](CVE-2023-4614/README.md) | [lg-led-assistant-thumbnail-rc](../projects/lg-led-assistant-thumbnail-rc/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-4615](CVE-2023-4615/README.md) | [lg-led-assistant-update-file](../projects/lg-led-assistant-update-file/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4616](CVE-2023-4616/README.md) | [lg-led-assistant-thumbnail](../projects/lg-led-assistant-thumbnail/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4707](CVE-2023-4707/README.md) | [clcknshop-collection-page](../projects/clcknshop-collection-page/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4712](CVE-2023-4712/README.md) | [xintian-smart-table-roles](../projects/xintian-smart-table-roles/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4743](CVE-2023-4743/README.md) | [dreamer-ueditor-config](../projects/dreamer-ueditor-config/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4769](CVE-2023-4769/README.md) | [desktop-central-smtp-config](../projects/desktop-central-smtp-config/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4939](CVE-2023-4939/README.md) | [salesmanago-callback-v3](../projects/salesmanago-callback-v3/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-49606](CVE-2023-49606/README.md) | [tinyproxy-connection-header-guard](../projects/tinyproxy-connection-header-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-50291](CVE-2023-50291/README.md) | [solr-java-properties](../projects/solr-java-properties/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-50298](CVE-2023-50298/README.md) | [solr-streaming-expressions](../projects/solr-streaming-expressions/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5031](CVE-2023-5031/README.md) | [rapidcms-article-add](../projects/rapidcms-article-add/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5032](CVE-2023-5032/README.md) | [rapidcms-article-edit](../projects/rapidcms-article-edit/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5033](CVE-2023-5033/README.md) | [rapidcms-category-edit](../projects/rapidcms-category-edit/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5054](CVE-2023-5054/README.md) | [super-store-finder-mail](../projects/super-store-finder-mail/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5118](CVE-2023-5118/README.md) | [kofax-capture-annotation-post](../projects/kofax-capture-annotation-post/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5258](CVE-2023-5258/README.md) | [rapidcms-addgood](../projects/rapidcms-addgood/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-5262](CVE-2023-5262/README.md) | [rapidcms-icon-upload](../projects/rapidcms-icon-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2023-54335](CVE-2023-54335/README.md) | [extplorer-login-bypass-and-php-upload-guard](../projects/extplorer-login-bypass-and-php-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2023-6307](CVE-2023-6307/README.md) | [jimureport-image-download](../projects/jimureport-image-download/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-6553](CVE-2023-6553/README.md) | [backup-migration-heart](../projects/backup-migration-heart/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-6902](CVE-2023-6902/README.md) | [stupid-simple-file-upload](../projects/stupid-simple-file-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-6903](CVE-2023-6903/README.md) | [ns-asg-single-login-submit](../projects/ns-asg-single-login-submit/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-7091](CVE-2023-7091/README.md) | [dreamer-cms-file-upload](../projects/dreamer-cms-file-upload/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-0405](CVE-2024-0405/README.md) | [burst-rest-analytics-comparison](../projects/burst-rest-analytics-comparison/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-0545](CVE-2024-0545/README.md) | [rise-manager-signin](../projects/rise-manager-signin/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-1005](CVE-2024-1005/README.md) | [noderp-runtime-log-tree](../projects/noderp-runtime-log-tree/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
 | [CVE-2024-23897](CVE-2024-23897/README.md) | [jenkins-cli-file-read-guard](../projects/jenkins-cli-file-read-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-24919](CVE-2024-24919/README.md) | [check-point-file-access-path-guard](../projects/check-point-file-access-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-5186](CVE-2024-5186/README.md) | [privategpt-ssrf-via-file-upload-guard](../projects/privategpt-ssrf-via-file-upload-guard/src/lib.rs) | 0.1.0 | CLI | pending |

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /resource/index.php HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /resource/index.php HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /resource/addgood.php HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /resource/addgood.php?view=summary HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /resource/addgood.php/ HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /resource/addgood.php HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /resource/addgood.php/details HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/resource/addgood.php HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /resource/addgood.php-notes HTTP/1.1\r\nHost: rapidcms-addgood.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

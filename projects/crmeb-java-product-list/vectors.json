@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/store/product/detail HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/admin/store/product/detail HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/store/product/list HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/admin/store/product/list?view=summary HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/admin/store/product/list/ HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/admin/store/product/list HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/admin/store/product/list/details HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/admin/store/product/list HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/admin/store/product/list-notes HTTP/1.1\r\nHost: crmeb-java-product-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
