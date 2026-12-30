@@ -327,15 +327,204 @@ class ReadinessTests(unittest.TestCase):
             "CVE-2024-0534": 14,
             "CVE-2024-0535": 14,
             "CVE-2024-0920": 10,
+            "CVE-2023-54417": 14,
+            "CVE-2024-58405": 10,
+            "CVE-2025-55702": 8,
+            "CVE-2025-71458": 10,
+            "CVE-2026-100628": 12,
+            "CVE-2026-100629": 13,
+            "CVE-2026-100849": 14,
+            "CVE-2026-100851": 13,
+            "CVE-2026-100859": 13,
+            "CVE-2026-103422": 11,
+            "CVE-2026-103886": 9,
+            "CVE-2026-105000": 9,
+            "CVE-2026-105123": 18,
+            "CVE-2026-105934": 8,
+            "CVE-2026-107659": 18,
+            "CVE-2026-107743": 11,
+            "CVE-2026-108695": 8,
+            "CVE-2026-108853": 8,
+            "CVE-2026-109119": 11,
+            "CVE-2026-109326": 8,
+            "CVE-2026-109384": 11,
+            "CVE-2026-109586": 11,
+            "CVE-2026-110108": 11,
+            "CVE-2026-110109": 12,
+            "CVE-2026-110115": 11,
+            "CVE-2026-110118": 11,
+            "CVE-2026-110723": 10,
+            "CVE-2026-110732": 12,
+            "CVE-2026-111446": 12,
+            "CVE-2026-111907": 11,
+            "CVE-2026-111909": 11,
+            "CVE-2026-111914": 11,
+            "CVE-2026-112347": 12,
+            "CVE-2026-112779": 12,
+            "CVE-2026-114066": 10,
+            "CVE-2026-114069": 9,
+            "CVE-2026-114084": 10,
+            "CVE-2026-114089": 8,
+            "CVE-2026-114359": 8,
+            "CVE-2026-114476": 8,
+            "CVE-2026-114659": 8,
+            "CVE-2026-116167": 8,
+            "CVE-2026-116183": 8,
+            "CVE-2026-116219": 8,
+            "CVE-2026-116818": 10,
+            "CVE-2026-116825": 10,
+            "CVE-2026-116826": 10,
+            "CVE-2026-118267": 8,
+            "CVE-2026-118804": 11,
+            "CVE-2026-119049": 11,
+            "CVE-2026-119325": 11,
+            "CVE-2026-119611": 9,
+            "CVE-2026-120448": 12,
+            "CVE-2026-120526": 11,
+            "CVE-2026-121427": 11,
+            "CVE-2026-121448": 11,
+            "CVE-2026-121451": 11,
+            "CVE-2026-121719": 8,
+            "CVE-2026-122991": 11,
+            "CVE-2026-123769": 10,
+            "CVE-2026-124424": 8,
+            "CVE-2026-124433": 14,
+            "CVE-2026-124457": 8,
+            "CVE-2026-124458": 10,
+            "CVE-2026-124468": 19,
+            "CVE-2026-124471": 8,
+            "CVE-2026-124472": 8,
+            "CVE-2026-124473": 11,
+            "CVE-2026-124476": 8,
+            "CVE-2026-124480": 9,
+            "CVE-2026-124487": 8,
+            "CVE-2026-124489": 8,
+            "CVE-2026-125010": 13,
+            "CVE-2026-125380": 8,
+            "CVE-2026-125398": 10,
+            "CVE-2026-126321": 10,
+            "CVE-2026-126437": 10,
+            "CVE-2026-126461": 10,
+            "CVE-2026-126483": 10,
+            "CVE-2026-126486": 10,
+            "CVE-2026-126941": 22,
+            "CVE-2026-126949": 10,
+            "CVE-2026-126950": 10,
+            "CVE-2026-127076": 10,
+            "CVE-2026-127077": 11,
+            "CVE-2026-127102": 11,
+            "CVE-2026-127211": 9,
+            "CVE-2026-127223": 9,
+            "CVE-2026-127224": 9,
+            "CVE-2026-129700": 18,
+            "CVE-2026-130055": 10,
+            "CVE-2026-130737": 8,
+            "CVE-2026-130742": 9,
+            "CVE-2026-130791": 8,
+            "CVE-2026-131579": 15,
+            "CVE-2026-131589": 9,
+            "CVE-2026-133408": 8,
+            "CVE-2026-133940": 10,
+            "CVE-2026-134249": 11,
+            "CVE-2026-134261": 11,
+            "CVE-2026-134448": 14,
+            "CVE-2026-134451": 13,
+            "CVE-2026-135623": 9,
+            "CVE-2026-135643": 18,
+            "CVE-2026-136889": 9,
+            "CVE-2026-137556": 8,
+            "CVE-2026-138408": 10,
+            "CVE-2026-140023": 9,
+            "CVE-2026-140384": 8,
+            "CVE-2026-144441": 9,
+            "CVE-2026-144463": 25,
+            "CVE-2026-144467": 9,
+            "CVE-2026-144489": 8,
+            "CVE-2026-144709": 8,
+            "CVE-2026-145028": 14,
+            "CVE-2026-145043": 11,
+            "CVE-2026-145581": 9,
+            "CVE-2026-145617": 8,
+            "CVE-2026-145635": 8,
+            "CVE-2026-145639": 9,
+            "CVE-2026-145661": 8,
+            "CVE-2026-147758": 9,
+            "CVE-2026-147782": 6,
+            "CVE-2026-147820": 11,
+            "CVE-2026-149121": 11,
+            "CVE-2026-149409": 8,
+            "CVE-2026-149412": 8,
+            "CVE-2026-149587": 9,
+            "CVE-2026-150091": 7,
+            "CVE-2026-150449": 9,
+            "CVE-2026-150541": 7,
+            "CVE-2026-151496": 13,
+            "CVE-2026-151526": 8,
+            "CVE-2026-151529": 14,
+            "CVE-2026-154393": 17,
+            "CVE-2026-155593": 7,
+            "CVE-2026-155820": 9,
+            "CVE-2026-156131": 11,
+            "CVE-2026-156132": 13,
+            "CVE-2026-156138": 11,
+            "CVE-2026-156147": 11,
+            "CVE-2026-22311": 10,
+            "CVE-2026-29019": 9,
+            "CVE-2026-31278": 24,
+            "CVE-2026-32858": 9,
+            "CVE-2026-65874": 24,
+            "CVE-2026-71198": 11,
+            "CVE-2026-72002": 11,
+            "CVE-2026-7369": 9,
+            "CVE-2026-75066": 11,
+            "CVE-2026-75067": 11,
+            "CVE-2026-75068": 11,
+            "CVE-2026-75069": 11,
+            "CVE-2026-75073": 11,
+            "CVE-2026-76009": 21,
+            "CVE-2026-83625": 13,
+            "CVE-2026-86671": 19,
+            "CVE-2026-86724": 12,
+            "CVE-2026-86733": 17,
+            "CVE-2026-86734": 12,
+            "CVE-2026-86759": 10,
+            "CVE-2026-86764": 15,
+            "CVE-2026-86765": 11,
+            "CVE-2026-86766": 11,
+            "CVE-2026-89295": 21,
+            "CVE-2026-90933": 29,
+            "CVE-2026-91136": 8,
+            "CVE-2026-92174": 12,
+            "CVE-2026-92566": 9,
+            "CVE-2026-92783": 9,
+            "CVE-2026-93755": 9,
+            "CVE-2026-93852": 14,
+            "CVE-2026-93854": 18,
+            "CVE-2026-93860": 13,
+            "CVE-2026-95615": 10,
+            "CVE-2026-95670": 11,
+            "CVE-2026-95810": 9,
         }
         self.assertEqual(lean["source_proofs"](records), counts.keys())
         self.assertEqual(set(lean["HEADER_CASES"]), {
             "CVE-2025-12999",
+            "CVE-2025-55702",
+            "CVE-2026-110723",
+            "CVE-2026-121719",
+            "CVE-2026-126950",
+            "CVE-2026-129700",
             "CVE-2026-135150",
+            "CVE-2026-135643",
+            "CVE-2026-144709",
+            "CVE-2026-147782",
+            "CVE-2026-150541",
             "CVE-2026-150549",
             "CVE-2026-20896",
+            "CVE-2026-22311",
             "CVE-2026-77806",
+            "CVE-2026-83625",
             "CVE-2026-93483",
+            "CVE-2026-93755",
             "CVE-2026-97404",
         })
         self.assertTrue(lean["HEADER_CASES"].keys().isdisjoint(lean["HTTP_CASES"]))
@@ -475,7 +664,7 @@ class ReadinessTests(unittest.TestCase):
     def test_preview_record_binds_the_tools_projects_and_measurements(self):
         current = catalogue_public.check_project_paths(ROOT)
         self.assertEqual(current["manifest_sha256"], catalogue_public.CURRENT_PROJECTS)
-        self.assertEqual((current["regular_files"], current["sdk_links"]), (4122, 512))
+        self.assertEqual((current["regular_files"], current["sdk_links"]), (5538, 689))
         manifest = catalogue_public.ENCODING_MANIFEST
         self.assertEqual((manifest["regular_files"], manifest["sdk_links"]), (2434, 301))
         with TemporaryDirectory() as tmp:
@@ -710,7 +899,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows.keys(), sdk.keys())
         self.assertTrue(any(k.startswith("GHSA-") for k in rows))
         self.assertEqual(sum(result["counts"].values()), len(rows))
-        self.assertEqual(result["cli_counts"], {"passed": 512, "unavailable": 10})
+        self.assertEqual(result["cli_counts"], {"passed": 689, "unavailable": 10})
         self.assertEqual(result["software_review_counts"], {
             "missing_product": 8, "scope_review": 5, "rejected_id": 1, "protocol_mismatch": 1,
         })
@@ -794,7 +983,7 @@ class ReadinessTests(unittest.TestCase):
             self.assertEqual(project["target_listener"], status, name)
             expected[status] += 1
         self.assertEqual(expected["unavailable"], 10)
-        self.assertEqual(expected["pending"], 512 - len(observed))
+        self.assertEqual(expected["pending"], 689 - len(observed))
         self.assertEqual(result["target_listener_counts"], dict(expected))
         for name, row in rows.items():
             local = row["local"]
@@ -809,14 +998,14 @@ class ReadinessTests(unittest.TestCase):
                     self.assertIn("synthetic route samples", row["next_action"], name)
         self.assertEqual(result["measured_versions"]["cli"], target["cli"]["version"])
         self.assertEqual(result["measured_versions"]["sphinx_target"], target["sphinx"]["version"])
-        self.assertEqual(result["service_fixture_counts"], {"passed": 245, "unmeasured": 277})
+        self.assertEqual(result["service_fixture_counts"], {"passed": 245, "unmeasured": 454})
         self.assertEqual(result["sphinx_release_counts"],
-                         {"both_decisions": 74, "continuations_only": 171, "unmeasured": 277})
+                         {"both_decisions": 74, "continuations_only": 171, "unmeasured": 454})
         self.assertEqual(rows["CVE-2026-102265"]["local"]["sphinx_release"], "both_decisions")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["sphinx_release"], "unmeasured")
         self.assertEqual(rows["CVE-2026-102265"]["local"]["service_fixture"], "passed")
         self.assertEqual(rows["CVE-2026-116606"]["local"]["service_fixture"], "unmeasured")
-        self.assertEqual(result["preview_counts"], {"listener": 210, "compile_only": 11, "unmeasured": 301})
+        self.assertEqual(result["preview_counts"], {"listener": 210, "compile_only": 11, "unmeasured": 478})
         for name in ("CVE-2026-115560", "CVE-2026-126714"):
             upload = rows[name]["local"]
             self.assertEqual((upload["cases"], upload["refusal_cases"]), (4, 1))
@@ -826,14 +1015,14 @@ class ReadinessTests(unittest.TestCase):
                 self.assertEqual(upload[key], "unmeasured")
         self.assertEqual(result["sdk_archive_sha256"], result["local_sdk_archive_sha256"])
         self.assertEqual(result["sdk_manifest_sha256"], result["local_sdk_manifest_sha256"])
-        self.assertEqual(len(rows), 522)
-        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 502})
+        self.assertEqual(len(rows), 699)
+        self.assertEqual(result["counts"], {"held": 20, "awaiting_qualification": 679})
         self.assertEqual(result["inventory_counts"], {
             "migration": {"held": 13, "awaiting_qualification": 287},
-            "supplemental": {"held": 7, "awaiting_qualification": 215},
+            "supplemental": {"held": 7, "awaiting_qualification": 392},
         })
-        self.assertEqual(result["local_counts"], {"local": 512, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
-        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 3681)
+        self.assertEqual(result["local_counts"], {"local": 689, "edits": 1, "withdrawn": 1, "guard_hold": 1, "http3": 7})
+        self.assertEqual(sum(r["local"]["cases"] for r in rows.values()), 5631)
         self.assertEqual(sum(r["local"]["edit_cases"] for r in rows.values()), 3)
         editor = rows["CVE-2021-44228"]["local"]
         self.assertEqual(editor["project_actions"], ["block", "sanitize"])
@@ -842,7 +1031,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(rows["CVE-2026-102265"]["local"]["project_actions"], ["block"])
         self.assertEqual(rows["CVE-2025-29927"]["local"]["project_actions"], [])
         self.assertIn("application header", rows["CVE-2025-29927"]["next_action"])
-        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 1281)
+        self.assertEqual(sum(r["local"]["refusal_cases"] for r in rows.values()), 2158)
         withdrawn = rows["CVE-2026-116606"]
         self.assertEqual(withdrawn["local"]["status"], "withdrawn")
         self.assertIsNone(withdrawn["local"]["path"])
