@@ -1,4 +1,8 @@
 # Sphinx patch evaluations
+## Unreleased · 0.21.2
+
+[Reproduce the December 30 results](research/2026-12-30/README.md) for nine models across 34 HTTP cases. Check the score and resource use after each of three attempts, and compare the original 20 cases with the 14 additions. The December 29 archive stays intact.
+
 ## Unreleased · 0.21.1
 
 [Check the December 29 patch study](research/2026-12-29/README.md) from 389 anonymous turns. The 27 chart points give interrupted attempts zero credit for their case. The tables retain the interruptions and measured usage. [#55](https://github.com/eden-dev-inc/cve/pull/55)
