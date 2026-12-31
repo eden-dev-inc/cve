@@ -1394,11 +1394,11 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2026-162065](CVE-2026-162065/README.md) | [jiuwenbox-sandbox-isolation](../projects/jiuwenbox-sandbox-isolation/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162161](CVE-2026-162161/README.md) | [ragflow-system-variables-pause](../projects/ragflow-system-variables-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-1624](CVE-2026-1624/README.md) | [dlink-dwr-m961-fibocom](../projects/dlink-dwr-m961-fibocom/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2026-162408](CVE-2026-162408/README.md) | [comment-system-add-comment-pause](../projects/comment-system-add-comment-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-162409](CVE-2026-162409/README.md) | [comment-system-update-comment-pause](../projects/comment-system-update-comment-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-162410](CVE-2026-162410/README.md) | [comment-system-delete-comment-pause](../projects/comment-system-delete-comment-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-162411](CVE-2026-162411/README.md) | [comment-system-add-reply-pause](../projects/comment-system-add-reply-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2026-162412](CVE-2026-162412/README.md) | [comment-system-update-reply-pause](../projects/comment-system-update-reply-pause/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2026-162408](CVE-2026-162408/README.md) | [comment-system-add-comment-pause](../projects/comment-system-add-comment-pause/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-162409](CVE-2026-162409/README.md) | [comment-system-update-comment-pause](../projects/comment-system-update-comment-pause/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-162410](CVE-2026-162410/README.md) | [comment-system-delete-comment-pause](../projects/comment-system-delete-comment-pause/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-162411](CVE-2026-162411/README.md) | [comment-system-add-reply-pause](../projects/comment-system-add-reply-pause/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2026-162412](CVE-2026-162412/README.md) | [comment-system-update-reply-pause](../projects/comment-system-update-reply-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162435](CVE-2026-162435/README.md) | [pangolin-segment-guard](../projects/pangolin-segment-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162530](CVE-2026-162530/README.md) | [featbit-access-token-writes-pause](../projects/featbit-access-token-writes-pause/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2026-162531](CVE-2026-162531/README.md) | [opengrc-api-isolation](../projects/opengrc-api-isolation/src/lib.rs) | 0.1.0 | CLI | pending |

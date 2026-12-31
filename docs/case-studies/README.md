@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 1845 modules.
-The [1533 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 1850 modules.
+The [1538 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -1931,3 +1931,8 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2023-43662 · ShokoServer](CVE_2023_43662.md)
 - [CVE-2023-30626 · jellyfin](CVE_2023_30626.md)
 - [CVE-2023-29193 · spicedb](CVE_2023_29193.md)
+- [CVE-2026-162412 · Comment System](CVE_2026_162412.md)
+- [CVE-2026-162411 · Comment System](CVE_2026_162411.md)
+- [CVE-2026-162410 · Comment System](CVE_2026_162410.md)
+- [CVE-2026-162409 · Comment System](CVE_2026_162409.md)
+- [CVE-2026-162408 · Comment System](CVE_2026_162408.md)

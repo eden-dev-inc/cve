@@ -12692,7 +12692,7 @@ REVIEWED = {
     ),
     "CVE-2026-162408": http_control(
         "CVE_2026_162408",
-        "e5f563eed0936a4dd93a86216d941a565916eb1114682a15fdf773b33a26d20d",
+        "5ef5f15d93efcdedf6f9e3c7f43fdeb0209813f5c5f62776574c9f522eb69aa6",
         "af4c47c3e2fa26f408ff24857a18ea361bcea2d5805e8ec7eeb6809a756eb7cf",
         "8ea57ba5e79c3f9325081faf923486277901110cf5b8cd09bbb88488408c498f",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -12700,7 +12700,7 @@ REVIEWED = {
     ),
     "CVE-2026-162409": http_control(
         "CVE_2026_162409",
-        "f27f2287b12473d784e9d9397aa7318bcd5d49420cf26bcf29e6d18a94faa520",
+        "3ecb5be3d9ccde747cc45f972696656ab6255605cb9cef9b7889e5692f6d0879",
         "75213d5a9f4aeb8e2411404f47348d8aed4f499acfe3ce4d4821e129fb4ccad7",
         "646cb217f1a22c814b7949d9dc88ffd47ba7e8e891de7a4974bb3ac792f810d8",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -12708,7 +12708,7 @@ REVIEWED = {
     ),
     "CVE-2026-162410": http_control(
         "CVE_2026_162410",
-        "cf7a3bf9cb2b220affb5bea3baf2af0346635e11ad6691719773dd942885b9cc",
+        "4796948d09455210ad39a326d4502d771f59a13c4ace4aeb34ef42576c7be931",
         "3d7b351a9854193a30350c20d434d560396489e2bcdc44c18fa68d1c2463c13f",
         "f261728caa86e497ba4c40b66669a80045f5196f223fcc5f0fdb29b128198f0d",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -12716,7 +12716,7 @@ REVIEWED = {
     ),
     "CVE-2026-162411": http_control(
         "CVE_2026_162411",
-        "5428b287da4de783131ab15e8ad35313e9ebde86ea2466e17351b676b7cb8f10",
+        "4c3e21197d7abfa94311d1c296e27d8bda9b8b45136042cea9d8313061949826",
         "7e6937329deaf3ece58a27c2a6dfdd92d5fb9aae8bd6d863bce5fb4d5bee287b",
         "7321c148839bbcc34f1c475ed6d99958fe2fa75fd36c2b085db8de2e23a0b8dd",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
@@ -12724,7 +12724,7 @@ REVIEWED = {
     ),
     "CVE-2026-162412": http_control(
         "CVE_2026_162412",
-        "4a78b6a9dd2c811df7b3ddf4df071e03ce378bd36341d44106ac167458a79ded",
+        "2b36746904675e16d4756f898f0f30aeaec3eb2efe7578896ce336027a36c8f8",
         "2ee4e2f49958881093138cf0c3470ed50ac5c7e07f887777d99715e951a6fc91",
         "9715ae5cd70b645c7cfda63d0081a580ac01ee6c6f01cceb6fe1dfd4b03ebf64",
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",

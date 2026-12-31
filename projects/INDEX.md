@@ -1403,11 +1403,11 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2026-162065](../cve/CVE-2026-162065/README.md) | [jiuwenbox-sandbox-isolation](jiuwenbox-sandbox-isolation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162161](../cve/CVE-2026-162161/README.md) | [ragflow-system-variables-pause](ragflow-system-variables-pause/) | 14 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-1624](../cve/CVE-2026-1624/README.md) | [dlink-dwr-m961-fibocom](dlink-dwr-m961-fibocom/) | 11 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2026-162408](../cve/CVE-2026-162408/README.md) | [comment-system-add-comment-pause](comment-system-add-comment-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2026-162409](../cve/CVE-2026-162409/README.md) | [comment-system-update-comment-pause](comment-system-update-comment-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2026-162410](../cve/CVE-2026-162410/README.md) | [comment-system-delete-comment-pause](comment-system-delete-comment-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2026-162411](../cve/CVE-2026-162411/README.md) | [comment-system-add-reply-pause](comment-system-add-reply-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2026-162412](../cve/CVE-2026-162412/README.md) | [comment-system-update-reply-pause](comment-system-update-reply-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2026-162408](../cve/CVE-2026-162408/README.md) | [comment-system-add-comment-pause](comment-system-add-comment-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-162409](../cve/CVE-2026-162409/README.md) | [comment-system-update-comment-pause](comment-system-update-comment-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-162410](../cve/CVE-2026-162410/README.md) | [comment-system-delete-comment-pause](comment-system-delete-comment-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-162411](../cve/CVE-2026-162411/README.md) | [comment-system-add-reply-pause](comment-system-add-reply-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2026-162412](../cve/CVE-2026-162412/README.md) | [comment-system-update-reply-pause](comment-system-update-reply-pause/) | 18 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162435](../cve/CVE-2026-162435/README.md) | [pangolin-segment-guard](pangolin-segment-guard/) | 17 | 5 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162530](../cve/CVE-2026-162530/README.md) | [featbit-access-token-writes-pause](featbit-access-token-writes-pause/) | 12 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2026-162531](../cve/CVE-2026-162531/README.md) | [opengrc-api-isolation](opengrc-api-isolation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
