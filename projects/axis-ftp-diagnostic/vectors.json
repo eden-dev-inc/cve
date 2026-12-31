@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.cgi HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.cgi HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ftptest.cgi HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ftptest.cgi?view=summary HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ftptest.cgi/ HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ftptest.cgi HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ftptest.cgi/details HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/ftptest.cgi HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ftptest.cgi-notes HTTP/1.1\r\nHost: axis-ftp-diagnostic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

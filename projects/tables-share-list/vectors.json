@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apps/tables HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apps/tables?example=/apps/tables/share/table/12 HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apps/tables/share/table/12 HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apps/tables/share/table/24?view=shares HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apps/tables/share/table/12/ HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /apps/tables/share/table/12 HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apps/tables/share/table/12 HTTP/1.1\r\nHost: tables-share.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apps/tables/share/table/12/summary HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apps/tables/share/table HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apps/tables/share/table/12/extra HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apps/tables/share/table/demo-shares HTTP/1.1\r\nHost: tables-share.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

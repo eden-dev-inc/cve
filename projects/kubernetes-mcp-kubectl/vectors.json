@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /mcp/kubectl HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mcp/kubectl/?view=standard HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /mcp/kubectl-preview HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mcp/kubectl/details-page HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mcp/kubectl HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mcp/kubectl/?view=standard HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /mcp/kubectl-preview HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /mcp/kubectl/details-page HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /mcp/kubectl?mode=normal HTTP/1.1\r\nHost: kubernetes-mcp-kubectl.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

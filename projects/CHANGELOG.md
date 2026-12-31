@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.16.0
+
+
+Added 20 HTTP/1 request controls for Low severity advisories. The examples show which operations pause, including normal use, and which requests continue. Check each deployment scope before use.
+
 ### 1.15.0
 
 
