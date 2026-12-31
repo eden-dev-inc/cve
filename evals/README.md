@@ -1,5 +1,7 @@
 # Sphinx patch generation evaluations
 
+[Select an application panel](APPLICATION_SELECTION.md) from privately reviewed CVE evidence. Reproduce the order, see coverage gaps and replace a case without changing other positions.
+
 [Compare nine models across 34 HTTP cases](research/2026-12-30/README.md). The December 30 study covers 703 turns. Reproduce the scores, estimated cost, tokens and time with Python’s standard library. The inventory lists OpenSSH separately.
 
 [Reproduce the December 29 study](research/2026-12-29/README.md) of nine models across 20 cases. The public verifier checks all three attempts from anonymized counts using only Python’s standard library.
