@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 1838 modules.
-The [1526 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 1845 modules.
+The [1533 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -1924,3 +1924,10 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2024-23855 · Cups Easy (Purchase & Inventory)](CVE_2024_23855.md)
 - [CVE-2023-6901 · Stupid Simple CMS](CVE_2023_6901.md)
 - [CVE-2023-30854 · AVideo](CVE_2023_30854.md)
+- [CVE-2023-35153 · xwiki-platform](CVE_2023_35153.md)
+- [CVE-2023-27479 · xwiki-platform](CVE_2023_27479.md)
+- [CVE-2023-48702 · jellyfin](CVE_2023_48702.md)
+- [CVE-2023-47637 · pimcore](CVE_2023_47637.md)
+- [CVE-2023-43662 · ShokoServer](CVE_2023_43662.md)
+- [CVE-2023-30626 · jellyfin](CVE_2023_30626.md)
+- [CVE-2023-29193 · spicedb](CVE_2023_29193.md)

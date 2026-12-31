@@ -230,7 +230,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-2677](CVE-2023-2677/README.md) | [contact-tracing-establishments](../projects/contact-tracing-establishments/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2681](CVE-2023-2681/README.md) | [jorani-leave-validation](../projects/jorani-leave-validation/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2682](CVE-2023-2682/README.md) | [caton-live-ping](../projects/caton-live-ping/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-27479](CVE-2023-27479/README.md) | [xwiki-applications-panel-sheet](../projects/xwiki-applications-panel-sheet/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-27479](CVE-2023-27479/README.md) | [xwiki-applications-panel-sheet](../projects/xwiki-applications-panel-sheet/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-27524](CVE-2023-27524/README.md) | [superset-session-forgery-guard](../projects/superset-session-forgery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2769](CVE-2023-2769/README.md) | [service-provider-delete-service](../projects/service-provider-delete-service/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2770](CVE-2023-2770/README.md) | [online-exam-kelasdosen-data](../projects/online-exam-kelasdosen-data/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -241,14 +241,14 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-2901](CVE-2023-2901/README.md) | [nfine-user-grid](../projects/nfine-user-grid/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2902](CVE-2023-2902/README.md) | [nfine-organization-tree](../projects/nfine-organization-tree/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2903](CVE-2023-2903/README.md) | [nfine-role-grid](../projects/nfine-role-grid/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-29193](CVE-2023-29193/README.md) | [spicedb-debug-command-line](../projects/spicedb-debug-command-line/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-29193](CVE-2023-29193/README.md) | [spicedb-debug-command-line](../projects/spicedb-debug-command-line/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2951](CVE-2023-2951/README.md) | [bus-dispatch-delete](../projects/bus-dispatch-delete/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2962](CVE-2023-2962/README.md) | [faculty-evaluation-edit-user](../projects/faculty-evaluation-edit-user/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3015](CVE-2023-3015/README.md) | [vip-video-title](../projects/vip-video-title/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3018](CVE-2023-3018/README.md) | [lost-found-admin-user-list](../projects/lost-found-admin-user-list/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3029](CVE-2023-3029/README.md) | [pythagorean-note-deletion](../projects/pythagorean-note-deletion/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3059](CVE-2023-3059/README.md) | [sourcecodester-exam-s6-updates](../projects/sourcecodester-exam-s6-updates/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-30626](CVE-2023-30626/README.md) | [jellyfin-legacy-client-log](../projects/jellyfin-legacy-client-log/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-30626](CVE-2023-30626/README.md) | [jellyfin-legacy-client-log](../projects/jellyfin-legacy-client-log/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-30854](CVE-2023-30854/README.md) | [avideo-clone-client](../projects/avideo-clone-client/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3120](CVE-2023-3120/README.md) | [service-provider-view-service](../projects/service-provider-view-service/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3121](CVE-2023-3121/README.md) | [dahua-parking-image-conversion](../projects/dahua-parking-image-conversion/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -263,7 +263,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-34105](CVE-2023-34105/README.md) | [srs-callback-snapshot-post](../projects/srs-callback-snapshot-post/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-34446](CVE-2023-34446/README.md) | [itop-preferences](../projects/itop-preferences/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-34468](CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](../projects/apache-nifi-h2-connection-url-code-injection-guard/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-35153](CVE-2023-35153/README.md) | [xwiki-appwithinminutes-class-edit](../projects/xwiki-appwithinminutes-class-edit/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-35153](CVE-2023-35153/README.md) | [xwiki-appwithinminutes-class-edit](../projects/xwiki-appwithinminutes-class-edit/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3528](CVE-2023-3528/README.md) | [thinucms-category-page](../projects/thinucms-category-page/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3541](CVE-2023-3541/README.md) | [thinucms-author-posts](../projects/thinucms-author-posts/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3542](CVE-2023-3542/README.md) | [thinucms-contact-page](../projects/thinucms-contact-page/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -315,7 +315,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-4226](CVE-2023-4226/README.md) | [chamilo-work-ajax](../projects/chamilo-work-ajax/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-43014](CVE-2023-43014/README.md) | [asset-management-user](../projects/asset-management-user/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-43478](CVE-2023-43478/README.md) | [telstra-lh1000-upload](../projects/telstra-lh1000-upload/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-43662](CVE-2023-43662/README.md) | [shoko-image-path](../projects/shoko-image-path/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-43662](CVE-2023-43662/README.md) | [shoko-image-path](../projects/shoko-image-path/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-43713](CVE-2023-43713/README.md) | [oscommerce-menu-add](../projects/oscommerce-menu-add/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-43739](CVE-2023-43739/README.md) | [book-store-project-cart](../projects/book-store-project-cart/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-43740](CVE-2023-43740/README.md) | [book-store-project-admin-edit](../projects/book-store-project-admin-edit/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -370,12 +370,12 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-4712](CVE-2023-4712/README.md) | [xintian-smart-table-roles](../projects/xintian-smart-table-roles/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4739](CVE-2023-4739/README.md) | [byzoro-s85f-os-update](../projects/byzoro-s85f-os-update/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4743](CVE-2023-4743/README.md) | [dreamer-ueditor-config](../projects/dreamer-ueditor-config/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-47637](CVE-2023-47637/README.md) | [pimcore-object-grid-proxy](../projects/pimcore-object-grid-proxy/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-47637](CVE-2023-47637/README.md) | [pimcore-object-grid-proxy](../projects/pimcore-object-grid-proxy/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4769](CVE-2023-4769/README.md) | [desktop-central-smtp-config](../projects/desktop-central-smtp-config/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4844](CVE-2023-4844/README.md) | [simple-membership-club-edit](../projects/simple-membership-club-edit/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4845](CVE-2023-4845/README.md) | [simple-membership-account-edit](../projects/simple-membership-account-edit/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4846](CVE-2023-4846/README.md) | [simple-membership-member-removal](../projects/simple-membership-member-removal/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-48702](CVE-2023-48702/README.md) | [jellyfin-media-encoder-path](../projects/jellyfin-media-encoder-path/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-48702](CVE-2023-48702/README.md) | [jellyfin-media-encoder-path](../projects/jellyfin-media-encoder-path/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4873](CVE-2023-4873/README.md) | [byzoro-s45f-import-export](../projects/byzoro-s45f-import-export/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4939](CVE-2023-4939/README.md) | [salesmanago-callback-v3](../projects/salesmanago-callback-v3/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-49573](CVE-2023-49573/README.md) | [vx-search-enterprise-command-action](../projects/vx-search-enterprise-command-action/src/lib.rs) | 0.1.0 | CLI | pending |
