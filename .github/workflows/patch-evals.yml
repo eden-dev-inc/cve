@@ -52,6 +52,7 @@ jobs:
           python3 -IB test_console.py
           python3 -IB test_comparative.py
           python3 -IB test_application_selection.py
+          python3 -IB test_application_readiness.py
           python3 -IB test_pi.py
           python3 -IB test_fireworks.py
           python3 -IB test_controls.py

@@ -1,4 +1,8 @@
 # Sphinx patch evaluations
+## Unreleased · 0.23.0
+
+[Check application readiness](APPLICATION_READINESS.md) for ten selected positions at a time. Missing installation or independent regression evidence keeps a case out of scoring.
+
 ## Unreleased · 0.22.0
 
 [Select 100 application cases and 30 reserves](APPLICATION_SELECTION.md) offline. The report shows severity, variety, exclusions, shortfalls and replacements. Existing studies retain their original membership and scoring.
