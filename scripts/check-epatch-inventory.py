@@ -44,6 +44,7 @@ SUPPLEMENT_SNAPSHOTS = (
     ("0f326d341d63d8b52c8a0f6f9d5cdd3b8ed8b9e7", "96189a52a1375586b3ec94541d0c17f60591f718"),
     ("1833ed5dfc94ec9c92479ed6f410207c66d1a4fa", "ddcc962d713954b715edd6f4133c776b51a0dab7"),
     ("dda2ee38d225b7f1dca8595e99b8d3d6582294d4", "5b133ba6e24f3df0f22318cd5455b04e1f97b9c1"),
+    ("28283447854e70dc91b37c443c2cc0b254a392b1", "8404268c3b9755d1919232961878eeafbb523602"),
 )
 # Preserve the original intake and ledger hashes. Each reviewed update pins
 # the entire project tree and the exact files that differ from intake.

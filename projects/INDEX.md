@@ -238,7 +238,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-2660](../cve/CVE-2023-2660/README.md) | [laptop-store-category-view](laptop-store-category-view/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-2677](../cve/CVE-2023-2677/README.md) | [contact-tracing-establishments](contact-tracing-establishments/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-2681](../cve/CVE-2023-2681/README.md) | [jorani-leave-validation](jorani-leave-validation/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-2682](../cve/CVE-2023-2682/README.md) | [caton-live-ping](caton-live-ping/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-2682](../cve/CVE-2023-2682/README.md) | [caton-live-ping](caton-live-ping/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-27524](../cve/CVE-2023-27524/README.md) | [superset-session-forgery-guard](superset-session-forgery-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2023-2769](../cve/CVE-2023-2769/README.md) | [service-provider-delete-service](service-provider-delete-service/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-2770](../cve/CVE-2023-2770/README.md) | [online-exam-kelasdosen-data](online-exam-kelasdosen-data/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -255,7 +255,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-3018](../cve/CVE-2023-3018/README.md) | [lost-found-admin-user-list](lost-found-admin-user-list/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3029](../cve/CVE-2023-3029/README.md) | [pythagorean-note-deletion](pythagorean-note-deletion/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3059](../cve/CVE-2023-3059/README.md) | [sourcecodester-exam-s6-updates](sourcecodester-exam-s6-updates/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-30854](../cve/CVE-2023-30854/README.md) | [avideo-clone-client](avideo-clone-client/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-30854](../cve/CVE-2023-30854/README.md) | [avideo-clone-client](avideo-clone-client/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3120](../cve/CVE-2023-3120/README.md) | [service-provider-view-service](service-provider-view-service/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3121](../cve/CVE-2023-3121/README.md) | [dahua-parking-image-conversion](dahua-parking-image-conversion/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3145](../cve/CVE-2023-3145/README.md) | [online-forum-registration](online-forum-registration/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -336,7 +336,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-44480](../cve/CVE-2023-44480/README.md) | [projectworlds-leave-settings](projectworlds-leave-settings/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-44484](../cve/CVE-2023-44484/README.md) | [projectworlds-donation-registration-member](projectworlds-donation-registration-member/) | 20 | 8 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-4449](../cve/CVE-2023-4449/README.md) | [sourcecodester-open-inventory-member](sourcecodester-open-inventory-member/) | 11 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-4491](../cve/CVE-2023-4491/README.md) | [easy-address-book-search](easy-address-book-search/) | 9 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-4491](../cve/CVE-2023-4491/README.md) | [easy-address-book-search](easy-address-book-search/) | 9 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-4492](../cve/CVE-2023-4492/README.md) | [easy-address-book-directory](easy-address-book-directory/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-45015](../cve/CVE-2023-45015/README.md) | [projectworlds-bus-info](projectworlds-bus-info/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-45115](../cve/CVE-2023-45115/README.md) | [projectworlds-exam-question-add](projectworlds-exam-question-add/) | 15 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -495,7 +495,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-6895](../cve/CVE-2023-6895/README.md) | [hikvision-intercom-ping](hikvision-intercom-ping/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-6898](../cve/CVE-2023-6898/README.md) | [sourcecodester-best-courier-user-management](sourcecodester-best-courier-user-management/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-6900](../cve/CVE-2023-6900/README.md) | [dashmachine-settings-file-delete](dashmachine-settings-file-delete/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-6901](../cve/CVE-2023-6901/README.md) | [stupid-simple-terminal-post](stupid-simple-terminal-post/) | 6 | 2 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-6901](../cve/CVE-2023-6901/README.md) | [stupid-simple-terminal-post](stupid-simple-terminal-post/) | 6 | 2 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-6902](../cve/CVE-2023-6902/README.md) | [stupid-simple-file-upload](stupid-simple-file-upload/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-6903](../cve/CVE-2023-6903/README.md) | [ns-asg-single-login-submit](ns-asg-single-login-submit/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-6906](../cve/CVE-2023-6906/README.md) | [totolink-a7100ru-login-post](totolink-a7100ru-login-post/) | 10 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -544,13 +544,13 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2024-0920](../cve/CVE-2024-0920/README.md) | [trendnet-tew822dre-ping](trendnet-tew822dre-ping/) | 10 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-0938](../cve/CVE-2024-0938/README.md) | [tongda-oa-inbox-webmail-delete](tongda-oa-inbox-webmail-delete/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-0939](../cve/CVE-2024-0939/README.md) | [byzoro-s210-tool-upload](byzoro-s210-tool-upload/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2024-0990](../cve/CVE-2024-0990/README.md) | [tenda-i6-auto-ping](tenda-i6-auto-ping/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-0991](../cve/CVE-2024-0991/README.md) | [tenda-i6-setcfm](tenda-i6-setcfm/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-0992](../cve/CVE-2024-0992/README.md) | [tenda-i6-wifi-ssid](tenda-i6-wifi-ssid/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-0993](../cve/CVE-2024-0993/README.md) | [tenda-i6-wifi-mac-filter](tenda-i6-wifi-mac-filter/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-0994](../cve/CVE-2024-0994/README.md) | [tenda-w6-setcfm](tenda-w6-setcfm/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-0995](../cve/CVE-2024-0995/README.md) | [tenda-w6-wifi-ssid](tenda-w6-wifi-ssid/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-0996](../cve/CVE-2024-0996/README.md) | [tenda-i9-setcfm](tenda-i9-setcfm/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2024-0990](../cve/CVE-2024-0990/README.md) | [tenda-i6-auto-ping](tenda-i6-auto-ping/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-0991](../cve/CVE-2024-0991/README.md) | [tenda-i6-setcfm](tenda-i6-setcfm/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-0992](../cve/CVE-2024-0992/README.md) | [tenda-i6-wifi-ssid](tenda-i6-wifi-ssid/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-0993](../cve/CVE-2024-0993/README.md) | [tenda-i6-wifi-mac-filter](tenda-i6-wifi-mac-filter/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-0994](../cve/CVE-2024-0994/README.md) | [tenda-w6-setcfm](tenda-w6-setcfm/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-0995](../cve/CVE-2024-0995/README.md) | [tenda-w6-wifi-ssid](tenda-w6-wifi-ssid/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-0996](../cve/CVE-2024-0996/README.md) | [tenda-i9-setcfm](tenda-i9-setcfm/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-1005](../cve/CVE-2024-1005/README.md) | [noderp-runtime-log-tree](noderp-runtime-log-tree/) | 14 | 7 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-1009](../cve/CVE-2024-1009/README.md) | [sourcecodester-employee-management-admin-login](sourcecodester-employee-management-admin-login/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-10286](../cve/CVE-2024-10286/README.md) | [localserver-testmail](localserver-testmail/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -580,48 +580,48 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2024-21574](../cve/CVE-2024-21574/README.md) | [comfyui-manager-node-install](comfyui-manager-node-install/) | 9 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-21575](../cve/CVE-2024-21575/README.md) | [comfyui-impact-pack-temp-upload](comfyui-impact-pack-temp-upload/) | 9 | 3 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-23831](../cve/CVE-2024-23831/README.md) | [ledgersmb-setup-access](ledgersmb-setup-access/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2024-23855](../cve/CVE-2024-23855/README.md) | [cups-easy-tax-code-changes](cups-easy-tax-code-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23856](../cve/CVE-2024-23856/README.md) | [cups-easy-item-listings](cups-easy-item-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23857](../cve/CVE-2024-23857/README.md) | [cups-easy-goods-receipt-line-creation](cups-easy-goods-receipt-line-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23858](../cve/CVE-2024-23858/README.md) | [cups-easy-stock-issuance-line-creation](cups-easy-stock-issuance-line-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23859](../cve/CVE-2024-23859/README.md) | [cups-easy-tax-structure-line-creation](cups-easy-tax-structure-line-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23860](../cve/CVE-2024-23860/README.md) | [cups-easy-currency-listings](cups-easy-currency-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23861](../cve/CVE-2024-23861/README.md) | [cups-easy-unit-of-measurement-creation](cups-easy-unit-of-measurement-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23862](../cve/CVE-2024-23862/README.md) | [cups-easy-goods-receipt-details](cups-easy-goods-receipt-details/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23863](../cve/CVE-2024-23863/README.md) | [cups-easy-tax-structure-details](cups-easy-tax-structure-details/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23864](../cve/CVE-2024-23864/README.md) | [cups-easy-country-listings](cups-easy-country-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23865](../cve/CVE-2024-23865/README.md) | [cups-easy-tax-structure-listings](cups-easy-tax-structure-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23866](../cve/CVE-2024-23866/README.md) | [cups-easy-country-creation](cups-easy-country-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23867](../cve/CVE-2024-23867/README.md) | [cups-easy-state-creation](cups-easy-state-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23868](../cve/CVE-2024-23868/README.md) | [cups-easy-goods-receipt-listings](cups-easy-goods-receipt-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23869](../cve/CVE-2024-23869/README.md) | [cups-easy-stock-issuance-printing](cups-easy-stock-issuance-printing/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23870](../cve/CVE-2024-23870/README.md) | [cups-easy-stock-issuance-listings](cups-easy-stock-issuance-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23871](../cve/CVE-2024-23871/README.md) | [cups-easy-unit-of-measurement-changes](cups-easy-unit-of-measurement-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23872](../cve/CVE-2024-23872/README.md) | [cups-easy-location-changes](cups-easy-location-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23873](../cve/CVE-2024-23873/README.md) | [cups-easy-currency-changes](cups-easy-currency-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23874](../cve/CVE-2024-23874/README.md) | [cups-easy-company-changes](cups-easy-company-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23875](../cve/CVE-2024-23875/README.md) | [cups-easy-stock-issuance-details](cups-easy-stock-issuance-details/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23876](../cve/CVE-2024-23876/README.md) | [cups-easy-tax-structure-creation](cups-easy-tax-structure-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23877](../cve/CVE-2024-23877/README.md) | [cups-easy-currency-creation](cups-easy-currency-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23878](../cve/CVE-2024-23878/README.md) | [cups-easy-goods-receipt-printing](cups-easy-goods-receipt-printing/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23879](../cve/CVE-2024-23879/README.md) | [cups-easy-state-changes](cups-easy-state-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23880](../cve/CVE-2024-23880/README.md) | [cups-easy-tax-code-listings](cups-easy-tax-code-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23881](../cve/CVE-2024-23881/README.md) | [cups-easy-state-listings](cups-easy-state-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23882](../cve/CVE-2024-23882/README.md) | [cups-easy-tax-code-creation](cups-easy-tax-code-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23883](../cve/CVE-2024-23883/README.md) | [cups-easy-tax-structure-changes](cups-easy-tax-structure-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23884](../cve/CVE-2024-23884/README.md) | [cups-easy-goods-receipt-changes](cups-easy-goods-receipt-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23885](../cve/CVE-2024-23885/README.md) | [cups-easy-country-changes](cups-easy-country-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23886](../cve/CVE-2024-23886/README.md) | [cups-easy-item-changes](cups-easy-item-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23887](../cve/CVE-2024-23887/README.md) | [cups-easy-goods-receipt-creation](cups-easy-goods-receipt-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23888](../cve/CVE-2024-23888/README.md) | [cups-easy-stock-transaction-listings](cups-easy-stock-transaction-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23889](../cve/CVE-2024-23889/README.md) | [cups-easy-item-group-creation](cups-easy-item-group-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23890](../cve/CVE-2024-23890/README.md) | [cups-easy-item-lookup-dialogs](cups-easy-item-lookup-dialogs/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23891](../cve/CVE-2024-23891/README.md) | [cups-easy-item-creation](cups-easy-item-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23892](../cve/CVE-2024-23892/README.md) | [cups-easy-cost-center-creation](cups-easy-cost-center-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23893](../cve/CVE-2024-23893/README.md) | [cups-easy-cost-center-changes](cups-easy-cost-center-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23894](../cve/CVE-2024-23894/README.md) | [cups-easy-stock-issuance-creation](cups-easy-stock-issuance-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23895](../cve/CVE-2024-23895/README.md) | [cups-easy-location-creation](cups-easy-location-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
-| [CVE-2024-23896](../cve/CVE-2024-23896/README.md) | [cups-easy-stock-page-access](cups-easy-stock-page-access/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2024-23855](../cve/CVE-2024-23855/README.md) | [cups-easy-tax-code-changes](cups-easy-tax-code-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23856](../cve/CVE-2024-23856/README.md) | [cups-easy-item-listings](cups-easy-item-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23857](../cve/CVE-2024-23857/README.md) | [cups-easy-goods-receipt-line-creation](cups-easy-goods-receipt-line-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23858](../cve/CVE-2024-23858/README.md) | [cups-easy-stock-issuance-line-creation](cups-easy-stock-issuance-line-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23859](../cve/CVE-2024-23859/README.md) | [cups-easy-tax-structure-line-creation](cups-easy-tax-structure-line-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23860](../cve/CVE-2024-23860/README.md) | [cups-easy-currency-listings](cups-easy-currency-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23861](../cve/CVE-2024-23861/README.md) | [cups-easy-unit-of-measurement-creation](cups-easy-unit-of-measurement-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23862](../cve/CVE-2024-23862/README.md) | [cups-easy-goods-receipt-details](cups-easy-goods-receipt-details/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23863](../cve/CVE-2024-23863/README.md) | [cups-easy-tax-structure-details](cups-easy-tax-structure-details/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23864](../cve/CVE-2024-23864/README.md) | [cups-easy-country-listings](cups-easy-country-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23865](../cve/CVE-2024-23865/README.md) | [cups-easy-tax-structure-listings](cups-easy-tax-structure-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23866](../cve/CVE-2024-23866/README.md) | [cups-easy-country-creation](cups-easy-country-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23867](../cve/CVE-2024-23867/README.md) | [cups-easy-state-creation](cups-easy-state-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23868](../cve/CVE-2024-23868/README.md) | [cups-easy-goods-receipt-listings](cups-easy-goods-receipt-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23869](../cve/CVE-2024-23869/README.md) | [cups-easy-stock-issuance-printing](cups-easy-stock-issuance-printing/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23870](../cve/CVE-2024-23870/README.md) | [cups-easy-stock-issuance-listings](cups-easy-stock-issuance-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23871](../cve/CVE-2024-23871/README.md) | [cups-easy-unit-of-measurement-changes](cups-easy-unit-of-measurement-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23872](../cve/CVE-2024-23872/README.md) | [cups-easy-location-changes](cups-easy-location-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23873](../cve/CVE-2024-23873/README.md) | [cups-easy-currency-changes](cups-easy-currency-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23874](../cve/CVE-2024-23874/README.md) | [cups-easy-company-changes](cups-easy-company-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23875](../cve/CVE-2024-23875/README.md) | [cups-easy-stock-issuance-details](cups-easy-stock-issuance-details/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23876](../cve/CVE-2024-23876/README.md) | [cups-easy-tax-structure-creation](cups-easy-tax-structure-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23877](../cve/CVE-2024-23877/README.md) | [cups-easy-currency-creation](cups-easy-currency-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23878](../cve/CVE-2024-23878/README.md) | [cups-easy-goods-receipt-printing](cups-easy-goods-receipt-printing/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23879](../cve/CVE-2024-23879/README.md) | [cups-easy-state-changes](cups-easy-state-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23880](../cve/CVE-2024-23880/README.md) | [cups-easy-tax-code-listings](cups-easy-tax-code-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23881](../cve/CVE-2024-23881/README.md) | [cups-easy-state-listings](cups-easy-state-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23882](../cve/CVE-2024-23882/README.md) | [cups-easy-tax-code-creation](cups-easy-tax-code-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23883](../cve/CVE-2024-23883/README.md) | [cups-easy-tax-structure-changes](cups-easy-tax-structure-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23884](../cve/CVE-2024-23884/README.md) | [cups-easy-goods-receipt-changes](cups-easy-goods-receipt-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23885](../cve/CVE-2024-23885/README.md) | [cups-easy-country-changes](cups-easy-country-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23886](../cve/CVE-2024-23886/README.md) | [cups-easy-item-changes](cups-easy-item-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23887](../cve/CVE-2024-23887/README.md) | [cups-easy-goods-receipt-creation](cups-easy-goods-receipt-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23888](../cve/CVE-2024-23888/README.md) | [cups-easy-stock-transaction-listings](cups-easy-stock-transaction-listings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23889](../cve/CVE-2024-23889/README.md) | [cups-easy-item-group-creation](cups-easy-item-group-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23890](../cve/CVE-2024-23890/README.md) | [cups-easy-item-lookup-dialogs](cups-easy-item-lookup-dialogs/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23891](../cve/CVE-2024-23891/README.md) | [cups-easy-item-creation](cups-easy-item-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23892](../cve/CVE-2024-23892/README.md) | [cups-easy-cost-center-creation](cups-easy-cost-center-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23893](../cve/CVE-2024-23893/README.md) | [cups-easy-cost-center-changes](cups-easy-cost-center-changes/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23894](../cve/CVE-2024-23894/README.md) | [cups-easy-stock-issuance-creation](cups-easy-stock-issuance-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23895](../cve/CVE-2024-23895/README.md) | [cups-easy-location-creation](cups-easy-location-creation/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
+| [CVE-2024-23896](../cve/CVE-2024-23896/README.md) | [cups-easy-stock-page-access](cups-easy-stock-page-access/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2024-23897](../cve/CVE-2024-23897/README.md) | [jenkins-cli-file-read-guard](jenkins-cli-file-read-guard/) | 3 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2024-24919](../cve/CVE-2024-24919/README.md) | [check-point-file-access-path-guard](check-point-file-access-path-guard/) | 3 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2024-2782](../cve/CVE-2024-2782/README.md) | [fluent-forms-global-settings](fluent-forms-global-settings/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |

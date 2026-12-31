@@ -229,7 +229,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-2660](CVE-2023-2660/README.md) | [laptop-store-category-view](../projects/laptop-store-category-view/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2677](CVE-2023-2677/README.md) | [contact-tracing-establishments](../projects/contact-tracing-establishments/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2681](CVE-2023-2681/README.md) | [jorani-leave-validation](../projects/jorani-leave-validation/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-2682](CVE-2023-2682/README.md) | [caton-live-ping](../projects/caton-live-ping/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-2682](CVE-2023-2682/README.md) | [caton-live-ping](../projects/caton-live-ping/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-27524](CVE-2023-27524/README.md) | [superset-session-forgery-guard](../projects/superset-session-forgery-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2769](CVE-2023-2769/README.md) | [service-provider-delete-service](../projects/service-provider-delete-service/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-2770](CVE-2023-2770/README.md) | [online-exam-kelasdosen-data](../projects/online-exam-kelasdosen-data/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -246,7 +246,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-3018](CVE-2023-3018/README.md) | [lost-found-admin-user-list](../projects/lost-found-admin-user-list/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3029](CVE-2023-3029/README.md) | [pythagorean-note-deletion](../projects/pythagorean-note-deletion/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3059](CVE-2023-3059/README.md) | [sourcecodester-exam-s6-updates](../projects/sourcecodester-exam-s6-updates/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-30854](CVE-2023-30854/README.md) | [avideo-clone-client](../projects/avideo-clone-client/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-30854](CVE-2023-30854/README.md) | [avideo-clone-client](../projects/avideo-clone-client/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3120](CVE-2023-3120/README.md) | [service-provider-view-service](../projects/service-provider-view-service/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3121](CVE-2023-3121/README.md) | [dahua-parking-image-conversion](../projects/dahua-parking-image-conversion/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-3145](CVE-2023-3145/README.md) | [online-forum-registration](../projects/online-forum-registration/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -327,7 +327,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-44480](CVE-2023-44480/README.md) | [projectworlds-leave-settings](../projects/projectworlds-leave-settings/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-44484](CVE-2023-44484/README.md) | [projectworlds-donation-registration-member](../projects/projectworlds-donation-registration-member/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4449](CVE-2023-4449/README.md) | [sourcecodester-open-inventory-member](../projects/sourcecodester-open-inventory-member/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-4491](CVE-2023-4491/README.md) | [easy-address-book-search](../projects/easy-address-book-search/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-4491](CVE-2023-4491/README.md) | [easy-address-book-search](../projects/easy-address-book-search/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-4492](CVE-2023-4492/README.md) | [easy-address-book-directory](../projects/easy-address-book-directory/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-45015](CVE-2023-45015/README.md) | [projectworlds-bus-info](../projects/projectworlds-bus-info/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-45115](CVE-2023-45115/README.md) | [projectworlds-exam-question-add](../projects/projectworlds-exam-question-add/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -486,7 +486,7 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2023-6895](CVE-2023-6895/README.md) | [hikvision-intercom-ping](../projects/hikvision-intercom-ping/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6898](CVE-2023-6898/README.md) | [sourcecodester-best-courier-user-management](../projects/sourcecodester-best-courier-user-management/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6900](CVE-2023-6900/README.md) | [dashmachine-settings-file-delete](../projects/dashmachine-settings-file-delete/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2023-6901](CVE-2023-6901/README.md) | [stupid-simple-terminal-post](../projects/stupid-simple-terminal-post/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2023-6901](CVE-2023-6901/README.md) | [stupid-simple-terminal-post](../projects/stupid-simple-terminal-post/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6902](CVE-2023-6902/README.md) | [stupid-simple-file-upload](../projects/stupid-simple-file-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6903](CVE-2023-6903/README.md) | [ns-asg-single-login-submit](../projects/ns-asg-single-login-submit/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2023-6906](CVE-2023-6906/README.md) | [totolink-a7100ru-login-post](../projects/totolink-a7100ru-login-post/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -535,13 +535,13 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2024-0920](CVE-2024-0920/README.md) | [trendnet-tew822dre-ping](../projects/trendnet-tew822dre-ping/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-0938](CVE-2024-0938/README.md) | [tongda-oa-inbox-webmail-delete](../projects/tongda-oa-inbox-webmail-delete/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-0939](CVE-2024-0939/README.md) | [byzoro-s210-tool-upload](../projects/byzoro-s210-tool-upload/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2024-0990](CVE-2024-0990/README.md) | [tenda-i6-auto-ping](../projects/tenda-i6-auto-ping/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0991](CVE-2024-0991/README.md) | [tenda-i6-setcfm](../projects/tenda-i6-setcfm/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0992](CVE-2024-0992/README.md) | [tenda-i6-wifi-ssid](../projects/tenda-i6-wifi-ssid/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0993](CVE-2024-0993/README.md) | [tenda-i6-wifi-mac-filter](../projects/tenda-i6-wifi-mac-filter/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0994](CVE-2024-0994/README.md) | [tenda-w6-setcfm](../projects/tenda-w6-setcfm/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0995](CVE-2024-0995/README.md) | [tenda-w6-wifi-ssid](../projects/tenda-w6-wifi-ssid/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-0996](CVE-2024-0996/README.md) | [tenda-i9-setcfm](../projects/tenda-i9-setcfm/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-0990](CVE-2024-0990/README.md) | [tenda-i6-auto-ping](../projects/tenda-i6-auto-ping/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0991](CVE-2024-0991/README.md) | [tenda-i6-setcfm](../projects/tenda-i6-setcfm/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0992](CVE-2024-0992/README.md) | [tenda-i6-wifi-ssid](../projects/tenda-i6-wifi-ssid/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0993](CVE-2024-0993/README.md) | [tenda-i6-wifi-mac-filter](../projects/tenda-i6-wifi-mac-filter/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0994](CVE-2024-0994/README.md) | [tenda-w6-setcfm](../projects/tenda-w6-setcfm/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0995](CVE-2024-0995/README.md) | [tenda-w6-wifi-ssid](../projects/tenda-w6-wifi-ssid/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-0996](CVE-2024-0996/README.md) | [tenda-i9-setcfm](../projects/tenda-i9-setcfm/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-1005](CVE-2024-1005/README.md) | [noderp-runtime-log-tree](../projects/noderp-runtime-log-tree/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-1009](CVE-2024-1009/README.md) | [sourcecodester-employee-management-admin-login](../projects/sourcecodester-employee-management-admin-login/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-10286](CVE-2024-10286/README.md) | [localserver-testmail](../projects/localserver-testmail/src/lib.rs) | 0.1.0 | CLI | pending |
@@ -571,48 +571,48 @@ An empty ledger entry needs separate release intake. All versions below are unsi
 | [CVE-2024-21574](CVE-2024-21574/README.md) | [comfyui-manager-node-install](../projects/comfyui-manager-node-install/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-21575](CVE-2024-21575/README.md) | [comfyui-impact-pack-temp-upload](../projects/comfyui-impact-pack-temp-upload/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-23831](CVE-2024-23831/README.md) | [ledgersmb-setup-access](../projects/ledgersmb-setup-access/src/lib.rs) | 0.1.0 | CLI | pending |
-| [CVE-2024-23855](CVE-2024-23855/README.md) | [cups-easy-tax-code-changes](../projects/cups-easy-tax-code-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23856](CVE-2024-23856/README.md) | [cups-easy-item-listings](../projects/cups-easy-item-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23857](CVE-2024-23857/README.md) | [cups-easy-goods-receipt-line-creation](../projects/cups-easy-goods-receipt-line-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23858](CVE-2024-23858/README.md) | [cups-easy-stock-issuance-line-creation](../projects/cups-easy-stock-issuance-line-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23859](CVE-2024-23859/README.md) | [cups-easy-tax-structure-line-creation](../projects/cups-easy-tax-structure-line-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23860](CVE-2024-23860/README.md) | [cups-easy-currency-listings](../projects/cups-easy-currency-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23861](CVE-2024-23861/README.md) | [cups-easy-unit-of-measurement-creation](../projects/cups-easy-unit-of-measurement-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23862](CVE-2024-23862/README.md) | [cups-easy-goods-receipt-details](../projects/cups-easy-goods-receipt-details/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23863](CVE-2024-23863/README.md) | [cups-easy-tax-structure-details](../projects/cups-easy-tax-structure-details/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23864](CVE-2024-23864/README.md) | [cups-easy-country-listings](../projects/cups-easy-country-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23865](CVE-2024-23865/README.md) | [cups-easy-tax-structure-listings](../projects/cups-easy-tax-structure-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23866](CVE-2024-23866/README.md) | [cups-easy-country-creation](../projects/cups-easy-country-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23867](CVE-2024-23867/README.md) | [cups-easy-state-creation](../projects/cups-easy-state-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23868](CVE-2024-23868/README.md) | [cups-easy-goods-receipt-listings](../projects/cups-easy-goods-receipt-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23869](CVE-2024-23869/README.md) | [cups-easy-stock-issuance-printing](../projects/cups-easy-stock-issuance-printing/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23870](CVE-2024-23870/README.md) | [cups-easy-stock-issuance-listings](../projects/cups-easy-stock-issuance-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23871](CVE-2024-23871/README.md) | [cups-easy-unit-of-measurement-changes](../projects/cups-easy-unit-of-measurement-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23872](CVE-2024-23872/README.md) | [cups-easy-location-changes](../projects/cups-easy-location-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23873](CVE-2024-23873/README.md) | [cups-easy-currency-changes](../projects/cups-easy-currency-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23874](CVE-2024-23874/README.md) | [cups-easy-company-changes](../projects/cups-easy-company-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23875](CVE-2024-23875/README.md) | [cups-easy-stock-issuance-details](../projects/cups-easy-stock-issuance-details/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23876](CVE-2024-23876/README.md) | [cups-easy-tax-structure-creation](../projects/cups-easy-tax-structure-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23877](CVE-2024-23877/README.md) | [cups-easy-currency-creation](../projects/cups-easy-currency-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23878](CVE-2024-23878/README.md) | [cups-easy-goods-receipt-printing](../projects/cups-easy-goods-receipt-printing/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23879](CVE-2024-23879/README.md) | [cups-easy-state-changes](../projects/cups-easy-state-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23880](CVE-2024-23880/README.md) | [cups-easy-tax-code-listings](../projects/cups-easy-tax-code-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23881](CVE-2024-23881/README.md) | [cups-easy-state-listings](../projects/cups-easy-state-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23882](CVE-2024-23882/README.md) | [cups-easy-tax-code-creation](../projects/cups-easy-tax-code-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23883](CVE-2024-23883/README.md) | [cups-easy-tax-structure-changes](../projects/cups-easy-tax-structure-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23884](CVE-2024-23884/README.md) | [cups-easy-goods-receipt-changes](../projects/cups-easy-goods-receipt-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23885](CVE-2024-23885/README.md) | [cups-easy-country-changes](../projects/cups-easy-country-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23886](CVE-2024-23886/README.md) | [cups-easy-item-changes](../projects/cups-easy-item-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23887](CVE-2024-23887/README.md) | [cups-easy-goods-receipt-creation](../projects/cups-easy-goods-receipt-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23888](CVE-2024-23888/README.md) | [cups-easy-stock-transaction-listings](../projects/cups-easy-stock-transaction-listings/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23889](CVE-2024-23889/README.md) | [cups-easy-item-group-creation](../projects/cups-easy-item-group-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23890](CVE-2024-23890/README.md) | [cups-easy-item-lookup-dialogs](../projects/cups-easy-item-lookup-dialogs/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23891](CVE-2024-23891/README.md) | [cups-easy-item-creation](../projects/cups-easy-item-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23892](CVE-2024-23892/README.md) | [cups-easy-cost-center-creation](../projects/cups-easy-cost-center-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23893](CVE-2024-23893/README.md) | [cups-easy-cost-center-changes](../projects/cups-easy-cost-center-changes/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23894](CVE-2024-23894/README.md) | [cups-easy-stock-issuance-creation](../projects/cups-easy-stock-issuance-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23895](CVE-2024-23895/README.md) | [cups-easy-location-creation](../projects/cups-easy-location-creation/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
-| [CVE-2024-23896](CVE-2024-23896/README.md) | [cups-easy-stock-page-access](../projects/cups-easy-stock-page-access/src/lib.rs) | 0.1.0 | CLI | No ledger entry |
+| [CVE-2024-23855](CVE-2024-23855/README.md) | [cups-easy-tax-code-changes](../projects/cups-easy-tax-code-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23856](CVE-2024-23856/README.md) | [cups-easy-item-listings](../projects/cups-easy-item-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23857](CVE-2024-23857/README.md) | [cups-easy-goods-receipt-line-creation](../projects/cups-easy-goods-receipt-line-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23858](CVE-2024-23858/README.md) | [cups-easy-stock-issuance-line-creation](../projects/cups-easy-stock-issuance-line-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23859](CVE-2024-23859/README.md) | [cups-easy-tax-structure-line-creation](../projects/cups-easy-tax-structure-line-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23860](CVE-2024-23860/README.md) | [cups-easy-currency-listings](../projects/cups-easy-currency-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23861](CVE-2024-23861/README.md) | [cups-easy-unit-of-measurement-creation](../projects/cups-easy-unit-of-measurement-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23862](CVE-2024-23862/README.md) | [cups-easy-goods-receipt-details](../projects/cups-easy-goods-receipt-details/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23863](CVE-2024-23863/README.md) | [cups-easy-tax-structure-details](../projects/cups-easy-tax-structure-details/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23864](CVE-2024-23864/README.md) | [cups-easy-country-listings](../projects/cups-easy-country-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23865](CVE-2024-23865/README.md) | [cups-easy-tax-structure-listings](../projects/cups-easy-tax-structure-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23866](CVE-2024-23866/README.md) | [cups-easy-country-creation](../projects/cups-easy-country-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23867](CVE-2024-23867/README.md) | [cups-easy-state-creation](../projects/cups-easy-state-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23868](CVE-2024-23868/README.md) | [cups-easy-goods-receipt-listings](../projects/cups-easy-goods-receipt-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23869](CVE-2024-23869/README.md) | [cups-easy-stock-issuance-printing](../projects/cups-easy-stock-issuance-printing/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23870](CVE-2024-23870/README.md) | [cups-easy-stock-issuance-listings](../projects/cups-easy-stock-issuance-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23871](CVE-2024-23871/README.md) | [cups-easy-unit-of-measurement-changes](../projects/cups-easy-unit-of-measurement-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23872](CVE-2024-23872/README.md) | [cups-easy-location-changes](../projects/cups-easy-location-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23873](CVE-2024-23873/README.md) | [cups-easy-currency-changes](../projects/cups-easy-currency-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23874](CVE-2024-23874/README.md) | [cups-easy-company-changes](../projects/cups-easy-company-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23875](CVE-2024-23875/README.md) | [cups-easy-stock-issuance-details](../projects/cups-easy-stock-issuance-details/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23876](CVE-2024-23876/README.md) | [cups-easy-tax-structure-creation](../projects/cups-easy-tax-structure-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23877](CVE-2024-23877/README.md) | [cups-easy-currency-creation](../projects/cups-easy-currency-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23878](CVE-2024-23878/README.md) | [cups-easy-goods-receipt-printing](../projects/cups-easy-goods-receipt-printing/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23879](CVE-2024-23879/README.md) | [cups-easy-state-changes](../projects/cups-easy-state-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23880](CVE-2024-23880/README.md) | [cups-easy-tax-code-listings](../projects/cups-easy-tax-code-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23881](CVE-2024-23881/README.md) | [cups-easy-state-listings](../projects/cups-easy-state-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23882](CVE-2024-23882/README.md) | [cups-easy-tax-code-creation](../projects/cups-easy-tax-code-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23883](CVE-2024-23883/README.md) | [cups-easy-tax-structure-changes](../projects/cups-easy-tax-structure-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23884](CVE-2024-23884/README.md) | [cups-easy-goods-receipt-changes](../projects/cups-easy-goods-receipt-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23885](CVE-2024-23885/README.md) | [cups-easy-country-changes](../projects/cups-easy-country-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23886](CVE-2024-23886/README.md) | [cups-easy-item-changes](../projects/cups-easy-item-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23887](CVE-2024-23887/README.md) | [cups-easy-goods-receipt-creation](../projects/cups-easy-goods-receipt-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23888](CVE-2024-23888/README.md) | [cups-easy-stock-transaction-listings](../projects/cups-easy-stock-transaction-listings/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23889](CVE-2024-23889/README.md) | [cups-easy-item-group-creation](../projects/cups-easy-item-group-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23890](CVE-2024-23890/README.md) | [cups-easy-item-lookup-dialogs](../projects/cups-easy-item-lookup-dialogs/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23891](CVE-2024-23891/README.md) | [cups-easy-item-creation](../projects/cups-easy-item-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23892](CVE-2024-23892/README.md) | [cups-easy-cost-center-creation](../projects/cups-easy-cost-center-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23893](CVE-2024-23893/README.md) | [cups-easy-cost-center-changes](../projects/cups-easy-cost-center-changes/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23894](CVE-2024-23894/README.md) | [cups-easy-stock-issuance-creation](../projects/cups-easy-stock-issuance-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23895](CVE-2024-23895/README.md) | [cups-easy-location-creation](../projects/cups-easy-location-creation/src/lib.rs) | 0.1.0 | CLI | pending |
+| [CVE-2024-23896](CVE-2024-23896/README.md) | [cups-easy-stock-page-access](../projects/cups-easy-stock-page-access/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-23897](CVE-2024-23897/README.md) | [jenkins-cli-file-read-guard](../projects/jenkins-cli-file-read-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-24919](CVE-2024-24919/README.md) | [check-point-file-access-path-guard](../projects/check-point-file-access-path-guard/src/lib.rs) | 0.1.0 | CLI | pending |
 | [CVE-2024-2782](CVE-2024-2782/README.md) | [fluent-forms-global-settings](../projects/fluent-forms-global-settings/src/lib.rs) | 0.1.0 | CLI | pending |

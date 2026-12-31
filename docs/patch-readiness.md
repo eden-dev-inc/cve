@@ -120,15 +120,15 @@ The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.
 
 ## Release intake
 
-The [source catalogue](../cve/README.md) lists 1785 entries. Read `inventory`
+The [source catalogue](../cve/README.md) lists 1838 entries. Read `inventory`
 on each advisory and `inventory_counts` for the totals in the current selection.
 
 | Inventory | Pending qualification | Held | Selection |
 | --- | ---: | ---: | --- |
 | [migration](epatch-migration.csv) | 287 | 13 | Original 300, included by `--all` |
-| [supplemental](epatch-supplement.csv) | 1478 | 7 | Select each advisory explicitly |
+| [supplemental](epatch-supplement.csv) | 1531 | 7 | Select each advisory explicitly |
 
-The [1473 additional projects](case-studies/README.md#http1-operation-controls-under-review) are pending in the supplemental inventory.
+The [1526 additional projects](case-studies/README.md#http1-operation-controls-under-review) are pending in the supplemental inventory.
 Each control can interrupt legitimate requests. Check the application route
 and ordinary traffic before testing a signed file on the target listener.
 CVE-2023-40784 uses supplementary product and version data. The primary record
