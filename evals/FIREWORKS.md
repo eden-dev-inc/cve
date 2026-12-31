@@ -1,8 +1,8 @@
 # Compare models privately with Fireworks and Pi
 
-For the separate 34-case OpenCode comparison, [try the offline score
-audit](OPENCODE.md). Its examples use invented data. The Pi commands below
-apply to the twelve-case study.
+For the separate 34-case OpenCode comparison, [verify the December 31
+results](research/2026-12-31/README.md) or [try the invented example](OPENCODE.md).
+The Pi commands below apply to the twelve-case study.
 
 Run one to three independent studies in parallel. Each gets one frozen Sphinx 0.13 round, the same 12 cases in the same order, three repetitions per case and a separate 36-row report. A neutral check runs outside the score. Only the [independent installed review](PI.md#independent-review-and-comparison) can award Tier 2 credit.
 

@@ -108,7 +108,6 @@ def select(events, flagged, retention):
         require(expected == [[e["id"], e["slot"], e["case"]] for e in rows]
                 and all(count(n) for entry in expected for n in entry),
                 f"{key} events disagree with retention manifest")
-    require({e["slot"] for e in originals} == set(SLOTS), "expected original firsts across ten slots")
     for history in histories.values():
         require(len(history) == 3 or (history and history[-1]["credit"] == CONTROLS),
                 "incomplete history")

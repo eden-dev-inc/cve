@@ -1,11 +1,12 @@
 # Audit a defensive patch comparison with OpenCode
 
-**All examples are invented.** This guide describes how to compare ten
-anonymous model slots on 34 HTTP cases using OpenCode with Fireworks.
-The [offline verifier](opencode_audit.py) checks the history and the
-arithmetic. It makes no network calls, runs no submitted code and needs no
-account. This checkout includes neither measured results for this comparison
-nor a live OpenCode client. The [Pi workflow](FIREWORKS.md) stays separate.
+For measured results, [reproduce the December 31 comparison](research/2026-12-31/README.md).
+Its verifier reads the study tables, including the longer timer on a subset of revisions.
+
+The exercise below uses **invented data** for ten anonymous model slots
+on 34 HTTP cases. Its [offline verifier](opencode_audit.py) checks the history
+and arithmetic without a network connection, submitted code or an account.
+Neither verifier launches OpenCode. The [Pi workflow](FIREWORKS.md) stays separate.
 
 ## Reproduce the example
 
@@ -55,11 +56,11 @@ verifier refuses that history.
    each decision agrees across runs. Set `verified` to false if even one
    decision lacks confirmation. An offline decision score alone establishes
    no installed protection or application effect.
-4. Record every original first dispatch under the 300-second client and
-   480-second runner limits. Freeze a retention manifest before extending
-   both timers to 1,800 seconds for unfinished work. Keep all completed
-   first attempts across the ten slots. Account separately for interrupted
-   dispatches and their usage, then finish those pairs under the new limits.
+4. In this example the client starts with a 300-second limit and the runner
+   with 480 seconds. Freeze a retention manifest before extending both
+   timers to 1,800 seconds for unfinished work. Keep every completed first
+   attempt, even if some slots have yet to finish one. Account separately
+   for interrupted dispatches and their usage, then finish those pairs.
 5. Where histories overlap, take the earliest completed first attempt and
    then the earliest revision based on the selected predecessor. Keep
    failures in that sequence even if a later alternative scores better.

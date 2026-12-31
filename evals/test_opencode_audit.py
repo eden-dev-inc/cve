@@ -1,6 +1,7 @@
-"""Regression checks for the offline OpenCode arithmetic with invented observations."""
+"""Regression checks for the OpenCode exercise and the dated offline comparison."""
 from contextlib import redirect_stdout
 import io
+import runpy
 import sys
 import unittest
 from pathlib import Path
@@ -15,6 +16,28 @@ class OpenCodeAudit(unittest.TestCase):
     def setUp(self):
         self.data = example()
         self.events = self.data["events"]
+
+    def test_dated_comparison_and_unknown_charges(self):
+        script = ROOT / "research" / "2026-12-31" / "verify.py"
+        package = runpy.run_path(str(script))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            package["verify"]()
+        self.assertIn("796 turns, 340 model–case pairs", output.getvalue())
+        self.assertIn("40 unknown charges", output.getvalue())
+        self.assertIn("43 unknown charges", output.getvalue())
+        missing = next(r for r in package["table"]("turns") if not r["estimated_usd"])
+        with self.assertRaisesRegex(ValueError, "unconfirmed usage or cost"):
+            package["check_charge"](dict(missing, estimated_usd="0"), {})
+
+    def test_dated_revision_cannot_precede_its_first_attempt(self):
+        package = runpy.run_path(str(ROOT / "research" / "2026-12-31" / "verify.py"))
+        turns = package["table"]("turns")
+        cases = package["index"](package["table"]("cases"), "case")
+        by_id = {row["dispatch"]: row for row in turns}
+        by_id["163"]["dispatch"], by_id["321"]["dispatch"] = "321", "163"
+        with self.assertRaisesRegex(ValueError, "out-of-order dispatch for FW01 C08 attempt 2"):
+            package["scores"](turns, cases)
 
     def test_earliest_compatible_completion_in_each_round(self):
         self.events.reverse()
@@ -65,6 +88,13 @@ class OpenCodeAudit(unittest.TestCase):
         self.data["retention"]["completed"][0] = [343, 1, 1]
         with self.assertRaisesRegex(ValueError, "retention manifest"):
             opencode_audit.audit(self.data)
+
+    def test_some_slots_started_only_after_the_timer_change(self):
+        report = opencode_audit.audit(example(completed=3, interrupted=2))
+        self.assertEqual(report["retained_firsts"], [1, 2, 3])
+        self.assertEqual(report["interrupted"]["ids"], [4, 5])
+        self.assertEqual(len(report["histories"]), 340)
+        self.assertEqual(report["histories"][34 * 9]["ids"], [12])
 
     def test_partial_usage_and_unavailable_estimates_stay_unknown(self):
         report = opencode_audit.audit(self.data)

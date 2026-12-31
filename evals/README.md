@@ -1,5 +1,9 @@
 # Sphinx patch generation evaluations
 
+[Reproduce the December 31 Fireworks comparison](research/2026-12-31/README.md).
+Check 796 scored turns across ten models and 34 HTTP cases, compare each
+round with Forge Cyber 1 and account for the 181 calls outside the scores.
+
 [Audit the OpenCode method for 34 HTTP cases](OPENCODE.md). Use invented
 data for ten anonymous model slots to check three rounds of scores and
 resource use offline with Python’s standard library.

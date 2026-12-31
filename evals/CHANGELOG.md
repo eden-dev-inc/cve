@@ -1,9 +1,10 @@
 # Sphinx patch evaluations
 ## Unreleased · 0.21.3
 
-[Audit three rounds of defensive patch scores](OPENCODE.md) offline with
-invented examples. Check which attempts count, how a perfect score carries
-forward and where usage or cost remains unknown.
+[Reproduce the December 31 comparison](research/2026-12-31/README.md)
+from 796 scored turns and reconcile all 977 calls offline. Use the
+[invented example](OPENCODE.md) to see how a perfect score carries forward
+and where usage or cost remains unknown.
 
 ## Unreleased · 0.21.2
 
