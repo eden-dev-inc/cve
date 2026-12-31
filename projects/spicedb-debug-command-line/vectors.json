@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /debug/pprof/cmdline HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /debug/pprof/cmdline/?view=standard HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /debug/pprof/cmdline-preview HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /debug/pprof/cmdline/notes HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/debug/pprof/cmdline HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /debug/pprof/cmdline HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /debug/pprof/cmdline/?view=standard HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /debug/pprof/cmdline-preview HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /debug/pprof/cmdline/notes HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/debug/pprof/cmdline HTTP/1.1\r\nHost: spicedb-debug-command-line.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

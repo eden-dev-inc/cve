@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.21.0
+
+
+Added seven temporary HTTP/1 controls for specific release and deployment conditions. Check the named mount and the effect on normal work before use.
+
 ### 1.20.0
 
 

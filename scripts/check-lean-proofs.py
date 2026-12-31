@@ -12634,6 +12634,62 @@ REVIEWED = {
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
          "queryIndependent"),
     ),
+    "CVE-2023-27479": http_control(
+        "CVE_2023_27479",
+        "d58b177f87045865ebb1802029969442f516a67b6b5c41ef4d4e73176819701a",
+        "03e117b269115c8a79dc98dd49c61e837508da86563bb60576eb6d07fc2e9c21",
+        "1ea8be9555ea8448bb3daf32a36d570bfd4b46c705054c8f8c0a9a631ce0d55c",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2023-35153": http_control(
+        "CVE_2023_35153",
+        "965871e1e8d4fa5cf8c81701f93484c6238c641496dc1d2535de7a70a1a3f3d5",
+        "06c58252dc162ba015137990fe7f5cfc211d8ae3ce157de7acf2b9fb789e04de",
+        "95dade77981a0164b49009b64399d16359415fb2f3c46c4587cd2e262bf6f578",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2023-30626": http_control(
+        "CVE_2023_30626",
+        "590f3962ba77e9b2bd614f7338bb5feb13d3552df25758f3f52f4d8a483d68a3",
+        "e0c71215a07f66a6ee1125d02fb9e6cf8058280f79521198d7c2e8f7e5ec4562",
+        "9edc63e95a5fff7c05468a718358fbebac63417819aecbf9ec64359edbfda5e8",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2023-43662": http_control(
+        "CVE_2023_43662",
+        "5aad8a72fc6993dbf8827af8cef72a3ddfb974fcde285ee41ee31b74cbc7e87b",
+        "25e830afbdb11a4a6da33c19b69119a0eeeb4f520f78ad822ae9fb106c8d110a",
+        "b3f0ef8eb275be2ed301b5140188c936c2a28d7bd525b61f74cf5c6da3d1aa3f",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2023-48702": http_control(
+        "CVE_2023_48702",
+        "af89e9a495c150c4856fba89db8011b976cfcaf5ab31805eac3e714766ca833d",
+        "2fd90f7aabb3b404572afc78582a4da330e5d198ae932f8948755eb7a6aaa2d0",
+        "a9efbcfd7e89b1e5e8e139cf494f4405b864836c9a074d936ead416e42e3c887",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2023-29193": http_control(
+        "CVE_2023_29193",
+        "25e85ee3f54c69c58bfc201b936264e25cd23f8c35dde451e2b7cb6c2fc754a4",
+        "0ab3a39bfb47ed62b8a4ebc24e2dfbb3e6633e37d1f348336a8513a32c2ff96c",
+        "01c5303a96f4ffec558376a3df543e3c14f1d85879167e176eb178a40da6de18",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
+    "CVE-2023-47637": http_control(
+        "CVE_2023_47637",
+        "09474df46c53f704ba04c030de6246a91d6b782cec9909367b2521052ceb912a",
+        "077bd5d40a96389661f74081ac49cdf7ca9023b1ad83ca1bf1217415aea8b4f1",
+        "658a8e6132c1c626ca6e49fa6f5297267d1f2735f7a0d511819a6ba59fd1ac84",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent"),
+    ),
 }
 
 # Each fixture digest and input signature belongs to one reviewed request model.
@@ -14117,6 +14173,13 @@ HTTP_CASES = {
     "CVE-2024-0994": ("8551aedf1bd38f1133e088dd53c6b569cd4154c8bcb0607bca56dfc1340167fa", False),
     "CVE-2024-0995": ("98e901d8507a2398277318694f8857afeeda40738f7a09ee818dd8b3f7e85288", False),
     "CVE-2024-0996": ("e1b6049302c78e25140caa8a4a5b1513215d68eaaafb13cf3cc4ec38693db497", False),
+    "CVE-2023-27479": ("0cac594a0c8fdf0cba8e32fd02b9189deb128148b79ded04bfc35748dcf11fe2", False),
+    "CVE-2023-35153": ("788ffb9f24c8222dd8bbaba3714498bf75e1b55ce2fcb57cea26a10b7a14bd31", False),
+    "CVE-2023-30626": ("e960418a4d3460c938c0aa2ad18709cc892a6c8efe40d85870d582317ef3778f", False),
+    "CVE-2023-43662": ("8d2e43b5eedf7e97bd480202ddd2db322790cbc065951140e5b1eb6e7422a3b5", False),
+    "CVE-2023-48702": ("b496ed6b1f7a6c63e52de0cbcdea1a03f1292bbbd471f1bffae3f7edc6a4b2f0", False),
+    "CVE-2023-29193": ("6c68b4396c88c0a1f159e72278031a71946569d1130934ba6a32e09c16875287", False),
+    "CVE-2023-47637": ("6ee4eac4ccf241096ffa4ba56b74d2b8285626a17b851d5865572eec493d73a8", False),
 }
 
 
