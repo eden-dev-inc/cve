@@ -1,6 +1,6 @@
 {
   "schema": "eden.catalogue.route-samples.v1",
-  "cli_record_sha256": "ad219d902bebfbf065e0ce01245a89a4b1beda52b3eeeb99ec6bdcac922ac9ab",
+  "cli_record_sha256": "3cc6c694ec02cc2cae361d9946eeaf956e3769e02909d2df23c5d2210fab95cf",
   "checks": {
     "CVE-2014-8361": {
       "artifact_sha256": "c4284bc115d68b10ad15240362c41ec1d212945aac5d439e2f46902aaf261963",

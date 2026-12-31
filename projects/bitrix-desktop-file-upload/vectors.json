@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /desktop_app/file.ajax.php HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?view=standard HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?view=standard&action=uploadfile&mode=plain HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?action=uploadfile&view=standard HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php-list?action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?other_action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?action=uploadfile_summary HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /desktop_app/file.ajax.php?label=action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?view=standard HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?view=standard&action=uploadfile&mode=plain HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?action=uploadfile&view=standard HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php-list?action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?other_action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?action=uploadfile_summary HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /desktop_app/file.ajax.php?label=action=uploadfile HTTP/1.1\r\nHost: bitrix-desktop-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

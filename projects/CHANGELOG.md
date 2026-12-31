@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.17.0
+
+
+Added six scoped HTTP/1 request controls for five Critical advisories and one High advisory. Review the documented effects on legitimate requests before enabling them.
+
 ### 1.16.0
 
 

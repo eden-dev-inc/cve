@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /includes/list.php HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /includes/list.php HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /includes/mla-stream-image.php HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /includes/mla-stream-image.php?view=summary HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /includes/mla-stream-image.php/ HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /includes/mla-stream-image.php HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /includes/mla-stream-image.php/details HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/includes/mla-stream-image.php HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /includes/mla-stream-image.php-notes HTTP/1.1\r\nHost: media-library-stream-image.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

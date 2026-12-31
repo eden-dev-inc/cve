@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /admin.php?page=plugins&tab=installed HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin.php?page=plugins&tab=new HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin.php/?tab=new&page=plugins&display=summary HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin.php?page=plugins&tab=new_summary HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin.php?tab=new HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin.php?page=plugins HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin.php?page=plugins&tab=installed HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin.php?page=plugins&tab=new HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin.php/?tab=new&page=plugins&display=summary HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin.php?page=plugins&tab=new_summary HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin.php?tab=new HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin.php?page=plugins HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin.php-list?page=plugins&tab=new HTTP/1.1\r\nHost: piwigo-admin-new-plugins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
