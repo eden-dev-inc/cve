@@ -22,6 +22,7 @@ import pi_reports as reports
 import pi_study as study
 import preflight
 import test_bench
+from test_opencode_audit import OpenCodeAudit
 
 
 def model(name):
