@@ -107,9 +107,9 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-1484](../cve/CVE-2023-1484/README.md) | [xzjie-cms-uploads](xzjie-cms-uploads/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-1608](../cve/CVE-2023-1608/README.md) | [crmeb-java-product-list](crmeb-java-product-list/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-1609](../cve/CVE-2023-1609/README.md) | [crmeb-java-product-save](crmeb-java-product-save/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-1718](../cve/CVE-2023-1718/README.md) | [bitrix-desktop-file-upload](bitrix-desktop-file-upload/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-1718](../cve/CVE-2023-1718/README.md) | [bitrix-desktop-file-upload](bitrix-desktop-file-upload/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-1734](../cve/CVE-2023-1734/README.md) | [young-entrepreneur-product-add](young-entrepreneur-product-add/) | 11 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-1934](../cve/CVE-2023-1934/README.md) | [pnpscada-hit-log](pnpscada-hit-log/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-1934](../cve/CVE-2023-1934/README.md) | [pnpscada-hit-log](pnpscada-hit-log/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-2094](../cve/CVE-2023-2094/README.md) | [vehicle-service-mechanic](vehicle-service-mechanic/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-2245](../cve/CVE-2023-2245/README.md) | [hansuncms-catchimage](hansuncms-catchimage/) | 18 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-22884](../cve/CVE-2023-22884/README.md) | [airflow-mysql-provider-trigger-guard](airflow-mysql-provider-trigger-guard/) · [Review route samples](../docs/verification/request-compatibility.md#route-samples) | 16 | 10 | passed | both_decisions | unmeasured | unmeasured | unmeasured | pending |
@@ -135,13 +135,13 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-34468](../cve/CVE-2023-34468/README.md) | [apache-nifi-h2-connection-url-code-injection-guard](apache-nifi-h2-connection-url-code-injection-guard/) | 2 | 0 | passed | continuations_only | continuations only | passed | listener | pending |
 | [CVE-2023-3683](../cve/CVE-2023-3683/README.md) | [articart-item-search](articart-item-search/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3744](../cve/CVE-2023-3744/README.md) | [slims-image-scrape](slims-image-scrape/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-37470](../cve/CVE-2023-37470/README.md) | [metabase-database-configuration](metabase-database-configuration/) | 27 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-37470](../cve/CVE-2023-37470/README.md) | [metabase-database-configuration](metabase-database-configuration/) | 27 | 10 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-37477](../cve/CVE-2023-37477/README.md) | [onepanel-firewall-ip](onepanel-firewall-ip/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-37544](../cve/CVE-2023-37544/README.md) | [pulsar-websocket-pingpong-entry](pulsar-websocket-pingpong-entry/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3767](../cve/CVE-2023-3767/README.md) | [easyphp-settings-views](easyphp-settings-views/) | 11 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-37895](../cve/CVE-2023-37895/README.md) | [jackrabbit-rmi-servlet](jackrabbit-rmi-servlet/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3852](../cve/CVE-2023-3852/README.md) | [openrapid-rapidcms-upload](openrapid-rapidcms-upload/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-38702](../cve/CVE-2023-38702/README.md) | [knowage-dossier-template-import](knowage-dossier-template-import/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-38702](../cve/CVE-2023-38702/README.md) | [knowage-dossier-template-import](knowage-dossier-template-import/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-3875](../cve/CVE-2023-3875/README.md) | [campcodes-salon-feedback-deletion](campcodes-salon-feedback-deletion/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-39349](../cve/CVE-2023-39349/README.md) | [sentry-user-token-collection](sentry-user-token-collection/) | 14 | 6 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-39358](../cve/CVE-2023-39358/README.md) | [cacti-user-reports](cacti-user-reports/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -164,7 +164,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-43739](../cve/CVE-2023-43739/README.md) | [book-store-project-cart](book-store-project-cart/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-43740](../cve/CVE-2023-43740/README.md) | [book-store-project-admin-edit](book-store-project-admin-edit/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-44163](../cve/CVE-2023-44163/README.md) | [movie-ticket-search](movie-ticket-search/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-44393](../cve/CVE-2023-44393/README.md) | [piwigo-admin-new-plugins](piwigo-admin-new-plugins/) | 14 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-44393](../cve/CVE-2023-44393/README.md) | [piwigo-admin-new-plugins](piwigo-admin-new-plugins/) | 14 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-4446](../cve/CVE-2023-4446/README.md) | [rapidcms-category-view](rapidcms-category-view/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-4447](../cve/CVE-2023-4447/README.md) | [rapidcms-article-chat](rapidcms-article-chat/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-44480](../cve/CVE-2023-44480/README.md) | [projectworlds-leave-settings](projectworlds-leave-settings/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
@@ -187,7 +187,7 @@ Check [release intake](../docs/patch-readiness.md#release-intake) before use. Ea
 | [CVE-2023-4614](../cve/CVE-2023-4614/README.md) | [lg-led-assistant-thumbnail-rc](lg-led-assistant-thumbnail-rc/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-4615](../cve/CVE-2023-4615/README.md) | [lg-led-assistant-update-file](lg-led-assistant-update-file/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-4616](../cve/CVE-2023-4616/README.md) | [lg-led-assistant-thumbnail](lg-led-assistant-thumbnail/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
-| [CVE-2023-4634](../cve/CVE-2023-4634/README.md) | [media-library-stream-image](media-library-stream-image/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | No ledger entry |
+| [CVE-2023-4634](../cve/CVE-2023-4634/README.md) | [media-library-stream-image](media-library-stream-image/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-46677](../cve/CVE-2023-46677/README.md) | [projectworlds-job-portal-signup](projectworlds-job-portal-signup/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-46730](../cve/CVE-2023-46730/README.md) | [groupoffice-api-upload](groupoffice-api-upload/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |
 | [CVE-2023-46785](../cve/CVE-2023-46785/README.md) | [projectworlds-matrimonial-partner-preferences](projectworlds-matrimonial-partner-preferences/) | 10 | 4 | passed | pending | unmeasured | unmeasured | unmeasured | pending |

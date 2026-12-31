@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 1481 modules.
-The [1169 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 1487 modules.
+The [1175 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -1567,3 +1567,9 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2025-24866 · Mattermost](CVE_2025_24866.md)
 - [CVE-2024-8160 · AXIS OS](CVE_2024_8160.md)
 - [CVE-2024-42000 · Mattermost](CVE_2024_42000.md)
+- [CVE-2023-44393 · Piwigo](CVE_2023_44393.md)
+- [CVE-2023-4634 · Media Library Assistant](CVE_2023_4634.md)
+- [CVE-2023-38702 · Knowage-Server](CVE_2023_38702.md)
+- [CVE-2023-37470 · metabase](CVE_2023_37470.md)
+- [CVE-2023-1934 · PnPSCADA](CVE_2023_1934.md)
+- [CVE-2023-1718 · Bitrix24](CVE_2023_1718.md)
