@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET /api/v4/channels/17/common_teams HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/channels/17/common_teams/?view=standard HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/channels/17/common_teams-preview HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/channels/17/common_teams/details-page HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v4/channels/17/common_teams HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/channels/17/common_teams/?view=standard HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/channels/17/common_teams-preview HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v4/channels/17/common_teams/details-page HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/channels/17/common_teams?mode=normal HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/channels/17/common_teams HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/channels/alpha/common_teams HTTP/1.1\r\nHost: mattermost-common-team-reads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

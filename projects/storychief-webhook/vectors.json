@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/storychief/webhook HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/storychief/webhook/?view=standard HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/storychief/webhook-preview HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/storychief/webhook/details-page HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/storychief/webhook HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/storychief/webhook/?view=standard HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/storychief/webhook-preview HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/storychief/webhook/details-page HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/storychief/webhook?mode=normal HTTP/1.1\r\nHost: storychief-webhook.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

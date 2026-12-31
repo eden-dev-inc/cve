@@ -1,0 +1,78 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/scm/resolve HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/scm/resolve?view=summary HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/scm/resolve/ HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/scm/resolve/?locale=en HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/scm/resolve HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/scm/resolve HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/scm/resolve/details HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/scm/resolve-guide HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/factory/resolver HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/factory/resolver?view=summary HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/factory/resolver/ HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/factory/resolver/?locale=en HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/factory/resolver HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/factory/resolver HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/factory/resolver/details HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/factory/resolver-guide HTTP/1.1\r\nHost: che-workspace-resolvers-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

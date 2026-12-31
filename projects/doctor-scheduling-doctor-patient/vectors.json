@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /edoc/doctor/appointments.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /edoc/doctor/appointments.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /edoc/doctor/patient.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /edoc/doctor/patient.php?view=summary HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /edoc/doctor/patient.php/ HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /edoc/doctor/patient.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /edoc/doctor/patient.php/details HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/edoc/doctor/patient.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /edoc/doctor/patient.php-notes HTTP/1.1\r\nHost: doctor-scheduling-doctor-patient.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /mcp/ HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /mcp?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /mcp/?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /mcp? HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "OPTIONS /mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /review/mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /mcp/unrelated HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /review?reference=/mcp HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /mcp-review HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /sse/ HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /sse?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /sse/?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /sse? HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "OPTIONS /sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /review/sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /sse/unrelated HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /review?reference=/sse HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /sse-review HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /messages/ HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /messages?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /messages/?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /messages? HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "OPTIONS /messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /review/messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /messages/unrelated HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /review?reference=/messages HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /messages-review HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  }
+]

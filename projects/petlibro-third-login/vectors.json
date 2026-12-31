@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/auth/status HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /member/auth/status HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/auth/thirdLogin HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/auth/thirdLogin?view=summary HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/auth/thirdLogin/ HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /member/auth/thirdLogin HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/auth/thirdLogin/details HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/member/auth/thirdLogin HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/auth/thirdLogin-notes HTTP/1.1\r\nHost: petlibro-third-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

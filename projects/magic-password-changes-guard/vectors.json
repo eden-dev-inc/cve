@@ -1,0 +1,66 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS / HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /magic/system/auth/change-password/ HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /magic/system/auth/change-password?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /magic/system/auth/change-password/?example=blue HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /magic/system/auth/change-password? HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "HEAD /magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "OPTIONS /magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /review/magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /magic/system/auth/change-password/unrelated HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /review?reference=/magic/system/auth/change-password HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "PUT /magic/system/auth/change-password-review HTTP/1.1\r\nHost: review.invalid\r\n\r\n"
+  }
+]

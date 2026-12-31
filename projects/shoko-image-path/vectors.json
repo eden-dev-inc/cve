@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/Image/list HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/Image/list HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/Image/WithPath HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/Image/WithPath?view=summary HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/Image/WithPath/ HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/Image/WithPath HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/Image/WithPath/details HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/Image/WithPath HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/Image/WithPath-notes HTTP/1.1\r\nHost: shoko-image-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

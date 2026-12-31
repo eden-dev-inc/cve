@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/list_onlineuser.php HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/list_onlineuser.php/?view=standard HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/list_onlineuser.php-preview HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/list_onlineuser.php/notes HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/list_onlineuser.php HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/list_onlineuser.php HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/list_onlineuser.php/?view=standard HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/list_onlineuser.php-preview HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/list_onlineuser.php/notes HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/list_onlineuser.php HTTP/1.1\r\nHost: netentsec-ns-asg-online-users.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

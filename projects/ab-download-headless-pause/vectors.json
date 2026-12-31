@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /start-headless-download HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /start-headless-download?view=summary HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /start-headless-download/ HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /start-headless-download/?locale=en HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/start-headless-download HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/start-headless-download HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /start-headless-download/details HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /start-headless-download-guide HTTP/1.1\r\nHost: ab-download-headless-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

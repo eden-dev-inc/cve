@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /kits/sample/checkout HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /kits/sample/checkout/?view=summary HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /kits/sample/checkout/neighbor/notes HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /kits/42/checkout HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /kits/sample/checkout?locale=en HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /kits/sample/checkout/ HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/kits/sample/checkout HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/kits/sample/checkout HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /kits/sample/checkout HTTP/1.1\r\nHost: snipe-it-kit-checkout-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

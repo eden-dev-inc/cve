@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cupseasylive/statelist.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /cupseasylive/statelist.php/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cupseasylive/statelist.php?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cupseasylive/statelist.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cupseasylive/statelist.php/summary HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/cupseasylive/statelist.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /cupseasylive/statelist.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cupseasylive/statelist.php/ HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cupseasylive-guide/statelist.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /cupseasylive-guide/statelist.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cupseasylive-guide/statelist.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /help?topic=cups-easy-state-listings HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=cups-easy-state-listings HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

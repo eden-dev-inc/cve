@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v2/images/sample/locations HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v2/images/sample/locations/?view=summary HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v2/images/sample/locations/neighbor/notes HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v2/images/42/locations HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v2/images/sample/locations?locale=en HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v2/images/sample/locations/ HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/v2/images/sample/locations HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/v2/images/sample/locations HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/images/sample/locations HTTP/1.1\r\nHost: glance-location-add-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

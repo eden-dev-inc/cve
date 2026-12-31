@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cgix/view_config_files HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cgix/edit_config_files HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/cgix/edit_config_files?view=summary HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/cgix/edit_config_files/ HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/cgix/edit_config_files HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cgix/edit_config_files/details HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/cgi-bin/cgix/edit_config_files HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cgix/edit_config_files-notes HTTP/1.1\r\nHost: snapgear-sg560-config-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

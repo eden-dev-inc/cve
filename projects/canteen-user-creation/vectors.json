@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users.php HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users.php HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /createuser.php HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /createuser.php?view=summary HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /createuser.php/ HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /createuser.php HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /createuser.php/details HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/createuser.php HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /createuser.php-notes HTTP/1.1\r\nHost: canteen-user-creation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

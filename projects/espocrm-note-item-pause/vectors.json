@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Note/sample HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Note/sample?view=summary HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /Note/sample/ HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /Note/sample/?locale=en HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/Note/sample HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/Note/sample HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Note/sample/details HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Note/42 HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Note HTTP/1.1\r\nHost: espocrm-note-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

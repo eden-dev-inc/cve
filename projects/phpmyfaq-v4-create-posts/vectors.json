@@ -1,0 +1,94 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/faq HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/faq/create HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4.0/faq/create?view=summary HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4.0/faq/create/ HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4.0/faq/create HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/faq/create/details HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/api/v4.0/faq/create HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/faq/create-notes HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/category HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4.0/category?view=summary HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4.0/category/ HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4.0/category HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/category/details HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/api/v4.0/category HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/category-notes HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/question HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4.0/question?view=summary HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4.0/question/ HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4.0/question HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/question/details HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/api/v4.0/question HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4.0/question-notes HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

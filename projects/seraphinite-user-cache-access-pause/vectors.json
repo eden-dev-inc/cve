@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/cache/seraphinite-accelerator/oc/g/users/g HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-content/cache/seraphinite-accelerator/oc/g/users/g/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/cache/seraphinite-accelerator/oc/g/users/g?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/cache/seraphinite-accelerator/oc/g/users/g HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/cache/seraphinite-accelerator/oc/g/users/g/summary HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?topic=/wp-content/cache/seraphinite-accelerator/oc/g/users/g HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/cache/seraphinite-accelerator/oc/g/users/g-guide HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /wp-content/cache/seraphinite-accelerator/oc/g/users/g/?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/cache/seraphinite-accelerator/oc/g/users HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/cache/seraphinite-accelerator/oc/g/users/g/sample.dat.gz HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/banner.jpg HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

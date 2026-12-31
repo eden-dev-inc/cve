@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /editprofile.php HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /editprofile.php/?view=standard HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /editprofile.php-preview HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /editprofile.php/notes HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/editprofile.php HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /editprofile.php HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /editprofile.php/?view=standard HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /editprofile.php-preview HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /editprofile.php/notes HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/editprofile.php HTTP/1.1\r\nHost: voovi-profile-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

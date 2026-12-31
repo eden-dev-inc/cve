@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /profile/index.php HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /profile/index.php HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /profile/i.php HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /profile/i.php?view=summary HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /profile/i.php/ HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /profile/i.php HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /profile/i.php/details HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/profile/i.php HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /profile/i.php-notes HTTP/1.1\r\nHost: gym-management-profile-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

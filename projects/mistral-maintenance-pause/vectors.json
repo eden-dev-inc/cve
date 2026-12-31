@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/maintenance HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v2/maintenance?view=summary HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /v2/maintenance/ HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v2/maintenance/?locale=en HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/v2/maintenance HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/v2/maintenance HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/maintenance/details HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/maintenance-guide HTTP/1.1\r\nHost: mistral-maintenance-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v2/maintenance HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v2/maintenance/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  }
+]

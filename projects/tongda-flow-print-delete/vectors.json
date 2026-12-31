@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /general/system/approve_center/flow_guide/flow_type/set_print/delete.php HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/system/approve_center/flow_guide/flow_type/set_print/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/system/approve_center/flow_guide/flow_type/set_print/delete.php-preview HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /general/system/approve_center/flow_guide/flow_type/set_print/delete.php/notes HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/general/system/approve_center/flow_guide/flow_type/set_print/delete.php HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/system/approve_center/flow_guide/flow_type/set_print/delete.php HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/system/approve_center/flow_guide/flow_type/set_print/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/system/approve_center/flow_guide/flow_type/set_print/delete.php-preview HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/system/approve_center/flow_guide/flow_type/set_print/delete.php/notes HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/general/system/approve_center/flow_guide/flow_type/set_print/delete.php HTTP/1.1\r\nHost: tongda-flow-print-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

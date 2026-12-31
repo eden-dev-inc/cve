@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xml/sistema/status.xml HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /xml/sistema/status.xml HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xml/sistema/acessodeusuario.xml HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xml/sistema/acessodeusuario.xml?view=summary HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xml/sistema/acessodeusuario.xml/ HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /xml/sistema/acessodeusuario.xml HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xml/sistema/acessodeusuario.xml/details HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/xml/sistema/acessodeusuario.xml HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xml/sistema/acessodeusuario.xml-notes HTTP/1.1\r\nHost: intelbras-icip-user-access.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf/?view=standard HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf-preview HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf/details-page HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf/?view=standard HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf-preview HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf/details-page HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/pdfdraft/v1/embed-pdf/templates/17/pdf?mode=normal HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/pdfdraft/v1/embed-pdf/templates/alpha/pdf HTTP/1.1\r\nHost: pdfdraft-embedded-pdf.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

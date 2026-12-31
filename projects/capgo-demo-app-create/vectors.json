@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /app/demo HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/demo/?view=standard HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/demo-preview HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /app/demo/details-page HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /app/demo?mode=normal HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/demo HTTP/1.1\r\nHost: capgo-demo-app-create.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

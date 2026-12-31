@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tasks.php HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tasks.php HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /task-details.php HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /task-details.php?view=summary HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /task-details.php/ HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /task-details.php HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /task-details.php/details HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/task-details.php HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /task-details.php-notes HTTP/1.1\r\nHost: employee-task-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

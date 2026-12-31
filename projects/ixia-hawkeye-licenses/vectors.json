@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /licenses HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /licenses?view=summary HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /licenses/ HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /licenses HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /licenses/details HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/licenses HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /licenses-notes HTTP/1.1\r\nHost: ixia-hawkeye-licenses.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /functions/v1/channel_self HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /functions/v1/channel_self/?view=standard HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /functions/v1/channel_self-preview HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /functions/v1/channel_self/details-page HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /functions/v1/channel_self HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /functions/v1/channel_self/?view=standard HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /functions/v1/channel_self-preview HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /functions/v1/channel_self/details-page HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /functions/v1/channel_self?mode=normal HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /functions/v1/channel_self HTTP/1.1\r\nHost: capgo-channel-self-read.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

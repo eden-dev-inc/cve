@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users.php HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users.php HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /update_user.php HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /update_user.php?view=summary HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /update_user.php/ HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /update_user.php HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /update_user.php/details HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/update_user.php HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /update_user.php-notes HTTP/1.1\r\nHost: clinics-patient-update-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

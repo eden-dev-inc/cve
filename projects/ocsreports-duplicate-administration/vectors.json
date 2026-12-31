@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /ocsreports/index.php?function=admin_double HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/index.php?view=standard&function=admin_double&page=1 HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/index.php?page=1&function=admin_double HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/index.php HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/index.php?function=admin_double_summary HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/index.php?view=standard HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/index.php-preview?function=admin_double HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/index.php?function=admin_double HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/index.php?view=standard&function=admin_double&page=1 HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/index.php?page=1&function=admin_double HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/index.php HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/index.php?function=admin_double_summary HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/index.php?view=standard HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/index.php-preview?function=admin_double HTTP/1.1\r\nHost: ocsreports-duplicate-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

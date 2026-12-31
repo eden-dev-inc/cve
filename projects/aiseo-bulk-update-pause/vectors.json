@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "OPTIONS /wp-json/aiseo/v1/bulk/update-help HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "OPTIONS /wp-json/aiseo/v1/bulk/update/example HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/aiseo/v1/bulk/update HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "OPTIONS /wp-json/aiseo/v1/bulk/update HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "OPTIONS /wp-json/aiseo/v1/bulk/update/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "OPTIONS /wp-json/aiseo/v1/bulk/update?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "OPTIONS /WP-JSON/AISEO/V1/BULK/UPDATE HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

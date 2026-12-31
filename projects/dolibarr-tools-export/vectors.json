@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET /admin/tools HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/tools?example=/admin/tools/export.php HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/tools/export.php HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/tools/export.php?view=exports HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/tools/export.php/ HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/tools/export.php HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/tools/export.php/summary HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/tools/export.php-summary HTTP/1.1\r\nHost: dolibarr-tools.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

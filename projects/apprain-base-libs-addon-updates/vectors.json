@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/developer/addons/update/base_libs HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/developer/addons/update/base_libs/?view=standard HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/developer/addons/update/base_libs-preview HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/developer/addons/update/base_libs/details-page HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/developer/addons/update/base_libs HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/developer/addons/update/base_libs/?view=standard HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/developer/addons/update/base_libs-preview HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/developer/addons/update/base_libs/details-page HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/developer/addons/update/base_libs?mode=normal HTTP/1.1\r\nHost: apprain-base-libs-addon-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "request": "POST / HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/bookings-summary HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=/wp-json/timetics/v1/bookings HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/bookings HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/bookings?view=demo HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/bookings/ HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/bookings/archive HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/bookings HTTP/1.1\r\nHost: site.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /WP-JSON/TIMETICS/V1/BOOKINGS HTTP/1.1\r\nHost: site.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

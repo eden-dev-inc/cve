@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /FMDataAPI_Sample.php HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /FMDataAPI_Sample.php/?view=standard HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /FMDataAPI_Sample.php-preview HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /FMDataAPI_Sample.php/notes HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/FMDataAPI_Sample.php HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /FMDataAPI_Sample.php HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /FMDataAPI_Sample.php/?view=standard HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /FMDataAPI_Sample.php-preview HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /FMDataAPI_Sample.php/notes HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/FMDataAPI_Sample.php HTTP/1.1\r\nHost: fmdataapi-sample.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

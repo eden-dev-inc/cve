@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php?action=view_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php?action=save_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php/?view=summary&action=save_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php?action=save_settings&page=1 HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php?section=save_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php?action=save_settings_list HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fos/admin/ajax.php.html?action=save_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /fos/admin/ajax.php?action=save_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /fos/admin/ajax.php?action=view_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /fos/admin/ajax.php/?view=summary&action=save_settings HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /fos/admin/ajax.php?action=save_settings_list HTTP/1.1\r\nHost: food-order-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

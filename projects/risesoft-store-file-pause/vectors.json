@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/storeFile HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/storeFile?view=summary HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rest/storeFile/ HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /rest/storeFile/?locale=en HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/rest/storeFile HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/rest/storeFile HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/storeFile/details HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/storeFile-guide HTTP/1.1\r\nHost: risesoft-store-file-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rooms.php HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rooms.php HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /add_room.php HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /add_room.php?view=summary HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /add_room.php/ HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /add_room.php HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /add_room.php/details HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/add_room.php HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /add_room.php-notes HTTP/1.1\r\nHost: online-hotel-add-room.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

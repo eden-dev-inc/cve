@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /group_validator.php HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /group_validator.php HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /account_edit_query.php HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /account_edit_query.php?view=summary HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /account_edit_query.php/ HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /account_edit_query.php HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /account_edit_query.php/details HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/account_edit_query.php HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /account_edit_query.php-notes HTTP/1.1\r\nHost: simple-membership-account-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /adive/admin/tables/add HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adive/admin/tables/add/?view=standard HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adive/admin/tables/add-preview HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adive/admin/tables/add/notes HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/adive/admin/tables/add HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adive/admin/tables/add HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adive/admin/tables/add/?view=standard HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adive/admin/tables/add-preview HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adive/admin/tables/add/notes HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/adive/admin/tables/add HTTP/1.1\r\nHost: adive-admin-tables-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

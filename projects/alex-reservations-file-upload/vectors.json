@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/srr/v1/app/upload/status HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/srr/v1/app/upload/status HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/srr/v1/app/upload/file HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/srr/v1/app/upload/file?view=summary HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/srr/v1/app/upload/file/ HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/srr/v1/app/upload/file HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/srr/v1/app/upload/file/details HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/srr/v1/app/upload/file HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/srr/v1/app/upload/file-notes HTTP/1.1\r\nHost: alex-reservations-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

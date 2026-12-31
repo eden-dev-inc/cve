@@ -46,6 +46,8 @@ ROUTED_RELEASE = "cli-routed-2.41.1.json"
 ROUTED_CHECKS = "local-routed-2.41.1.csv"
 ROUTED_SERVICE = "service-checks-2.41.1.csv"
 RELEASE_RECORD = local_projects.RELEASE_RECORD.name
+AIOHTTP_RECORD = "aiohttp-compatibility.json"
+AIOHTTP_SHA256 = "cad1d2fd18a47591b1c61b698b60577d4b77936b9592ab707b1bc8e20d219a43"
 # Each manifest stays pinned to its own revision. See proof/README.md.
 LISTENER_PROJECTS = "36ac779ec999f172788ee428ea495ba0185e4ec51fa73c17fa908b504249a3cb"
 CLI_PROJECTS = "6016f3b3b250af42866f70dd9e4a958342f7323e0559eeae8b644282deba21f4"
@@ -53,7 +55,7 @@ ORIGINAL_PROJECTS = "c79285da7cf94fcff550898f6f215dcad4e13cd889d938057fc51239e6f
 CONTROL_PROJECTS = "c770f51336b08e0e2aad9eda63580a8ca76082056f1e3112a2ea425ed002d615"
 ENCODING_PROJECTS = "3513b0d7fabfbafd6a5b3fc2e2dd8ff3eb37c6ac96406e086ff54d7162ba072d"
 ENCODING_MANIFEST = {"manifest_sha256": ENCODING_PROJECTS, "regular_files": 2434, "sdk_links": 301}
-CURRENT_PROJECTS = "4aaf2a181da12bbb57a087d0c69e014a114def34df7170dc4d7940bb9fe25e14"
+CURRENT_PROJECTS = "6788424402a38aef7489b448a0b33a0875254b87e21418de55933ea3e3d0bf14"
 ROUTED_PROJECTS = "82758bc2d17540d50516390fce46ef44fc5c5ed17b85d9a9d9d230ac2959f8b1"
 # Select only independently reviewed measurements. Changed inputs require a new run.
 PREVIEW_SHA256 = "ec5b01e7a296f352bca56e8c53151594c7f253b87c11339e8861fbd4b0154956"
@@ -76,8 +78,8 @@ ENCODING_INDEXES = {
     "local-controls.csv": "9a0b935ea01e014588391fdcc4dd8a9619ee6472b93658c630af52f2f561e527",
 }
 CURRENT_INDEXES = {
-    "sdk-catalogue.csv": "1a8c31deea95a4003b2f92659ed01498c1726c62e414c430e14cd6573e9bbe22",
-    "local-controls.csv": "a7293a1950fac07a917b569779f51e614175ecee787ad3688d1d6e69c67e4b08",
+    "sdk-catalogue.csv": "1a1dfeb16cb015eab7ff257c212bc703624da786d5ef6d2aa1d1700918d57d4b",
+    "local-controls.csv": "d50211feaa2879610ba7416ebca636bfa894a8b2c0e9c9f89bc38c52cbf92b91",
 }
 
 
@@ -317,6 +319,25 @@ def check_page(path, text, root):
             raise ValueError(f"{path}: use release metadata or the shared tool check for product versions")
 
 
+def check_aiohttp_compatibility(root):
+    """Bind the direct receiver and emulator comparison to the exact inputs it measured."""
+    raw = local_projects.read(root / "proof" / AIOHTTP_RECORD)
+    if sha256(raw).hexdigest() != AIOHTTP_SHA256:
+        raise ValueError("Reproduce and review the ordinary aiohttp comparison")
+    record = json.loads(raw)
+    driver = local_projects.read(root / "scripts/check-aiohttp-traffic.py")
+    if sha256(driver).hexdigest() != record["script_sha256"]:
+        raise ValueError("The aiohttp receiver or its inputs changed. Repeat both comparisons.")
+    report = json.loads(local_projects.read(root / "proof" / local_projects.CURRENT_RECORD.name))
+    emulator = record["emulator"]
+    if emulator["cli"] != report["cli"] or emulator["sdk_sha256"] != report["sdk_archive_sha256"]:
+        raise ValueError("Recheck the aiohttp modules with the selected CLI and SDK")
+    for name, result in emulator["checks"].items():
+        if any(result[key] != report["checks"][name][key]
+               for key in ("source_sha256", "artifact_sha256", "patch_version")):
+            raise ValueError(f"{name}: recheck ordinary aiohttp requests for the current module")
+
+
 def verify_public_tree(records, evidence_files, projects, root=ROOT):
     """Check all maintained paths. The vendored SDK has a separate exact member check."""
     files = check_project_paths(root)
@@ -327,7 +348,9 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
     measured = verify_preview_record(root, ENCODING_MANIFEST)
     target = local_projects.release_target()
     measured.update(sphinx_release_cli=measured["cli"], cli=target["cli"]["version"],
-                    sphinx_target=target["sphinx"]["version"])
+                    sphinx_target=target["sphinx"]["version"],
+                    sphinx_target_cli=target.get("listener_cli", target["cli"])["version"]
+                    if "listener_sha256" in target else None)
     check_preview_authoring(root)
     articles = root / "docs/case-studies"
     article_index = read(articles / "README.md")
@@ -341,16 +364,17 @@ def verify_public_tree(records, evidence_files, projects, root=ROOT):
         check_article(path, read(path), entry[0] if entry else None, projects.get(name))
     for name, (row, _) in records.items():
         verify_adapter(root / "cve" / name, row, evidence_files)
-    proof_files = {"README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,
+    proof_files = {AIOHTTP_RECORD, "README.md", "lean-toolchain", "sdk-controls.rs", PREVIEW_RECORD, CLI_RECORD,
                    RELEASE_RECORD, ORIGINAL_RELEASE, CONTROL_RELEASE, ROUTED_RELEASE,
                    local_projects.SPHINX_RECORD.name, local_projects.SPHINX_CHECKS.name,
                    local_projects.SERVICE_CHECKS.name, local_projects.BRANCH_RECORD.name,
                    local_projects.CURRENT_RECORD.name, local_projects.RELEASE_TARGET.name,
-                   local_projects.ROUTE_SAMPLES.name, *PROOF_CSV}
+                   local_projects.ROUTE_SAMPLES.name, local_projects.PRIOR_CHECKS.name, *PROOF_CSV}
     if "listener_sha256" in target:
         proof_files.add(local_projects.TARGET_LISTENER.name)
     if {p.name for p in (root / "proof").iterdir()} != proof_files:
         raise ValueError("unexpected or missing proof record")
+    check_aiohttp_compatibility(root)
     control_results(records, root, projects=projects)
     for folder, names in (("cve", {"README.md", "patch-titles.json", "patch-title-policy.md"}),
                           ("projects", {".gitignore", "README.md", "INDEX.md", "CHANGELOG.md",

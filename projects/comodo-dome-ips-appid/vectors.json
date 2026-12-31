@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /manage/ips/appid HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ips/appid/?view=standard HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/ips/appid-preview HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/ips/appid/details-page HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/ips/appid HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/ips/appid/?view=standard HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/ips/appid-preview HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/ips/appid/details-page HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/ips/appid?mode=normal HTTP/1.1\r\nHost: comodo-dome-ips-appid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

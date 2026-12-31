@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /videos.php HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /videos.php/?view=standard HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /videos.php-preview HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /videos.php/notes HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/videos.php HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /videos.php HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /videos.php/?view=standard HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /videos.php-preview HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /videos.php/notes HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/videos.php HTTP/1.1\r\nHost: voovi-video-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

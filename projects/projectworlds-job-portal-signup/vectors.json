@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /sign-up.php HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sign-up.php/?view=standard HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sign-up.php-preview HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sign-up.php/notes HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/sign-up.php HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /sign-up.php HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sign-up.php/?view=standard HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sign-up.php-preview HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /sign-up.php/notes HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/sign-up.php HTTP/1.1\r\nHost: projectworlds-job-portal-signup.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

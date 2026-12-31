@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /cgi/advanced/misc_main.cgi HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi/advanced/misc_main.cgi/?view=standard HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi/advanced/misc_main.cgi-preview HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi/advanced/misc_main.cgi/details-page HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi/advanced/misc_main.cgi HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi/advanced/misc_main.cgi/?view=standard HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi/advanced/misc_main.cgi-preview HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi/advanced/misc_main.cgi/details-page HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi/advanced/misc_main.cgi?mode=normal HTTP/1.1\r\nHost: iptime-nas1dual-advanced-misc.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

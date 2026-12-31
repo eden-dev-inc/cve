@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /SubstationWEBV2/main/elecMaxMinAvgValue HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SubstationWEBV2/main/elecMaxMinAvgValue/?view=standard HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SubstationWEBV2/main/elecMaxMinAvgValue-preview HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /SubstationWEBV2/main/elecMaxMinAvgValue/details-page HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SubstationWEBV2/main/elecMaxMinAvgValue HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SubstationWEBV2/main/elecMaxMinAvgValue/?view=standard HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SubstationWEBV2/main/elecMaxMinAvgValue-preview HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SubstationWEBV2/main/elecMaxMinAvgValue/details-page HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /SubstationWEBV2/main/elecMaxMinAvgValue?mode=normal HTTP/1.1\r\nHost: acrel-eems-electrical-statistics.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

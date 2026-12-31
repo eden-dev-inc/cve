@@ -1,0 +1,78 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/knews/wysiwyg/fontpicker/index.php HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/plugins/knews/wysiwyg/fontpicker/index.php?view=summary HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-content/plugins/knews/wysiwyg/fontpicker/index.php/ HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-content/plugins/knews/wysiwyg/fontpicker/index.php/notes HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/wp-content/plugins/knews/wysiwyg/fontpicker/index.php HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/wp-content/plugins/knews/wysiwyg/fontpicker/index.php HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/knews/wysiwyg/fontpicker/index.php/details HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/plugins/knews/wysiwyg/fontpicker/index.php-guide HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/knews/wysiwyg/fontpicker HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/plugins/knews/wysiwyg/fontpicker?view=summary HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-content/plugins/knews/wysiwyg/fontpicker/ HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-content/plugins/knews/wysiwyg/fontpicker/?locale=en HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/wp-content/plugins/knews/wysiwyg/fontpicker HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/wp-content/plugins/knews/wysiwyg/fontpicker HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/knews/wysiwyg/fontpicker/details HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/knews/wysiwyg/fontpicker-guide HTTP/1.1\r\nHost: knews-fontpicker-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

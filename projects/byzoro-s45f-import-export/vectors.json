@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.php HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.php HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /importexport.php HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /importexport.php?view=summary HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /importexport.php/ HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /importexport.php HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /importexport.php/details HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/importexport.php HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /importexport.php-notes HTTP/1.1\r\nHost: byzoro-s45f-import-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

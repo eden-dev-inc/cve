@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /novel/friendLink/detail HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /novel/friendLink/detail HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /novel/friendLink/list HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /novel/friendLink/list?view=summary HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /novel/friendLink/list/ HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /novel/friendLink/list HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /novel/friendLink/list/details HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/novel/friendLink/list HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /novel/friendLink/list-notes HTTP/1.1\r\nHost: novel-plus-friend-links.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

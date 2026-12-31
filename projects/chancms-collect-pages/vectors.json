@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cms/collect/status HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cms/collect/status HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cms/collect/getPages HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cms/collect/getPages?view=summary HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cms/collect/getPages/ HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cms/collect/getPages HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cms/collect/getPages/details HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/cms/collect/getPages HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cms/collect/getPages-notes HTTP/1.1\r\nHost: chancms-collect-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "request": "DELETE /api/index.php/documents HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /api/index.php/documents/?view=standard HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /api/index.php/documents-preview HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /api/index.php/documents/details-page HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE / HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /api/index.php/documents?mode=normal HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/index.php/documents HTTP/1.1\r\nHost: dolibarr-rest-document-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

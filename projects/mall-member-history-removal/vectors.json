@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/readHistory/list HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /member/readHistory/list HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/readHistory/delete HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/readHistory/delete?view=summary HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/readHistory/delete/ HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /member/readHistory/delete HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/readHistory/delete/details HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/member/readHistory/delete HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/readHistory/delete-notes HTTP/1.1\r\nHost: mall-member-history-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

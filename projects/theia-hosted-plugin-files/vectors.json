@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET /hostedPlugin HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hostedPlugin/?view=standard HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hostedPlugin-preview HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hostedPlugin/details-page HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hostedPlugin/sample/summary?view=default HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /hostedPlugin HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hostedPlugin/?view=standard HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hostedPlugin-preview HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /hostedPlugin/details-page HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hostedPlugin/sample/summary?view=default HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hostedPlugin?mode=normal HTTP/1.1\r\nHost: theia-hosted-plugin-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

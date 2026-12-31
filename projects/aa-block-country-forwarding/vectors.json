@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nX-Example: X-Forwarded-For\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nX-Forwarded-For-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nX-Forwarded-For: 192.0.2.123\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nx-forwarded-for: 192.0.2.123\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nAccept: */*\r\nX-FORWARDED-FOR: 192.0.2.123\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nX-Forwarded-For: 192.0.2.123\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: aa-block-country-forwarding.example.invalid\r\nAccept: */*\r\n\r\n",
+    "expected": "continue"
+  }
+]

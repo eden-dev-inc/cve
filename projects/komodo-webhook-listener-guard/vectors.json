@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /listeners HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /listen HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?view=/listener HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /listener HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /listener?view=demo HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /listener HTTP/1.1\r\nHost: komodo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /listener/ HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /listener/demo HTTP/1.1\r\nHost: komodo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

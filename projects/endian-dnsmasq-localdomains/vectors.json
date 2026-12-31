@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/status/ HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/status/ HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/dnsmasq/localdomains HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/dnsmasq/localdomains?view=summary HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/dnsmasq/localdomains/ HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/dnsmasq/localdomains HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/dnsmasq/localdomains/details HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage/dnsmasq/localdomains HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/dnsmasq/localdomains-notes HTTP/1.1\r\nHost: endian-dnsmasq-localdomains.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

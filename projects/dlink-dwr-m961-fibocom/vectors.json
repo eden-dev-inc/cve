@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /boafrm/formLtefotaUpgradeFibocom HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /boafrm/formLtefotaUpgradeFibocom/?view=standard HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /boafrm/formLtefotaUpgradeFibocom-preview HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /boafrm/formLtefotaUpgradeFibocom/details-page HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /boafrm/formLtefotaUpgradeFibocom HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /boafrm/formLtefotaUpgradeFibocom/?view=standard HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /boafrm/formLtefotaUpgradeFibocom-preview HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /boafrm/formLtefotaUpgradeFibocom/details-page HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /boafrm/formLtefotaUpgradeFibocom?mode=normal HTTP/1.1\r\nHost: dlink-dwr-m961-fibocom.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

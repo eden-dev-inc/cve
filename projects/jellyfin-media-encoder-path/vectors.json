@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /System/MediaEncoder/Path HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /System/MediaEncoder/Path/?view=standard HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /System/MediaEncoder/Path-preview HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /System/MediaEncoder/Path/notes HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/System/MediaEncoder/Path HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /System/MediaEncoder/Path HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /System/MediaEncoder/Path/?view=standard HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /System/MediaEncoder/Path-preview HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /System/MediaEncoder/Path/notes HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/System/MediaEncoder/Path HTTP/1.1\r\nHost: jellyfin-media-encoder-path.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

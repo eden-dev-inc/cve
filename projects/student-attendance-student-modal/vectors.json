@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /modals/student_form.php HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modals/student_form.php/?view=standard HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modals/student_form.php-preview HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modals/student_form.php/notes HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/modals/student_form.php HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /modals/student_form.php HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /modals/student_form.php/?view=standard HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /modals/student_form.php-preview HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /modals/student_form.php/notes HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/modals/student_form.php HTTP/1.1\r\nHost: student-attendance-student-modal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

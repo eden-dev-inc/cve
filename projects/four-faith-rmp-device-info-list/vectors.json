@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /Device/Device/GetDeviceInfoList HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Device/Device/GetDeviceInfoList/?view=standard HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Device/Device/GetDeviceInfoList-preview HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Device/Device/GetDeviceInfoList/notes HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/Device/Device/GetDeviceInfoList HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Device/Device/GetDeviceInfoList HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Device/Device/GetDeviceInfoList/?view=standard HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Device/Device/GetDeviceInfoList-preview HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Device/Device/GetDeviceInfoList/notes HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/Device/Device/GetDeviceInfoList HTTP/1.1\r\nHost: four-faith-rmp-device-info-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

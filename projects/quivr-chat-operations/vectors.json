@@ -1,0 +1,90 @@
+[
+  {
+    "request": "GET /chat/13/history HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /chat/13/history/?view=standard HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /chat/13/summary-page HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /chat/13/history HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /chat/13/history/?view=standard HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /chat/13/summary-page HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /chat/13 HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /chat/13/?view=standard HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /chat/summary-page/info HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE / HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /chat/13/question/answer HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /chat/13/question/answer/?view=standard HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /chat/13/question/summary-page HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /chat/31/history HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /chat/31/history HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /chat/31 HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /chat/31 HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /chat/31/question/answer HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /chat/31/question/answer HTTP/1.1\r\nHost: quivr-chat-operations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

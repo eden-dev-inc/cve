@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /login.php HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php/?view=standard HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /login.php-preview HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /login.php/notes HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/login.php HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php/?view=standard HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /login.php-preview HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /login.php/notes HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/login.php HTTP/1.1\r\nHost: projectworlds-exam-login.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

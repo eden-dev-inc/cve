@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/mechanics/manage_mechanic.php HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/mechanics/manage_mechanic.php/?view=standard HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/mechanics/manage_mechanic.php-preview HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/mechanics/manage_mechanic.php/notes HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/mechanics/manage_mechanic.php HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/mechanics/manage_mechanic.php HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/mechanics/manage_mechanic.php/?view=standard HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/mechanics/manage_mechanic.php-preview HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/mechanics/manage_mechanic.php/notes HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/mechanics/manage_mechanic.php HTTP/1.1\r\nHost: vehicle-service-mechanic.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

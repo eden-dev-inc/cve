@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Master.php HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Master.php?a=list_expenses HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Master.php?a=save_expense HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Master.php/?view=summary&a=save_expense HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Master.php?a=save_expense&sort=recent HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Master.php?section=save_expense HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Master.php?a=save_expense_list HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Master.php.html?a=save_expense HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Master.php?a=save_expense HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Master.php?a=list_expenses HTTP/1.1\r\nHost: earnings-tracker-save-expense.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

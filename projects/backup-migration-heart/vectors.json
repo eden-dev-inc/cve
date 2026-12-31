@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /includes/backup-heart.php HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /includes/backup-heart.php/?view=standard HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /includes/backup-heart.php-preview HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /includes/backup-heart.php/notes HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/includes/backup-heart.php HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /includes/backup-heart.php HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /includes/backup-heart.php/?view=standard HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /includes/backup-heart.php-preview HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /includes/backup-heart.php/notes HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/includes/backup-heart.php HTTP/1.1\r\nHost: backup-migration-heart.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

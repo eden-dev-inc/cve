@@ -1,0 +1,114 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /address?view=summary HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /address/ HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /address/?locale=en HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/address HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/address HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address/details HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /address-guide HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address/sample HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /address/sample?view=summary HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /address/sample/ HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /address/sample/?locale=en HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/address/sample HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/address/sample HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address/sample/details HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address/42 HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /address-list HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address/item/history HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /address/notes/summary?view=plain HTTP/1.1\r\nHost: waynboot-address-item-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /address HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /address/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /address/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /address/details/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /address/sample HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /address/sample/sample-neighbor/details HTTP/1.1\r\nHost: quality.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "continue"
+  }
+]

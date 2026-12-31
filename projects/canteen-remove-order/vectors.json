@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /orders.php HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /orders.php HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /removeOrder.php HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /removeOrder.php?view=summary HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /removeOrder.php/ HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /removeOrder.php HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /removeOrder.php/details HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/removeOrder.php HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /removeOrder.php-notes HTTP/1.1\r\nHost: canteen-remove-order.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

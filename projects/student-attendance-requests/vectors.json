@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /attendance.php HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /attendance.php/?view=standard HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /attendance.php-preview HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /attendance.php/notes HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/attendance.php HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /attendance.php HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /attendance.php/?view=standard HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /attendance.php-preview HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /attendance.php/notes HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/attendance.php HTTP/1.1\r\nHost: student-attendance-requests.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /signin.php HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /signin.php/?view=standard HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /signin.php-preview HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /signin.php/notes HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/signin.php HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /signin.php HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /signin.php/?view=standard HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /signin.php-preview HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /signin.php/notes HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/signin.php HTTP/1.1\r\nHost: voovi-signin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

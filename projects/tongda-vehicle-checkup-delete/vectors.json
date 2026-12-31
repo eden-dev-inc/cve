@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /general/vehicle/checkup/delete.php HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/vehicle/checkup/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/vehicle/checkup/delete.php-preview HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /general/vehicle/checkup/delete.php/notes HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/general/vehicle/checkup/delete.php HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/vehicle/checkup/delete.php HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/vehicle/checkup/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/vehicle/checkup/delete.php-preview HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/vehicle/checkup/delete.php/notes HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/general/vehicle/checkup/delete.php HTTP/1.1\r\nHost: tongda-vehicle-checkup-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nConnection: keep-alive\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nUpgrade-Insecure-Requests: 1\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nConnection: Upgrade\r\nUpgrade: example/1\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nConnection: keep-alive, Upgrade\r\nuPgRaDe: example/1\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nConnection: Upgrade\r\nUpgrade: example/1\r\nUpgrade: example/2\r\n\r\n",
+    "expected": "refuse"
+  }
+]

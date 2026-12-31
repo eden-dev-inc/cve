@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=list_orders HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=update_order_status HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php/?view=summary&f=update_order_status HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?f=update_order_status&sort=recent HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?section=update_order_status HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=update_order_status_list HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php.html?f=update_order_status HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?f=update_order_status HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php?f=list_orders HTTP/1.1\r\nHost: laptop-store-order-status.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

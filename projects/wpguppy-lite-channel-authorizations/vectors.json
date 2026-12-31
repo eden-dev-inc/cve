@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/guppylite/v2/channel-authorize HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/guppylite/v2/channel-authorize/?view=standard HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/guppylite/v2/channel-authorize-preview HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/guppylite/v2/channel-authorize/details-page HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/guppylite/v2/channel-authorize HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/guppylite/v2/channel-authorize/?view=standard HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/guppylite/v2/channel-authorize-preview HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/guppylite/v2/channel-authorize/details-page HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/guppylite/v2/channel-authorize?mode=normal HTTP/1.1\r\nHost: wpguppy-lite-channel-authorizations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/data_retention/policies/sample/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/data_retention/policies/sample/teams/?view=summary HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/data_retention/policies/sample/teams/neighbor/notes HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/data_retention/policies/42/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/data_retention/policies/sample/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/data_retention/policies/sample/teams/?view=summary HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v4/data_retention/policies/sample/teams/neighbor/notes HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/v4/data_retention/policies/42/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/data_retention/policies/sample/teams?locale=en HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/data_retention/policies/sample/teams/ HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/api/v4/data_retention/policies/sample/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/api/v4/data_retention/policies/sample/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/data_retention/policies/sample/teams HTTP/1.1\r\nHost: mattermost-retention-teams-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

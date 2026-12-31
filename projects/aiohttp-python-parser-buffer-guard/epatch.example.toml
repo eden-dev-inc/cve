@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "aiohttp-python-parser-buffer-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "aiohttp Python Parser Buffer Guard"
-summary = "A prior test blocked an ordinary request. Try shadow mode first. Affected aiohttp servers using the pure Python parser can buffer excess data and repeat application operations after a declined protocol upgrade. The local controls cannot establish coverage on the affected product."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. This policy refuses protocol upgrades, including valid WebSocket requests. Use it on listeners that never switch protocols. Affected aiohttp servers using the pure Python parser may repeat work after declining an upgrade."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128130"

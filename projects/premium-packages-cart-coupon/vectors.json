@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /wp-json/wpdmpp/v1/cart/coupon HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wpdmpp/v1/cart/coupon/?view=standard HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wpdmpp/v1/cart/coupon-preview HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wpdmpp/v1/cart/coupon/details-page HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wpdmpp/v1/cart/coupon?mode=normal HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wpdmpp/v1/cart/coupon HTTP/1.1\r\nHost: premium-packages-cart-coupon.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

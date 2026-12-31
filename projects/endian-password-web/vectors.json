@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/status/ HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/status/ HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/password/web HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/password/web?view=summary HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/password/web/ HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/password/web HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/password/web/details HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage/password/web HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/password/web-notes HTTP/1.1\r\nHost: endian-password-web.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

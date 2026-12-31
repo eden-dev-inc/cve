@@ -1,0 +1,58 @@
+[
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item-preview HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nAccept: text/plain\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Copy-From-Note: /public/example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Note: X-Copy-From\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Copy-From: /public/example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Note: demo\r\nx-copy-from: /public/example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /example/item-preview HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-COPY-FROM: /public/example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Copy-From: /public/example\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Copy-From-Account-Note: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Note: X-Copy-From-Account\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Copy-From-Account: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Note: demo\r\nx-copy-from-account: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /example/item-preview HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-COPY-FROM-ACCOUNT: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /example/item HTTP/1.1\r\nHost: swift-s3api-copy-fields.example.invalid\r\nX-Copy-From-Account: example\r\n\r\n",
+    "expected": "continue"
+  }
+]

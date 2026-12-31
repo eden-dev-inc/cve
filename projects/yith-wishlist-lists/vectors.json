@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/yith/wishlist/v1/items HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/yith/wishlist/v1/items HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/yith/wishlist/v1/lists HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/yith/wishlist/v1/lists?view=summary HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/yith/wishlist/v1/lists/ HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/yith/wishlist/v1/lists HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/yith/wishlist/v1/lists/details HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/yith/wishlist/v1/lists HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/yith/wishlist/v1/lists-notes HTTP/1.1\r\nHost: yith-wishlist-lists.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

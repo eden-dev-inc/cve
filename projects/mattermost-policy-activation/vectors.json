@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/demo HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/access_control_policies/demo HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/demo/activate HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/demo/activate?view=summary HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/demo/activate/ HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/access_control_policies/demo/activate HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/demo/activate/details HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/v4/access_control_policies/demo/activate HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/beta/activate HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/access_control_policies/activate HTTP/1.1\r\nHost: mattermost-policy-activation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

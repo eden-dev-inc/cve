@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /collection/featured HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /collection/featured HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /collection/all HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /collection/all?view=summary HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /collection/all/ HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /collection/all HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /collection/all/details HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/collection/all HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /collection/all-notes HTTP/1.1\r\nHost: clcknshop-collection-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

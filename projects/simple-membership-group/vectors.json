@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /group_list.php HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /group_list.php HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /group_validator.php HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /group_validator.php?view=summary HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /group_validator.php/ HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /group_validator.php HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /group_validator.php/details HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/group_validator.php HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /group_validator.php-notes HTTP/1.1\r\nHost: simple-membership-group.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

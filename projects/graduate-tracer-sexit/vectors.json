@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sexit.php HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sexit.php?view=summary HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sexit.php/ HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sexit.php HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sexit.php/details HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/sexit.php HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sexit.php-notes HTTP/1.1\r\nHost: graduate-tracer-sexit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

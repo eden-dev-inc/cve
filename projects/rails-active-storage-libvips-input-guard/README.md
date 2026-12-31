@@ -1,6 +1,6 @@
 # Rails Active Storage libvips Input Guard
 
-Processing uploaded images in Rails Active Storage with libvips can expose files and secrets and may lead to code execution. The local controls cannot establish coverage on the affected product.
+Pause direct upload creation, disk writes and representation requests on default Rails Active Storage HTTP/1 routes. This blocks legitimate requests too. Other upload paths, storage services and background processing remain outside the module. Upgrade Rails and libvips.
 
 [Current source](src/lib.rs) · [Advisory and limits](../../cve/CVE-2026-66066/README.md) · [Release status](../INDEX.md)
 
@@ -11,8 +11,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 2 cases. Only ordinary traffic is covered. These cases cannot demonstrate mitigation.
-Check ordinary traffic using the documented route and a separate health request.
+The [test file](vectors.json) contains 30 cases. 11 expected refusals.
+Keep ordinary downloads available while pausing direct upload creation, local disk writes and representation requests at the default mount.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

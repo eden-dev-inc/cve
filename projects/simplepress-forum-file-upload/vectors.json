@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/resources/index.php HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/resources/index.php HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/resources/jscript/ajaxupload/sf-uploader.php HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/resources/jscript/ajaxupload/sf-uploader.php?view=summary HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/resources/jscript/ajaxupload/sf-uploader.php/ HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/resources/jscript/ajaxupload/sf-uploader.php HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/resources/jscript/ajaxupload/sf-uploader.php/details HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/resources/jscript/ajaxupload/sf-uploader.php HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/resources/jscript/ajaxupload/sf-uploader.php-notes HTTP/1.1\r\nHost: simplepress-forum-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

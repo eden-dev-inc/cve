@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "frankenphp-brotli-decoder-out-of-bounds-write-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "FrankenPHP Brotli Decoder Out-of-bounds Write Guard"
-summary = "A prior test blocked an ordinary request. Try shadow mode first. Memory corruption in the Brotli decoder bundled with affected static FrankenPHP builds can crash the process, expose data or allow code execution. The filter checks the size of incoming bodies only."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. This policy refuses valid uploads that declare Brotli. Use it only on HTTP/1 routes that can reject those uploads. Affected static FrankenPHP builds may use a vulnerable decoder for other inputs."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128014"

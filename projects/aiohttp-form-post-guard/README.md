@@ -1,6 +1,6 @@
 # aiohttp Form Post Guard
 
-Processing repeated form entries can stall the aiohttp event loop even when the request fits the configured size limit. The local controls cannot establish coverage on the affected product.
+This policy refuses compressed URL-encoded forms and forms with over 1,000 field segments, including valid submissions. It limits field processing in aiohttp. Keep application byte limits in place.
 
 **Check ordinary traffic.** A prior test refused an ordinary request. [Review the example](../../docs/verification/request-compatibility.md#ordinary-refusals) and check your application in shadow mode first.
 
@@ -13,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 5 cases. One expected refusal.
-Check that a single URL-encoded note continues at 4096 body bytes and is refused at 4097 bytes.
+The [test file](vectors.json) contains 14 cases. 3 expected refusals.
+Accept one long value and up to 1,000 URL-encoded fields. Refuse the next field and compressed forms.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

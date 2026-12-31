@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /catalog HTTP/1.1\r\nHost: example.invalid\r\nProxy-Status: edge\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /catalog HTTP/1.1\r\nHost: example.invalid\r\nProxy-Authorization-Note: summary\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Label: Proxy-Authorization\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nProxy-Authorization:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /catalog HTTP/1.1\r\nHost: example.invalid\r\nproxy-authorization:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /catalog HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\nPROXY-AUTHORIZATION:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "OPTIONS / HTTP/1.1\r\nHost: example.invalid\r\nProxy-Authorization:\r\nProxy-Authorization:\r\n\r\n",
+    "expected": "refuse"
+  }
+]

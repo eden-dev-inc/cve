@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /protocol/firewall/uploadfirewall.php HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /protocol/firewall/uploadfirewall.php/?view=standard HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /protocol/firewall/uploadfirewall.php-preview HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /protocol/firewall/uploadfirewall.php/notes HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/protocol/firewall/uploadfirewall.php HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /protocol/firewall/uploadfirewall.php HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /protocol/firewall/uploadfirewall.php/?view=standard HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /protocol/firewall/uploadfirewall.php-preview HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /protocol/firewall/uploadfirewall.php/notes HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/protocol/firewall/uploadfirewall.php HTTP/1.1\r\nHost: netentsec-ns-asg-firewall-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

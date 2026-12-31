@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/dokan/v1/status HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/dokan/v1/status HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/dokan/v1/settings HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/dokan/v1/settings?view=summary HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/dokan/v1/settings/ HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/dokan/v1/settings HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/dokan/v1/settings/details HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/dokan/v1/settings HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/dokan/v1/settings-notes HTTP/1.1\r\nHost: dokan-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

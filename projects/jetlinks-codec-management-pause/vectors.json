@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/transparent-codec/sample HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /device/transparent-codec/sample?view=summary HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /device/transparent-codec/sample/ HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /device/transparent-codec/sample/?locale=en HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/device/transparent-codec/sample HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/device/transparent-codec/sample HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/transparent-codec/sample/details HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/transparent-codec/42 HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/transparent-codec HTTP/1.1\r\nHost: jetlinks-codec-management-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

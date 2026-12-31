@@ -1,0 +1,62 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2-summary HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/wp-json/wc-hippoo/v1/ext/wp/v2 HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2 HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2?view=demo HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2/ HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2/archive HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-json/wc-hippoo/v1/ext/wp/v2/docs/sample HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /about HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wc-hippoo/v1/ext/wp/v2 HTTP/1.1\r\nHost: shop.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /WP-JSON/WC-HIPPOO/V1/EXT/WP/V2/example HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/users HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/about HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2/settings HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wc-hippoo/v1/ext/wp/v2/users HTTP/1.1\r\nHost: shop.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

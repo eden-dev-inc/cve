@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /api/stl/actions/search HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stl/actions/search/?view=standard HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/stl/actions/search-preview HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/stl/actions/search/notes HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/api/stl/actions/search HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/stl/actions/search HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/stl/actions/search/?view=standard HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/stl/actions/search-preview HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/stl/actions/search/notes HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/stl/actions/search HTTP/1.1\r\nHost: siteserver-stl-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

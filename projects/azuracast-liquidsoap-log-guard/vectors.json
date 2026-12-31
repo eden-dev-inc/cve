@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/station/ HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/station/demo/log/liquidsoap_liq HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/station/demo/log/liquidsoap_liq/ HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/station/demo/log/liquidsoap_liq?view=demo HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/station/sample/other/log/liquidsoap_liq HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/station/demo/log/liquidsoap_liq/history HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/station/demo/log/liquidsoap_liq HTTP/1.1\r\nHost: azuracast.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /help?topic=/api/station/demo/log/liquidsoap_liq HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/station/x/log/liquidsoap_liq HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/station-summary/demo/log/liquidsoap_liq HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/station/demo/log/liquidsoap_liq-summary HTTP/1.1\r\nHost: azuracast.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

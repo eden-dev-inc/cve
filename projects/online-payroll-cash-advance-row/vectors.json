@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/cashadvance_list.php HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/cashadvance_list.php HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/cashadvance_row.php HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/cashadvance_row.php?view=summary HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/cashadvance_row.php/ HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/cashadvance_row.php HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/cashadvance_row.php/details HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/cashadvance_row.php HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/cashadvance_row.php-notes HTTP/1.1\r\nHost: online-payroll-cash-advance-row.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

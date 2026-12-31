@@ -1,0 +1,126 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/news/summary HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/news/summary HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/comment/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/comment/records?view=summary HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/comment/records/ HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/comment/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/comment/records/details HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/comment/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/comment/records-notes HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/category/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/category/records?view=summary HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/category/records/ HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/category/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/category/records/details HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/category/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/category/records-notes HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/news/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/news/records?view=summary HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/news/records/ HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/news/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/news/records/details HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/news/records HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/news/records-notes HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/menu/childs HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/menu/childs?view=summary HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/menu/childs/ HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/menu/childs HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/menu/childs/details HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/menu/childs HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/menu/childs-notes HTTP/1.1\r\nHost: newsbull-record-pages.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

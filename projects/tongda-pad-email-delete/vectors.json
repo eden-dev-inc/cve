@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /pda/pad/email/delete.php HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pda/pad/email/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pda/pad/email/delete.php-preview HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pda/pad/email/delete.php/notes HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/pda/pad/email/delete.php HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pda/pad/email/delete.php HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pda/pad/email/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pda/pad/email/delete.php-preview HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pda/pad/email/delete.php/notes HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/pda/pad/email/delete.php HTTP/1.1\r\nHost: tongda-pad-email-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

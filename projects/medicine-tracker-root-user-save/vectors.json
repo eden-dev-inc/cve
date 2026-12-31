@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?f=list_users HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?f=save_user HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Users.php/?view=summary&f=save_user HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Users.php?f=save_user&sort=recent HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Users.php?section=save_user HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?f=save_user_list HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php.html?f=save_user HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php?f=save_user HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Users.php?f=list_users HTTP/1.1\r\nHost: medicine-tracker-root-user-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

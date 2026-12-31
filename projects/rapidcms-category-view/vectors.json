@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /template/default/article.php HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /template/default/article.php HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /template/default/category.php HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /template/default/category.php?view=summary HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /template/default/category.php/ HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /template/default/category.php HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /template/default/category.php/details HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/template/default/category.php HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /template/default/category.php-notes HTTP/1.1\r\nHost: rapidcms-category-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

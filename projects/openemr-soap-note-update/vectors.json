@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /api/patient/12/encounter/24 HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/patient/12/encounter/24?example=/api/patient/12/encounter/12/soap_note/12 HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/patient/12/encounter/12/soap_note/12 HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/patient/24/encounter/24/soap_note/24?view=notes HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/patient/12/encounter/12/soap_note/12/ HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/patient/12/encounter/12/soap_note/12 HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/patient/12/encounter/12/soap_note/12/summary HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/patient/*/encounter/*/soap_note HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/patient/12/extra/encounter/24/soap_note/24 HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/patient/demo-notes/encounter/demo-notes/soap_note/demo-notes HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/patient/12/encounter/24/soap_note/36 HTTP/1.1\r\nHost: openemr-soap.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

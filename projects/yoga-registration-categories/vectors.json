@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/categories/list.php HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/categories/list.php HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/categories/manage_category.php HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/categories/manage_category.php?view=summary HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/categories/manage_category.php/ HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/categories/manage_category.php HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/categories/manage_category.php/details HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/categories/manage_category.php HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/categories/manage_category.php-notes HTTP/1.1\r\nHost: yoga-registration-categories.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

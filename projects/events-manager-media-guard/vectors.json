@@ -1,0 +1,38 @@
+[
+  {
+    "request": "POST / HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/media-summary HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=/wp-json/events-manager/v1/media HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/media HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/media?view=demo HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/media/ HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/events-manager/v1/media/archive HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/events-manager/v1/media HTTP/1.1\r\nHost: events.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /WP-JSON/EVENTS-MANAGER/V1/MEDIA HTTP/1.1\r\nHost: events.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

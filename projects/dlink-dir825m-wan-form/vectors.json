@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /boafrm/formWanConfigSetup HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /boafrm/formWanConfigSetup/?view=standard HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /boafrm/formWanConfigSetup-preview HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /boafrm/formWanConfigSetup/details-page HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /boafrm/formWanConfigSetup HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /boafrm/formWanConfigSetup/?view=standard HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /boafrm/formWanConfigSetup-preview HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /boafrm/formWanConfigSetup/details-page HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /boafrm/formWanConfigSetup?mode=normal HTTP/1.1\r\nHost: dlink-dir825m-wan-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

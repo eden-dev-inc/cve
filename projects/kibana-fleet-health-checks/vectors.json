@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /api/fleet/health_check HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/fleet/health_check/?view=standard HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/fleet/health_check-preview HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/fleet/health_check/details-page HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/fleet/health_check HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/fleet/health_check/?view=standard HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/fleet/health_check-preview HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/fleet/health_check/details-page HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/fleet/health_check?mode=normal HTTP/1.1\r\nHost: kibana-fleet-health-checks.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /listTemplates HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /listTemplates HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /readTemplate HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /readTemplate?view=summary HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /readTemplate/ HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /readTemplate HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /readTemplate/details HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/readTemplate HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /readTemplate-notes HTTP/1.1\r\nHost: jfinal-cms-template-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

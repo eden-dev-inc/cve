@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?rest_route=/help HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/?locale=en&rest_route=/demo&view=sample HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?REST_ROUTE=/demo HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /?rest_route= HTTP/1.1\r\nHost: staging.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /?rest_route HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /?rest_route_label=demo HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?label=rest_route HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest_route?lang=en HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?page=welcome&rest_route=/about HTTP/1.1\r\nHost: staging.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

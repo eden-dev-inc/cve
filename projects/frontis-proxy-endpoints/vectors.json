@@ -1,0 +1,70 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /template-proxy HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /template-proxy?view=summary HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /template-proxy/ HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /template-proxy HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /template-proxy/details HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/template-proxy HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /template-proxy-notes HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /proxy-image HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /proxy-image?view=summary HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /proxy-image/ HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /proxy-image HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /proxy-image/details HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/proxy-image HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /proxy-image-notes HTTP/1.1\r\nHost: frontis-proxy-endpoints.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

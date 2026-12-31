@@ -6,5 +6,13 @@
   {
     "request": "GET /health HTTP/1.1\r\nHost: cve-2026-126714.invalid\r\n\r\n",
     "expected": "continue"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: docs.example.invalid\r\nContent-Type: multipart/form-data; boundary=EdenDocs\r\nContent-Length: 217\r\n\r\n--EdenDocs\r\nContent-Disposition: form-data; name=\"note\"\r\n\r\nBoard minutes\r\n--EdenDocs\r\nContent-Disposition: form-data; name=\"document\"; filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\nquarterly report\r\n--EdenDocs--\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload HTTP/1.1\r\nHost: docs.example.invalid\r\nContent-Type: multipart/form-data; boundary=EdenDocs\r\nContent-Length: 308\r\n\r\n--EdenDocs\r\nContent-Disposition: form-data; name=\"PHP_SESSION_UPLOAD_PROGRESS\"\r\n\r\nmonthly\r\n--EdenDocs\r\nContent-Disposition: form-data; name=\"note\"\r\n\r\nBoard minutes\r\n--EdenDocs\r\nContent-Disposition: form-data; name=\"document\"; filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\nquarterly report\r\n--EdenDocs--\r\n",
+    "expected": "refuse"
   }
 ]

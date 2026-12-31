@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/pet/list HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /member/pet/list HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/pet/detailV2 HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/pet/detailV2?view=summary HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/pet/detailV2/ HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /member/pet/detailV2 HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /member/pet/detailV2/details HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/member/pet/detailV2 HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /member/pet/detailV2-notes HTTP/1.1\r\nHost: petlibro-pet-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

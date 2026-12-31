@@ -1,0 +1,42 @@
+[
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?view=standard HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?action=login HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?view=standard&action=login&mode=plain HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?action=login&view=standard HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi-list?action=login HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?other_action=login HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?action=login_summary HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/cstecgi.cgi?label=action=login HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/cstecgi.cgi?action=login HTTP/1.1\r\nHost: totolink-a7100ru-login-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

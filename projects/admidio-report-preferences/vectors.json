@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /modules/category-report/preferences.php HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/category-report/preferences.php/?view=standard HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /modules/category-report/preferences.php-preview HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modules/category-report/preferences.php/details-page HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /modules/category-report/preferences.php HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /modules/category-report/preferences.php/?view=standard HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /modules/category-report/preferences.php-preview HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /modules/category-report/preferences.php/details-page HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /modules/category-report/preferences.php?mode=normal HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /modules/category-report/preferences.php HTTP/1.1\r\nHost: admidio-report-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

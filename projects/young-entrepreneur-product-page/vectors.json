@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?q=categories HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?q=product HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php/?view=summary&q=product HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?q=product&sort=recent HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?section=product HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?q=product_list HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php.html?q=product HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?q=product HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php?q=categories HTTP/1.1\r\nHost: young-entrepreneur-product-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

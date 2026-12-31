@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tourism/reviews.php HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tourism/reviews.php HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tourism/rate_review.php HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tourism/rate_review.php?view=summary HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tourism/rate_review.php/ HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /tourism/rate_review.php HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tourism/rate_review.php/details HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/tourism/rate_review.php HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tourism/rate_review.php-notes HTTP/1.1\r\nHost: responsive-tourism-ratings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /App/Ajax/ajax.php HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?view=standard HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?view=standard&action=mobile_upload_save&mode=plain HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?action=mobile_upload_save&view=standard HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php-list?action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?other_action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?action=mobile_upload_save_summary HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /App/Ajax/ajax.php?label=action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?view=standard HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?view=standard&action=mobile_upload_save&mode=plain HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?action=mobile_upload_save&view=standard HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php-list?action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?other_action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?action=mobile_upload_save_summary HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /App/Ajax/ajax.php?label=action=mobile_upload_save HTTP/1.1\r\nHost: weaver-eoffice-mobile-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

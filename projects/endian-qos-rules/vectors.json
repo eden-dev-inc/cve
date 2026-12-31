@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/status/ HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/status/ HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/qos/rules HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/qos/rules?view=summary HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/qos/rules/ HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/qos/rules HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/qos/rules/details HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage/qos/rules HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/qos/rules-notes HTTP/1.1\r\nHost: endian-qos-rules.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

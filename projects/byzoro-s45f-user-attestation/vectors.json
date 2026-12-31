@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /useratte/web.php HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /useratte/web.php HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /useratte/userattestation.php HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /useratte/userattestation.php?view=summary HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /useratte/userattestation.php/ HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /useratte/userattestation.php HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /useratte/userattestation.php/details HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/useratte/userattestation.php HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /useratte/userattestation.php-notes HTTP/1.1\r\nHost: byzoro-s45f-user-attestation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

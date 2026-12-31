@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /api/DataDictionary/GetItemList HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/DataDictionary/GetItemList/?view=standard HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/DataDictionary/GetItemList-preview HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/DataDictionary/GetItemList/notes HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/api/DataDictionary/GetItemList HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/DataDictionary/GetItemList HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/DataDictionary/GetItemList/?view=standard HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/DataDictionary/GetItemList-preview HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/DataDictionary/GetItemList/notes HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/DataDictionary/GetItemList HTTP/1.1\r\nHost: maiwei-dictionary-items.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /api/snapshot HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/snapshot/?view=standard HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/snapshot-preview HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/snapshot/notes HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/api/snapshot HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/snapshot HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/snapshot/?view=standard HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/snapshot-preview HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/snapshot/notes HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/snapshot HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/get_log_file HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/get_log_file/?view=standard HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/get_log_file-preview HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/get_log_file/notes HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/api/get_log_file HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/get_log_file HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/get_log_file/?view=standard HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/get_log_file-preview HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/get_log_file/notes HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/api/get_log_file HTTP/1.1\r\nHost: doris-snapshot-and-logs.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

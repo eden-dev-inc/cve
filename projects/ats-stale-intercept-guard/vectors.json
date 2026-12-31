@@ -1,0 +1,30 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: edge.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nAccept: text/plain\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nX-CCExtensions-Intercept-Note: demo\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nX-Label: X-CCExtensions-Intercept\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nX-CCExtensions-Intercept: demo\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nx-ccextensions-intercept: demo\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /asset HTTP/1.1\r\nHost: edge.example.invalid\r\nAccept: */*\r\nX-CCEXTENSIONS-INTERCEPT: sample\r\n\r\n",
+    "expected": "refuse"
+  }
+]

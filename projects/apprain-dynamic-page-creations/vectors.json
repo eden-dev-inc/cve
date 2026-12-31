@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/page/manage-dynamic-pages/create HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/page/manage-dynamic-pages/create/?view=standard HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/page/manage-dynamic-pages/create-preview HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/page/manage-dynamic-pages/create/details-page HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/page/manage-dynamic-pages/create HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/page/manage-dynamic-pages/create/?view=standard HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/page/manage-dynamic-pages/create-preview HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/page/manage-dynamic-pages/create/details-page HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/page/manage-dynamic-pages/create?mode=normal HTTP/1.1\r\nHost: apprain-dynamic-page-creations.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

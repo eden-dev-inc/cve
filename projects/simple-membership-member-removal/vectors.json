@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /list_members.php HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /list_members.php HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /delete_member.php HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_member.php?view=summary HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_member.php/ HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /delete_member.php HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_member.php/details HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/delete_member.php HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /delete_member.php-notes HTTP/1.1\r\nHost: simple-membership-member-removal.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

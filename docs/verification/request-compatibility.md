@@ -35,7 +35,69 @@ application without a patch. If the application accepts it, replay it in
 shadow and confirm that the receiver gets it exactly once. Review any
 proposed refusal with the application owner before enabling enforcement.
 
+## PHP file uploads
+
+The [first upload project](../../projects/phpaftershell-session-upload-progress-guard/README.md)
+for CVE-2026-126714 and the [second upload project](../../projects/php2shell-session-upload-progress-guard/README.md)
+for CVE-2026-115560 have the same effect on these HTTP/1 examples.
+**A form with the progress field loses the whole upload.** Check your
+application in shadow mode. Leave the rule off routes that require that
+field until you have a compatible upload workflow.
+
+From the repository root, follow the [tool setup](../../projects/README.md#check-your-tools)
+and run the two tests on a fresh checkout.
+
+~~~sh
+eden patch build projects/phpaftershell-session-upload-progress-guard
+eden patch test projects/phpaftershell-session-upload-progress-guard
+eden patch build projects/php2shell-session-upload-progress-guard
+eden patch test projects/php2shell-session-upload-progress-guard
+~~~
+
+Each project has four cases. The health request and the text upload pass.
+The last two requests carry the same file and note.
+
+| Form sent to /upload | Body bytes | PHP parsed notes.txt | Emulator decision |
+| --- | ---: | --- | --- |
+| File and note | 217 | Yes | Continue |
+| Same form plus PHP_SESSION_UPLOAD_PROGRESS | 308 | Yes | Refuse |
+
+The receiver check sent each form body directly to PHP CGI 8.3.6 with
+upload progress and session startup disabled. It compared the file name,
+file digest and form values. The emulator ran separately. These checks
+do not exercise session handling, a live listener or an affected release.
+Keep both projects pending until the installed path is checked.
+
 ## Ordinary refusals
+
+For CVE-2026-126714 and CVE-2026-115560, read the separate
+[PHP file upload comparison](#php-file-uploads). Both refusals were
+observed in the emulator. The listener results below cover other projects.
+
+CVE-2026-128127 version 0.1.1 checks the declared media type before
+applying its multipart form limit. A large plain text upload now passes
+when only a parameter mentions multipart/form-data. A genuine multipart
+form above 4096 bytes still receives a refusal. Include part headers
+and boundaries in the budget. Check your largest ordinary form in
+shadow mode first. The revised module needs a new listener test.
+
+The CVE-2026-109163 0.1.1 candidate limits the Host field to 64 bytes,
+including any port. A long reporting field no longer causes a refusal
+when Host is short. The CLI examples check both field orders. A valid
+Host can still exceed this policy. Confirm the names and ports your
+application needs in shadow mode before enforcing it. Listener and
+application results for this revision are pending.
+
+The following observations describe the original versions. The 0.1.1
+candidates for CVE-2026-128014 and CVE-2026-111497 refuse all declared
+Brotli uploads. CVE-2026-128131 permits only plain or identity-coded
+requests. These restrictions also affect valid traffic.
+
+For CVE-2026-128126, try a single long value separately from the field
+count check. CVE-2026-128130 is for listeners that never switch protocols.
+Check ordinary headers and the impact on clients needing WebSockets.
+All five revisions need new listener checks. The [ordinary comparison](#compare-ordinary-aiohttp-requests)
+covers selected requests on three of them. Check actual application use separately.
 
 These nine projects passed their supplied emulator cases. A separate
 private listener check refused an additional ordinary request for each.
@@ -55,6 +117,58 @@ CVE-2026-109163, CVE-2026-111497, CVE-2026-126251 and CVE-2026-128014,
 the listener also refused an ordinary example. Whether the application
 itself would accept that request still needs verification. Preserve the
 warning in release summaries until the application review is complete.
+
+## Compare ordinary aiohttp requests
+
+All 20 ordinary requests reached the local application handler once and
+returned the expected value on aiohttp 3.14.3 and 3.14.4. Both the Python
+and compiled HTTP parsers gave the same results. Each module then saw the
+same 20 requests separately in the CLI emulator. The two refusals below
+would interrupt requests the application accepted.
+
+| Module | Continued | Refused | What to check before deployment |
+| --- | ---: | ---: | --- |
+| [Host mask](../../projects/aiohttp-host-header-mask-guard/) | 19 | 1 | A 128-byte hostname passed. A valid 129-byte hostname was refused. |
+| [URL-encoded form](../../projects/aiohttp-form-post-guard/) | 20 | 0 | A single field passed even in a 4,097-byte form. Check the field count separately. |
+| [Multipart form](../../projects/aiohttp-multipart-post-guard/) | 19 | 1 | A 4,096-byte form passed. A 4,097-byte form was refused. Plain text mentioning multipart data passed. |
+| [Python parser](../../projects/aiohttp-python-parser-buffer-guard/) | 20 | 0 | A 1,025-byte label passed. This listener must not require protocol upgrades. |
+| [Content coding](../../projects/aiohttp-concatenated-stream-guard/) | 20 | 0 | Plain and identity-coded documents passed. Compressed requests are outside this comparison. |
+
+### Repeat the comparison
+
+Run these commands from the repository root on Linux AMD64. Use a trusted
+checkout and [check your CLI and SDK](../../projects/README.md#check-your-tools).
+The module command uses the CLI identified in this checkout. It copies the
+projects to temporary storage and runs `eden patch build` and `eden patch test`.
+
+```sh
+python3 -B scripts/check-aiohttp-traffic.py modules
+```
+
+For the application side, use a disposable test environment with Python
+3.12 and the aiohttp version under review. Run each command once per
+environment. The [receiver](../../scripts/check-aiohttp-traffic.py) uses a
+private Unix socket. It accepts no external connections and removes the
+socket when it exits.
+
+```sh
+AIOHTTP_NO_EXTENSIONS=1 python3 -I -B scripts/check-aiohttp-traffic.py application
+env -u AIOHTTP_NO_EXTENSIONS python3 -I -B scripts/check-aiohttp-traffic.py application
+```
+
+Compare `request_sha256` across both commands and the module run. The
+[recorded results](../../proof/aiohttp-compatibility.json) include the
+per-request digests, parsed value digests, parser names and module decisions.
+Check `result.parser` before counting both implementations. A pure Python
+installation can use the same parser for both commands. Check the module
+digests before applying these observations to another revision.
+
+The 80 direct deliveries and 100 emulator decisions are separate measurements.
+No request crossed an installed Sphinx listener in this comparison. The
+receiver used the original Host value. A proxy may forward a different
+authority, which can change routing. Verify the actual upstream route and
+normal uploads in shadow mode before enforcing any of these limits. These
+examples do not establish protection or an evidence tier.
 
 ## Airflow run notes
 

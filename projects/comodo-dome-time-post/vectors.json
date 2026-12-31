@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /korugan/time HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /korugan/time/?view=standard HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /korugan/time-preview HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /korugan/time/details-page HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /korugan/time?mode=normal HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /korugan/time HTTP/1.1\r\nHost: comodo-dome-time-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

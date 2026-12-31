@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=list_orders HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=confirm_order HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/ajax.php/?view=summary&action=confirm_order HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=confirm_order&sort=recent HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/ajax.php?section=confirm_order HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=confirm_order_list HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php.html?action=confirm_order HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php?action=confirm_order HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/ajax.php?action=list_orders HTTP/1.1\r\nHost: sourcecodester-pizza-order-confirm.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

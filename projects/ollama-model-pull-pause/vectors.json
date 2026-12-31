@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/pull HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/pull?view=summary HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/pull/ HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/pull/?locale=en HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/pull HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/pull HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/pull/details HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/pull-guide HTTP/1.1\r\nHost: ollama-model-pull-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,70 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /categories.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /categories.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /categorysearch.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /categorysearch.php?view=summary HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /categorysearch.php/ HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /categorysearch.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /categorysearch.php/details HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/categorysearch.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /categorysearch.php-notes HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /list-details.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /list-details.php?view=summary HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /list-details.php/ HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /list-details.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /list-details.php/details HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/list-details.php HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /list-details.php-notes HTTP/1.1\r\nHost: ask-expert-search-details.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

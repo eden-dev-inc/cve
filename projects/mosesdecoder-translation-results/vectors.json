@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /contrib/iSenWeb/trans_result.php HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /contrib/iSenWeb/trans_result.php/?view=standard HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /contrib/iSenWeb/trans_result.php-preview HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /contrib/iSenWeb/trans_result.php/notes HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/contrib/iSenWeb/trans_result.php HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /contrib/iSenWeb/trans_result.php HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /contrib/iSenWeb/trans_result.php/?view=standard HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /contrib/iSenWeb/trans_result.php-preview HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /contrib/iSenWeb/trans_result.php/notes HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/contrib/iSenWeb/trans_result.php HTTP/1.1\r\nHost: mosesdecoder-translation-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

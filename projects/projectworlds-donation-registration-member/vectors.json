@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /users/register.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/register.php/?view=standard HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/register.php-preview HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/register.php/notes HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/users/register.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users/register.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /users/register.php/?view=standard HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /users/register.php-preview HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users/register.php/notes HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/users/register.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/member.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/member.php/?view=standard HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/member.php-preview HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/member.php/notes HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/users/member.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users/member.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /users/member.php/?view=standard HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /users/member.php-preview HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users/member.php/notes HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/users/member.php HTTP/1.1\r\nHost: projectworlds-donation-registration-member.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

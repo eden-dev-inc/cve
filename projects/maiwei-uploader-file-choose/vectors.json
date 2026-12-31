@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /Content/Plugins/uploader/FileChoose.html HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Content/Plugins/uploader/FileChoose.html/?view=standard HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Content/Plugins/uploader/FileChoose.html-preview HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Content/Plugins/uploader/FileChoose.html/notes HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/Content/Plugins/uploader/FileChoose.html HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Content/Plugins/uploader/FileChoose.html HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Content/Plugins/uploader/FileChoose.html/?view=standard HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Content/Plugins/uploader/FileChoose.html-preview HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Content/Plugins/uploader/FileChoose.html/notes HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/Content/Plugins/uploader/FileChoose.html HTTP/1.1\r\nHost: maiwei-uploader-file-choose.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

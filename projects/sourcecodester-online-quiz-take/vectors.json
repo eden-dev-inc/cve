@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /take-quiz.php HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /take-quiz.php/?view=standard HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /take-quiz.php-preview HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /take-quiz.php/notes HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/take-quiz.php HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /take-quiz.php HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /take-quiz.php/?view=standard HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /take-quiz.php-preview HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /take-quiz.php/notes HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/take-quiz.php HTTP/1.1\r\nHost: sourcecodester-online-quiz-take.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

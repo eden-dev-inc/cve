@@ -1,6 +1,6 @@
 # SDK checks and release evidence
 
-The [current CLI sweep](cli-current.json) covers 302 CLI projects and
+The [current CLI sweep](cli-current.json) covers 1840 CLI projects and
 identifies the other ten by reason. [Repeat the branch check](../projects/README.md#check-the-branch)
 on clean copies. Compare the actual CLI and SDK digests before comparing
 outputs. The [release target](release-target.json) records the Linux AMD64
@@ -21,6 +21,11 @@ before deciding which normal requests need an application check. Compare
 the returned module, vector and decision digests with the recorded checks.
 The summary excludes these samples from project and listener counts.
 
+The [aiohttp comparison](aiohttp-compatibility.json) records ordinary inputs
+accepted by a local receiver and the results from five modules in isolation.
+[Reproduce both sides](../docs/verification/request-compatibility.md#compare-ordinary-aiohttp-requests).
+The results do not count toward installed evidence or an evidence tier.
+
 [Branch checks](branch-checks.json) record the verified branch CLI used
 for revised modules. For a fresh run, use the latest verified executable
 from your selected CLI branch and the SDK from this checkout. Build and
@@ -32,7 +37,7 @@ stay with the source, cases and candidate version they measured.
 [Source index](sdk-catalogue.csv) · [Project coverage](../projects/INDEX.md) ·
 [Build instructions](../docs/sdk-catalogue.md) · [Release requirements](../docs/epatch-standard.md)
 
-The source index binds each of 312 advisory IDs to its single current
+The source index binds each of 1850 advisory IDs to its single current
 callback, SHA-256, version, profile, capabilities and release intake.
 A blank migration cell means the advisory has no ledger entry.
 
@@ -44,10 +49,27 @@ Keep the original observations private for review. The catalogue reports
 `pending` for every available project without a reviewed observation.
 Earlier runs never fill in gaps, even if the version labels match.
 
-[Reviewed events](listener-current.json) cover 271 signed local files.
-For 155 of them, only unchanged traffic was observed. Check the
+[Reviewed events](listener-current.json) cover 261 signed local files that still match this branch.
+Eight revised policies and two PHP projects with more test cases need
+a new listener check. The PHP programs have the same executable digests.
+The checker verifies the original cases as a prefix of the new list and
+checks all new decisions. It uses
+[ten previous CLI measurements](listener-prior-checks.json) to reconstruct
+the exact original CLI run. It rejects observations on superseded modules.
+The earlier
+[271-project report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/listener-current.json)
+remains available for comparison.
+Of the 261 retained results, 152 show only unchanged traffic. Check the
 [per-project status](../projects/INDEX.md) and [observed deliveries](../projects/PREVIEW.md#signed-files-on-the-target-image)
-before drawing conclusions about a particular patch. The public record
+before drawing conclusions about a particular patch. The current CLI
+sweep is independent of this installed run. In the release target,
+`cli` identifies the tool for the offline checks and `listener_cli`
+identifies the earlier tool that installed these modules. The installer
+and the image must both match the listener record. When replacing the
+entire run with the current CLI, remove `listener_cli` or set it to the
+same manifest as `cli`.
+
+The public record
 leaves out 11 private controls, 13 held projects and five projects awaiting
 application review. The [unresolved listener checks](../projects/PREVIEW.md#unresolved-listener-checks)
 are also excluded. Ten standalone sources have no local CLI project.
@@ -60,7 +82,9 @@ the reviewed files. It cannot establish that a listener was running.
 
 * Use schema `eden.catalogue.listener.v1`. Record `archive_sha256` and
   `archive_bytes` from the original OCI file, `cli_sha256` from the
-  executable and `cli_record_sha256` from [the project measurements](cli-current.json).
+  executable and `cli_record_sha256` from the CLI report for that run.
+  New runs use [the current measurements](cli-current.json). The retained
+  subset still points to [the original CLI report](https://github.com/eden-dev-inc/cve/blob/b239d2301e2b571650ea39955c7e37c4289b5f58/proof/cli-current.json).
 * Key `advisories` by the IDs actually measured. Each entry contains the
   installed `artifact_sha256`, integer `worker_errors` and observed `events`.
   Include each case once per stage, in file order. The stages are
@@ -112,7 +136,7 @@ that revision. Use the current tables below for this checkout.
 
 | Input or result | What it binds |
 | --- | --- |
-| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 302 projects |
+| [Local controls](local-controls.csv) | Source and case digests, advisory reference and purpose for each of 1840 projects |
 | [Earlier CLI](cli-encoding-2.41.1.json) | Linux AMD64 archive, executable and project files for the earlier listener comparison |
 | [CLI checks](local-encoding-2.41.1.csv) | Exact source, vectors, ordered decisions and executable for the 301 measured projects |
 | [Service fixture](service-encoding-2.41.1.csv) | Listener decisions and origin counts under the released CLI for those 301 projects |
@@ -339,13 +363,40 @@ or publication approval.
 
 ## Lean and release review
 
-No current SDK source has a reviewed Lean binding. Unsigned source plans
-and control observations confer no tier. Check the current registrations
-without invoking Lean.
+The [1538 HTTP/1 operation controls](../docs/case-studies/README.md#http1-operation-controls-under-review)
+have source-bound Lean models. Check the registered project plans, Rust
+digests, proof modules and fixture digests without invoking Lean.
 
 ```sh
 python3 -B scripts/check-lean-proofs.py
 ```
+
+Replay one model from the repository root with the [pinned toolchain](lean-toolchain).
+Set `LEAN_BIN` to the directory containing `lean` and `leanchecker`.
+
+```sh
+python3 -B scripts/check-lean-proofs.py --lean-bin "$LEAN_BIN" --advisory CVE-2026-160657
+```
+
+For this project, expect 16 matching decisions and five theorems with no
+axiom dependencies. Each model covers the callback's read order, incomplete
+and unavailable fields, SDK errors and the decision on ready bytes. The
+decision rules model the fields the callback reads. For method and target
+controls, the checker translates the request line into byte lists. For
+header controls, the checker keeps the header names in order, including
+duplicates and original casing. These models do not inspect header values.
+Each model uses exactly one of these input formats.
+
+For a header example, run the same command with `CVE-2026-150549`. The
+examples include requests with identical request lines and different
+expected decisions. Lean checks each one against the corresponding model.
+The temporary examples stay out of the portable proof archive.
+
+Across all 1538 projects, the models cover 18117 recorded decisions. The
+proofs apply to the Lean definitions. They do not establish Rust or binary
+equivalence, HTTP parser behavior, or protection on an affected application.
+A signed Tier 3 reproduction is still required for each new advisory.
+The models alone confer no Registry evidence tier.
 
 A new binding requires independent review of the exact candidate digest,
 ordered source modules and theorem axiom reports. Include `RequestReadiness.lean`

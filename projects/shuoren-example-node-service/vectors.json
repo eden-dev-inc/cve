@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /MP/Service/Webservice/ExampleNodeService.asmx HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /MP/Service/Webservice/ExampleNodeService.asmx/?view=standard HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /MP/Service/Webservice/ExampleNodeService.asmx-preview HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /MP/Service/Webservice/ExampleNodeService.asmx/details-page HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /MP/Service/Webservice/ExampleNodeService.asmx HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /MP/Service/Webservice/ExampleNodeService.asmx/?view=standard HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /MP/Service/Webservice/ExampleNodeService.asmx-preview HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /MP/Service/Webservice/ExampleNodeService.asmx/details-page HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /MP/Service/Webservice/ExampleNodeService.asmx?mode=normal HTTP/1.1\r\nHost: shuoren-example-node-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /debugging/config/dump HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /debugging/config/dump/?view=standard HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /debugging/config/dump-preview HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /debugging/config/dump/details-page HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /debugging/config/dump HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /debugging/config/dump/?view=standard HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /debugging/config/dump-preview HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /debugging/config/dump/details-page HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /debugging/config/dump?mode=normal HTTP/1.1\r\nHost: skywalking-oap-config-dump.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

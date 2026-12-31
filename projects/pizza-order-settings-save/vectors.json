@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /admin/ajax.php HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?view=standard HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/ajax.php?view=standard&action=save_settings&mode=plain HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=save_settings&view=standard HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/ajax.php-list?action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?other_action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?action=save_settings_summary HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/ajax.php?label=action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php?view=standard HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php?action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/ajax.php?view=standard&action=save_settings&mode=plain HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/ajax.php?action=save_settings&view=standard HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/ajax.php-list?action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php?other_action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php?action=save_settings_summary HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ajax.php?label=action=save_settings HTTP/1.1\r\nHost: pizza-order-settings-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

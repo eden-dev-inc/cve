@@ -3,7 +3,7 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "apache-mod-vhost-alias-host-header-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "Apache mod_vhost_alias Host Header Guard"
 summary = "A prior test blocked an ordinary request. Try shadow mode first. A flaw in Apache HTTP Server's mod_vhost_alias module can corrupt memory while it builds the path for a virtual host."
 visibility = "tenant_private"

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /bus_info.php HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /bus_info.php/?view=standard HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /bus_info.php-preview HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /bus_info.php/notes HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/bus_info.php HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /bus_info.php HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /bus_info.php/?view=standard HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /bus_info.php-preview HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /bus_info.php/notes HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/bus_info.php HTTP/1.1\r\nHost: projectworlds-bus-info.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

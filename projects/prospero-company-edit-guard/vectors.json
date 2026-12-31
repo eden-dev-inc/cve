@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /company/update HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /company/view/demo HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /company/update/42 HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /company/update/demo HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /company/update/demo/?view=sample HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /company/update/demo/history HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /company/update/demo HTTP/1.1\r\nHost: prospero.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /company/update/demo HTTP/1.1\r\nHost: prospero.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

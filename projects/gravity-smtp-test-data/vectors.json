@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/gravitysmtp/v1/status HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/gravitysmtp/v1/status HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/gravitysmtp/v1/tests/mock-data HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/gravitysmtp/v1/tests/mock-data?view=summary HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/gravitysmtp/v1/tests/mock-data/ HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/gravitysmtp/v1/tests/mock-data HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/gravitysmtp/v1/tests/mock-data/details HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/gravitysmtp/v1/tests/mock-data HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/gravitysmtp/v1/tests/mock-data-notes HTTP/1.1\r\nHost: gravity-smtp-test-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

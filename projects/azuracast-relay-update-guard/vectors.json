@@ -1,0 +1,34 @@
+[
+  {
+    "request": "POST / HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /internal/relays-summary HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=/internal/relays HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /internal/relays HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /internal/relays?view=demo HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /internal/relays/ HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /internal/relays/archive HTTP/1.1\r\nHost: radio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /internal/relays HTTP/1.1\r\nHost: radio.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

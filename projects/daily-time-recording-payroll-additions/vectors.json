@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /admin/add_payroll.php HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/add_payroll.php/?view=standard HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/add_payroll.php-preview HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/add_payroll.php/details-page HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/add_payroll.php HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/add_payroll.php/?view=standard HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/add_payroll.php-preview HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/add_payroll.php/details-page HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/add_payroll.php?mode=normal HTTP/1.1\r\nHost: daily-time-recording-payroll-additions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

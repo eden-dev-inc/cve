@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /admin/ HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?view=standard HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/?view=standard&page=user/list&mode=plain HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/?page=user/list&view=standard HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin?page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?other_page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?page=user/list_summary HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?label=page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?view=standard HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/?view=standard&page=user/list&mode=plain HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/?page=user/list&view=standard HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin?page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?other_page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?page=user/list_summary HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?label=page=user/list HTTP/1.1\r\nHost: lost-found-admin-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /api/forms HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/forms?example=/api/forms/12/actor/inbox HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/forms/12/actor/inbox HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/forms/24/actor/inbox?view=inbox HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/forms/12/actor/inbox/ HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/forms/12/actor/inbox HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/forms/12/actor/inbox/summary HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/forms/12/actor/inbox-summary HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/forms/12/extra/actor/inbox HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/forms/demo-inbox/actor/inbox HTTP/1.1\r\nHost: yeswiki-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

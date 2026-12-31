@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /file-manager/upload.php HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /file-manager/upload.php/?view=standard HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /file-manager/upload.php-preview HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /file-manager/upload.php/notes HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/file-manager/upload.php HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /file-manager/upload.php HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /file-manager/upload.php/?view=standard HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /file-manager/upload.php-preview HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /file-manager/upload.php/notes HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/file-manager/upload.php HTTP/1.1\r\nHost: stupid-simple-file-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

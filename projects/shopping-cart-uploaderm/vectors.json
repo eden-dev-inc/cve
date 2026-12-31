@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /gallery.php HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /gallery.php HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /uploaderm.php HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /uploaderm.php?view=summary HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /uploaderm.php/ HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /uploaderm.php HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /uploaderm.php/details HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/uploaderm.php HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /uploaderm.php-notes HTTP/1.1\r\nHost: shopping-cart-uploaderm.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

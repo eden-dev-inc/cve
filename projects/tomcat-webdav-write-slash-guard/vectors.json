@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /docs/ HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /docs/ HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /docs/note.txt HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /docs/note.txt?topic=docs/ HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PROPPATCH /docs/note.txt HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /docs/ HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /docs/?view=demo HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PROPPATCH /docs/ HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT / HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /docs/ HTTP/1.1\r\nHost: tomcat-dav.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

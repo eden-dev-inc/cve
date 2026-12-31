@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /web_comunications/cms/get_provincias HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /web_comunications/cms/get_provincias/?view=standard HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /web_comunications/cms/get_provincias-preview HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /web_comunications/cms/get_provincias/details-page HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /web_comunications/cms/get_provincias?mode=normal HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /web_comunications/cms/get_provincias HTTP/1.1\r\nHost: megacms-province-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

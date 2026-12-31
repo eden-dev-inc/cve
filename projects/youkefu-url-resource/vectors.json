@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /res/list HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /res/list HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /res/url HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /res/url?view=summary HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /res/url/ HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /res/url HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /res/url/details HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/res/url HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /res/url-notes HTTP/1.1\r\nHost: youkefu-url-resource.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /korugan/proxyconfig HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /korugan/proxyconfig/?view=standard HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /korugan/proxyconfig-preview HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /korugan/proxyconfig/details-page HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /korugan/proxyconfig?mode=normal HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /korugan/proxyconfig HTTP/1.1\r\nHost: comodo-dome-proxy-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

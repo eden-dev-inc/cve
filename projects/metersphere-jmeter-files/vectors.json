@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/jmeter/download/tasks HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/jmeter/download/tasks HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/jmeter/download/files HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/jmeter/download/files?view=summary HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/jmeter/download/files/ HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/jmeter/download/files HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/jmeter/download/files/details HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/jmeter/download/files HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/jmeter/download/files-notes HTTP/1.1\r\nHost: metersphere-jmeter-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

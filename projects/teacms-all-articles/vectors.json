@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/getarticle HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/getarticle HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/getallarticleinfo HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/getallarticleinfo?view=summary HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/getallarticleinfo/ HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/getallarticleinfo HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/getallarticleinfo/details HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/getallarticleinfo HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/getallarticleinfo-notes HTTP/1.1\r\nHost: teacms-all-articles.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

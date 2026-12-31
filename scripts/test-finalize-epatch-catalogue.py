@@ -127,15 +127,58 @@ class SupplementalIntakeTests(unittest.TestCase):
         manifest = self.command("--source-manifest", tool=FINALIZER.INVENTORY_CHECK)
         entries = manifest["supplemental"]["advisories"]
         with FINALIZER.SUPPLEMENT.open() as handle:
-            self.assertCountEqual([entry["advisory"] for entry in entries],
-                                  [row["advisory"] for row in DictReader(handle)])
+            pins = {row["advisory"]: row["pinned_source_commit"] for row in DictReader(handle)}
+        self.assertCountEqual([entry["advisory"] for entry in entries], pins)
+        self.assertEqual(manifest["supplemental"]["snapshots"],
+                         [{"commit": c, "tree": t} for c, t in inventory.SUPPLEMENT_SNAPSHOTS])
         for entry in entries:
             with self.subTest(advisory=entry["advisory"]):
+                self.assertEqual(entry["source_commit"], pins[entry["advisory"]])
                 expected = ""
                 if entry["source"].startswith("projects/"):
                     project = Path(entry["source"]).parent.parent.as_posix()
                     expected = inventory.git("rev-parse", "--verify", f"HEAD:{project}").strip()
                 self.assertEqual(entry["project_tree"], expected)
+
+    def test_shallow_checkout_can_list_all_intake_commits(self):
+        inventory = load_script("check-epatch-inventory")
+        expected = [inventory.SOURCE_COMMIT, *(c for c, _ in inventory.SUPPLEMENT_SNAPSHOTS)]
+        for arg, commits in (("--source-commits", expected), ("--source-commit", expected[:1]),
+                             ("--supplemental-commit", expected[1:2])):
+            with self.subTest(arg=arg):
+                raw = subprocess.check_output([sys.executable, "-B", FINALIZER.INVENTORY_CHECK, arg], text=True)
+                self.assertEqual(raw.splitlines(), commits)
+
+    def test_additions_keep_their_first_reviewed_source(self):
+        inventory = load_script("check-epatch-inventory")
+        first, second = inventory.SUPPLEMENT_SNAPSHOTS[:2]
+        with patch.object(inventory, "SUPPLEMENT_SNAPSHOTS", (first, second)):
+            early = {"original": "base", "prior": "early"}
+            later = {"original": "updated", "prior": "later", "new": "fresh"}
+            with patch.object(inventory, "source_directories", side_effect=[early, later]):
+                self.assertEqual(inventory.supplemental_sources({"original"}), {
+                    "prior": (first[0], "early"), "new": (second[0], "fresh")})
+            del later["prior"]
+            with patch.object(inventory, "source_directories", side_effect=[early, later]):
+                with self.assertRaisesRegex(ValueError, "reviewed advisory missing"):
+                    inventory.supplemental_sources({"original"})
+        with self.assertRaisesRegex(ValueError, "root tree mismatch"):
+            inventory.source_directories(second[0], first[1])
+
+    def test_new_projects_are_for_explicit_planning_only(self):
+        inventory = load_script("check-epatch-inventory")
+        added_commits = {c for c, _ in inventory.SUPPLEMENT_SNAPSHOTS[1:]}
+        with FINALIZER.SUPPLEMENT.open() as handle:
+            added = [row["advisory"] for row in DictReader(handle) if row["pinned_source_commit"] in added_commits]
+        self.assertEqual(len(added), 1538)
+        args = [item for advisory in added for item in ("--advisory", advisory)]
+        plan = self.command("--plan", *args)
+        self.assertEqual(plan["groups"], [])
+        self.assertEqual(plan["counts"], {"awaiting_qualification": 1538})
+        self.assertCountEqual(plan["advisories"], added)
+        for row in plan["advisories"].values():
+            self.assertEqual(row["inventory"], "supplemental")
+            self.assertEqual(row["missing_inputs"], ["release.epatch", "source.tar", "targets.json"])
 
     def test_original_batch_and_explicit_planning(self):
         batch = self.command("--all", "--plan")
@@ -158,7 +201,7 @@ class SupplementalIntakeTests(unittest.TestCase):
     def test_receipt_requires_qualification_before_reading_private_inputs(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for name in (self.PYJWT, self.HELD, "CVE-2099-9999"):
+            for name in (self.PYJWT, self.HELD, "CVE-2026-160657", "CVE-2099-9999"):
                 message = self.command("--advisory", name, "--reconcile-runtime", VERSION,
                                        "--signed-inputs", root, "--receipt-trust", root / "absent.json",
                                        "--registry-metadata-dir", root, "--report", root / "report.json", status=1)
@@ -169,10 +212,14 @@ class SupplementalIntakeTests(unittest.TestCase):
     def test_supplemental_pins_and_holds(self):
         with FINALIZER.SUPPLEMENT.open() as handle:
             rows = list(DictReader(handle))
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 1550)
+        first, second = load_script("check-epatch-inventory").SUPPLEMENT_SNAPSHOTS[:2]
         with TemporaryDirectory() as temporary:
             test_file = Path(temporary) / "supplement.csv"
             for name, change, reason in (
+                (self.PYJWT, {"pinned_source_commit": second[0]}, "identity mismatch"),
+                ("CVE-2026-160657", {"pinned_source_commit": first[0]}, "identity mismatch"),
+                ("CVE-2026-160657", {"pinned_project_tree_sha": "1" * 40}, "pin mismatch"),
                 (self.PYJWT, {"pinned_project_tree_sha": "1" * 40}, "pin mismatch"),
                 (self.PYJWT, {"pinned_module_sha256": "1" * 64}, "pin mismatch"),
                 (self.PYJWT, {"pinned_sdk_sha256": "1" * 64}, "pin mismatch"),
@@ -197,6 +244,65 @@ OTHER = "CVE-2099-1001"
 VERSION = "2035400f-c70f-4756-b36f-dffc8bbb46d3"
 ARCHIVE = b"inert defensive catalogue package stand-in\n"
 ORGANIZATION = "11111111-1111-4111-8111-111111111111"
+
+
+class ProofReportTest(unittest.TestCase):
+    def setUp(self):
+        self.report = {"schema_version": 1, "advisory": ADVISORY, "theorem_count": 2}
+        self.raw = (json.dumps(self.report) + "\n").encode()
+
+    def test_machine_mode_separates_diagnostics_and_requires_a_completed_replay(self):
+        checker = load_script("check-lean-proofs")
+        args = ["check-lean-proofs.py", "--advisory", ADVISORY, "--lean-bin", "unused", "--json"]
+        sdk = {"catalogue": lambda: {}, "verify_index": lambda _: None,
+               "layouts": lambda *_: print("SDK diagnostic")}
+        for fails in (False, True):
+            out, err = StringIO(), StringIO()
+            with (self.subTest(fails=fails), patch("sys.argv", args), patch.dict(checker.SDK, sdk),
+                  patch.object(checker, "source_proofs", return_value={ADVISORY}),
+                  patch.object(checker, "replay", return_value=2) as replay,
+                  redirect_stdout(out), redirect_stderr(err)):
+                if fails:
+                    replay.side_effect = ValueError("inert replay refused")
+                    with self.assertRaises(SystemExit) as exit_code:
+                        checker.main()
+                    self.assertNotEqual(exit_code.exception.code, 0)
+                    self.assertEqual(out.getvalue(), "")
+                else:
+                    checker.main()
+                    self.assertEqual(json.loads(out.getvalue()), self.report)
+                self.assertIn("SDK diagnostic", err.getvalue())
+                self.assertIs(replay.call_args.kwargs["diagnostics"], err)
+
+    def test_report_requires_one_advisory_and_the_toolchain(self):
+        checker = load_script("check-lean-proofs")
+        for extra in ([], ["--advisory", ADVISORY], ["--lean-bin", "unused"]):
+            out = StringIO()
+            with (self.subTest(extra=extra), patch("sys.argv", ["check", "--json", *extra]),
+                  redirect_stdout(out), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error):
+                checker.main()
+            self.assertEqual(error.exception.code, 2)
+            self.assertEqual(out.getvalue(), "")
+
+    def stage(self, output, code=0):
+        result = subprocess.CompletedProcess([], code, stdout=output, stderr=self.raw)
+        with patch.object(FINALIZER.subprocess, "run", return_value=result) as run:
+            record = FINALIZER.stage_proofs(ADVISORY, None, SimpleNamespace(lean_bin="tools"))
+        self.assertIn("--json", run.call_args.args[0])
+        return record
+
+    def test_proofs_hash_exact_stdout_and_require_the_selected_advisory(self):
+        self.assertEqual(self.stage(self.raw), {"status": "ok", "report_sha256": sha256(self.raw).hexdigest(),
+                                                "theorem_count": 2})
+        self.assertEqual(self.stage(self.raw, code=1)["status"], "error")
+        for bad in (b"", b"diagnostic only", b"[]", self.raw * 2, self.raw[:-2],
+                    b'{"theorem_count":2,' + self.raw[1:]):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.stage(bad)["status"], "error")
+        for changed in ({"schema_version": True}, {"schema_version": 2}, {"advisory": OTHER},
+                        {"theorem_count": True}, {"theorem_count": 0}, {"theorem_count": 1.5}):
+            with self.subTest(changed=changed):
+                self.assertEqual(self.stage(json.dumps(self.report | changed).encode())["status"], "error")
 
 
 class SdkProducerTest(unittest.TestCase):

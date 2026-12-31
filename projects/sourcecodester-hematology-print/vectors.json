@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hematology_record.php HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /hematology_record.php HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hematology_print.php HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hematology_print.php?view=summary HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hematology_print.php/ HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hematology_print.php HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /hematology_print.php/details HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/hematology_print.php HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hematology_print.php-notes HTTP/1.1\r\nHost: sourcecodester-hematology-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /plugin/CloneSite/cloneClient.json.php HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/CloneSite/cloneClient.json.php/?view=standard HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/CloneSite/cloneClient.json.php-preview HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/CloneSite/cloneClient.json.php/notes HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/plugin/CloneSite/cloneClient.json.php HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugin/CloneSite/cloneClient.json.php HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugin/CloneSite/cloneClient.json.php/?view=standard HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugin/CloneSite/cloneClient.json.php-preview HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugin/CloneSite/cloneClient.json.php/notes HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/plugin/CloneSite/cloneClient.json.php HTTP/1.1\r\nHost: avideo-clone-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

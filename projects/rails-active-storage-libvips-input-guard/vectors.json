@@ -1,10 +1,122 @@
 [
   {
-    "request": "POST /wp-admin/admin-ajax.php HTTP/1.1\r\nHost: cve-2026-66066.invalid\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 12\r\n\r\nview=example",
+    "request": "GET /rails/active_storage/direct_uploads HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
     "expected": "continue"
   },
   {
-    "request": "GET /health HTTP/1.1\r\nHost: cve-2026-66066.invalid\r\n\r\n",
+    "request": "POST /rails/active_storage/direct_uploads_backup HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
     "expected": "continue"
+  },
+  {
+    "request": "POST /rails/active_storage/direct_uploads/batch HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/disk/sample/report.pdf HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /rails/active_storage/disk/sample/report.pdf HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /rails/active_storage/disk/ HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: text/plain\r\nContent-Length: 16\r\n\r\nquarterly report",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /rails/active_storage/disk/one/two HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: text/plain\r\nContent-Length: 16\r\n\r\nquarterly report",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/blobs/redirect/item/thumb.jpg HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/blobs/proxy/item/view.png HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/blobs/item/file.jpg HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rails/active_storage/representations/item/small/photo.jpg HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/item/small HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/proxy/item/size HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/redirect/item/size HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rails/active_storage/representations_summary/item/size/name HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /site?folder=/rails/active_storage/representations/item/key/name HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /notes/direct_uploads HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rails/active_storage_copy/direct_uploads HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rails/active_storage/direct_uploads HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rails/active_storage/direct_uploads/ HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rails/active_storage/direct_uploads.json?view=list HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /rails/active_storage/disk/sample HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: text/plain\r\nContent-Length: 16\r\n\r\nquarterly report",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /rails/active_storage/disk/sample.json HTTP/1.1\r\nHost: library.example.test\r\nContent-Type: text/plain\r\nContent-Length: 16\r\n\r\nquarterly report",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/redirect/item/small/poster.jpg HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rails/active_storage/representations/proxy/item/large/preview.png HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/item/medium/file.jpg HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /rails/active_storage/representations/item/medium/file.jpg?lang=en HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/proxy/item/mini/photos/item.png HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rails/active_storage/representations/redirect/item/preview/test.jpg/ HTTP/1.1\r\nHost: library.example.test\r\n\r\n",
+    "expected": "refuse"
   }
 ]

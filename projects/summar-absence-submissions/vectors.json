@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /MemberPages/ntf_absentismo.aspx HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /MemberPages/ntf_absentismo.aspx/?view=standard HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /MemberPages/ntf_absentismo.aspx-preview HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /MemberPages/ntf_absentismo.aspx/details-page HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /MemberPages/ntf_absentismo.aspx?mode=normal HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /MemberPages/ntf_absentismo.aspx HTTP/1.1\r\nHost: summar-absence-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

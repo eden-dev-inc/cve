@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nX-Note: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For: 192.0.2.45\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: example.invalid\r\nx-forwarded-for: 192.0.2.45\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-FORWARDED-FOR:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nX-Note: test\r\nX-Forwarded-For: 192.0.2.45\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For: 192.0.2.45\r\nX-Forwarded-For: 192.0.2.45\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For-Info: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: X-Forwarded-For\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=X-Forwarded-For HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

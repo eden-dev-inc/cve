@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/status/ HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/status/ HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/vpnauthentication/user HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/vpnauthentication/user?view=summary HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/vpnauthentication/user/ HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/vpnauthentication/user HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/vpnauthentication/user/details HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage/vpnauthentication/user HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/vpnauthentication/user-notes HTTP/1.1\r\nHost: endian-vpnauthentication-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

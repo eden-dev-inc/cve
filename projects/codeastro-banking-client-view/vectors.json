@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pages_system_settings.php HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pages_system_settings.php HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pages_view_client.php HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pages_view_client.php?view=summary HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pages_view_client.php/ HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pages_view_client.php HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pages_view_client.php/details HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/pages_view_client.php HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pages_view_client.php-notes HTTP/1.1\r\nHost: codeastro-banking-client-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports/unaccepted_assets/sent_reminder HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports/unaccepted_assets/sent_reminder/?view=summary HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports/unaccepted_assets/sent_reminder/neighbor/notes HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports/unaccepted_assets/sent_reminder?locale=en HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports/unaccepted_assets/sent_reminder/ HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/reports/unaccepted_assets/sent_reminder HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/reports/unaccepted_assets/sent_reminder HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports/unaccepted_assets/sent_reminder HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /reports/unaccepted_assets/sample/delete HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /reports/unaccepted_assets/sample/delete/?view=summary HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /reports/unaccepted_assets/sample/delete/neighbor/notes HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /reports/unaccepted_assets/42/delete HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /reports/unaccepted_assets/sample/delete?locale=en HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /reports/unaccepted_assets/sample/delete/ HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /reference/reports/unaccepted_assets/sample/delete HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /help?resource=/reports/unaccepted_assets/sample/delete HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports/unaccepted_assets/sample/delete HTTP/1.1\r\nHost: snipe-it-acceptance-actions-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

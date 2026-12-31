@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?example=/system/redirect.php HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/redirect.php HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/redirect.php?view=redirect HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/redirect.php/ HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /system/redirect.php HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /system/redirect.php HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/redirect.php/summary HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/redirect.php-summary HTTP/1.1\r\nHost: admidio-redirect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

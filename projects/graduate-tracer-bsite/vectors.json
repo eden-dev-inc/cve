@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /students.php HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /students.php HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /bsitemp.php HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /bsitemp.php?view=summary HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /bsitemp.php/ HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /bsitemp.php HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /bsitemp.php/details HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/bsitemp.php HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /bsitemp.php-notes HTTP/1.1\r\nHost: graduate-tracer-bsite.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

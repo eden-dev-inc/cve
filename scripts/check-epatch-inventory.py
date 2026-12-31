@@ -25,6 +25,29 @@ SOURCE_COMMIT = "62797e6726bdf2deeb73c74a8d9e3abb21c74e27"
 SOURCE_TREE = "7d558b91cba7a98488381b0121bbd44cb5d56766"
 SUPPLEMENT_COMMIT = "1ca70d58d310d7481c0fa3e77b83885fd1e972a3"
 SUPPLEMENT_TREE = "abe17b5da6505d4b43d626a83f88b1ab7c324d50"
+# Assign each addition to the first reviewed snapshot that includes it.
+SUPPLEMENT_SNAPSHOTS = (
+    (SUPPLEMENT_COMMIT, SUPPLEMENT_TREE),
+    ("a09c068d971dbbf1557d2921401807f8d20472f0", "e10abe8b6f5dc12ebe3ecd3fc186228e944d4e18"),
+    ("8dc3764ec1f1f7110ada67a1d0b3c19b936aa2bd", "8bbdc465d71adc71ca26f3759fbe978be4a1dd61"),
+    ("511fc1ae26fa881b806834aea808ff172b78cfce", "2f2d49902b0d6d1f421068e4c704fd1452ad4777"),
+    ("221de03c6601187fb4cd70d7bc78eccaf63ec462", "e470b348651b7836d972e0126eca8ed49d4f8d0c"),
+    ("75840d3f8e50bfd9ac8c2ee247447cd4cf9e55ed", "7c840a2defff9897e9a8f9fe05129be6759823d9"),
+    ("dd9204ebcc919fe92f550e668ed5a9b3b0082b41", "a2183fbd0fcc1dc02d6eb3c88ef26c42987c0e5a"),
+    ("92a4171bdd04ef39f922aa9e390413d4d5700195", "667bccbdbe94c7718fe4884a30b028e34d0ef7ce"),
+    ("ccb0df43f58c8773aaed3d088e1d3b41882bee86", "7f781e7650a6e3d31ef3d9140ff71fa10f29b302"),
+    ("4ce80e8d9c09b240912c80795e1fccc747dd6623", "0d8789845e4aee6e45e1809d29eaeb531ed1784a"),
+    ("15912bae4834716bcb93f1024edcb9f2ea907876", "ebbcb604d84e4372d73902bc8e6a682eeeda4520"),
+    ("0f4614a83f60c27751ee3fac2eb0a34567819307", "92c6459abb3607124ad370a1ad428646d1ad594f"),
+    ("6d76311a9f66971f77e6f6f8826588c91985a6ba", "eddb6602e7b6a1996ff9e2b119f595a06405bfdc"),
+    ("ddcbc055e316acd2c40790b62b8e37aa97c4e6b7", "042f1ad0104e4ac4ea2184a37681e5bd91b67281"),
+    ("0f326d341d63d8b52c8a0f6f9d5cdd3b8ed8b9e7", "96189a52a1375586b3ec94541d0c17f60591f718"),
+    ("1833ed5dfc94ec9c92479ed6f410207c66d1a4fa", "ddcc962d713954b715edd6f4133c776b51a0dab7"),
+    ("dda2ee38d225b7f1dca8595e99b8d3d6582294d4", "5b133ba6e24f3df0f22318cd5455b04e1f97b9c1"),
+    ("28283447854e70dc91b37c443c2cc0b254a392b1", "8404268c3b9755d1919232961878eeafbb523602"),
+    ("588614d1ec876accec161e6b4e0b3d17145a5f2c", "a6600eee8e7be57d8e96c064030ddd53b5c9ddd0"),
+    ("619238b34f5dcadf1a678a94d97993e85ce04d43", "fe9ba804e17666e71d8104d6f05ac202a252a935"),
+)
 # Preserve the original intake and ledger hashes. Each reviewed update pins
 # the entire project tree and the exact files that differ from intake.
 REVIEWED_PROJECTS = {
@@ -81,6 +104,20 @@ def source_directories(commit, tree):
         if kind == "tree" and ADVISORY.fullmatch(name):
             directories[name] = object_id
     return directories
+
+
+def supplemental_sources(original):
+    """Bind additions to reviewed commits independently of the submitted CSV."""
+    seen = set(original)
+    pins = {}
+    for commit, tree in SUPPLEMENT_SNAPSHOTS:
+        directories = source_directories(commit, tree)
+        if not seen <= directories.keys():
+            raise ValueError("reviewed advisory missing from later catalogue")
+        for advisory in directories.keys() - seen:
+            pins[advisory] = (commit, directories[advisory])
+        seen.update(directories)
+    return pins
 
 
 def check_source_inputs(directories):
@@ -198,16 +235,16 @@ def current_project_matches(project, intake, update, revision=None):
     return revision is not None or reviewed_inputs_match([project], base=ref)
 
 
-def check_supplement(row):
+def check_supplement(row, commit):
     """Bind the current build inputs to an independently pinned advisory and project."""
     advisory = row["advisory"]
     adapter = f"cve/{advisory}/http-request-filter"
     candidate = f"{adapter}/epatch/candidate.json"
-    plan = json.loads(git("cat-file", "blob", f"{SUPPLEMENT_COMMIT}:{candidate}"))
+    plan = json.loads(git("cat-file", "blob", f"{commit}:{candidate}"))
     module = project_name(plan)
     source = current_source(plan, plan["eligibility"]).as_posix()
     project = f"projects/{module}" if plan["eligibility"] == "local" else None
-    project_tree = git("rev-parse", "--verify", f"{SUPPLEMENT_COMMIT}:{project}").strip() if project else ""
+    project_tree = git("rev-parse", "--verify", f"{commit}:{project}").strip() if project else ""
     if (plan["advisory"] != advisory or plan["source"] != source
             or plan["source_sha256"] != row["pinned_module_sha256"]
             or row["pinned_project_tree_sha"] != project_tree
@@ -229,7 +266,7 @@ def check_supplement(row):
         paths.append(project or source)
 
     def matches(revision=None):
-        return reviewed_inputs_match(paths, revision) and (
+        return reviewed_inputs_match(paths, revision, base=commit) and (
             not replacement or current_project_matches(project, project_tree, replacement, revision))
 
     plan["migration"] = row["qualification_status"]
@@ -248,14 +285,14 @@ def check_supplement(row):
             raise ValueError(f"{advisory}: signed Runtime differs from reviewed release inputs")
     return {
         "advisory": advisory, "qualification_status": row["qualification_status"],
-        "source_tree": row["pinned_source_tree_sha"], "source": source,
+        "source_commit": commit, "source_tree": row["pinned_source_tree_sha"], "source": source,
         "project_tree": replacement[0] if replacement else project_tree,
         "source_sha256": plan["source_sha256"],
         "sdk_archive_sha256": SDK_ARCHIVE, "inventory_row_sha256": inventory_row_sha256(row),
     }
 
 
-def check_inventory(path, directories, *, owners=None, supplement=None):
+def check_inventory(path, sources, *, owners=None, supplement=None):
     """Reserve release evidence for qualified rows and keep release identities distinct."""
     errors = []
     statuses = {}
@@ -281,12 +318,11 @@ def check_inventory(path, directories, *, owners=None, supplement=None):
             if advisory in seen:
                 errors.append(f"{advisory}: duplicate advisory")
             seen.add(advisory)
-            if advisory not in directories:
+            if advisory not in sources:
                 errors.append(f"{advisory}: advisory not in the pinned Git tree")
             elif (
                 row["source_path"] != f"cve/{advisory}"
-                or row["pinned_source_commit"] != (SUPPLEMENT_COMMIT if later else SOURCE_COMMIT)
-                or row["pinned_source_tree_sha"] != directories[advisory]
+                or (row["pinned_source_commit"], row["pinned_source_tree_sha"]) != sources[advisory]
             ):
                 errors.append(f"{advisory}: pinned source identity mismatch")
 
@@ -313,9 +349,9 @@ def check_inventory(path, directories, *, owners=None, supplement=None):
             else:
                 errors.append(f"{advisory}: unknown qualification status {status!r}")
             if later and not errors:
-                supplement.append(check_supplement(row))
+                supplement.append(check_supplement(row, sources[advisory][0]))
 
-    errors.extend(f"{advisory}: missing from the inventory" for advisory in sorted(directories.keys() - seen))
+    errors.extend(f"{advisory}: missing from the inventory" for advisory in sorted(sources.keys() - seen))
     return errors, statuses
 
 
@@ -326,21 +362,27 @@ def main():
     parser.add_argument("--supplemental-inventory", type=Path, default=SUPPLEMENT)
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--source-commit", action="store_true", help="Print the pinned source commit")
-    output.add_argument("--supplemental-commit", action="store_true", help="Print the later intake commit")
+    output.add_argument("--supplemental-commit", action="store_true", help="Print the first supplemental commit")
+    output.add_argument("--source-commits", action="store_true", help="List all intake commits, one per line")
     output.add_argument("--source-manifest", action="store_true", help="Print both pinned inventories as JSON")
     args = parser.parse_args()
+    if args.source_commits:
+        print(SOURCE_COMMIT)
+        for commit, _ in SUPPLEMENT_SNAPSHOTS:
+            print(commit)
+        return 0
     if args.source_commit or args.supplemental_commit:
         print(SOURCE_COMMIT if args.source_commit else SUPPLEMENT_COMMIT)
         return 0
 
     try:
         directories = source_directories(SOURCE_COMMIT, SOURCE_TREE)
-        later = source_directories(SUPPLEMENT_COMMIT, SUPPLEMENT_TREE)
-        if len(directories) != 300 or not directories.keys() <= later.keys():
+        if len(directories) != 300:
             raise ValueError("missing original advisory directories")
-        additions = {name: tree for name, tree in later.items() if name not in directories}
+        original = {name: (SOURCE_COMMIT, tree) for name, tree in directories.items()}
+        additions = supplemental_sources(directories)
         owners, supplement = {}, []
-        errors, statuses = check_inventory(args.inventory, directories, owners=owners)
+        errors, statuses = check_inventory(args.inventory, original, owners=owners)
         extra_errors, extra_statuses = check_inventory(
             args.supplemental_inventory, additions, owners=owners, supplement=supplement)
         errors.extend(extra_errors)
@@ -353,8 +395,11 @@ def main():
         print(json.dumps({
             "source_commit": SOURCE_COMMIT,
             "source_tree": SOURCE_TREE,
-            "supplemental": {"source_commit": SUPPLEMENT_COMMIT, "source_tree": SUPPLEMENT_TREE,
-                             "advisories": sorted(supplement, key=lambda entry: entry["advisory"])},
+            "supplemental": {
+                "source_commit": SUPPLEMENT_COMMIT, "source_tree": SUPPLEMENT_TREE,
+                "snapshots": [{"commit": c, "tree": t} for c, t in SUPPLEMENT_SNAPSHOTS],
+                "advisories": sorted(supplement, key=lambda entry: entry["advisory"]),
+            },
             "advisories": [
                 {
                     "advisory": advisory,

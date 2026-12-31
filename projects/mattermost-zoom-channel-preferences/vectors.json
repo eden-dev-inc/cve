@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /plugins/zoom/api/v1/channel-preference HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugins/zoom/api/v1/channel-preference/?view=standard HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugins/zoom/api/v1/channel-preference-preview HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugins/zoom/api/v1/channel-preference/details-page HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugins/zoom/api/v1/channel-preference HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugins/zoom/api/v1/channel-preference/?view=standard HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugins/zoom/api/v1/channel-preference-preview HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugins/zoom/api/v1/channel-preference/details-page HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugins/zoom/api/v1/channel-preference?mode=normal HTTP/1.1\r\nHost: mattermost-zoom-channel-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

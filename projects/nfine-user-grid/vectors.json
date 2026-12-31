@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /SystemManage/User/GetGridJson HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SystemManage/User/GetGridJson/?view=standard HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SystemManage/User/GetGridJson-preview HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /SystemManage/User/GetGridJson/notes HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/SystemManage/User/GetGridJson HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SystemManage/User/GetGridJson HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SystemManage/User/GetGridJson/?view=standard HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SystemManage/User/GetGridJson-preview HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SystemManage/User/GetGridJson/notes HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/SystemManage/User/GetGridJson HTTP/1.1\r\nHost: nfine-user-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/admin/filemanager HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/admin/filemanager/?view=standard HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/admin/filemanager-preview HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/admin/filemanager/details-page HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/admin/filemanager HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/admin/filemanager/?view=standard HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/admin/filemanager-preview HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/admin/filemanager/details-page HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/admin/filemanager?mode=normal HTTP/1.1\r\nHost: apprain-file-manager.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /aioseo/v1/ai/status HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /aioseo/v1/ai/status HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /aioseo/v1/ai/credits HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /aioseo/v1/ai/credits?view=summary HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /aioseo/v1/ai/credits/ HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /aioseo/v1/ai/credits HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /aioseo/v1/ai/credits/details HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/aioseo/v1/ai/credits HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /aioseo/v1/ai/credits-notes HTTP/1.1\r\nHost: aioseo-credit-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

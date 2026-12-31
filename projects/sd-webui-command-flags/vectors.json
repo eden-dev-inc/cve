@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /sdapi/v1/cmd-flags HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sdapi/v1/cmd-flags/?view=standard HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sdapi/v1/cmd-flags-preview HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sdapi/v1/cmd-flags/details-page HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /sdapi/v1/cmd-flags HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sdapi/v1/cmd-flags/?view=standard HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sdapi/v1/cmd-flags-preview HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /sdapi/v1/cmd-flags/details-page HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sdapi/v1/cmd-flags?mode=normal HTTP/1.1\r\nHost: sd-webui-command-flags.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/WebRTC/status.json.php/?view=summary HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/WebRTC/status.json.php/neighbor/notes HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugin/WebRTC/status.json.php/?view=summary HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugin/WebRTC/status.json.php/neighbor/notes HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /plugin/WebRTC/status.json.php/?view=summary HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /plugin/WebRTC/status.json.php/neighbor/notes HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /plugin/WebRTC/status.json.php/?view=summary HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /plugin/WebRTC/status.json.php/neighbor/notes HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /plugin/WebRTC/status.json.php/?view=summary HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /plugin/WebRTC/status.json.php/neighbor/notes HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/WebRTC/status.json.php?locale=en HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/WebRTC/status.json.php/ HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/plugin/WebRTC/status.json.php HTTP/1.1\r\nHost: avideo-webrtc-status-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

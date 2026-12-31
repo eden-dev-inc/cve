@@ -18,5 +18,41 @@
   {
     "request": "GET / HTTP/1.1\r\nHost: reportss.southern-region.branch-office.conference.example.invalid\r\n\r\n",
     "expected": "refuse"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nX-Report-Host: reportss.southern-region.branch-office.conference.example.invalid\r\nHost: reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nX-Report-Host: reportss.southern-region.branch-office.conference.example.invalid\r\nHost: reports.southern-region.branch-office.conference.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nHost: reports.example.invalid\r\nX-Report-Host: reportss.southern-region.branch-office.conference.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nX-Report-Note: Display host: reportss.southern-region.branch-office.conference.example.invalid\r\nHost: reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nAccept: text/html\r\nhOsT: reports.southern-region.branch-office.conference.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nHOST: reportss.southern-region.branch-office.conference.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nAccept: text/plain\r\nHost: reportss.southern-region.branch-office.conference.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nHost: reports.example.invalid:8080\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports HTTP/1.1\r\nHost: reports.southern-region.branch-office.conference.example.invalid:8080\r\n\r\n",
+    "expected": "refuse"
   }
 ]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fort/trust/version/common/status.jsp HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /fort/trust/version/common/status.jsp HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fort/trust/version/common/common.jsp HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fort/trust/version/common/common.jsp?view=summary HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fort/trust/version/common/common.jsp/ HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /fort/trust/version/common/common.jsp HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fort/trust/version/common/common.jsp/details HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/fort/trust/version/common/common.jsp HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fort/trust/version/common/common.jsp-notes HTTP/1.1\r\nHost: sangfor-common-version-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

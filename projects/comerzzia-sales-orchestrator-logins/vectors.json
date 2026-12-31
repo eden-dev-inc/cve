@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /comerzzia/login HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comerzzia/login/?view=standard HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /comerzzia/login-preview HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /comerzzia/login/details-page HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /comerzzia/login HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /comerzzia/login/?view=standard HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /comerzzia/login-preview HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /comerzzia/login/details-page HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /comerzzia/login?mode=normal HTTP/1.1\r\nHost: comerzzia-sales-orchestrator-logins.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

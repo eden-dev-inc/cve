@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xwiki/bin/view/PanelsCode/ApplicationsPanel HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /xwiki/bin/view/PanelsCode/ApplicationsPanel HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet?view=summary HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet/ HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet/details HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xwiki/bin/view/PanelsCode/ApplicationsPanelConfigurationSheet-notes HTTP/1.1\r\nHost: xwiki-applications-panel-sheet.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

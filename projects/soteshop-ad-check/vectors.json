@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /adsTracker/checkAds HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adsTracker/checkAds/?view=standard HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adsTracker/checkAds-preview HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adsTracker/checkAds/details-page HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adsTracker/checkAds HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adsTracker/checkAds/?view=standard HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adsTracker/checkAds-preview HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adsTracker/checkAds/details-page HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adsTracker/checkAds?mode=normal HTTP/1.1\r\nHost: soteshop-ad-check.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

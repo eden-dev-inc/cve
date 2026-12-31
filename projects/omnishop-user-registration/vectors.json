@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/profile HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users/profile HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/register HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/register?view=summary HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/register/ HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /users/register HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /users/register/details HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/users/register HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users/register-notes HTTP/1.1\r\nHost: omnishop-user-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?example=/v2/leases HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/leases HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /v2/leases?view=list HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /v2/leases/ HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /v2/leases HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /v2/leases?mode=preview HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /v2/leases-summary HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /v2/leases?mode=preview HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /v2/leases/ HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /v2/leases-summary HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v2/leases HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v2/leases/summary HTTP/1.1\r\nHost: blazar-lease.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

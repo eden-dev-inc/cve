@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/ait-csv-import-export/admin/status.php HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-content/plugins/ait-csv-import-export/admin/status.php HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/ait-csv-import-export/admin/upload-handler.php HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/plugins/ait-csv-import-export/admin/upload-handler.php?view=summary HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/plugins/ait-csv-import-export/admin/upload-handler.php/ HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/plugins/ait-csv-import-export/admin/upload-handler.php HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/plugins/ait-csv-import-export/admin/upload-handler.php/details HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-content/plugins/ait-csv-import-export/admin/upload-handler.php HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/ait-csv-import-export/admin/upload-handler.php-notes HTTP/1.1\r\nHost: ait-csv-upload-handler.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

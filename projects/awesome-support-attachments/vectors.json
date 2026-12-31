@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/uploads/assets HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-content/uploads/assets HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/uploads/awesome-support HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/awesome-support?view=summary HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/awesome-support/ HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/uploads/awesome-support HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/uploads/awesome-support/details HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /?section=/wp-content/uploads/awesome-support HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/uploads/awesome-support-notes HTTP/1.1\r\nHost: awesome-support-attachments.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

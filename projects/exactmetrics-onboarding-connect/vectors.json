@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/exactmetrics/v1/onboarding/connect-url HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/exactmetrics/v1/onboarding/connect-url/?view=standard HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/exactmetrics/v1/onboarding/connect-url-preview HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/exactmetrics/v1/onboarding/connect-url/details-page HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/exactmetrics/v1/onboarding/connect-url HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/exactmetrics/v1/onboarding/connect-url/?view=standard HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/exactmetrics/v1/onboarding/connect-url-preview HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/exactmetrics/v1/onboarding/connect-url/details-page HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/exactmetrics/v1/onboarding/connect-url?mode=normal HTTP/1.1\r\nHost: exactmetrics-onboarding-connect.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

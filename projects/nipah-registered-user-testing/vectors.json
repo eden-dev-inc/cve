@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /registered-user-testing.php HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /registered-user-testing.php/?view=standard HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /registered-user-testing.php-preview HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /registered-user-testing.php/notes HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/registered-user-testing.php HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /registered-user-testing.php HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /registered-user-testing.php/?view=standard HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /registered-user-testing.php-preview HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /registered-user-testing.php/notes HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/registered-user-testing.php HTTP/1.1\r\nHost: nipah-registered-user-testing.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

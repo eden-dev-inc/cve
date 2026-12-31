@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /main/inc/ajax/dropbox.ajax.php HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /main/inc/ajax/dropbox.ajax.php/?view=standard HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /main/inc/ajax/dropbox.ajax.php-preview HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /main/inc/ajax/dropbox.ajax.php/notes HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/main/inc/ajax/dropbox.ajax.php HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /main/inc/ajax/dropbox.ajax.php HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /main/inc/ajax/dropbox.ajax.php/?view=standard HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /main/inc/ajax/dropbox.ajax.php-preview HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /main/inc/ajax/dropbox.ajax.php/notes HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/main/inc/ajax/dropbox.ajax.php HTTP/1.1\r\nHost: chamilo-dropbox-ajax.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

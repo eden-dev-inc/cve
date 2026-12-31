@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?view=standard HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?view=standard&action=Command&mode=plain HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?action=Command&view=standard HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi-list?action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?other_action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?action=Command_summary HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cgi-bin/tools_ping.cgi?label=action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?view=standard HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?view=standard&action=Command&mode=plain HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?action=Command&view=standard HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi-list?action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?other_action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?action=Command_summary HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cgi-bin/tools_ping.cgi?label=action=Command HTTP/1.1\r\nHost: caton-prime-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

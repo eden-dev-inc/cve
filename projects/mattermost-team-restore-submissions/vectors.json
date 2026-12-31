@@ -1,0 +1,34 @@
+[
+  {
+    "request": "POST /api/v4/teams/17/restore HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/teams/17/restore/?view=standard HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/teams/17/restore-preview HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/teams/17/restore/details-page HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/teams/17/restore?mode=normal HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/teams/17/restore HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/teams/alpha/restore HTTP/1.1\r\nHost: mattermost-team-restore-submissions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

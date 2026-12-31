@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /library/wave-audio/peaks/remote_dl.php HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /library/wave-audio/peaks/remote_dl.php/?view=standard HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /library/wave-audio/peaks/remote_dl.php-preview HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /library/wave-audio/peaks/remote_dl.php/details-page HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /library/wave-audio/peaks/remote_dl.php HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /library/wave-audio/peaks/remote_dl.php/?view=standard HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /library/wave-audio/peaks/remote_dl.php-preview HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /library/wave-audio/peaks/remote_dl.php/details-page HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /library/wave-audio/peaks/remote_dl.php?mode=normal HTTP/1.1\r\nHost: mayosis-core-remote-downloads.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

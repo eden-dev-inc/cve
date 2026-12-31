@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET /api HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api?example=/api/comments HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/comments HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/comments?view=comments HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/comments/ HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/comments HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/comments/summary HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/comments-summary HTTP/1.1\r\nHost: yeswiki-comment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

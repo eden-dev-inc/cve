@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /classes/Users.php HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?view=standard HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php?view=standard&f=save&mode=plain HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php?f=save&view=standard HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php-list?f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?other_f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=save_summary HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?label=f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?view=standard HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php?view=standard&f=save&mode=plain HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php?f=save&view=standard HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php-list?f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?other_f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?f=save_summary HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?label=f=save HTTP/1.1\r\nHost: sales-tracker-user-saves.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

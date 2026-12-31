@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /item/item_con HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /item/item_con/?view=standard HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /item/item_con-preview HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /item/item_con/notes HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/item/item_con HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /item/item_con HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /item/item_con/?view=standard HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /item/item_con-preview HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /item/item_con/notes HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/item/item_con HTTP/1.1\r\nHost: codeastro-pos-item-controller.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

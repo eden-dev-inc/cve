@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /boafrm/formVpnConfigSetup HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /boafrm/formVpnConfigSetup/?view=standard HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /boafrm/formVpnConfigSetup-preview HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /boafrm/formVpnConfigSetup/details-page HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /boafrm/formVpnConfigSetup HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /boafrm/formVpnConfigSetup/?view=standard HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /boafrm/formVpnConfigSetup-preview HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /boafrm/formVpnConfigSetup/details-page HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /boafrm/formVpnConfigSetup?mode=normal HTTP/1.1\r\nHost: dlink-dir825m-vpn-form.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

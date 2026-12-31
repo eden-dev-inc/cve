@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /php/exportrecord.php HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /php/exportrecord.php/?view=standard HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /php/exportrecord.php-preview HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /php/exportrecord.php/notes HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/php/exportrecord.php HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /php/exportrecord.php HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /php/exportrecord.php/?view=standard HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /php/exportrecord.php-preview HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /php/exportrecord.php/notes HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/php/exportrecord.php HTTP/1.1\r\nHost: hikvision-intercom-record-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?zone=overview HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?zone=settings HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php/?view=summary&zone=settings HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?zone=settings&sort=recent HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?section=settings HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?zone=settings_list HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php.html?zone=settings HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?zone=settings HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php?zone=overview HTTP/1.1\r\nHost: easyphp-settings-views.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

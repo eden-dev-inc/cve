@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /jurusanmatkul/data HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /jurusanmatkul/data/?view=standard HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /jurusanmatkul/data-preview HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /jurusanmatkul/data/notes HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/jurusanmatkul/data HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /jurusanmatkul/data HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /jurusanmatkul/data/?view=standard HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /jurusanmatkul/data-preview HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /jurusanmatkul/data/notes HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/jurusanmatkul/data HTTP/1.1\r\nHost: online-exam-jurusanmatkul-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

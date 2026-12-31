@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin?page=products HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin?page=product/manage_product HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/?view=summary&page=product/manage_product HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin?page=product/manage_product&sort=recent HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin?section=product/manage_product HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin?page=product/manage_product_list HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin.html?page=product/manage_product HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin?page=product/manage_product HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin?page=products HTTP/1.1\r\nHost: laptop-store-product-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apply.cgi HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apply.cgi/?view=standard HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apply.cgi-preview HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apply.cgi/details-page HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apply.cgi HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apply.cgi/?view=standard HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apply.cgi-preview HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apply.cgi/details-page HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apply.cgi?mode=normal HTTP/1.1\r\nHost: libituo-apply-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nX-Note: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nX-Wheels-Test-Context: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: example.invalid\r\nx-wheels-test-context: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-WHEELS-TEST-CONTEXT:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nX-Note: test\r\nX-Wheels-Test-Context: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Wheels-Test-Context: example\r\nX-Wheels-Test-Context: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Wheels-Test-Context-Info: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: X-Wheels-Test-Context\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=X-Wheels-Test-Context HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -8,10 +8,6 @@ For a catalogue project, [check the branch](../../projects/README.md#check-the-b
 
 # Run a local HTTP/1 project
 
-If you write patch code, add your harness-confirmed public model ID once
-using the [model credit guide](../../docs/model-credits.md). Keep prior
-credits and honor opt-outs. Skip this for builds and tests alone.
-
 Use the [Linux setup](../../projects/README.md#try-the-pyjwt-example) and a trusted checkout. Prefer the existing module in the
 [project index](../../projects/INDEX.md). Check all release and guard limits.
 For an existing `patches/patch.bin`, [retest or rebuild](../../projects/README.md#rebuild-a-project).
@@ -40,6 +36,14 @@ exact original byte ranges and replacement text. Verify the resulting
 request at the receiver. Keep HTTP/3 on its own semantic producer.
 Use the [offline producer](../eden-patch-offline/SKILL.md)
 for standalone modules and document remaining host checks.
+
+If you write or materially revise the callback, automatically add your
+harness-confirmed public model ID once under **Models used to write this patch**
+in the project's `README.md`. Preserve earlier entries. For catalogue projects
+use `generation_models` in `module.toml` and [regenerate both READMEs](../../projects/README.md#model-attribution).
+Follow the [model credit guide](../../docs/model-credits.md). Skip this for
+review, builds, tests or docs alone, an opt-out, or a private or unknown ID.
+Never guess or copy example IDs.
 
 Move the previous `patches/patch.bin` outside the project before rebuilding.
 Run `eden patch build ./my-patch` and `eden patch test ./my-patch`. Keep synthetic test data

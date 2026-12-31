@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /help HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status?view=short HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vendor-register HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vendor-register/ HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vendor-register?view=default HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vendor-register/?page=1 HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vendor-register/help HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vendor-register-help HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /vendor-register HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /vendor-register HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?name=example HTTP/1.1\r\nHost: wcfm-vendor-registration-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

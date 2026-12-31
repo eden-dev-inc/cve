@@ -1,0 +1,110 @@
+[
+  {
+    "request": "POST /platform/configuration/security/service-accounts HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts?view=summary HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts/ HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts/overview HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /platform/configuration/security/service-accounts HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /platform/configuration/security/service-accounts/sample-user HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /platform/configuration/security/service-accounts/sample-user?view=summary HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /platform/configuration/security/service-accounts/sample-user/ HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /platform/configuration/security/service-accounts/sample-user/overview HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /platform/configuration/security/service-accounts/sample-user HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user?view=summary HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user/ HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user/overview HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts/sample-user/keys HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts/sample-user/keys?view=summary HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts/sample-user/keys/ HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /platform/configuration/security/service-accounts/sample-user/keys/overview HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /platform/configuration/security/service-accounts/sample-user/keys HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user/keys/sample-reference HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user/keys/sample-reference?view=summary HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user/keys/sample-reference/ HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/service-accounts/sample-user/keys/sample-reference/overview HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /platform/configuration/security/service-accounts/sample-user/keys/sample-reference HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /platform/configuration/security/status HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /platform/configuration/security/status HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /platform/configuration/security/status HTTP/1.1\r\nHost: elastic-ece-service-account-changes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

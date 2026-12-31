@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /wp-json/complianz/v1/consent-area/17/17 HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/complianz/v1/consent-area/17/17/?view=standard HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/complianz/v1/consent-area/17/17-preview/summary HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/complianz/v1/consent-area/17/17/details-page HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/complianz/v1/consent-area/17/17 HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/complianz/v1/consent-area/17/17/?view=standard HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/complianz/v1/consent-area/17/17-preview/summary HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/complianz/v1/consent-area/17/17/details-page HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/complianz/v1/consent-area/17/17?mode=normal HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/complianz/v1/consent-area/alpha/17 HTTP/1.1\r\nHost: complianz-consent-area.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

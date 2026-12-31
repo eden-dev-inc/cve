@@ -1,0 +1,34 @@
+[
+  {
+    "request": "PATCH /api/teams/17 HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/teams/17/?view=standard HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/teams/17-preview/summary HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/teams/17/details-page HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH / HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/teams/17?mode=normal HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/teams/17 HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/teams/alpha HTTP/1.1\r\nHost: kimai-team-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /employee/view-file/17 HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /employee/view-file/17/?view=standard HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /employee/view-file/17-preview/summary HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /employee/view-file/17/details-page HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /employee/view-file/17 HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /employee/view-file/17/?view=standard HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /employee/view-file/17-preview/summary HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /employee/view-file/17/details-page HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /employee/view-file/17?mode=normal HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /employee/view-file/alpha HTTP/1.1\r\nHost: horilla-employee-files.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vue/buttonOperation HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /vue/buttonOperation?view=summary HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /vue/buttonOperation/ HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /vue/buttonOperation/?locale=en HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/vue/buttonOperation HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/vue/buttonOperation HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vue/buttonOperation/details HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vue/buttonOperation-guide HTTP/1.1\r\nHost: workflow-button-operation-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

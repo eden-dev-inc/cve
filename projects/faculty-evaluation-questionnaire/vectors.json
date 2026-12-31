@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /index.php HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?view=standard HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?view=standard&page=manage_questionnaire&mode=plain HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?page=manage_questionnaire&view=standard HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php-list?page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?other_page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=manage_questionnaire_summary HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?label=page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?view=standard HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php?view=standard&page=manage_questionnaire&mode=plain HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php?page=manage_questionnaire&view=standard HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php-list?page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?other_page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?page=manage_questionnaire_summary HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?label=page=manage_questionnaire HTTP/1.1\r\nHost: faculty-evaluation-questionnaire.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin_meter2.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin_meter2.php?view=summary HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin_meter2.php/ HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin_meter2.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin_meter2.php/details HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/admin_meter2.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin_meter2.php-notes HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin_indicator2.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin_indicator2.php?view=summary HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin_indicator2.php/ HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin_indicator2.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin_indicator2.php/details HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/admin_indicator2.php HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin_indicator2.php-notes HTTP/1.1\r\nHost: metern-admin-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/LiveLinks/proxy.php-summary HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/plugin/LiveLinks/proxy.php HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/LiveLinks/proxy.php HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/LiveLinks/proxy.php?view=demo HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/LiveLinks/proxy.php/ HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/LiveLinks/proxy.php/archive HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugin/LiveLinks/proxy.php HTTP/1.1\r\nHost: avideo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

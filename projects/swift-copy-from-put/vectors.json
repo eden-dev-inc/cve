@@ -1,0 +1,34 @@
+[
+  {
+    "request": "PUT /v1/demo/files/note.txt HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v1/demo/files/note.txt-preview HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nAccept: text/plain\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v1/demo/files/note.txt HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nX-Copy-From-Note: /sample/note.txt\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v1/demo/files/note.txt HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nX-Note: X-Copy-From\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /v1/demo/files/note.txt HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nX-Copy-From: /sample/note.txt\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v1/demo/files/note.txt HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nX-Note: demo\r\nx-copy-from: /sample/note.txt\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /v1/demo/files/note.txt-preview HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nX-COPY-FROM: /sample/note.txt\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /v1/demo/files/note.txt HTTP/1.1\r\nHost: swift-copy-from-put.example.invalid\r\nX-Copy-From: /sample/note.txt\r\n\r\n",
+    "expected": "continue"
+  }
+]

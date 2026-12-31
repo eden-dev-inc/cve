@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/wp/v2/eablocks/ea_appointments HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/eablocks/ea_appointments/?view=standard HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/eablocks/ea_appointments-preview HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/eablocks/ea_appointments/details-page HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wp/v2/eablocks/ea_appointments HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wp/v2/eablocks/ea_appointments/?view=standard HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/wp/v2/eablocks/ea_appointments-preview HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/wp/v2/eablocks/ea_appointments/details-page HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/wp/v2/eablocks/ea_appointments?mode=normal HTTP/1.1\r\nHost: easy-appointments-rest-blocks.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

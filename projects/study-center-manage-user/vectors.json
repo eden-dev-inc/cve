@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/users.php HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/user/users.php HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php?view=summary HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php/ HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/user/manage_user.php HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php/details HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/user/manage_user.php HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php-notes HTTP/1.1\r\nHost: study-center-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

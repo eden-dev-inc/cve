@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nX-Note: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs HTTP/1.1\r\nHost: example.invalid\r\nRemote-User: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: example.invalid\r\nremote-user: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nREMOTE-USER:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /example HTTP/1.1\r\nHost: example.invalid\r\nX-Note: test\r\nRemote-User: example\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nRemote-User: example\r\nRemote-User: example\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nRemote-User-Info: guide\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: Remote-User\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=Remote-User HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

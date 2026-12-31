@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fort/login/status HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /fort/login/status HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fort/login/edit_pwd_mall HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fort/login/edit_pwd_mall?view=summary HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fort/login/edit_pwd_mall/ HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /fort/login/edit_pwd_mall HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /fort/login/edit_pwd_mall/details HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/fort/login/edit_pwd_mall HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /fort/login/edit_pwd_mall-notes HTTP/1.1\r\nHost: sangfor-login-password-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

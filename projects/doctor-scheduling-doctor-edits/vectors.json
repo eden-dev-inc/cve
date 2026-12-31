@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/schedule.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/schedule.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/edit-doc.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/edit-doc.php?view=summary HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/edit-doc.php/ HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/edit-doc.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/edit-doc.php/details HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/edit-doc.php HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/edit-doc.php-notes HTTP/1.1\r\nHost: doctor-scheduling-doctor-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

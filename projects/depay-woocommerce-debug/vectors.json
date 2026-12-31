@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/depay/wc/status HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/depay/wc/status HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/depay/wc/debug HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/depay/wc/debug?view=summary HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/depay/wc/debug/ HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/depay/wc/debug HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/depay/wc/debug/details HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/depay/wc/debug HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/depay/wc/debug-notes HTTP/1.1\r\nHost: depay-woocommerce-debug.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

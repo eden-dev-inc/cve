@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/blogroll-fun/blogroll.php HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-content/plugins/blogroll-fun/blogroll.php?view=summary HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /wp-content/plugins/blogroll-fun/blogroll.php/ HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /wp-content/plugins/blogroll-fun/blogroll.php/notes HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/wp-content/plugins/blogroll-fun/blogroll.php HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/wp-content/plugins/blogroll-fun/blogroll.php HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-content/plugins/blogroll-fun/blogroll.php/details HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-content/plugins/blogroll-fun/blogroll.php-guide HTTP/1.1\r\nHost: blogroll-fun-script-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

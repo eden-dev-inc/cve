@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nX-Example: X-WeMail-User\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nX-WeMail-User-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nX-WeMail-User: reader@example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nx-wemail-user: reader@example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/ HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nAccept: */*\r\nX-WEMAIL-USER: reader@example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nX-WeMail-User: reader@example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wemail-user-field.example.invalid\r\nAccept: */*\r\n\r\n",
+    "expected": "continue"
+  }
+]

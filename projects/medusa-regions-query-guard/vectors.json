@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store/regions HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store/regions/ HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store/regions?view=sample HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /store/regions/?size=1 HTTP/1.1\r\nHost: store.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /store/regions?label=demo HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store/regions/demo?view=sample HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/store/regions HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store/regions-info?view=sample HTTP/1.1\r\nHost: store.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

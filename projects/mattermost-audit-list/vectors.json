@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/logs HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/v4/logs HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/audits HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/audits?view=summary HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/audits/ HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v4/audits HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/v4/audits/details HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/v4/audits HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v4/audits-notes HTTP/1.1\r\nHost: mattermost-audit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/status/ HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage/status/ HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/dhcp/fixed_leases HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/dhcp/fixed_leases?view=summary HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/dhcp/fixed_leases/ HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage/dhcp/fixed_leases HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage/dhcp/fixed_leases/details HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage/dhcp/fixed_leases HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage/dhcp/fixed_leases-notes HTTP/1.1\r\nHost: endian-dhcp-fixed-leases.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

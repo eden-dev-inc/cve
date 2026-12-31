@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /general/hr/salary/welfare_manage/list.php HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/hr/salary/welfare_manage/list.php HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /general/hr/salary/welfare_manage/delete.php HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/hr/salary/welfare_manage/delete.php?view=summary HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/hr/salary/welfare_manage/delete.php/ HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/hr/salary/welfare_manage/delete.php HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/hr/salary/welfare_manage/delete.php/details HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/general/hr/salary/welfare_manage/delete.php HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /general/hr/salary/welfare_manage/delete.php-notes HTTP/1.1\r\nHost: tongda-welfare-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

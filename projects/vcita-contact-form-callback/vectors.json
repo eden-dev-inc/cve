@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /vcita-callback.php HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vcita-callback.php/?view=standard HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /vcita-callback.php-preview HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /vcita-callback.php/notes HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/vcita-callback.php HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /vcita-callback.php HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /vcita-callback.php/?view=standard HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /vcita-callback.php-preview HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /vcita-callback.php/notes HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/vcita-callback.php HTTP/1.1\r\nHost: vcita-contact-form-callback.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

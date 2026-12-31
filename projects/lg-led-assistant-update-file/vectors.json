@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/download/status HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/download/status HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/download/updateFile HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/download/updateFile?view=summary HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/download/updateFile/ HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/download/updateFile HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/download/updateFile/details HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/api/download/updateFile HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/download/updateFile-notes HTTP/1.1\r\nHost: lg-led-assistant-update-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

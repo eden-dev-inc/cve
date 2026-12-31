@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/sample/vanity HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload/sample/vanity?view=summary HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /upload/sample/vanity/ HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /upload/sample/vanity/?locale=en HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/upload/sample/vanity HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/upload/sample/vanity HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/sample/vanity/details HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /upload/42/vanity HTTP/1.1\r\nHost: xbackbone-vanity-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

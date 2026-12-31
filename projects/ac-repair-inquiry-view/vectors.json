@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/inquiries/view_inquiry.php HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/inquiries/view_inquiry.php/?view=standard HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/inquiries/view_inquiry.php-preview HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/inquiries/view_inquiry.php/notes HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/inquiries/view_inquiry.php HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/inquiries/view_inquiry.php HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/inquiries/view_inquiry.php/?view=standard HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/inquiries/view_inquiry.php-preview HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/inquiries/view_inquiry.php/notes HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/inquiries/view_inquiry.php HTTP/1.1\r\nHost: ac-repair-inquiry-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

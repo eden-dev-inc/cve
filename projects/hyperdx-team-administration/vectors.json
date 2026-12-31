@@ -1,0 +1,54 @@
+[
+  {
+    "request": "PATCH /team/apiKey HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /team/apiKey/?view=standard HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /team/summary-page HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH / HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /team/name HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /team/name/?view=standard HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /team/member HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /team/member/?view=standard HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /team/summary-page HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE / HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /team/apiKey HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /team/name HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /team/member HTTP/1.1\r\nHost: hyperdx-team-administration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

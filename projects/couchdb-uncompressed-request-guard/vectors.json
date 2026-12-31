@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /catalog HTTP/1.1\r\nHost: example.invalid\r\nAccept-Encoding: gzip\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /catalog HTTP/1.1\r\nHost: example.invalid\r\nContent-Type: application/json\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /catalog HTTP/1.1\r\nHost: example.invalid\r\nX-Content-Encoding: identity\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /catalog HTTP/1.1\r\nHost: example.invalid\r\nContent-Encoding-Note: gzip\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /catalog HTTP/1.1\r\nHost: example.invalid\r\nContent-Encoding: identity\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /catalog HTTP/1.1\r\nHost: example.invalid\r\ncontent-encoding: gzip\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "OPTIONS /catalog HTTP/1.1\r\nHost: example.invalid\r\nContent-Encoding:\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /catalog HTTP/1.1\r\nHost: example.invalid\r\nContent-Encoding: identity\r\nContent-Encoding: identity\r\n\r\n",
+    "expected": "refuse"
+  }
+]

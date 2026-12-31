@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /nfogen.php HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /nfogen.php/?view=standard HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /nfogen.php-preview HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /nfogen.php/details-page HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /nfogen.php HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /nfogen.php/?view=standard HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /nfogen.php-preview HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /nfogen.php/details-page HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /nfogen.php?mode=normal HTTP/1.1\r\nHost: xbtitfm-nfo-generation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

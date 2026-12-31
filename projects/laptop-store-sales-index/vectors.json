@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/sales/report.php HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/sales/report.php HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/sales/index.php HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/sales/index.php?view=summary HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/sales/index.php/ HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/sales/index.php HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/sales/index.php/details HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/sales/index.php HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/sales/index.php-notes HTTP/1.1\r\nHost: laptop-store-sales-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

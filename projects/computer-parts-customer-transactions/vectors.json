@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /customers.php HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /customers.php HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cust_transac.php HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cust_transac.php?view=summary HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cust_transac.php/ HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cust_transac.php HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cust_transac.php/details HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/cust_transac.php HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cust_transac.php-notes HTTP/1.1\r\nHost: computer-parts-customer-transactions.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

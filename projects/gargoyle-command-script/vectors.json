@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /utility/status.sh HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /utility/status.sh HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /utility/run_commands.sh HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /utility/run_commands.sh?view=summary HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /utility/run_commands.sh/ HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /utility/run_commands.sh HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /utility/run_commands.sh/details HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/utility/run_commands.sh HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /utility/run_commands.sh-notes HTTP/1.1\r\nHost: gargoyle-command-script.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

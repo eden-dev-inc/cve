@@ -23,6 +23,16 @@ python3 -B scripts/finalize-epatch-catalogue.py --advisory CVE-2026-102265 --pla
 
 To inspect the reviewed inputs, run
 `python3 -B scripts/check-epatch-inventory.py --source-manifest`.
+Read `source_commit` on the individual advisory in
+`supplemental.advisories` to find its first reviewed source. The top-level
+`supplemental.source_commit` and `--supplemental-commit` still identify the
+first addition. Keep each commit in `supplemental.snapshots` available in
+your checkout. The checker reads Git objects locally.
+
+For example, inspect a new entry with
+`python3 -B scripts/finalize-epatch-catalogue.py --plan --advisory CVE-2026-160657`.
+A pending entry lists the required files and produces no release group.
+
 For each supplemental entry, `project_tree` is the Git tree ID of the reviewed
 CLI project, or an empty string for a standalone source. The CSV keeps the
 original intake pin even when a reviewed project update changes the tree.
@@ -30,8 +40,17 @@ original intake pin even when a reviewed project update changes the tree.
 Expect `inventory` to be `supplemental` and PyJWT to report
 `awaiting_qualification` with no release group. Stop there while pending.
 These rows support planning and [signed Runtime recovery](#recover-a-signed-runtime-without-lean)
-after independent qualification. The proof batch excludes them. No current
-module has a reviewed Lean binding.
+after independent qualification. The proof batch excludes them. The
+[1538 HTTP/1 source models](../proof/README.md#lean-and-release-review)
+do not change intake status or authorize a release.
+
+For a reviewed binding, run
+`python3 -B scripts/check-lean-proofs.py --advisory "$ADVISORY" --lean-bin "$LEAN_BIN" --json`.
+After the axiom audit, fresh kernel checks and applicable decision examples pass,
+stdout contains one object with `schema_version` 1, the selected `advisory` and
+a positive integer `theorem_count`. Diagnostics go to stderr. A failed replay
+writes no report. The batch checks the identity and count and records the SHA-256
+of the complete stdout bytes. A proof report alone does not qualify a release.
 
 ## Plan the catalogue
 

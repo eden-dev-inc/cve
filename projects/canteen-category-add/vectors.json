@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /categories.php HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /categories.php HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /createCategories.php HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /createCategories.php?view=summary HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /createCategories.php/ HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /createCategories.php HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /createCategories.php/details HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/createCategories.php HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /createCategories.php-notes HTTP/1.1\r\nHost: canteen-category-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

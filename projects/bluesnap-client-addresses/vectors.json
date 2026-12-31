@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nAccept: */*\r\nX-Real-IP: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-Real-IP-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-Example: X-Real-IP\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-real-ip: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nContent-Length: 0\r\nx-real-ip-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nContent-Length: 0\r\nX-Example: x-real-ip\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nAccept: */*\r\nX-REAL-IP: 17\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-REAL-IP-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-Example: X-REAL-IP\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nAccept: */*\r\nX-Forwarded-For: 192.0.2.14\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-Forwarded-For-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-Example: X-Forwarded-For\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nContent-Length: 0\r\nAccept: */*\r\nx-forwarded-for: 192.0.2.14\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nContent-Length: 0\r\nx-forwarded-for-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nContent-Length: 0\r\nX-Example: x-forwarded-for\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nAccept: */*\r\nX-FORWARDED-FOR: 192.0.2.14\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-FORWARDED-FOR-Info: sample\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status HTTP/1.1\r\nHost: bluesnap-client-addresses.example.invalid\r\nX-Example: X-FORWARDED-FOR\r\n\r\n",
+    "expected": "continue"
+  }
+]

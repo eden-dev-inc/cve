@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /admin/voyager-assets HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/voyager-assets/?view=standard HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/voyager-assets-preview HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/voyager-assets/details-page HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/voyager-assets HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/voyager-assets/?view=standard HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/voyager-assets-preview HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/voyager-assets/details-page HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/voyager-assets?mode=normal HTTP/1.1\r\nHost: voyager-administrative-assets.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /classes/Users.php HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?view=standard HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php?view=standard&f=delete&mode=plain HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php?f=delete&view=standard HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php-list?f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?other_f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=delete_summary HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?label=f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?view=standard HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php?view=standard&f=delete&mode=plain HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php?f=delete&view=standard HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php-list?f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?other_f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?f=delete_summary HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?label=f=delete HTTP/1.1\r\nHost: task-reminder-user-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

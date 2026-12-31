@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xboot/permission/getPermissions HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /xboot/permission/getPermissions HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xboot/permission/getMenuList HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xboot/permission/getMenuList?view=summary HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xboot/permission/getMenuList/ HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /xboot/permission/getMenuList HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /xboot/permission/getMenuList/details HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/xboot/permission/getMenuList HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /xboot/permission/getMenuList-notes HTTP/1.1\r\nHost: xboot-permission-menu.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

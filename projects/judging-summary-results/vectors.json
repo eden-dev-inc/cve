@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /judges.php HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /judges.php HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /summary_results.php HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /summary_results.php?view=summary HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /summary_results.php/ HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /summary_results.php HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /summary_results.php/details HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/summary_results.php HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /summary_results.php-notes HTTP/1.1\r\nHost: judging-summary-results.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

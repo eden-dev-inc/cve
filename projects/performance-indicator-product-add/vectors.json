@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/addproduct.php HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/addproduct.php/?view=standard HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/addproduct.php-preview HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/addproduct.php/notes HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/addproduct.php HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/addproduct.php HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/addproduct.php/?view=standard HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/addproduct.php-preview HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/addproduct.php/notes HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/addproduct.php HTTP/1.1\r\nHost: performance-indicator-product-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

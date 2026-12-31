@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /MailAdmin_dll.htm HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /MailAdmin_dll.htm/?view=standard HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /MailAdmin_dll.htm-preview HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /MailAdmin_dll.htm/notes HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/MailAdmin_dll.htm HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /MailAdmin_dll.htm HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /MailAdmin_dll.htm/?view=standard HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /MailAdmin_dll.htm-preview HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /MailAdmin_dll.htm/notes HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/MailAdmin_dll.htm HTTP/1.1\r\nHost: slmail-mailadmin-page.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -13,8 +13,8 @@ The SDK archive digest in `patch.toml` must match the shared SDK and release exa
 
 [Check your tools](../README.md#check-your-tools). For the first build, run `eden patch build .` and `eden patch test .` here.
 To retest, run `eden patch test .` alone. Before rebuilding, [move the old artifact aside](../README.md#rebuild-a-project).
-The [test file](vectors.json) contains 5 cases. One expected refusal.
-Check that a multipart form with one text field continues at 4096 bytes and is refused at 4097 bytes, counting the complete body.
+The [test file](vectors.json) contains 10 cases. 2 expected refusals.
+Allow a multipart form up to 4096 bytes, including part headers and boundaries. Refuse a 4097-byte form. A media type mentioned only in a parameter or reporting field does not select this limit.
 
 Local HTTP/1 control cases only. Review the advisory scope and test your application before deployment. A local pass grants no verification tier or Lean evidence.
 The private release example is inactive. Review all publisher and coverage fields before sharing.

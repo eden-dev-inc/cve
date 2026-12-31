@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /help HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status?view=short HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ckeditor_upload_handler.php HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ckeditor_upload_handler.php/ HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ckeditor_upload_handler.php?view=default HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ckeditor_upload_handler.php/?page=1 HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ckeditor_upload_handler.php/help HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ckeditor_upload_handler.php-help HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /ckeditor_upload_handler.php HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ckeditor_upload_handler.php HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?name=example HTTP/1.1\r\nHost: admidio-editor-upload-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

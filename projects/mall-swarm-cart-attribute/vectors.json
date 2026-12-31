@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/list HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cart/list HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/update/attr HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart/update/attr?view=summary HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart/update/attr/ HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cart/update/attr HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart/update/attr/details HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/cart/update/attr HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/update/attr-notes HTTP/1.1\r\nHost: mall-swarm-cart-attribute.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

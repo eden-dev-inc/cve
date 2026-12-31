@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /subscriptions HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /subscribers HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /subscribers?view=summary HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /subscribers/ HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /subscribers HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /subscribers/details HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /?section=/subscribers HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /subscribers-notes HTTP/1.1\r\nHost: popupkit-subscriber-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

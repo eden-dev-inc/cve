@@ -19,7 +19,9 @@ import sys
 import tempfile
 import tomllib
 
-from catalogue_layouts import GUARD_HOLDS, current_source, eligibility, project_name, reviewed_editor, runtime_readme
+from catalogue_layouts import (
+    GUARD_HOLDS, current_source, eligibility, project_name, read_module, reviewed_editor, runtime_readme,
+)
 from catalogue_sdk import SDK_ARCHIVE as ARCHIVE, SDK_MANIFEST as MANIFEST, sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,12 +29,15 @@ PROJECTS = ROOT / "projects"
 CONTROLS = ROOT / "proof/local-controls.csv"
 BRANCH_RECORD = ROOT / "proof/branch-checks.json"
 CURRENT_RECORD = ROOT / "proof/cli-current.json"
-CURRENT_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
+PRIOR_CHECKS = ROOT / "proof/listener-prior-checks.json"
+PRIOR_SHA256 = "f262ff7761d8b8356ebe82f96e1372caf89a66a3f4f6654a0eda1bfcbda24373"
+LISTENER_BASE_SHA256 = "1a71515a5201836c25aac46f78d3f0f8a8652bcbc59fcb19ba68b4716a62e613"
+CURRENT_SHA256 = "4eab81037d13a93948ac275650692f8c46f672bfa214de455557e6949f3eb9ec"
 ROUTE_SAMPLES = ROOT / "proof/route-samples.json"
-ROUTE_SHA256 = "f08a7d853bca04a6b4f7cd48be656a40bef1761bdad6d5285f84bc829503835b"
+ROUTE_SHA256 = "f13b1198e30ceb39b361e920b136c032af89d2f7faee44d750e1947d113241c0"
 RELEASE_TARGET = ROOT / "proof/release-target.json"
 TARGET_LISTENER = ROOT / "proof/listener-current.json"
-TARGET_SHA256 = "69950acf9e7d5c93a04ef9eb503e6d41e3052b44ef2a3612cb8e3776f3ddc9a4"
+TARGET_SHA256 = "28aca63fc04cb6bc7bc13050d73c525682bb57ef38e9204c9854aaf595ae6e11"
 # These projects need follow-up after a listener or application check.
 # Keep warnings until the original issue is understood and a reviewer clears it.
 # A passing project run cannot clear a disagreement in separate controls.
@@ -47,10 +52,11 @@ SUPPLEMENTAL_REVIEW = {
     "CVE-2026-123668": "Use only for JSON checkout requests requiring integer counts. Check your route and accepted number formats.",
 }
 TRAFFIC_REVIEW = {
+    "CVE-2026-115560", "CVE-2026-126714",
     "CVE-2026-109163", "CVE-2026-111497", "CVE-2026-126251", "CVE-2026-128014",
     "CVE-2026-128124", "CVE-2026-128126", "CVE-2026-128127", "CVE-2026-128130", "CVE-2026-128131",
 }
-BRANCH_SHA256 = "22173e38631862616c3fab39bacdd09d0b0a403fc8dbbff9488a4594b4024b1e"
+BRANCH_SHA256 = "3235c2e1edb0df3e7f02e0f05d212503775bdff2cc74824b5e8e09d9e97e642c"
 # Keep each listener tied to the cases and executable used when it ran.
 PREVIEW_RECORD = ROOT / "proof/preview-2.38.2.json"
 CLI_RECORD = ROOT / "proof/preview-2.41.0.json"
@@ -345,7 +351,7 @@ The private release example is inactive. Review all publisher and coverage field
         "patch.toml": PROFILE,
         "Cargo.toml": cargo.encode(),
         "rust-toolchain.toml": read(PROJECTS / "sdk/rust-toolchain.toml"),
-        "README.md": runtime_readme(about, notice),
+        "README.md": runtime_readme(about, notice, models=read_module(adapter).get("generation_models")),
         "LICENSE": notice,
         "epatch.example.toml": example.encode(),
     }
@@ -607,6 +613,50 @@ def check_deliveries(name, vectors, events):
     return "both_decisions" if any(case["expected"] == "refuse" for case in vectors) else "continuations_only"
 
 
+def listener_measurements(records, checks, record_sha256, installed):
+    """Match a listener to its complete, exact CLI run before using any observations."""
+    if record_sha256 == CURRENT_SHA256:
+        return checks
+    # Recover the CLI cohort from the historical checks and the pinned
+    # listener observations. Intake of later projects must never extend it.
+    report = current_results()
+    measured = check_rows(LOCAL_CHECKS).keys() | installed.keys()
+    require(measured <= checks.keys(), "Listener report must match its measured projects")
+    original = {name: checks[name] for name in measured}
+    raw = read(PRIOR_CHECKS)
+    require(digest(raw) == PRIOR_SHA256, "Review earlier listener measurements")
+    prior = json.loads(raw, object_pairs_hook=unique_fields)
+    require(isinstance(prior, dict) and prior.keys() <= original.keys(),
+            "Listener report must match its measured projects")
+    for name, item in prior.items():
+        current = original[name]
+        identity = ("patch_version", "source_sha256", "artifact_sha256")
+        if all(item[key] == current[key] for key in identity):
+            # A longer test list cannot inherit the shorter listener run.
+            vectors = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
+            previous = {key: str(value) for key, value in item.items()}
+            extended_cases(name, vectors, previous, current)
+            count, refused, edits = cases(vectors, name)
+            decisions = bytes(v["expected"] == "refuse" for v in json.loads(vectors))
+            expected = dict(item, cases_passed=count, expected_refusals=refused, expected_edits=edits,
+                            vectors_sha256=digest(vectors), decisions_sha256=digest(decisions))
+            require(current == expected, f"{name}: remeasure the appended cases")
+        else:
+            require(all(item[key] != current[key] for key in identity),
+                    f"{name}: check the earlier and current module identities")
+        original[name] = item
+    # Only the recorded installer can be used to reconstruct a prior run.
+    # The report digest below binds its executable, SDK, cases and all decisions.
+    installer = release_target().get("listener_cli")
+    require(isinstance(installer, dict) and installer.keys() >= {"version", "binary_sha256"},
+            "Identify the CLI used for the retained listener run")
+    report = dict(report, checks=original, cli={key: installer[key] for key in ("version", "binary_sha256")})
+    encoded = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+    require(digest(encoded) == record_sha256 == LISTENER_BASE_SHA256,
+            "Listener report must match the selected archive and measured CLI projects")
+    return original
+
+
 def target_results(records, checks):
     """Only independently reviewed observations pinned alongside this exact release count."""
     target = release_target()
@@ -617,15 +667,18 @@ def target_results(records, checks):
     raw = read(TARGET_LISTENER)
     require(digest(raw) == target["listener_sha256"], "Restore the reviewed listener report")
     receipt = json.loads(raw, object_pairs_hook=unique_fields)
+    installer = target.get("listener_cli", target["cli"])
     require(isinstance(receipt, dict) and receipt.keys() == {
                 "schema", "archive_sha256", "archive_bytes", "cli_sha256", "cli_record_sha256", "advisories"}
             and receipt["schema"] == "eden.catalogue.listener.v1"
             and receipt["archive_sha256"] == target["sphinx"]["sha256"]
             and type(receipt["archive_bytes"]) is int and receipt["archive_bytes"] == target["sphinx"]["size_bytes"]
-            and receipt["cli_sha256"] == target["cli"]["binary_sha256"]
-            and receipt["cli_record_sha256"] == CURRENT_SHA256,
+            and isinstance(installer, dict) and receipt["cli_sha256"] == installer.get("binary_sha256")
+            and (receipt["cli_record_sha256"] != CURRENT_SHA256 or installer == target["cli"]),
             "Listener report must match the selected archive and measured CLI projects")
     results = receipt["advisories"]
+    require(receipt["cli_record_sha256"] in (LISTENER_BASE_SHA256, CURRENT_SHA256),
+            "Listener report must match the selected archive and measured CLI projects")
     require(isinstance(results, dict) and results and results.keys() <= checks.keys(),
             "Listener report needs measured projects only")
     outcomes = {}
@@ -638,6 +691,10 @@ def target_results(records, checks):
         raw_cases = read(PROJECTS / project_name(records[name][0]) / "vectors.json")
         require(digest(raw_cases) == check["vectors_sha256"], f"{name}: listener cases changed")
         outcomes[name] = check_deliveries(name, json.loads(raw_cases), result["events"])
+    measured = listener_measurements(records, checks, receipt["cli_record_sha256"], results)
+    require(results.keys() <= measured.keys(), "Listener report needs measured projects only")
+    require(all(measured[name] == checks[name] for name in results),
+            "Exclude superseded listener results until the revised module has been checked")
     return outcomes
 
 
@@ -717,6 +774,7 @@ def index(records, reports, *, preview=False):
          if preview else f"CLI check uses [measured CLI results](../proof/{CURRENT_RECORD.name}) for {target['cli']['version']}. "
         "Run the [branch check](README.md#check-the-branch) again after changing tools or source."),
         f"The [target image](../proof/{RELEASE_TARGET.name}) is Full {target['sphinx']['version']} for Linux AMD64. "
+        "See the release target for the installer used in the retained listener checks. "
         "Pending means the project has no verified listener result on that image. An unavailable project needs a separate workflow.",
         f"The [earlier image](../proof/{SPHINX_RECORD.name}) ran [these projects](../proof/{RELEASE_RECORD.name}) on an isolated HTTP/1 listener.",
         f"See [per-project results](../proof/{SPHINX_CHECKS.name}) and [how to repeat the checks](PREVIEW.md#released-sphinx-image).",

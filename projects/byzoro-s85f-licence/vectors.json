@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sysmanage/status.php HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /sysmanage/status.php HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sysmanage/licence.php HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sysmanage/licence.php?view=summary HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sysmanage/licence.php/ HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sysmanage/licence.php HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sysmanage/licence.php/details HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/sysmanage/licence.php HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sysmanage/licence.php-notes HTTP/1.1\r\nHost: byzoro-s85f-licence.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

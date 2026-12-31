@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /items/index.php HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /items/index.php/?view=standard HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /items/index.php-preview HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /items/index.php/notes HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/items/index.php HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /items/index.php HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /items/index.php/?view=standard HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /items/index.php-preview HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /items/index.php/notes HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/items/index.php HTTP/1.1\r\nHost: lost-found-item-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

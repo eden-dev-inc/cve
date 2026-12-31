@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /accounts_con/register_account HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /accounts_con/register_account/?view=standard HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /accounts_con/register_account-preview HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /accounts_con/register_account/notes HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/accounts_con/register_account HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /accounts_con/register_account HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /accounts_con/register_account/?view=standard HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /accounts_con/register_account-preview HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /accounts_con/register_account/notes HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/accounts_con/register_account HTTP/1.1\r\nHost: codeastro-pos-account-register.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

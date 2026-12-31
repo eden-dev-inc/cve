@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /RPS2019Service/info.html HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /RPS2019Service/info.html HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /RPS2019Service/status.html HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /RPS2019Service/status.html?view=summary HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /RPS2019Service/status.html/ HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /RPS2019Service/status.html HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /RPS2019Service/status.html/details HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/RPS2019Service/status.html HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /RPS2019Service/status.html-notes HTTP/1.1\r\nHost: rps-2019-service-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

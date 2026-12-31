@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /tests/_network/getparameters.php HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tests/_network/getparameters.php/?view=standard HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tests/_network/getparameters.php-preview HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tests/_network/getparameters.php/details-page HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tests/_network/getparameters.php HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /tests/_network/getparameters.php/?view=standard HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /tests/_network/getparameters.php-preview HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tests/_network/getparameters.php/details-page HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tests/_network/getparameters.php?mode=normal HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tests/_network/postparameters.php HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tests/_network/postparameters.php/?view=standard HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /tests/_network/postparameters.php-preview HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tests/_network/postparameters.php/details-page HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tests/_network/postparameters.php HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /tests/_network/postparameters.php/?view=standard HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /tests/_network/postparameters.php-preview HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tests/_network/postparameters.php/details-page HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tests/_network/postparameters.php?mode=normal HTTP/1.1\r\nHost: pear-http-request2-network-test-scripts.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

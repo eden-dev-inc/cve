@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /wp-json/listar/v1/place/delete HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/listar/v1/place/delete/?view=standard HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/listar/v1/place/delete-preview HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/listar/v1/place/delete/details-page HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/listar/v1/place/delete HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/listar/v1/place/delete/?view=standard HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/listar/v1/place/delete-preview HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/listar/v1/place/delete/details-page HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/listar/v1/place/delete?mode=normal HTTP/1.1\r\nHost: listar-place-removals.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

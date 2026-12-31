@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /profile.php HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /profile.php HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /change_params.php HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /change_params.php?view=summary HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /change_params.php/ HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /change_params.php HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /change_params.php/details HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/change_params.php HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /change_params.php-notes HTTP/1.1\r\nHost: peel-change-params.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

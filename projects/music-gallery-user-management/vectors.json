@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin?page=music HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin?page=user/manage HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/?view=summary&page=user/manage HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin?page=user/manage&sort=recent HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin?section=user/manage HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin?page=user/manage_list HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin.html?page=user/manage HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin?page=user/manage HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin?page=music HTTP/1.1\r\nHost: music-gallery-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

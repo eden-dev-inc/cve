@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /leaves/list HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /leaves/list HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /leaves/validate HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /leaves/validate?view=summary HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /leaves/validate/ HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /leaves/validate HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /leaves/validate/details HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/leaves/validate HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /leaves/validate-notes HTTP/1.1\r\nHost: jorani-leave-validation.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

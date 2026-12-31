@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/deviceAudio/list HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /device/deviceAudio/list HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/deviceAudio/use HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/deviceAudio/use?view=summary HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/deviceAudio/use/ HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /device/deviceAudio/use HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/deviceAudio/use/details HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/device/deviceAudio/use HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/deviceAudio/use-notes HTTP/1.1\r\nHost: petlibro-device-audio.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

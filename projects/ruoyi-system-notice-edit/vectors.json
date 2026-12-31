@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/notice/list HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /system/notice/list HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/notice/edit HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/notice/edit?view=summary HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/notice/edit/ HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /system/notice/edit HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/notice/edit/details HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/system/notice/edit HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/notice/edit-notes HTTP/1.1\r\nHost: ruoyi-system-notice-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

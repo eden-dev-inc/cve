@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /pages/preferences.php HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pages/preferences.php/?view=standard HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pages/preferences.php-preview HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pages/preferences.php/notes HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/pages/preferences.php HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pages/preferences.php HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pages/preferences.php/?view=standard HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pages/preferences.php-preview HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pages/preferences.php/notes HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/pages/preferences.php HTTP/1.1\r\nHost: itop-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

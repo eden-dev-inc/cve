@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /organization/members HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /organization/members/?view=standard HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /organization/members-preview HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /organization/members/details-page HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /organization/members HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /organization/members/?view=standard HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /organization/members-preview HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /organization/members/details-page HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /organization/members?mode=normal HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /organization/members HTTP/1.1\r\nHost: capgo-organization-members-read.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

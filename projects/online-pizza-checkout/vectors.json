@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=menu HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=checkout HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php/?view=summary&page=checkout HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?page=checkout&sort=recent HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?section=checkout HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=checkout_list HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php.html?page=checkout HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?page=checkout HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php?page=menu HTTP/1.1\r\nHost: online-pizza-checkout.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

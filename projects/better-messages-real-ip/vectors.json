@@ -1,0 +1,30 @@
+[
+  {
+    "request": "GET /messages HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /messages-preview HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\nAccept: text/plain\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /messages HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\nX-Real-IP-Note: 192.0.2.36\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /messages HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\nX-Note: X-Real-IP\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /messages HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\nX-Real-IP: 192.0.2.36\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /messages HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\nX-Note: demo\r\nx-real-ip: 192.0.2.36\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /messages-preview HTTP/1.1\r\nHost: better-messages-real-ip.example.invalid\r\nX-REAL-IP: 192.0.2.36\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

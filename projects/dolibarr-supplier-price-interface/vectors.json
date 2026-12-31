@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /script/history.php HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /script/history.php HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /script/interface.php HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /script/interface.php?view=summary HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /script/interface.php/ HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /script/interface.php HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /script/interface.php/details HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/script/interface.php HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /script/interface.php-notes HTTP/1.1\r\nHost: dolibarr-supplier-price-interface.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /hardware/history HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hardware/history/?view=summary HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hardware/history/neighbor/notes HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /hardware/history?locale=en HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /hardware/history/ HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/hardware/history HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/hardware/history HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /hardware/history HTTP/1.1\r\nHost: snipe-it-hardware-history-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

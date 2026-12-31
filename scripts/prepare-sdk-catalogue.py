@@ -17,7 +17,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from catalogue_layouts import (
-    EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name, runtime_readme,
+    EDIT_PROJECTS, GUARD_HOLDS, WITHDRAWN, current_source, eligibility, layouts, project_name, read_module, runtime_readme,
 )
 from catalogue_sdk import SDK_ARCHIVE, SDK_ARCHIVE_BYTES, SDK_MANIFEST, sdk_version
 from epatch_inventory_identity import MIGRATION, SUPPLEMENT
@@ -48,9 +48,9 @@ def read_file(path):
 def candidate(adapter, status, root=ROOT):
     """Read the single maintained callback for this module and validate the protocol."""
     advisory = adapter.parent.name
-    metadata = tomllib.loads(read_file(adapter / "module.toml").decode())
+    metadata = read_module(adapter)
     fields = {"advisory", "module", "title", "version", "profile", "required_capabilities"}
-    require(set(metadata) - {"notice"} == fields and metadata["advisory"] == advisory,
+    require(set(metadata) - {"notice", "generation_models"} == fields and metadata["advisory"] == advisory,
             "expected module identity and exact capability fields")
     notice = metadata.get("notice", "")
     require(isinstance(notice, str) and notice == notice.strip() and notice.isprintable(),
@@ -193,7 +193,8 @@ def materialize(root, row, source, files):
     notice = read_file(ROOT / "PATCH-LICENSE")
     about = (f"# {metadata['title']} ({metadata['advisory']})\n\n{metadata['summary']}\n\n"
              + "Unsigned SDK build. " + " ".join(limits) + "\n" + notes)
-    (project / "README.md").write_bytes(runtime_readme(about, notice))
+    module = read_module(advisory / "http-request-filter")
+    (project / "README.md").write_bytes(runtime_readme(about, notice, models=module.get("generation_models")))
     (project / "LICENSE").write_bytes(notice)
     for filename, data in files.items():
         target = project / "sdk" / filename

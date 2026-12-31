@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/aioseoBrokenLinkChecker/v1/status HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/aioseoBrokenLinkChecker/v1/post HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/aioseoBrokenLinkChecker/v1/post?view=summary HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "DELETE /wp-json/aioseoBrokenLinkChecker/v1/post/ HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/aioseoBrokenLinkChecker/v1/post HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/aioseoBrokenLinkChecker/v1/post/details HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /?section=/wp-json/aioseoBrokenLinkChecker/v1/post HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "DELETE /wp-json/aioseoBrokenLinkChecker/v1/post-notes HTTP/1.1\r\nHost: aioseo-link-checker-post-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "aiohttp-concatenated-stream-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "aiohttp Concatenated Stream Guard"
-summary = "A prior test blocked an ordinary request. Try shadow mode first. Decompressing concatenated streams can stall an aiohttp client or server. The filter limits selected compressed request bodies by size and cannot measure decompression work."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. This policy blocks valid compressed uploads of any size. Use it only on plain HTTP/1 upload routes. It limits exposure to aiohttp request decompression and cannot protect clients processing responses."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128131"

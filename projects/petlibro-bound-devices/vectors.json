@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/devicePetRelation/status HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /device/devicePetRelation/status HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/devicePetRelation/getBoundDevices HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/devicePetRelation/getBoundDevices?view=summary HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/devicePetRelation/getBoundDevices/ HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /device/devicePetRelation/getBoundDevices HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /device/devicePetRelation/getBoundDevices/details HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/device/devicePetRelation/getBoundDevices HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /device/devicePetRelation/getBoundDevices-notes HTTP/1.1\r\nHost: petlibro-bound-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

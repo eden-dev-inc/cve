@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminapi/system/file/openfile HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adminapi/system/file/openfile HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminapi/system/crud HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminapi/system/crud?view=summary HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminapi/system/crud/ HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adminapi/system/crud HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adminapi/system/crud/details HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/adminapi/system/crud HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adminapi/system/crud-notes HTTP/1.1\r\nHost: crmeb-system-crud.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /Easy7/rest/systemInfo/updateDbBackupInfo HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Easy7/rest/systemInfo/updateDbBackupInfo/?view=standard HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Easy7/rest/systemInfo/updateDbBackupInfo-preview HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Easy7/rest/systemInfo/updateDbBackupInfo/details-page HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Easy7/rest/systemInfo/updateDbBackupInfo HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Easy7/rest/systemInfo/updateDbBackupInfo/?view=standard HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Easy7/rest/systemInfo/updateDbBackupInfo-preview HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Easy7/rest/systemInfo/updateDbBackupInfo/details-page HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Easy7/rest/systemInfo/updateDbBackupInfo?mode=normal HTTP/1.1\r\nHost: easy7-db-backup-settings.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

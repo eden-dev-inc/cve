@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /apprain/admin/account/edit HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/admin/account/edit/?view=standard HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /apprain/admin/account/edit-preview HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/admin/account/edit/details-page HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/admin/account/edit HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/admin/account/edit/?view=standard HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /apprain/admin/account/edit-preview HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /apprain/admin/account/edit/details-page HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /apprain/admin/account/edit?mode=normal HTTP/1.1\r\nHost: apprain-administrator-account-edits.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

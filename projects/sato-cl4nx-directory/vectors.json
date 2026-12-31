@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/status HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /rest/status HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/dir HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/dir?view=summary HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/dir/ HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /rest/dir HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /rest/dir/details HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/rest/dir HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /rest/dir-notes HTTP/1.1\r\nHost: sato-cl4nx-directory.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

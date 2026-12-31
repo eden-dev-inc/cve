@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /perfil.php HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /perfil.php/?view=standard HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /perfil.php-preview HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /perfil.php/notes HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/perfil.php HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /perfil.php HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /perfil.php/?view=standard HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /perfil.php-preview HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /perfil.php/notes HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/perfil.php HTTP/1.1\r\nHost: voovi-perfil.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

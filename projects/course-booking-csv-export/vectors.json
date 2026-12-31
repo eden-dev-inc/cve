@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status.php HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /status.php HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /csv-export.php HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /csv-export.php?view=summary HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /csv-export.php/ HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /csv-export.php HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /csv-export.php/details HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/csv-export.php HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /csv-export.php-notes HTTP/1.1\r\nHost: course-booking-csv-export.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

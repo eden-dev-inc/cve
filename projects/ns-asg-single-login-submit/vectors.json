@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /admin/singlelogin.php HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?view=standard HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?view=standard&submit=1&mode=plain HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?submit=1&view=standard HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/singlelogin.php-list?submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?other_submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?submit=1_summary HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/singlelogin.php?label=submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/singlelogin.php HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?view=standard HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?view=standard&submit=1&mode=plain HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?submit=1&view=standard HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/singlelogin.php-list?submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?other_submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?submit=1_summary HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/singlelogin.php?label=submit=1 HTTP/1.1\r\nHost: ns-asg-single-login-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/bookit/v1/commerce/stripe/status HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/bookit/v1/commerce/stripe/status HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/bookit/v1/commerce/stripe/return HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/bookit/v1/commerce/stripe/return?view=summary HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/bookit/v1/commerce/stripe/return/ HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/bookit/v1/commerce/stripe/return HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/bookit/v1/commerce/stripe/return/details HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/bookit/v1/commerce/stripe/return HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/bookit/v1/commerce/stripe/return-notes HTTP/1.1\r\nHost: bookit-stripe-return.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

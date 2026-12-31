@@ -1,0 +1,34 @@
+[
+  {
+    "request": "PATCH /api/users/17/preferences HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/users/17/preferences/?view=standard HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PATCH /api/users/17/preferences-preview HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/users/17/preferences/details-page HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH / HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/users/17/preferences?mode=normal HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/users/17/preferences HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PATCH /api/users/alpha/preferences HTTP/1.1\r\nHost: kimai-user-preferences.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

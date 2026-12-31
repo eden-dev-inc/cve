@@ -1,0 +1,169 @@
+{
+  "schema": "eden.catalogue.aiohttp-compatibility.v1",
+  "script_sha256": "2bd4348684489ede45b2234262ce081c857beab31009319b31fc5143e4a66d02",
+  "request_sha256": {
+    "form-256": "fb2c51b9fffd06599dab26e004c6aaf4fc686ab240b79b43d0491ef599f4df67",
+    "form-4095": "7dee3bdb3d36dd375204a3aea0e667ac9c44de6f27153ecfb3010007f7a63cef",
+    "form-4096": "0aa19f371333f96182d7bed57e655f1ef34afbb725ca9cd314a74101fdd1c876",
+    "form-4097": "f4f93adaa1ef80454252f36140cbdfc082d51cb36a3f22b199a2ee671b0edcdd",
+    "hostname-127": "f99b24a36633441e47454731c359f7c5878cf851809f2adb2cf63ec5fb09edd4",
+    "hostname-128": "02619aac986e052c45294ecc9435b5ee0b89faa31da00a5f1daf35cad5d01c67",
+    "hostname-129": "7eae723060295618fdcba40f38691ac49fe0b054b9e4c99e946d21683b0f9a72",
+    "hostname-48": "1a662247064c21eb8ccdd6e8d0a65dd9175728f40c6ca607dae5ba017e95df84",
+    "identity": "3fd327ef118d92b831f4edd3e3b3dc696fe60c627908ae1e84a378e9d8f908a7",
+    "label-1023": "e1105b377a8347002f5f78a76a0cd4eaca931515aeb7d29e483f97f98c447ca3",
+    "label-1024": "ecebc8431aece86bedda9797d03da1ee2f27b181e2ed3c24119ca9a3daf52eae",
+    "label-1025": "7f2d065c861c75b1e849b72890fa756e945f35049d3693dd2cb8a8fa11403513",
+    "label-16": "f1999651cc668bc6062fb4b058660f140a089184387cc113ad39625be5d785b3",
+    "multipart-256": "7a1ce8c3f956c2c9a2564ef6e7ed0f62fcbc913594e7f3737a708f4643e7b610",
+    "multipart-4095": "a4a06a0762a92c9f5d4adb5671fb461ae8878e831cbe66f5d4efd5adcecdd770",
+    "multipart-4096": "ee0537d939b4252c64da8976db0611beef778216c98e11481f75e52611097e03",
+    "multipart-4097": "4c5bcb7bf64c3e22210620cd35ff81e66c9bc8628397b72bfcbbb7e891d2293b",
+    "parameter": "d4c40d6d613d549cd5d7b77f714d46a6a32908054a0bef5b64771e9c30b88861",
+    "plain": "c54d15dc4198721e16beca8c09f43f36d982a91d96a4178e6b248619c2fc0895",
+    "report": "58f5c6557ad34a5bed9b1a8bba3a8ac0c99ba422e602a7970a05557170124065"
+  },
+  "parsed_sha256": {
+    "form-256": "6fe5307618ce529cd769b9c3b8ccb4022f90f2d758ffd996f624d7ebcec52cd5",
+    "form-4095": "a9dcc08e8e4278537d321153d5c0a84165ab885c9b0b1e9147a04fea3b4cb978",
+    "form-4096": "fc7cdef51c9f7143bc68ae4b9808b66d841a6c3a9866b5f6092cb080916afcf5",
+    "form-4097": "e01171b4f825e7909546633bc04d6f287e6c00a7e00051994f23a2571faa2443",
+    "hostname-127": "5f081bcda30fffe8d6548e5be8dbe8eb32c136eceaea0a1c5c900b73dbe0572b",
+    "hostname-128": "fa0877cf6a190dd38b5d63712fde4c56c8c7fa0e12477036720a04374d70bd51",
+    "hostname-129": "5f31659810605bab008d3ab432788f9f1879ca7c6e4fc9f97431920f92db8170",
+    "hostname-48": "b6a4f11627d2d8f20ec1c80939094ca92f95cd8f82f25588262c82285fc7564e",
+    "identity": "6ae6b645e41037737bb0f43946d82634d0317129c70915e1e19647588778e6c8",
+    "label-1023": "97e5064a7b890432bc1ed76c835259426aab7ad6791686c7989f27ec3fb60658",
+    "label-1024": "995871e2336a0e93cd6762f3682546468ffe11a5b245c939621240628cdc2855",
+    "label-1025": "cf38e5e5149c95999c6d467712fe304f3353803a7bde2f045ca25c2b2baafa0f",
+    "label-16": "aa3e7d43a1cadb8a35c22fa03485547a2946b482ff7ad0003b51001546c27962",
+    "multipart-256": "de2d36ddb009e3692931d3162cc931384d8f2c2341d99d75879c157e65a53550",
+    "multipart-4095": "dfc4cb6a7589a619581c35865dcdfe2d0dd24b07be92dda6d6da59c99bbecb13",
+    "multipart-4096": "9aeb3571cf68ca30f66bcaad8c184e1e06022a31d0666118bd61146af4da013a",
+    "multipart-4097": "535b1eb4940774d4e32abc13ce36231d7aa803dbe8f02751a9a2a2ef651e0f5e",
+    "parameter": "6ae6b645e41037737bb0f43946d82634d0317129c70915e1e19647588778e6c8",
+    "plain": "6ae6b645e41037737bb0f43946d82634d0317129c70915e1e19647588778e6c8",
+    "report": "6ae6b645e41037737bb0f43946d82634d0317129c70915e1e19647588778e6c8"
+  },
+  "receivers": [
+    {
+      "aiohttp": "3.14.3",
+      "matched": 20,
+      "parser": "aiohttp.http_parser",
+      "python": "3.12.3"
+    },
+    {
+      "aiohttp": "3.14.3",
+      "matched": 20,
+      "parser": "aiohttp._http_parser",
+      "python": "3.12.3"
+    },
+    {
+      "aiohttp": "3.14.4",
+      "matched": 20,
+      "parser": "aiohttp.http_parser",
+      "python": "3.12.3"
+    },
+    {
+      "aiohttp": "3.14.4",
+      "matched": 20,
+      "parser": "aiohttp._http_parser",
+      "python": "3.12.3"
+    }
+  ],
+  "emulator": {
+    "checks": {
+      "CVE-2026-128124": {
+        "artifact_bytes": 5760,
+        "artifact_sha256": "d0022d6c54784a7e438c04bb49e8e70316e2981ff9f341f437851a3a800fb44a",
+        "cases_passed": 20,
+        "decisions_sha256": "e5d5ec4f20c24cda9cfde44078f782ea531872cc108bd63b47e216404095af5e",
+        "expected_edits": 0,
+        "expected_refusals": 1,
+        "patch_version": "0.1.0",
+        "refused_examples": [
+          "hostname-129"
+        ],
+        "runtime_status": "isolated_compatible",
+        "source_sha256": "d94d13d55763b1463d8cc29fb1261b6ebb9ca3c283a572f6923e70a79573afd1",
+        "supported_actions": [
+          "block"
+        ],
+        "vectors_sha256": "15a937744f34d685a83f8d5dc349ac611d5c9c52cf82dfa3cccd2d3b3812ade3"
+      },
+      "CVE-2026-128126": {
+        "artifact_bytes": 6112,
+        "artifact_sha256": "3ee7149fbe9947d2753d09866fa578529575b8a424c0211a195f9def14f53bf4",
+        "cases_passed": 20,
+        "decisions_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+        "expected_edits": 0,
+        "expected_refusals": 0,
+        "patch_version": "0.1.1",
+        "refused_examples": [],
+        "runtime_status": "isolated_compatible",
+        "source_sha256": "14baf3f515408ad51ddedf1507350120a1d7e8ef79eb3503597a9de1fa63aee4",
+        "supported_actions": [
+          "block"
+        ],
+        "vectors_sha256": "d547ada13471a2deb2f0c0bcfef80760b03acec40f98839d11769cdae370eaf5"
+      },
+      "CVE-2026-128127": {
+        "artifact_bytes": 4112,
+        "artifact_sha256": "19ca1f4a0e810a0496032ad392e6212e29561a5e562b0aeee514530b9f78fee5",
+        "cases_passed": 20,
+        "decisions_sha256": "31736a8b5d336a7a1d672baf93ee3461e5548e816b73c659c1445e401ba85b15",
+        "expected_edits": 0,
+        "expected_refusals": 1,
+        "patch_version": "0.1.1",
+        "refused_examples": [
+          "multipart-4097"
+        ],
+        "runtime_status": "isolated_compatible",
+        "source_sha256": "9029ba67da0b5ee3752326888fc004de9bbbdc8032a5a908139ed6ff8421c4aa",
+        "supported_actions": [
+          "block"
+        ],
+        "vectors_sha256": "74ee29f5e2c56a1955a665ed8403465f9fecf430f72782b848f63272239cee34"
+      },
+      "CVE-2026-128130": {
+        "artifact_bytes": 3448,
+        "artifact_sha256": "af0dfc218bc54e3b2a61ccd141574c36b5864ed5a48d07037e79ee3eb00e4ff0",
+        "cases_passed": 20,
+        "decisions_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+        "expected_edits": 0,
+        "expected_refusals": 0,
+        "patch_version": "0.1.1",
+        "refused_examples": [],
+        "runtime_status": "isolated_compatible",
+        "source_sha256": "98080e5ec467cd9d24b3cf4c9916cb6548202ccedf9344dbbb8d723bd3b0b18c",
+        "supported_actions": [
+          "block"
+        ],
+        "vectors_sha256": "d547ada13471a2deb2f0c0bcfef80760b03acec40f98839d11769cdae370eaf5"
+      },
+      "CVE-2026-128131": {
+        "artifact_bytes": 4344,
+        "artifact_sha256": "f747f728a3c7e1f8c916889526650124968636764b3975c30a71593ab186420d",
+        "cases_passed": 20,
+        "decisions_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+        "expected_edits": 0,
+        "expected_refusals": 0,
+        "patch_version": "0.1.1",
+        "refused_examples": [],
+        "runtime_status": "isolated_compatible",
+        "source_sha256": "c80cdc33717286e76be16c4317fb71f388cd48b2503cf7f92941476009f347cd",
+        "supported_actions": [
+          "block"
+        ],
+        "vectors_sha256": "d547ada13471a2deb2f0c0bcfef80760b03acec40f98839d11769cdae370eaf5"
+      }
+    },
+    "cli": {
+      "binary_sha256": "f54d6fcc807eeb2d33be8b953f19ad57ce6a819130d87515037c60f93c9318d6",
+      "version": "2.44.0"
+    },
+    "sdk_sha256": "def44899f6c666976475eadae33c494198dd44749f7cea55273e7905798dc22c"
+  },
+  "installed": false,
+  "tier": null
+}

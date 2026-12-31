@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /ClientLog/Document HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ClientLog/Document/?view=standard HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ClientLog/Document-preview HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ClientLog/Document/notes HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/ClientLog/Document HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ClientLog/Document HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ClientLog/Document/?view=standard HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ClientLog/Document-preview HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ClientLog/Document/notes HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/ClientLog/Document HTTP/1.1\r\nHost: jellyfin-legacy-client-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

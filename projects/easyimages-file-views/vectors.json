@@ -1,0 +1,82 @@
+[
+  {
+    "request": "GET /app HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app?example=/app/down.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/down.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/down.php?view=images HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/down.php/ HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/down.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/down.php/summary HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/down.php-summary HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/thumb.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/thumb.php?view=images HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/thumb.php/ HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/thumb.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/thumb.php/summary HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/thumb.php-summary HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/info.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/info.php?view=images HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/info.php/ HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/info.php HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/info.php/summary HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/info.php-summary HTTP/1.1\r\nHost: easyimages-file.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

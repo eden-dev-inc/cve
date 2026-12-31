@@ -250,6 +250,13 @@ project’s `vectors.json` before adding extra cases. An editor missing that
 case can fail earlier. A successful result covers only these complete
 requests on the emulator. Check the listener separately.
 
+If `--traffic` stops with a runtime code such as `PATCH_MODULE_INVALID`,
+run `eden patch test "$project"` and check `runtime.status` and
+`runtime.next_step`. The examples can all pass while the CLI reports
+`blocked`. Check the pinned SDK, module size and isolated profile, follow
+the CLI guidance, rebuild and repeat the same seed. Keep the patch out of
+the release queue until the runtime check succeeds.
+
 ### Generate JSON examples
 
 Consider a cart that accepts integer counts and refuses fractional quantities.
@@ -477,6 +484,52 @@ Use `http1::Request`, review its capability mask and supply its own cases.
 Keep the generated patch version for the first build. Check Registry availability and publisher policy
 before selecting a release version. The SDK is [Apache-2.0](sdk/LICENSE) and the catalogue callback code is [MIT](../PATCH-LICENSE).
 
+## Model attribution
+
+Readers can find **Models used to write this patch** in the advisory and the
+patch README when the author provides it. An absent list means the author
+made no declaration. The list is optional and self-reported. It grants no
+verification tier and leaves publisher responsibility unchanged.
+
+When you use a coding agent to write or materially revise the module, the
+authoring skills tell it to add its own public model ID unless you opt out.
+A human author can also record a known contribution. Use the identifier the
+provider or harness reported for that work. Keep earlier entries in order
+and append each distinct ID once. Skip reviews, tests, packaging and docs-only
+work. Never infer an ID from the prose, the tool name or a routing alias.
+Omit unknown or private IDs. Keep prompts, accounts and credentials out of
+the list.
+
+For a catalogue patch, add the optional field to
+`cve/<ID>/http-request-filter/module.toml`. These examples are fictional.
+
+```toml
+generation_models = ["example/model-a", "example/model-b"]
+```
+
+Use the exact spelling. Each ID can contain up to 160 ASCII characters.
+Separate name components with `/` and an optional final version tag with
+`:`. Start each component with a letter or digit. Subsequent characters
+can also include `.`, `_`, `+` and `-`. Omit the field when there are no
+entries. [Regenerate the advisory](../docs/sdk-catalogue.md#update-a-module)
+and [render the project](#maintain-the-catalogue) before review. The native
+SDK build also carries the list into its project README.
+
+For an independent CLI project, edit the project's `README.md` directly.
+Use one section like this before the license notice, preserving all other text.
+
+```markdown
+## Models used to write this patch
+
+Reported by the author.
+
+- `example/model-a`
+- `example/model-b`
+```
+
+Check the list in both archive READMEs before signing. Changing it changes
+the package bytes. Never edit an existing signed release in place.
+
 ## Optional private packaging
 
 Local builds and tests need no release manifest or proof bundle. The
@@ -665,6 +718,11 @@ follow the [signed bundle procedure](../docs/sphinx-epatch.md).
 See [contributing](../CONTRIBUTING.md) to update the source and its independent expectations.
 
 ## Maintain the catalogue
+
+The [additional HTTP/1 controls](../docs/case-studies/README.md#http1-operation-controls-under-review) have local tests only.
+To validate earlier listener results, the checker reconstructs the measured CLI report for both existing inventories.
+The reconstructed bytes must match the original report digest. Additional projects remain pending on that listener.
+
 
 The following steps are for contributors. Customers can run a project as checked in.
 

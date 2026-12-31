@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /view_list.php HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /view_list.php HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /edit_list.php HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /edit_list.php?view=summary HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /edit_list.php/ HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /edit_list.php HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /edit_list.php/details HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/edit_list.php HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /edit_list.php-notes HTTP/1.1\r\nHost: submit-by-mail-edit-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

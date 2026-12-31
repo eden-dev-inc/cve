@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /view_admin.php HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /view_admin.php/?view=standard HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /view_admin.php-preview HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /view_admin.php/notes HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/view_admin.php HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /view_admin.php HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /view_admin.php/?view=standard HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /view_admin.php-preview HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /view_admin.php/notes HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/view_admin.php HTTP/1.1\r\nHost: bus-dispatch-administrator-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

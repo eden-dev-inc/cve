@@ -1,0 +1,30 @@
+[
+  {
+    "request": "POST /ac/installed HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ac/installed/?view=standard HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ac/installed-preview HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ac/installed/details-page HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ac/installed?mode=normal HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ac/installed HTTP/1.1\r\nHost: mattermost-jira-install-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

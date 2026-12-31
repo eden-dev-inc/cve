@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Note: Client-IP\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nClient-IP-Label: demo\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nAccept: text/html\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nClient-IP: 192.0.2.8\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /?lang=en HTTP/1.1\r\nHost: example.invalid\r\nclient-ip: 192.0.2.9\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: example.invalid\r\nCLIENT-IP: 192.0.2.10\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\nX-Forwarded-For: 192.0.2.3\r\n\r\n",
+    "expected": "refuse"
+  }
+]

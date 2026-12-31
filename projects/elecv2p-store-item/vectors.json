@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /store HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store/sample HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store/sample?view=summary HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store/sample/ HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /store/sample HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /store/sample/details HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/store/sample HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /store/beta HTTP/1.1\r\nHost: elecv2p-store-item.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

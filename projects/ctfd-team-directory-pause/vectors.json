@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/teams HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/v1/teams?view=summary HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/v1/teams/ HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/v1/teams/?locale=en HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/api/v1/teams HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/api/v1/teams HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/teams/details HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/v1/teams-guide HTTP/1.1\r\nHost: ctfd-team-directory-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

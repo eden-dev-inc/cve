@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET /ocsreports/?function=notification HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/?view=standard&function=notification&page=1 HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/?page=1&function=notification HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ocsreports/ HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/?function=notification_summary HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/?view=standard HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ocsreports/-preview?function=notification HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/?function=notification HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/?view=standard&function=notification&page=1 HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/?page=1&function=notification HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ocsreports/ HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/?function=notification_summary HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/?view=standard HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ocsreports/-preview?function=notification HTTP/1.1\r\nHost: ocsreports-notification-template.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

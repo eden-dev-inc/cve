@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET /help HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /status?view=short HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/auth/oidc/27 HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/auth/oidc/27/ HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/auth/oidc/27?view=default HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/auth/oidc/27/?page=1 HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/auth/oidc/27/help HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/auth/oidc HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /api/auth/oidc/example HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /api/auth/oidc/blue/green HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/auth/oidc/27 HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/auth/oidc/27 HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "PUT /help?name=example HTTP/1.1\r\nHost: dockhand-provider-update-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

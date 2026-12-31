@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pages.php HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pages.php HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /submit.php HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /submit.php?view=summary HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /submit.php/ HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /submit.php HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /submit.php/details HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/submit.php HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /submit.php-notes HTTP/1.1\r\nHost: wikidocs-submit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

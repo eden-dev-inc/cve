@@ -34,7 +34,7 @@ Under `advisories` each key identifies one CVE or GHSA.
 | `candidate_version`, `profile`, `abi_version` | Unsigned patch version, source profile and host ABI |
 | `guard_hold`, `notice`, `note` | Guard restriction, advisory caution and ledger qualification note |
 | `software_review` | Known problem with the software declaration. Includes a code, guidance and a link to the reviewed record. A null value means no warning is recorded. |
-| `measured_versions` | `cli` identifies the current offline run. `sphinx_target` is the intended listener. `sphinx_release_cli` and `sphinx_release` identify the earlier installed pair. `listener_cli` and `sphinx` identify the preview. |
+| `measured_versions` | `cli` identifies the current offline run. `sphinx_target` is the intended listener. `sphinx_target_cli` records which CLI ran the retained listener checks when available. `sphinx_release_cli` and `sphinx_release` identify the earlier installed pair. `listener_cli` and `sphinx` identify the preview. |
 | `local.status`, `local.path` | Availability of a local project or reason for its absence |
 | `local.cases`, `local.refusal_cases`, `local.edit_cases` | Total requests, explicit refusals and edit proposals. Subtract refusals and edits from the total to count ordinary requests. |
 | `local.continuations_only` | True when no case exercises a refusal or edit. Standalone entries have a null value and are excluded from `continuations_only_count`. |
@@ -120,13 +120,20 @@ The Barracuda module is withdrawn. Do not deploy held or withdrawn modules.
 
 ## Release intake
 
-The [source catalogue](../cve/README.md) lists 312 entries. Read `inventory`
+The [source catalogue](../cve/README.md) lists 1850 entries. Read `inventory`
 on each advisory and `inventory_counts` for the totals in the current selection.
 
 | Inventory | Pending qualification | Held | Selection |
 | --- | ---: | ---: | --- |
 | [migration](epatch-migration.csv) | 287 | 13 | Original 300, included by `--all` |
-| [supplemental](epatch-supplement.csv) | 5 | 7 | Select each advisory explicitly |
+| [supplemental](epatch-supplement.csv) | 1543 | 7 | Select each advisory explicitly |
+
+The [1538 additional projects](case-studies/README.md#http1-operation-controls-under-review) are pending in the supplemental inventory.
+Each control can interrupt legitimate requests. Check the application route
+and ordinary traffic before testing a signed file on the target listener.
+CVE-2023-40784 uses supplementary product and version data. The primary record
+for CVE-2023-2245 leaves the vendor unspecified. Confirm both targets before
+qualification.
 
 PyJWT remains pending for Registry qualification. The
 [signed file on the target listener](../projects/PREVIEW.md#signed-files-on-the-target-image)

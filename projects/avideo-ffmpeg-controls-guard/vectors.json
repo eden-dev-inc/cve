@@ -1,0 +1,54 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/API/kill.ffmpeg.json.php-summary HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/plugin/API/kill.ffmpeg.json.php HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/API/kill.ffmpeg.json.php HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/API/kill.ffmpeg.json.php?view=demo HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/API/kill.ffmpeg.json.php/ HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/API/kill.ffmpeg.json.php/archive HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /plugin/API/kill.ffmpeg.json.php HTTP/1.1\r\nHost: avideo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /PLUGIN/API/KILL.FFMPEG.JSON.PHP HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /plugin/API/check.ffmpeg.json.php HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugin/api/check.ffmpeg.json.php?view=demo HTTP/1.1\r\nHost: avideo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /plugin/API/check.ffmpeg.json.php-info HTTP/1.1\r\nHost: avideo.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /plugin/API/status.php HTTP/1.1\r\nHost: avideo.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

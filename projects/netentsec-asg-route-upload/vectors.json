@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /protocol/iscgwtunnel/deleteiscgwrouteconf.php HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /protocol/iscgwtunnel/deleteiscgwrouteconf.php HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /protocol/iscgwtunnel/uploadiscgwrouteconf.php HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /protocol/iscgwtunnel/uploadiscgwrouteconf.php?view=summary HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /protocol/iscgwtunnel/uploadiscgwrouteconf.php/ HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /protocol/iscgwtunnel/uploadiscgwrouteconf.php HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /protocol/iscgwtunnel/uploadiscgwrouteconf.php/details HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/protocol/iscgwtunnel/uploadiscgwrouteconf.php HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /protocol/iscgwtunnel/uploadiscgwrouteconf.php-notes HTTP/1.1\r\nHost: netentsec-asg-route-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

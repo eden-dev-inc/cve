@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload/status HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload/temp HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload/temp?view=summary HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /upload/temp/ HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /upload/temp HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload/temp/details HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /?section=/upload/temp HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /upload/temp-notes HTTP/1.1\r\nHost: comfyui-impact-pack-temp-upload.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

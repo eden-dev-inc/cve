@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /api/notify-channels HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/notify-channels?example=/api/notify-channels/12/test HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/notify-channels/12/test HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/notify-channels/24/test?view=channels HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /api/notify-channels/12/test/ HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/notify-channels/12/test HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/notify-channels/12/test/summary HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/notify-channels/12/test-summary HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/notify-channels/12/extra/test HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/notify-channels/demo-channels/test HTTP/1.1\r\nHost: mikrodash-channel.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  }
+]

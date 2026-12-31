@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /music_list.php HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /music_list.php HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /save_music.php HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /save_music.php?view=summary HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /save_music.php/ HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /save_music.php HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /save_music.php/details HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/save_music.php HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /save_music.php-notes HTTP/1.1\r\nHost: simple-music-player-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

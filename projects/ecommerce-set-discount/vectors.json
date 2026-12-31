@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ecommerce/admin/settings/prices.php HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ecommerce/admin/settings/prices.php HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ecommerce/admin/settings/setDiscount.php HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ecommerce/admin/settings/setDiscount.php?view=summary HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ecommerce/admin/settings/setDiscount.php/ HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ecommerce/admin/settings/setDiscount.php HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ecommerce/admin/settings/setDiscount.php/details HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/ecommerce/admin/settings/setDiscount.php HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ecommerce/admin/settings/setDiscount.php-notes HTTP/1.1\r\nHost: ecommerce-set-discount.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

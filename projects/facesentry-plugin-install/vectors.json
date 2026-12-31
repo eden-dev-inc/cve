@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pluginList.php HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pluginList.php HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pluginInstall.php HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pluginInstall.php?view=summary HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pluginInstall.php/ HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pluginInstall.php HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pluginInstall.php/details HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/pluginInstall.php HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pluginInstall.php-notes HTTP/1.1\r\nHost: facesentry-plugin-install.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

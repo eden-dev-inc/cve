@@ -1,0 +1,38 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/recipe/image HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/recipe/image/12 HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/recipe/12 HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/recipe/image/demo HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/recipe/image/demo/?view=sample HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/recipe/image/demo/history HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/recipe/image/demo HTTP/1.1\r\nHost: recipes.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/recipe/image/demo HTTP/1.1\r\nHost: recipes.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /Base/BaseService.asmx/DataService HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Base/BaseService.asmx/DataService/?view=standard HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Base/BaseService.asmx/DataService-preview HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Base/BaseService.asmx/DataService/details-page HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Base/BaseService.asmx/DataService HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Base/BaseService.asmx/DataService/?view=standard HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Base/BaseService.asmx/DataService-preview HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Base/BaseService.asmx/DataService/details-page HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Base/BaseService.asmx/DataService?mode=normal HTTP/1.1\r\nHost: hoteam-pdm-data-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

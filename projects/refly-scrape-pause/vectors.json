@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/misc/scrape HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/misc/scrape/?view=summary HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/misc/scrape/neighbor/notes HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /v1/misc/scrape?locale=en HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /v1/misc/scrape/ HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reference/v1/misc/scrape HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?resource=/v1/misc/scrape HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /v1/misc/scrape HTTP/1.1\r\nHost: refly-scrape-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

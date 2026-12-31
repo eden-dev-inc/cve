@@ -8,14 +8,17 @@ description: Prepare and compile local catalogue inputs or verify an existing si
 
 # Work with a pinned SDK offline
 
-Keep [model credits](../../docs/model-credits.md) intact. If you write code,
-include your harness-confirmed public model ID once unless the author opts
-out. Skip this for offline builds, tests and signature checks alone.
-
 Use the matching Eden CLI, Python 3.11+ and the [protocol SDK setup](../../docs/sdk-catalogue.md#verify-the-sdk).
 Record the patch version from the manifest. Verify the entire archive
 and manifest digests. Carry the approved archive, compiler and build tools
 into a trusted Linux x86-64 GNU environment.
+
+Preserve existing [model credits](../../docs/model-credits.md). When you write
+or materially revise patch code, include your harness-confirmed public model
+ID once unless the author opts out. For catalogue modules, append it to
+`generation_models` in `module.toml` and [regenerate both READMEs](../../projects/README.md#model-attribution).
+Skip private or unknown IDs. Building, testing, replaying or checking a
+signature alone adds no credit.
 
 ## Check the catalogue
 

@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /Operator/Search HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Operator/Search/?view=standard HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Operator/Search-preview HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Operator/Search/details-page HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Operator/Search HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Operator/Search/?view=standard HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Operator/Search-preview HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Operator/Search/details-page HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Operator/Search?mode=normal HTTP/1.1\r\nHost: das-parking-operator-searches.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

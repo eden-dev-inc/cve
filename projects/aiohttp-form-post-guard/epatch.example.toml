@@ -3,9 +3,9 @@
 schema_version = 1
 namespace = "org/ORGANIZATION_UUID"
 name = "aiohttp-form-post-guard"
-version = "0.1.0"
+version = "0.1.1"
 title = "aiohttp Form Post Guard"
-summary = "A prior test blocked an ordinary request. Try shadow mode first. Processing repeated form entries can stall the aiohttp event loop even when the request fits the configured size limit. The local controls cannot establish coverage on the affected product."
+summary = "A prior test blocked an ordinary request. Try shadow mode first. This policy refuses compressed URL-encoded forms and forms with over 1,000 field segments, including valid submissions. It limits field processing in aiohttp. Keep application byte limits in place."
 visibility = "tenant_private"
 tenant_id = "ORGANIZATION_UUID"
 advisory = "CVE-2026-128126"

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /business/common/sms/history.jsp HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /business/common/sms/history.jsp HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /business/common/sms/sendsms.jsp HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /business/common/sms/sendsms.jsp?view=summary HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /business/common/sms/sendsms.jsp/ HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /business/common/sms/sendsms.jsp HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /business/common/sms/sendsms.jsp/details HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/business/common/sms/sendsms.jsp HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /business/common/sms/sendsms.jsp-notes HTTP/1.1\r\nHost: metacrm-send-sms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

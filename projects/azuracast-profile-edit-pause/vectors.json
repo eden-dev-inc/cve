@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /health HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /about?view=summary HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /station/sample/profile/edit HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /station/sample/profile/edit?view=summary HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /station/sample/profile/edit/ HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "PUT /station/sample/profile/edit/?locale=en HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /help?screen=/station/sample/profile/edit HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /docs/station/sample/profile/edit HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /station/sample/profile/edit/details HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /station/42/profile/edit HTTP/1.1\r\nHost: azuracast-profile-edit-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

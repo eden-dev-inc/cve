@@ -1,0 +1,62 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /status HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/connection/datasource/sample HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/connection/datasource/sample/?view=summary HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/connection/datasource/sample/neighbor/notes HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /api/connection/datasource/42 HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/connection/datasource/sample HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/connection/datasource/sample/?view=summary HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\nAccept: application/json\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /api/connection/datasource/sample/neighbor/notes HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /api/connection/datasource/42 HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/connection/datasource/sample?locale=en HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /api/connection/datasource/sample/ HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reference/api/connection/datasource/sample HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?resource=/api/connection/datasource/sample HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /api/connection/datasource/sample HTTP/1.1\r\nHost: chat2db-datasource-detail-pause.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

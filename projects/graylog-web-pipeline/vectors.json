@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET /system/pipelines HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/pipelines/?view=standard HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /system/pipelines-preview HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/pipelines/details-page HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /system/pipelines HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /system/pipelines/?view=standard HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /system/pipelines-preview HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /system/pipelines/details-page HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST / HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /system/pipelines?mode=normal HTTP/1.1\r\nHost: graylog-web-pipeline.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  }
+]

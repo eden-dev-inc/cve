@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports_admin.php HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reports_admin.php HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports_user.php HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reports_user.php?view=summary HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reports_user.php/ HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reports_user.php HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reports_user.php/details HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/reports_user.php HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reports_user.php-notes HTTP/1.1\r\nHost: cacti-user-reports.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

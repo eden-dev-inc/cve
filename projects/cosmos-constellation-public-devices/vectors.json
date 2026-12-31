@@ -1,0 +1,50 @@
+[
+  {
+    "request": "GET /cosmos/api/constellation/public-devices HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cosmos/api/constellation/public-devices/?view=standard HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cosmos/api/constellation/public-devices-preview HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cosmos/api/constellation/public-devices/details-page HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET / HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /cosmos/api/constellation/public-devices HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /cosmos/api/constellation/public-devices/?view=standard HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /cosmos/api/constellation/public-devices-preview HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /cosmos/api/constellation/public-devices/details-page HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD / HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cosmos/api/constellation/public-devices?mode=normal HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cosmos/api/constellation/public-devices HTTP/1.1\r\nHost: cosmos-constellation-public-devices.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -8,10 +8,13 @@ description: Choose a Registry publication path, check signed release inputs and
 
 # Prepare a Registry release
 
-Check [model credits](../../docs/model-credits.md) against the signed README.
-If you wrote code, include your harness-confirmed public model ID once before
-signing, preserve prior credits and honor opt-outs. Never add yourself for
-publication or review alone.
+Preserve optional [model credits](../../docs/model-credits.md). If you wrote
+or materially revised patch code, include your harness-confirmed public
+model ID once before signing. Keep prior credits and honor opt-outs.
+Skip private or unknown IDs and work limited to review or publication.
+For [catalogue projects](../../projects/README.md#model-attribution), check
+both archive READMEs against `generation_models` in `module.toml` before
+signing. Verify the signed README matches. Never change signed bytes.
 
 For [local tests](../eden-patch-quickstart/SKILL.md) and directory installs,
 skip Registry setup. Publishing is a separate decision. Stop on a withdrawn
@@ -193,6 +196,8 @@ ledger batch. Reconcile an interrupted upload before retrying.
 
 `--all` selects the original migration inventory. For `inventory: supplemental`
 run `python3 -B scripts/finalize-epatch-catalogue.py --advisory <ID> --plan`.
+Use `python3 -B scripts/check-epatch-inventory.py --source-manifest` to
+match the advisory's own `source_commit`, project tree, module and SDK.
 Stop on `held`, `awaiting_qualification` or `needs_intake`. Only an independently
 qualified signed Runtime can use [offline receipt recovery](../../docs/epatch-batch-release.md#recover-a-signed-runtime-without-lean).
 Preserve the original journal and update only the matching inventory after review.

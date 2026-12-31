@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/appointments HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/appointments HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/customers HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/customers?view=summary HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/customers/ HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /wp-json/timetics/v1/customers HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/customers/details HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/wp-json/timetics/v1/customers HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /wp-json/timetics/v1/customers-notes HTTP/1.1\r\nHost: timetics-rest-customers.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

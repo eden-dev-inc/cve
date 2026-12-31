@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sysApp/status HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /sysApp/status HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sysApp/find HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sysApp/find?view=summary HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sysApp/find/ HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /sysApp/find HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /sysApp/find/details HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/sysApp/find HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /sysApp/find-notes HTTP/1.1\r\nHost: chancms-sysapp-find.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]
