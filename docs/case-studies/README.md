@@ -6,8 +6,8 @@ The [scope notes](SCOPE-AND-DISPOSITIONS.md) describe issues that need other con
 
 Vendor references describe affected software. Confirm the exact component and follow the vendor's update instructions.
 
-The [release inventories](../patch-readiness.md#release-intake) cover 1461 modules.
-The [1149 additional HTTP/1 controls](#http1-operation-controls-under-review) are
+The [release inventories](../patch-readiness.md#release-intake) cover 1481 modules.
+The [1169 additional HTTP/1 controls](#http1-operation-controls-under-review) are
 listed separately below and await qualification in the supplemental inventory.
 
 ## Earlier inventory entries (312)
@@ -1547,3 +1547,23 @@ listed separately below and await qualification in the supplemental inventory.
 - [CVE-2024-3688 · RMP Router Management Platform](CVE_2024_3688.md)
 - [CVE-2024-29221 · Mattermost](CVE_2024_29221.md)
 - [CVE-2024-1704 · CRMEB](CVE_2024_1704.md)
+- [CVE-2026-147197 · Apache CouchDB](CVE_2026_147197.md)
+- [CVE-2026-141361 · Apache CouchDB](CVE_2026_141361.md)
+- [CVE-2026-129916 · Eclipse Ditto](CVE_2026_129916.md)
+- [CVE-2026-82983 · Tables](CVE_2026_82983.md)
+- [CVE-2026-105932 · Apache Pulsar](CVE_2026_105932.md)
+- [CVE-2026-105931 · Apache Pulsar](CVE_2026_105931.md)
+- [CVE-2026-35867 · AC1900 firmware](CVE_2026_35867.md)
+- [CVE-2026-77648 · Glance](CVE_2026_77648.md)
+- [CVE-2026-8074 · Mattermost](CVE_2026_8074.md)
+- [CVE-2025-62690 · Mattermost](CVE_2025_62690.md)
+- [CVE-2025-11244 · Password Protected — Lock Entire Site, Pages, Posts, Categories, and Partial Content](CVE_2025_11244.md)
+- [CVE-2025-10545 · Mattermost](CVE_2025_10545.md)
+- [CVE-2025-59377 · mcp-kubernetes-server](CVE_2025_59377.md)
+- [CVE-2025-53971 · Mattermost](CVE_2025_53971.md)
+- [CVE-2025-4128 · Mattermost](CVE_2025_4128.md)
+- [CVE-2025-41423 · Mattermost](CVE_2025_41423.md)
+- [CVE-2025-27538 · Mattermost](CVE_2025_27538.md)
+- [CVE-2025-24866 · Mattermost](CVE_2025_24866.md)
+- [CVE-2024-8160 · AXIS OS](CVE_2024_8160.md)
+- [CVE-2024-42000 · Mattermost](CVE_2024_42000.md)
