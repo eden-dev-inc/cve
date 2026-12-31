@@ -1,0 +1,26 @@
+[
+  {
+    "request": "POST /terminal/handle-command.php HTTP/1.1\r\nHost: stupid-simple-terminal-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /terminal/handle-command.php/?view=standard HTTP/1.1\r\nHost: stupid-simple-terminal-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /terminal/handle-command.php-preview HTTP/1.1\r\nHost: stupid-simple-terminal-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /terminal/handle-command.php/notes HTTP/1.1\r\nHost: stupid-simple-terminal-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/terminal/handle-command.php HTTP/1.1\r\nHost: stupid-simple-terminal-post.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /terminal/handle-command.php HTTP/1.1\r\nHost: stupid-simple-terminal-post.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

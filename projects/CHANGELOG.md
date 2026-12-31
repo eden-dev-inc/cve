@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.20.0
+
+
+Added 53 HTTP/1 request controls. Two restrict POST requests. The other 51 pause individual handlers across all methods, including legitimate requests. Review the application and version before use.
+
 ### 1.19.0
 
 
