@@ -1,0 +1,74 @@
+[
+  {
+    "expected": "continue",
+    "request": "GET / HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PUT /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "PATCH /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "DELETE /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "HEAD /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "OPTIONS /endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "POST /endpoint/add-comment.php?display=plain HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /endpoint/add-comment.php/ HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "refuse",
+    "request": "GET /endpoint/add-comment.php/notes HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /endpoint/add-comment.php-notes HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /discuss/endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "POST /endpoint/preferences.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /?view=/endpoint/add-comment.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /index.php HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /endpoint/ HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  },
+  {
+    "expected": "continue",
+    "request": "GET /endpoint/add-comment.php.txt HTTP/1.1\r\nHost: sample.invalid\r\n\r\n"
+  }
+]

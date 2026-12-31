@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.22.0
+
+
+Added five temporary HTTP/1 controls for Comment System 1.0. Each pauses a named handler and its child paths, including ordinary traffic. Check the root mount before use.
+
 ### 1.21.0
 
 

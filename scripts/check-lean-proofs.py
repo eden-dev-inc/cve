@@ -12690,6 +12690,46 @@ REVIEWED = {
         ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
          "queryIndependent"),
     ),
+    "CVE-2026-162408": http_control(
+        "CVE_2026_162408",
+        "e5f563eed0936a4dd93a86216d941a565916eb1114682a15fdf773b33a26d20d",
+        "af4c47c3e2fa26f408ff24857a18ea361bcea2d5805e8ec7eeb6809a756eb7cf",
+        "8ea57ba5e79c3f9325081faf923486277901110cf5b8cd09bbb88488408c498f",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent", "childPathRefused", "otherBoundary"),
+    ),
+    "CVE-2026-162409": http_control(
+        "CVE_2026_162409",
+        "f27f2287b12473d784e9d9397aa7318bcd5d49420cf26bcf29e6d18a94faa520",
+        "75213d5a9f4aeb8e2411404f47348d8aed4f499acfe3ce4d4821e129fb4ccad7",
+        "646cb217f1a22c814b7949d9dc88ffd47ba7e8e891de7a4974bb3ac792f810d8",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent", "childPathRefused", "otherBoundary"),
+    ),
+    "CVE-2026-162410": http_control(
+        "CVE_2026_162410",
+        "cf7a3bf9cb2b220affb5bea3baf2af0346635e11ad6691719773dd942885b9cc",
+        "3d7b351a9854193a30350c20d434d560396489e2bcdc44c18fa68d1c2463c13f",
+        "f261728caa86e497ba4c40b66669a80045f5196f223fcc5f0fdb29b128198f0d",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent", "childPathRefused", "otherBoundary"),
+    ),
+    "CVE-2026-162411": http_control(
+        "CVE_2026_162411",
+        "5428b287da4de783131ab15e8ad35313e9ebde86ea2466e17351b676b7cb8f10",
+        "7e6937329deaf3ece58a27c2a6dfdd92d5fb9aae8bd6d863bce5fb4d5bee287b",
+        "7321c148839bbcc34f1c475ed6d99958fe2fa75fd36c2b085db8de2e23a0b8dd",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent", "childPathRefused", "otherBoundary"),
+    ),
+    "CVE-2026-162412": http_control(
+        "CVE_2026_162412",
+        "4a78b6a9dd2c811df7b3ddf4df071e03ce378bd36341d44106ac167458a79ded",
+        "2ee4e2f49958881093138cf0c3470ed50ac5c7e07f887777d99715e951a6fc91",
+        "9715ae5cd70b645c7cfda63d0081a580ac01ee6c6f01cceb6fe1dfd4b03ebf64",
+        ("consumeAppend", "otherPath", "boundaryDecision", "operationRefused",
+         "queryIndependent", "childPathRefused", "otherBoundary"),
+    ),
 }
 
 # Each fixture digest and input signature belongs to one reviewed request model.
@@ -14180,6 +14220,11 @@ HTTP_CASES = {
     "CVE-2023-48702": ("b496ed6b1f7a6c63e52de0cbcdea1a03f1292bbbd471f1bffae3f7edc6a4b2f0", False),
     "CVE-2023-29193": ("6c68b4396c88c0a1f159e72278031a71946569d1130934ba6a32e09c16875287", False),
     "CVE-2023-47637": ("6ee4eac4ccf241096ffa4ba56b74d2b8285626a17b851d5865572eec493d73a8", False),
+    "CVE-2026-162408": ("1e548fa3fb7ddc161940392437795a67dafe9b12164ca5e9e9ceb0300f2d6bb4", False),
+    "CVE-2026-162409": ("3047bee5670944d16f676d838842a9779131fe9d11e7d93040d2dfd5c9f908fc", False),
+    "CVE-2026-162410": ("0e82a2614e5a88903c6d2e1fd32966bf5f15d3d0b086e250163d66bde8c0a56b", False),
+    "CVE-2026-162411": ("a18633136efbf638ddfb446c41d01849742cd747c977dda661fd23c5084bd276", False),
+    "CVE-2026-162412": ("35e8c85d2317658d7c052ac3ace6eace575e0c929a4f04ac0f87816d56d35728", False),
 }
 
 
