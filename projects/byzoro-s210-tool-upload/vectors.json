@@ -1,0 +1,58 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Tool/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "HEAD /Tool/uploadfile.php/ HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Tool/uploadfile.php?lang=en HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Tool/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Tool/uploadfile.php/summary HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /help?topic=/Tool/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /Tool/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Tool/uploadfile.php/ HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Tool-guide/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /Tool-guide/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Tool-guide/uploadfile.php HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "HEAD /help?topic=byzoro-s210-tool-upload HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /help?topic=byzoro-s210-tool-upload HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

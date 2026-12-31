@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /admin/ HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?view=standard HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/?view=standard&page=reminders/view_reminder&mode=plain HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/?page=reminders/view_reminder&view=standard HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin?page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?other_page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?page=reminders/view_reminder_summary HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/?label=page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/ HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?view=standard HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/?view=standard&page=reminders/view_reminder&mode=plain HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/?page=reminders/view_reminder&view=standard HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin?page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?other_page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?page=reminders/view_reminder_summary HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/?label=page=reminders/view_reminder HTTP/1.1\r\nHost: task-reminder-dispatch-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

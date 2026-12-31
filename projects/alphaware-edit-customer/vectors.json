@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /function/customer_list.php HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /function/customer_list.php HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /function/edit_customer.php HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /function/edit_customer.php?view=summary HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /function/edit_customer.php/ HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /function/edit_customer.php HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /function/edit_customer.php/details HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/function/edit_customer.php HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /function/edit_customer.php-notes HTTP/1.1\r\nHost: alphaware-edit-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /products.php HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /products.php HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /customer.php HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /customer.php?view=summary HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /customer.php/ HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /customer.php HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /customer.php/details HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/customer.php HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /customer.php-notes HTTP/1.1\r\nHost: computer-parts-customer.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

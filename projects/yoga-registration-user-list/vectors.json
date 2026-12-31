@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/profile.php HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/user/profile.php HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/list.php HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/list.php?view=summary HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/list.php/ HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/user/list.php HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/list.php/details HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/user/list.php HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/list.php-notes HTTP/1.1\r\nHost: yoga-registration-user-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

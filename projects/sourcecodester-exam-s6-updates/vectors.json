@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/update_s6.php HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/update_s6.php/?view=standard HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/update_s6.php-preview HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/update_s6.php/notes HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/update_s6.php HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/update_s6.php HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/update_s6.php/?view=standard HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/update_s6.php-preview HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/update_s6.php/notes HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/update_s6.php HTTP/1.1\r\nHost: sourcecodester-exam-s6-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

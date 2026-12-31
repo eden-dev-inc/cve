@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /clinic/disease_symptoms_view.php HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /clinic/disease_symptoms_view.php/?view=standard HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /clinic/disease_symptoms_view.php-preview HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /clinic/disease_symptoms_view.php/notes HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/clinic/disease_symptoms_view.php HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /clinic/disease_symptoms_view.php HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /clinic/disease_symptoms_view.php/?view=standard HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /clinic/disease_symptoms_view.php-preview HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /clinic/disease_symptoms_view.php/notes HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/clinic/disease_symptoms_view.php HTTP/1.1\r\nHost: bigprof-clinic-symptoms.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

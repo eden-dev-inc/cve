@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /ipms/imageConvert/image HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ipms/imageConvert/image/?view=standard HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ipms/imageConvert/image-preview HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ipms/imageConvert/image/notes HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/ipms/imageConvert/image HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ipms/imageConvert/image HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ipms/imageConvert/image/?view=standard HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ipms/imageConvert/image-preview HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ipms/imageConvert/image/notes HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/ipms/imageConvert/image HTTP/1.1\r\nHost: dahua-parking-image-conversion.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

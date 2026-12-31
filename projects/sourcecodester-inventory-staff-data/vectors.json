@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /suppliar_data.php HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /suppliar_data.php HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /staff_data.php HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /staff_data.php?view=summary HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /staff_data.php/ HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /staff_data.php HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /staff_data.php/details HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/staff_data.php HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /staff_data.php-notes HTTP/1.1\r\nHost: sourcecodester-inventory-staff-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /settings/delete_file HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /settings/delete_file/?view=standard HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /settings/delete_file-preview HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /settings/delete_file/notes HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/settings/delete_file HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings/delete_file HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings/delete_file/?view=standard HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /settings/delete_file-preview HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /settings/delete_file/notes HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/settings/delete_file HTTP/1.1\r\nHost: dashmachine-settings-file-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

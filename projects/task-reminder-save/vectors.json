@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /classes/Master.php HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?view=standard HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?view=standard&f=save_reminder&mode=plain HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?f=save_reminder&view=standard HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php-list?f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?other_f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=save_reminder_summary HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?label=f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?view=standard HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php?view=standard&f=save_reminder&mode=plain HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php?f=save_reminder&view=standard HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php-list?f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?other_f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?f=save_reminder_summary HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?label=f=save_reminder HTTP/1.1\r\nHost: task-reminder-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

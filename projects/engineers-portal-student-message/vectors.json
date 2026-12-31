@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /my_students.php HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /my_students.php HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /seed_message_student.php HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /seed_message_student.php?view=summary HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /seed_message_student.php/ HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /seed_message_student.php HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /seed_message_student.php/details HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/seed_message_student.php HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /seed_message_student.php-notes HTTP/1.1\r\nHost: engineers-portal-student-message.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

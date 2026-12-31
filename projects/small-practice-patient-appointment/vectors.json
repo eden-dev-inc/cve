@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /patient/index.php HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /patient/index.php HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /patient/appointment.php HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /patient/appointment.php?view=summary HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /patient/appointment.php/ HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /patient/appointment.php HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /patient/appointment.php/details HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/patient/appointment.php HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /patient/appointment.php-notes HTTP/1.1\r\nHost: small-practice-patient-appointment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

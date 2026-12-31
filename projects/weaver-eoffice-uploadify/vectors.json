@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /inc/jquery/uploadify/uploadify.php HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /inc/jquery/uploadify/uploadify.php/?view=standard HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /inc/jquery/uploadify/uploadify.php-preview HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /inc/jquery/uploadify/uploadify.php/notes HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/inc/jquery/uploadify/uploadify.php HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /inc/jquery/uploadify/uploadify.php HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /inc/jquery/uploadify/uploadify.php/?view=standard HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /inc/jquery/uploadify/uploadify.php-preview HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /inc/jquery/uploadify/uploadify.php/notes HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/inc/jquery/uploadify/uploadify.php HTTP/1.1\r\nHost: weaver-eoffice-uploadify.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reviewer_0/admins/assessments/pretest/questions-list.php HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /reviewer_0/admins/assessments/pretest/questions-list.php HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reviewer_0/admins/assessments/pretest/questions-view.php HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reviewer_0/admins/assessments/pretest/questions-view.php?view=summary HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reviewer_0/admins/assessments/pretest/questions-view.php/ HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /reviewer_0/admins/assessments/pretest/questions-view.php HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /reviewer_0/admins/assessments/pretest/questions-view.php/details HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/reviewer_0/admins/assessments/pretest/questions-view.php HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /reviewer_0/admins/assessments/pretest/questions-view.php-notes HTTP/1.1\r\nHost: reviewer-pretest-question-views.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /services/view.php HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /services/view.php/?view=standard HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /services/view.php-preview HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /services/view.php/notes HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/services/view.php HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /services/view.php HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /services/view.php/?view=standard HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /services/view.php-preview HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /services/view.php/notes HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/services/view.php HTTP/1.1\r\nHost: ac-repair-service-view.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

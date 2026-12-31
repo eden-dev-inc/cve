@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /Web/SysManage/UserEdit.aspx HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Web/SysManage/UserEdit.aspx/?view=standard HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Web/SysManage/UserEdit.aspx-preview HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Web/SysManage/UserEdit.aspx/notes HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/Web/SysManage/UserEdit.aspx HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Web/SysManage/UserEdit.aspx HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Web/SysManage/UserEdit.aspx/?view=standard HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Web/SysManage/UserEdit.aspx-preview HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Web/SysManage/UserEdit.aspx/notes HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/Web/SysManage/UserEdit.aspx HTTP/1.1\r\nHost: cti-monitoring-user-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

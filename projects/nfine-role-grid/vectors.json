@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /SystemManage/Role/GetGridJson HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SystemManage/Role/GetGridJson/?view=standard HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SystemManage/Role/GetGridJson-preview HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /SystemManage/Role/GetGridJson/notes HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/SystemManage/Role/GetGridJson HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SystemManage/Role/GetGridJson HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SystemManage/Role/GetGridJson/?view=standard HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SystemManage/Role/GetGridJson-preview HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SystemManage/Role/GetGridJson/notes HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/SystemManage/Role/GetGridJson HTTP/1.1\r\nHost: nfine-role-grid.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

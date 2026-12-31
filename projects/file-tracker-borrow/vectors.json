@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /normal/files.php HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /normal/files.php HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /normal/borrow1.php HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /normal/borrow1.php?view=summary HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /normal/borrow1.php/ HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /normal/borrow1.php HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /normal/borrow1.php/details HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/normal/borrow1.php HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /normal/borrow1.php-notes HTTP/1.1\r\nHost: file-tracker-borrow.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

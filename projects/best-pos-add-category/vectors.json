@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=categories HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=add-category HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php/?view=summary&page=add-category HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?page=add-category&sort=recent HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /index.php?section=add-category HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php?page=add-category_list HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /index.php.html?page=add-category HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /index.php?page=add-category HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /index.php?page=categories HTTP/1.1\r\nHost: best-pos-add-category.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

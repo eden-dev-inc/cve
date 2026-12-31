@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=list_users HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=save_ruser HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php/?view=summary&f=save_ruser HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php?f=save_ruser&sort=recent HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Users.php?section=save_ruser HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php?f=save_ruser_list HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Users.php.html?f=save_ruser HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Users.php?f=save_ruser HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Users.php?f=list_users HTTP/1.1\r\nHost: question-paper-save-ruser.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

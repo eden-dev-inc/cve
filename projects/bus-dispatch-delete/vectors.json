@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /delete_bus.php HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_bus.php/?view=standard HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_bus.php-preview HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /delete_bus.php/notes HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/delete_bus.php HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /delete_bus.php HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /delete_bus.php/?view=standard HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /delete_bus.php-preview HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /delete_bus.php/notes HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/delete_bus.php HTTP/1.1\r\nHost: bus-dispatch-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

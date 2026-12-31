@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /SystemManage/Organize/GetTreeGridJson HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SystemManage/Organize/GetTreeGridJson/?view=standard HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /SystemManage/Organize/GetTreeGridJson-preview HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /SystemManage/Organize/GetTreeGridJson/notes HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/SystemManage/Organize/GetTreeGridJson HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SystemManage/Organize/GetTreeGridJson HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SystemManage/Organize/GetTreeGridJson/?view=standard HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /SystemManage/Organize/GetTreeGridJson-preview HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /SystemManage/Organize/GetTreeGridJson/notes HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/SystemManage/Organize/GetTreeGridJson HTTP/1.1\r\nHost: nfine-organization-tree.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

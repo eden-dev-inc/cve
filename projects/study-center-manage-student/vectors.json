@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /manage_student.php HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_student.php/?view=standard HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_student.php-preview HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage_student.php/notes HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/manage_student.php HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage_student.php HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage_student.php/?view=standard HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage_student.php-preview HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /manage_student.php/notes HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/manage_student.php HTTP/1.1\r\nHost: study-center-manage-student.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

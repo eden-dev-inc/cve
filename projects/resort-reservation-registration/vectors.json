@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /registration.php HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /registration.php/?view=standard HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /registration.php-preview HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /registration.php/notes HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/registration.php HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /registration.php HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /registration.php/?view=standard HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /registration.php-preview HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /registration.php/notes HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/registration.php HTTP/1.1\r\nHost: resort-reservation-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

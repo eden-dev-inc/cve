@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pet_shop/admin/orders/list.php HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /pet_shop/admin/orders/list.php HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pet_shop/admin/orders/update_status.php HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pet_shop/admin/orders/update_status.php?view=summary HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pet_shop/admin/orders/update_status.php/ HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /pet_shop/admin/orders/update_status.php HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /pet_shop/admin/orders/update_status.php/details HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/pet_shop/admin/orders/update_status.php HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /pet_shop/admin/orders/update_status.php-notes HTTP/1.1\r\nHost: pet-shop-order-updates.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

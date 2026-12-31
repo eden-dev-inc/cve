@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/report/index.php HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/report/index.php/?view=standard HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/report/index.php-preview HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/report/index.php/notes HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/report/index.php HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/report/index.php HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/report/index.php/?view=standard HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/report/index.php-preview HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/report/index.php/notes HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/report/index.php HTTP/1.1\r\nHost: vehicle-service-report-index.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

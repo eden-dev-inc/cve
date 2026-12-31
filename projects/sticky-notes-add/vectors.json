@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /endpoint/add-note.php HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /endpoint/add-note.php/?view=standard HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /endpoint/add-note.php-preview HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /endpoint/add-note.php/notes HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/endpoint/add-note.php HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /endpoint/add-note.php HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /endpoint/add-note.php/?view=standard HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /endpoint/add-note.php-preview HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /endpoint/add-note.php/notes HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/endpoint/add-note.php HTTP/1.1\r\nHost: sticky-notes-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

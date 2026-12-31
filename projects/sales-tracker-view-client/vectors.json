@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/clients/clients.php HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/clients/clients.php HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/clients/view_client.php HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/clients/view_client.php?view=summary HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/clients/view_client.php/ HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/clients/view_client.php HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/clients/view_client.php/details HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/clients/view_client.php HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/clients/view_client.php-notes HTTP/1.1\r\nHost: sales-tracker-view-client.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

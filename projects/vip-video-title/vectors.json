@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /data/title.php HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /data/title.php/?view=standard HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /data/title.php-preview HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /data/title.php/notes HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/data/title.php HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /data/title.php HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /data/title.php/?view=standard HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /data/title.php-preview HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /data/title.php/notes HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/data/title.php HTTP/1.1\r\nHost: vip-video-title.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

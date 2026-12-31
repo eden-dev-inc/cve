@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=list_categories HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=save_category HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php/?view=summary&f=save_category HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?f=save_category&sort=recent HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?section=save_category HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=save_category_list HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php.html?f=save_category HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?f=save_category HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php?f=list_categories HTTP/1.1\r\nHost: laptop-store-category-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

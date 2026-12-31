@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/product/products.php HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/product/products.php HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/product/manage.php HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/product/manage.php?view=summary HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/product/manage.php/ HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/product/manage.php HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/product/manage.php/details HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/product/manage.php HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/product/manage.php-notes HTTP/1.1\r\nHost: laptop-store-product-admin.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

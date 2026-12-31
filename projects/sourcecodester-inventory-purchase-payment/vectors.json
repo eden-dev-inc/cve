@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/ajax/search_sales_report.php HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /app/ajax/search_sales_report.php HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/ajax/search_purchase_paymen_report.php HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/ajax/search_purchase_paymen_report.php?view=summary HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/ajax/search_purchase_paymen_report.php/ HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/ajax/search_purchase_paymen_report.php HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/ajax/search_purchase_paymen_report.php/details HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/app/ajax/search_purchase_paymen_report.php HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/ajax/search_purchase_paymen_report.php-notes HTTP/1.1\r\nHost: sourcecodester-inventory-purchase-payment.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

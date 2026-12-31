@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /my_classmates.php HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /my_classmates.php HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /my_students.php HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /my_students.php?view=summary HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /my_students.php/ HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /my_students.php HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /my_students.php/details HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/my_students.php HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /my_students.php-notes HTTP/1.1\r\nHost: engineers-portal-student-list.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

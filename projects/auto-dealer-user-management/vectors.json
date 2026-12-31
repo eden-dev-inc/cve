@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adms/admin HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adms/admin?page=vehicles HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adms/admin?page=user/manage_user HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adms/admin/?view=summary&page=user/manage_user HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adms/admin?page=user/manage_user&sort=recent HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /adms/admin?section=user/manage_user HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adms/admin?page=user/manage_user_list HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /adms/admin.html?page=user/manage_user HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /adms/admin?page=user/manage_user HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /adms/admin?page=vehicles HTTP/1.1\r\nHost: auto-dealer-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /ajax-api.php HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax-api.php?view=standard HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax-api.php?action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ajax-api.php?view=standard&action=save_attendance&mode=plain HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ajax-api.php?action=save_attendance&view=standard HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ajax-api.php-list?action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax-api.php?other_action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax-api.php?action=save_attendance_summary HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax-api.php?label=action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax-api.php HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax-api.php?view=standard HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax-api.php?action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ajax-api.php?view=standard&action=save_attendance&mode=plain HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ajax-api.php?action=save_attendance&view=standard HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ajax-api.php-list?action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax-api.php?other_action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax-api.php?action=save_attendance_summary HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax-api.php?label=action=save_attendance HTTP/1.1\r\nHost: student-attendance-save.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

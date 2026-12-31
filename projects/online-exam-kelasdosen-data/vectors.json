@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /kelasdosen/data HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /kelasdosen/data/?view=standard HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /kelasdosen/data-preview HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /kelasdosen/data/notes HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/kelasdosen/data HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /kelasdosen/data HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /kelasdosen/data/?view=standard HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /kelasdosen/data-preview HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /kelasdosen/data/notes HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/kelasdosen/data HTTP/1.1\r\nHost: online-exam-kelasdosen-data.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

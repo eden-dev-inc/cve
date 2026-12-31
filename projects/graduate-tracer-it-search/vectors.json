@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/search_cs.php HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/search_cs.php HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/search_it.php HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/search_it.php?view=summary HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/search_it.php/ HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/search_it.php HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/search_it.php/details HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/search_it.php HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/search_it.php-notes HTTP/1.1\r\nHost: graduate-tracer-it-search.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

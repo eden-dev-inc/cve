@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /users.php HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /users.php HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /delete_user_query.php HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_user_query.php?view=summary HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_user_query.php/ HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /delete_user_query.php HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /delete_user_query.php/details HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/delete_user_query.php HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /delete_user_query.php-notes HTTP/1.1\r\nHost: shopping-cart-delete-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

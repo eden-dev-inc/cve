@@ -1,0 +1,46 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/controller.php HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/controller.php?action=list HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/controller.php?action=add HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart/controller.php/?view=summary&action=add HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart/controller.php?action=add&sort=recent HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /cart/controller.php?section=add HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/controller.php?action=add_list HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /cart/controller.php.html?action=add HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /cart/controller.php?action=add HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /cart/controller.php?action=list HTTP/1.1\r\nHost: young-entrepreneur-cart-add.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.18.0
+
+
+Added 247 HTTP/1 request controls with explicit affected releases. Each project describes the legitimate traffic it can interrupt and when to remove the control.
+
 ### 1.17.0
 
 

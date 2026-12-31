@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /eduauth/classes.php HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /eduauth/classes.php HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /eduauth/edit-class-detail.php HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /eduauth/edit-class-detail.php?view=summary HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /eduauth/edit-class-detail.php/ HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /eduauth/edit-class-detail.php HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /eduauth/edit-class-detail.php/details HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/eduauth/edit-class-detail.php HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /eduauth/edit-class-detail.php-notes HTTP/1.1\r\nHost: student-management-class-edit.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

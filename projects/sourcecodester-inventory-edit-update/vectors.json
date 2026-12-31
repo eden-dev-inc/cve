@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/action/index.php HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /app/action/index.php HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/action/edit_update.php HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/action/edit_update.php?view=summary HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/action/edit_update.php/ HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /app/action/edit_update.php HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /app/action/edit_update.php/details HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/app/action/edit_update.php HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /app/action/edit_update.php-notes HTTP/1.1\r\nHost: sourcecodester-inventory-edit-update.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

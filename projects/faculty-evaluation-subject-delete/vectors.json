@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /ajax.php HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax.php?view=standard HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax.php?action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ajax.php?view=standard&action=delete_subject&mode=plain HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ajax.php?action=delete_subject&view=standard HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /ajax.php-list?action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax.php?other_action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax.php?action=delete_subject_summary HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /ajax.php?label=action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax.php HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax.php?view=standard HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax.php?action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ajax.php?view=standard&action=delete_subject&mode=plain HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ajax.php?action=delete_subject&view=standard HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /ajax.php-list?action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax.php?other_action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax.php?action=delete_subject_summary HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /ajax.php?label=action=delete_subject HTTP/1.1\r\nHost: faculty-evaluation-subject-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

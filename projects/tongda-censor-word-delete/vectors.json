@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /general/system/censor_words/manage/delete.php HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/system/censor_words/manage/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /general/system/censor_words/manage/delete.php-preview HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /general/system/censor_words/manage/delete.php/notes HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/general/system/censor_words/manage/delete.php HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/system/censor_words/manage/delete.php HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/system/censor_words/manage/delete.php/?view=standard HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /general/system/censor_words/manage/delete.php-preview HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /general/system/censor_words/manage/delete.php/notes HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/general/system/censor_words/manage/delete.php HTTP/1.1\r\nHost: tongda-censor-word-delete.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /birthing_record.php HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /birthing_record.php HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /birthing_print.php HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /birthing_print.php?view=summary HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /birthing_print.php/ HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /birthing_print.php HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /birthing_print.php/details HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/birthing_print.php HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /birthing_print.php-notes HTTP/1.1\r\nHost: sourcecodester-birthing-print.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /log/list.php HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /log/list.php HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /log/download.php HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /log/download.php?view=summary HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /log/download.php/ HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /log/download.php HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /log/download.php/details HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/log/download.php HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /log/download.php-notes HTTP/1.1\r\nHost: byzoro-s45f-log-download.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

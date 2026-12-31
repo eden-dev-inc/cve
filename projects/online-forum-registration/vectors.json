@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /Users.php HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?view=standard HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Users.php?view=standard&f=registration&mode=plain HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Users.php?f=registration&view=standard HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /Users.php-list?f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?other_f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?f=registration_summary HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /Users.php?label=f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php?view=standard HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php?f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Users.php?view=standard&f=registration&mode=plain HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Users.php?f=registration&view=standard HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /Users.php-list?f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php?other_f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php?f=registration_summary HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /Users.php?label=f=registration HTTP/1.1\r\nHost: online-forum-registration.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

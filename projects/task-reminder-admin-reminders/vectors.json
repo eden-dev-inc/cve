@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/reminders/manage_reminder.php HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/reminders/manage_reminder.php/?view=standard HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/reminders/manage_reminder.php-preview HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/reminders/manage_reminder.php/notes HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/reminders/manage_reminder.php HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/reminders/manage_reminder.php HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/reminders/manage_reminder.php/?view=standard HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/reminders/manage_reminder.php-preview HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/reminders/manage_reminder.php/notes HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/reminders/manage_reminder.php HTTP/1.1\r\nHost: task-reminder-admin-reminders.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

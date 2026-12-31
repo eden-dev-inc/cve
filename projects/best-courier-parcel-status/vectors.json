@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /view_parcel.php HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /view_parcel.php HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage_parcel_status.php HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_parcel_status.php?view=summary HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_parcel_status.php/ HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage_parcel_status.php HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_parcel_status.php/details HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage_parcel_status.php HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage_parcel_status.php-notes HTTP/1.1\r\nHost: best-courier-parcel-status.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

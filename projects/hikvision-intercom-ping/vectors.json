@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /php/ping.php HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /php/ping.php/?view=standard HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /php/ping.php-preview HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /php/ping.php/notes HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/php/ping.php HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /php/ping.php HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /php/ping.php/?view=standard HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /php/ping.php-preview HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /php/ping.php/notes HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/php/ping.php HTTP/1.1\r\nHost: hikvision-intercom-ping.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]
