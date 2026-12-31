@@ -1,4 +1,10 @@
 # Sphinx patch evaluations
+## Unreleased · 0.21.3
+
+[Audit three rounds of defensive patch scores](OPENCODE.md) offline with
+invented examples. Check which attempts count, how a perfect score carries
+forward and where usage or cost remains unknown.
+
 ## Unreleased · 0.21.2
 
 [Reproduce the December 30 results](research/2026-12-30/README.md) for nine models across 34 HTTP cases. Check the score and resource use after each of three attempts, and compare the original 20 cases with the 14 additions. The December 29 archive stays intact.
