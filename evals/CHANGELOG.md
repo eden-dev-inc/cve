@@ -1,10 +1,14 @@
 # Sphinx patch evaluations
-## Unreleased · 0.21.3
+## Unreleased · 0.22.1
 
 [Reproduce the December 31 comparison](research/2026-12-31/README.md)
 from 796 scored turns and reconcile all 977 calls offline. Use the
 [invented example](OPENCODE.md) to see how a perfect score carries forward
 and where usage or cost remains unknown.
+
+## Unreleased · 0.22.0
+
+[Select 100 application cases and 30 reserves](APPLICATION_SELECTION.md) offline. The report shows severity, variety, exclusions, shortfalls and replacements. Existing studies retain their original membership and scoring.
 
 ## Unreleased · 0.21.2
 

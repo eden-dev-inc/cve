@@ -1,5 +1,7 @@
 # Sphinx patch generation evaluations
 
+[Select an application panel](APPLICATION_SELECTION.md) from privately reviewed CVE evidence. Reproduce the order, see coverage gaps and replace a case without changing other positions.
+
 [Reproduce the December 31 Fireworks comparison](research/2026-12-31/README.md).
 Check 796 scored turns across ten models and 34 HTTP cases, compare each
 round with Forge Cyber 1 and account for the 181 calls outside the scores.
