@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /log/index.php HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /log/index.php HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /log/decodmail.php HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /log/decodmail.php?view=summary HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /log/decodmail.php/ HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /log/decodmail.php HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /log/decodmail.php/details HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/log/decodmail.php HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /log/decodmail.php-notes HTTP/1.1\r\nHost: byzoro-s85f-mail-log.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /endpoint/add-user.php HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /endpoint/add-user.php/?view=standard HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /endpoint/add-user.php-preview HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /endpoint/add-user.php/notes HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/endpoint/add-user.php HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /endpoint/add-user.php HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /endpoint/add-user.php/?view=standard HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /endpoint/add-user.php-preview HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /endpoint/add-user.php/notes HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/endpoint/add-user.php HTTP/1.1\r\nHost: registration-login-add-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

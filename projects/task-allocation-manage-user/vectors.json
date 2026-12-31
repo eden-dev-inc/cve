@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /tasks.php HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /tasks.php HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage_user.php HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_user.php?view=summary HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_user.php/ HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /manage_user.php HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /manage_user.php/details HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/manage_user.php HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /manage_user.php-notes HTTP/1.1\r\nHost: task-allocation-manage-user.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

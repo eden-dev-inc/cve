@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/products/products.php HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/products/products.php HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/products/view_product.php HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/products/view_product.php?view=summary HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/products/view_product.php/ HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/products/view_product.php HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/products/view_product.php/details HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/admin/products/view_product.php HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/products/view_product.php-notes HTTP/1.1\r\nHost: sales-tracker-view-product.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

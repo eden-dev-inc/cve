@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET / HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /attendance_history.php HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /attendance_history.php HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /attendance.php HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /attendance.php?view=summary HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /attendance.php/ HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /attendance.php HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /attendance.php/details HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /?section=/attendance.php HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /attendance.php-notes HTTP/1.1\r\nHost: online-payroll-attendance.example.invalid\r\n\r\n",
+    "expected": "continue"
+  }
+]

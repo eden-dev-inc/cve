@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /add-phlebotomist.php HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /add-phlebotomist.php/?view=standard HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /add-phlebotomist.php-preview HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /add-phlebotomist.php/notes HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/add-phlebotomist.php HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /add-phlebotomist.php HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /add-phlebotomist.php/?view=standard HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /add-phlebotomist.php-preview HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /add-phlebotomist.php/notes HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/add-phlebotomist.php HTTP/1.1\r\nHost: nipah-add-phlebotomist.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

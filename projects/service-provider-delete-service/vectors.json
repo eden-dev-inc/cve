@@ -1,0 +1,74 @@
+[
+  {
+    "request": "GET /classes/Master.php HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?view=standard HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?view=standard&f=delete_service&mode=plain HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php?f=delete_service&view=standard HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /classes/Master.php-list?f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?other_f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?f=delete_service_summary HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /classes/Master.php?label=f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?view=standard HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php?view=standard&f=delete_service&mode=plain HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php?f=delete_service&view=standard HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /classes/Master.php-list?f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?other_f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?f=delete_service_summary HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /classes/Master.php?label=f=delete_service HTTP/1.1\r\nHost: service-provider-delete-service.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

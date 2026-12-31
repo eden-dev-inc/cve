@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /signup2.php HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /signup2.php/?view=standard HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /signup2.php-preview HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /signup2.php/notes HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/signup2.php HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /signup2.php HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /signup2.php/?view=standard HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /signup2.php-preview HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /signup2.php/notes HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/signup2.php HTTP/1.1\r\nHost: voovi-signup-two.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "request": "GET /admin/user/manage_user.php HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php/?view=standard HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php-preview HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /admin/user/manage_user.php/notes HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "GET /overview?selected=/admin/user/manage_user.php HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/user/manage_user.php HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/user/manage_user.php/?view=standard HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "refuse"
+  },
+  {
+    "request": "POST /admin/user/manage_user.php-preview HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /admin/user/manage_user.php/notes HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  },
+  {
+    "request": "POST /overview?selected=/admin/user/manage_user.php HTTP/1.1\r\nHost: ac-repair-user-management.example.invalid\r\nContent-Length: 0\r\n\r\n",
+    "expected": "continue"
+  }
+]
